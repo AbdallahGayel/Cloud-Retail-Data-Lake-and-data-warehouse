@@ -23,6 +23,7 @@ from typing import Any
 from urllib.parse import urlsplit, urlunsplit
 import uuid
 
+# هتغير الباث وتحط اللي عندك بتاع فايل ا
 DEFAULT_CSV_PATH = Path("datasets/Olist-Store/olist_order_reviews_dataset.csv")
 DEFAULT_DATABASE = "retail_reviews"
 DEFAULT_COLLECTION = "order_reviews"

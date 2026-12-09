@@ -1,0 +1,181 @@
+table ops_fact_delta_operation_trace
+	lineageTag: bbb2d6b3-898e-508e-ad63-f4882619d077
+
+	column full_name
+		dataType: string
+		lineageTag: 61b69a99-27e7-52e1-b45c-b9cb52121554
+		summarizeBy: none
+		sourceColumn: full_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column delta_version
+		dataType: int64
+		lineageTag: d7babf7b-5e85-5980-abd9-c966c0ab31da
+		summarizeBy: none
+		sourceColumn: delta_version
+
+		annotation SummarizationSetBy = Automatic
+
+	column schema_name
+		dataType: string
+		lineageTag: 88d591d9-39b7-52a0-8152-35cf1bd63bce
+		summarizeBy: none
+		sourceColumn: schema_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column object_name
+		dataType: string
+		lineageTag: ef2758b2-038e-5f53-b118-5b23cf9ca8c6
+		summarizeBy: none
+		sourceColumn: object_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column medallion_layer
+		dataType: string
+		lineageTag: 0e6a3791-c09e-5710-bb00-eba12d3763f8
+		summarizeBy: none
+		sourceColumn: medallion_layer
+
+		annotation SummarizationSetBy = Automatic
+
+	column commit_ts
+		dataType: dateTime
+		lineageTag: e9026188-f73d-57c8-bd46-c9015b67a2e8
+		summarizeBy: none
+		sourceColumn: commit_ts
+
+		annotation SummarizationSetBy = Automatic
+
+	column operation
+		dataType: string
+		lineageTag: 9c022bdb-989f-5149-b930-3adfb555cef3
+		summarizeBy: none
+		sourceColumn: operation
+
+		annotation SummarizationSetBy = Automatic
+
+	column user_name
+		dataType: string
+		lineageTag: ed197e13-249f-567e-a7f1-58f81b998247
+		summarizeBy: none
+		sourceColumn: user_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column execution_source
+		dataType: string
+		lineageTag: 2feeeab5-da8a-52df-8b24-7129fdabbf08
+		summarizeBy: none
+		sourceColumn: execution_source
+
+		annotation SummarizationSetBy = Automatic
+
+	column isolation_level
+		dataType: string
+		lineageTag: d42271d7-770d-571a-90b7-fd180d183631
+		summarizeBy: none
+		sourceColumn: isolation_level
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_blind_append
+		dataType: boolean
+		lineageTag: 0227e43c-15ac-5eeb-b4c2-eac602386bf6
+		summarizeBy: none
+		sourceColumn: is_blind_append
+
+		annotation SummarizationSetBy = Automatic
+
+	column rows_output
+		dataType: int64
+		lineageTag: 432e0d19-fbbb-5037-9f9b-b8ebcebb3afa
+		summarizeBy: sum
+		sourceColumn: rows_output
+
+		annotation SummarizationSetBy = Automatic
+
+	column rows_inserted
+		dataType: int64
+		lineageTag: 9d1a935a-77db-5fc3-b32f-ea974581acfe
+		summarizeBy: sum
+		sourceColumn: rows_inserted
+
+		annotation SummarizationSetBy = Automatic
+
+	column rows_updated
+		dataType: int64
+		lineageTag: 3b558e86-45e4-50d5-af47-b041400feedd
+		summarizeBy: sum
+		sourceColumn: rows_updated
+
+		annotation SummarizationSetBy = Automatic
+
+	column rows_deleted
+		dataType: int64
+		lineageTag: 223f0f12-4cc0-5862-b3d7-c7b7366a3e15
+		summarizeBy: sum
+		sourceColumn: rows_deleted
+
+		annotation SummarizationSetBy = Automatic
+
+	column files_added
+		dataType: int64
+		lineageTag: d074801a-97b7-5807-beb6-8394988af9f1
+		summarizeBy: sum
+		sourceColumn: files_added
+
+		annotation SummarizationSetBy = Automatic
+
+	column files_removed
+		dataType: int64
+		lineageTag: 3aba611a-da40-5bef-8091-9c4e5777f3e1
+		summarizeBy: sum
+		sourceColumn: files_removed
+
+		annotation SummarizationSetBy = Automatic
+
+	column bytes_written
+		dataType: int64
+		lineageTag: 0d66e924-3f36-5bcd-9ff2-39f0838674f8
+		summarizeBy: sum
+		sourceColumn: bytes_written
+
+		annotation SummarizationSetBy = Automatic
+
+	column execution_time_ms
+		dataType: int64
+		lineageTag: 56f9e3a8-2123-517f-b408-5163e0486083
+		summarizeBy: sum
+		sourceColumn: execution_time_ms
+
+		annotation SummarizationSetBy = Automatic
+
+	column operation_params_json
+		dataType: string
+		lineageTag: bab76678-ef33-580b-92f2-fc0c7063a1d4
+		summarizeBy: none
+		sourceColumn: operation_params_json
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_collected_snapshot_id
+		dataType: string
+		lineageTag: a0214872-f2de-5e17-992a-f97fefb1e2ed
+		summarizeBy: none
+		sourceColumn: last_collected_snapshot_id
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ops_fact_delta_operation_trace = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlEndpointServer, LakehouseDatabase),
+				    TargetTable = Source{[Schema="ops",Item="fact_delta_operation_trace"]}[Data]
+				in
+				    TargetTable
+
+	annotation PBI_ResultType = Table

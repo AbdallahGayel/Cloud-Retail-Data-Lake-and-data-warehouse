@@ -1,8 +1,24 @@
 # Local review, assessment, reconciliation & generated HTML reports
+local_workspace/
 readonly_assessment/
 Reconcilation/
+.playwright-mcp/
 *.html
 !docs/portal/*.html
+
+# Local-only study guides, scratch reconciliation notes & draft copies
+dim_product.md
+dim_seller.md
+fact_order_item_reconcialtion.md
+fact_orders_reconciliation.md
+docs/reports/STREAMING_SOLUTIONS_COMPARISON_REPORT.md
+notebooks/governance/*_Explained.md
+notebooks/governance/00_GOVERNANCE_AND_OBSERVABILITY_CONCEPTS_GUIDE.md
+notebooks/gold/NB_Gold_Team_Updated.ipynb
+notebooks/gold/NB_Gold_Facts_Team_Updated.ipynb
+powerbi/de_monitoring_governance/00_PBIP_AND_DASHBOARD_CONCEPTS_GUIDE.md
+powerbi/de_monitoring_governance/BUILD_PBIP_SCRIPT_AND_DAX_EXPLAINED.md
+sql/ingestion/marketing_funnel_create_insert.sql
 
 # Local assistant & governance files (kept locally on disk only)
 .agents/

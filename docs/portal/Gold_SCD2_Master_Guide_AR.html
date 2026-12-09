@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>دليل SCD Type 2 في طبقة Gold (سيناريو 3 Facts) — Retail Lakehouse Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --canvas: #F6F5F0;
+    --surface: #FFFFFF;
+    --surface-alt: #F0EFE9;
+    --ink: #0F172A;
+    --ink-soft: #334155;
+    --ink-muted: #64748B;
+    --line: #E2E0D6;
+    --line-strong: #CBD5E1;
+    --teal: #0F766E;
+    --teal-soft: rgba(15, 118, 110, 0.11);
+    --cobalt: #2563EB;
+    --cobalt-soft: rgba(37, 99, 235, 0.10);
+    --amber: #B45309;
+    --amber-soft: rgba(180, 83, 9, 0.11);
+    --crimson: #BE123C;
+    --crimson-soft: rgba(190, 18, 60, 0.10);
+    --violet: #6D28D9;
+    --violet-soft: rgba(109, 40, 217, 0.10);
+    --code-bg: #0F172A;
+    --code-ink: #E2E8F0;
+    --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.05);
+    --dot-color: rgba(15, 23, 42, 0.06);
+  }
+  [data-theme="dark"] {
+    --canvas: #0B1120;
+    --surface: #111827;
+    --surface-alt: #1E293B;
+    --ink: #F1F5F9;
+    --ink-soft: #CBD5E1;
+    --ink-muted: #94A3B8;
+    --line: #1F2937;
+    --line-strong: #334155;
+    --teal: #2DD4BF;
+    --teal-soft: rgba(45, 212, 191, 0.14);
+    --cobalt: #60A5FA;
+    --cobalt-soft: rgba(96, 165, 250, 0.14);
+    --amber: #FBBF24;
+    --amber-soft: rgba(251, 191, 36, 0.14);
+    --crimson: #FB7185;
+    --crimson-soft: rgba(251, 113, 133, 0.14);
+    --violet: #A78BFA;
+    --violet-soft: rgba(167, 139, 250, 0.14);
+    --code-bg: #020617;
+    --code-ink: #E2E8F0;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 12px 28px rgba(0, 0, 0, 0.35);
+    --dot-color: rgba(148, 163, 184, 0.10);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; overflow-x: clip; max-width: 100%; }
+  body {
+    margin: 0;
+    overflow-x: clip; max-width: 100%;
+    background-color: var(--canvas);
+    background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
+    background-size: 22px 22px;
+    color: var(--ink);
+    font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+    line-height: 1.75;
+    font-variant-numeric: tabular-nums;
+  }
+  .mono {
+    font-family: "IBM Plex Mono", Consolas, monospace;
+    direction: ltr; unicode-bidi: embed; display: inline-block;
+    max-width: 100%; overflow-wrap: anywhere; word-break: break-word;
+  }
+  svg { direction: ltr; unicode-bidi: isolate; }
+  svg text { direction: ltr; unicode-bidi: embed; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 100;
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner {
+    max-width: 1540px; margin: 0 auto; padding: 12px 24px;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 0.98rem; }
+  .brand-mark {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: var(--violet); color: #fff; display: grid; place-items: center; flex-shrink: 0;
+  }
+  .nav-links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .nav-link {
+    text-decoration: none; color: var(--ink-soft); font-size: 0.85rem; font-weight: 600;
+    padding: 6px 11px; border-radius: 8px;
+  }
+  .nav-link:hover { background: var(--surface-alt); color: var(--ink); }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+    padding: 7px 13px; border-radius: 9px; font: inherit; font-size: 0.83rem; font-weight: 600;
+    cursor: pointer; text-decoration: none; transition: all 0.16s ease;
+  }
+  .btn:hover { border-color: var(--teal); transform: translateY(-1px); }
+  .btn-primary { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .btn-violet { background: var(--violet); border-color: var(--violet); color: #fff; }
+
+  .page { max-width: 1540px; margin: 0 auto; padding: 28px 24px 72px; min-width: 0; }
+  .sec { margin-top: 46px; min-width: 0; max-width: 100%; }
+  .sec-head { margin-bottom: 18px; }
+  .sec-head h2 { margin: 0 0 4px; font-size: 1.42rem; }
+  .sec-head p { margin: 0; color: var(--ink-muted); font-size: 0.92rem; }
+
+  .badge {
+    display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px;
+    font-size: 0.75rem; font-weight: 700; white-space: nowrap;
+  }
+  .b-teal { background: var(--teal-soft); color: var(--teal); }
+  .b-cobalt { background: var(--cobalt-soft); color: var(--cobalt); }
+  .b-amber { background: var(--amber-soft); color: var(--amber); }
+  .b-crimson { background: var(--crimson-soft); color: var(--crimson); }
+  .b-violet { background: var(--violet-soft); color: var(--violet); }
+
+  .hero, .card, .panel {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+    padding: 24px; box-shadow: var(--shadow); min-width: 0; max-width: 100%;
+  }
+  .hero { display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px; align-items: center; padding: 28px; }
+  .hero h1 { margin: 8px 0 10px; font-size: clamp(1.5rem, 2.5vw, 2.15rem); line-height: 1.32; }
+  .hero-lead { margin: 0; color: var(--ink-soft); font-size: 0.96rem; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .grid-2 > *, .grid-3 > *, .hero > * { min-width: 0; max-width: 100%; }
+
+  .kpi-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+  .kpi-box { background: var(--surface-alt); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .kpi-val { font-size: 1.22rem; font-weight: 700; display: block; color: var(--ink); }
+  .kpi-lbl { font-size: 0.77rem; color: var(--ink-muted); }
+
+  .verdict-box {
+    background: var(--teal-soft); border: 1.5px solid var(--teal); border-radius: 14px;
+    padding: 16px 18px; font-size: 0.92rem; color: var(--ink);
+  }
+  .verdict-row { display: grid; gap: 10px; margin-top: 12px; }
+  .strat-card {
+    background: var(--surface-alt); border: 1px solid var(--line); border-radius: 12px;
+    padding: 13px 15px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  .strat-card.win { border-color: var(--teal); background: var(--surface); box-shadow: 0 4px 12px rgba(15,118,110,0.1); }
+
+  /* Simulator */
+  .sim-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink-soft);
+    padding: 7px 13px; border-radius: 999px; font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .pill:hover { border-color: var(--teal); color: var(--ink); }
+  .pill.active { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .pill.v-active { background: var(--violet); border-color: var(--violet); color: #fff; }
+
+  .stepper-track { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .step-btn {
+    text-align: right; background: var(--surface-alt); border: 1.5px solid var(--line);
+    border-radius: 12px; padding: 11px 14px; cursor: pointer; font: inherit; color: var(--ink);
+    transition: all 0.18s ease;
+  }
+  .step-btn.active { border-color: var(--violet); background: var(--violet-soft); transform: translateY(-1px); }
+  .step-btn strong { display: block; font-size: 0.88rem; }
+  .step-btn span { font-size: 0.78rem; color: var(--ink-muted); }
+
+  .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  table.data-tbl { width: max-content; min-width: 100%; border-collapse: collapse; table-layout: auto; font-size: 0.8rem; }
+  table.data-tbl td.mono, table.data-tbl th.mono { display: table-cell; max-width: none; }
+  table.data-tbl th, table.data-tbl td, table.data-tbl .mono { white-space: nowrap; word-break: normal; overflow-wrap: normal; }
+  table.data-tbl th { background: var(--surface-alt); padding: 10px 14px; text-align: left; direction: ltr; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); color: var(--ink-soft); font-weight: 700; font-family: "IBM Plex Mono", Consolas, monospace; font-size: 0.78rem; }
+  table.data-tbl td { padding: 10px 14px; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); vertical-align: middle; }
+  table.data-tbl th:last-child, table.data-tbl td:last-child { border-right: none; }
+  table.data-tbl td.ltr { text-align: left; direction: ltr; }
+
+  table.cmp-tbl { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  table.cmp-tbl th { background: var(--surface-alt); padding: 11px 14px; text-align: right; border-bottom: 2px solid var(--line-strong); border-left: 1px solid var(--line); color: var(--ink); font-weight: 700; }
+  table.cmp-tbl td { padding: 11px 14px; border-bottom: 1px solid var(--line); border-left: 1px solid var(--line); vertical-align: top; color: var(--ink-soft); line-height: 1.55; }
+  table.cmp-tbl th:last-child, table.cmp-tbl td:last-child { border-left: none; }
+  .syn-banner { border: 1.5px solid var(--cobalt); background: var(--cobalt-soft); border-radius: 14px; padding: 16px 20px; margin-bottom: 18px; }
+  .syn-banner.warn { border-color: var(--amber); background: var(--amber-soft); }
+  .syn-banner.ok { border-color: var(--teal); background: var(--teal-soft); }
+  .syn-mini-card { background: var(--surface-alt); border: 1px solid var(--line); border-radius: 14px; padding: 16px; min-width: 0; }
+  .syn-mini-card h4 { margin: 0 0 8px; font-size: 0.96rem; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  tr.row-expired { background: var(--crimson-soft); opacity: 0.82; }
+  tr.row-current { background: var(--teal-soft); }
+  tr.row-pulse { animation: rowPop 0.55s ease; }
+  @keyframes rowPop {
+    0% { transform: scale(0.985); opacity: 0.4; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .flow-dot {
+    stroke-dasharray: 7 6;
+    animation: dashMove 1.15s linear infinite;
+  }
+  @keyframes dashMove { from { stroke-dashoffset: 26; } to { stroke-dashoffset: 0; } }
+
+  .bar-compare { display: grid; gap: 10px; margin-top: 10px; }
+  .bar-row { display: grid; gap: 5px; }
+  .bar-head { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 600; }
+  .bar-track { height: 14px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; display: flex; border: 1px solid var(--line); }
+  .bar-seg { height: 100%; transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+
+  /* Impact schema diff */
+  .schema-col-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+  .col-chip {
+    font-family: "IBM Plex Mono", Consolas, monospace; font-size: 0.77rem;
+    padding: 4px 10px; border-radius: 8px; border: 1px solid var(--line-strong);
+    background: var(--surface-alt); color: var(--ink);
+  }
+  .col-chip.added {
+    border-color: var(--violet); background: var(--violet-soft); color: var(--violet); font-weight: 600;
+    animation: rowPop 0.4s ease;
+  }
+  .col-chip.changed {
+    border-color: var(--amber); background: var(--amber-soft); color: var(--amber); font-weight: 600;
+  }
+
+  /* SQL Code Viewer + Anatomy */
+  .sql-box {
+    background: var(--code-bg); color: var(--code-ink); border-radius: 14px;
+    border: 1px solid #1E293B; overflow: hidden;
+  }
+  .sql-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 10px 16px; background: rgba(255,255,255,0.04); border-bottom: 1px solid rgba(255,255,255,0.09);
+    font-size: 0.82rem;
+  }
+  pre.sql-code {
+    margin: 0; padding: 16px; overflow-x: auto; direction: ltr; text-align: left;
+    font-family: "IBM Plex Mono", Consolas, monospace; font-size: 0.8rem; line-height: 1.6;
+    color: var(--code-ink); tab-size: 4;
+  }
+  .kw { color: #7DD3FC; font-weight: 600; }
+  .fn { color: #C4B5FD; font-weight: 600; }
+  .st { color: #86EFAC; }
+  .cm { color: #94A3B8; font-style: italic; }
+
+  .fn-grid { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 18px; margin-top: 18px; }
+  .fn-list { display: grid; gap: 8px; }
+  .fn-btn {
+    text-align: left; direction: ltr; border: 1px solid var(--line); background: var(--surface);
+    color: var(--ink); border-radius: 11px; padding: 10px 13px; cursor: pointer;
+    font-family: "IBM Plex Mono", Consolas, monospace; font-size: 0.82rem; font-weight: 600;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; transition: all 0.15s ease;
+  }
+  .fn-btn:hover { border-color: var(--violet); }
+  .fn-btn.active { background: var(--violet-soft); border-color: var(--violet); color: var(--violet); }
+  .fn-detail {
+    background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px;
+    padding: 20px; display: grid; gap: 12px; align-content: start;
+  }
+  .fn-block { background: var(--surface-alt); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-size: 0.88rem; }
+
+  footer {
+    margin-top: 52px; padding-top: 18px; border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    font-size: 0.82rem; color: var(--ink-muted);
+  }
+
+  @media (max-width: 980px) {
+    .hero, .grid-2, .grid-3, .fn-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 768px) {
+    .topbar { position: static; }
+    .topbar-inner { padding: 10px 14px; gap: 8px; }
+    .nav-links { width: 100%; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+    .nav-link { white-space: nowrap; flex-shrink: 0; font-size: 0.8rem; padding: 5px 9px; }
+    .controls { width: 100%; }
+    .page { padding: 16px 12px 48px; }
+    .hero, .card, .panel { padding: 16px 14px; }
+    .stepper-track, .kpi-strip { grid-template-columns: minmax(0, 1fr); }
+    .badge { white-space: normal; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      </div>
+      <span>دليل SCD Type 2 في طبقة Gold (سيناريو 3 Facts)</span>
+    </div>
+    <nav class="nav-links" aria-label="التنقل">
+      <a class="nav-link" href="#verdict">القرار: SCD1 أم SCD2؟</a>
+      <a class="nav-link" href="#simulator">محاكاة حية بالزمن</a>
+      <a class="nav-link" href="#impact">أثر Batch على Silver و Gold</a>
+      <a class="nav-link" href="#candidates">الجداول المرشحة</a>
+      <a class="nav-link" href="#queries">الكويريز وشرح الفانكشنز</a>
+      <a class="nav-link" href="#synapse-compare">مقارنة Synapse Case Study</a>
+    </nav>
+    <div class="controls">
+      <a class="btn" href="Business_and_Gold_Blueprint_AR.html">دليل البيزنس وGold</a>
+      <a class="btn" href="Project_Journey_Status_AR.html">رحلة المشروع</a>
+      <button class="btn" id="themeBtn" onclick="toggleTheme()">الوضع الداكن</button>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+
+  <!-- SECTION 1: HERO / VERDICT -->
+  <section class="hero" id="verdict">
+    <div>
+      <span class="badge b-violet">Gold Layer · Scenario 2 (3 Fact Tables) · Batch Mode</span>
+      <h1>هل نطبّق <span class="mono">SCD Type 2</span> في داتانا، ولا نخليه <span class="mono">SCD1</span> وخلاص؟</h1>
+      <p class="hero-lead">
+        فحصنا ملفات Olist الحقيقية (<span class="mono">99,441</span> طلبًا لـ <span class="mono">96,096</span> شخصًا فريدًا) قبل ما نقرر.
+        النتيجة: لقينا <strong><span class="mono">250</span> عميلًا حقيقيًا غيروا الرمز البريدي</strong> بين طلباتهم، منهم <strong><span class="mono">120</span> غيروا المدينة</strong> و<strong><span class="mono">39</span> غيروا الولاية بالكامل</strong>!
+      </p>
+
+      <div class="verdict-box" style="margin-top:16px;">
+        <strong>الحكم الهندسي الواضح (لـ Batch Mode حاليًا):</strong><br>
+        تطبيق <strong><span class="mono">SCD2</span> على <span class="mono">gold.dim_customer</span> فقط</strong> (وإبقاء <span class="mono">dim_seller</span> و<span class="mono">dim_product</span> و<span class="mono">dim_date</span> كـ <span class="mono">SCD1</span>) هو <strong>أفضل قرار</strong>: بيصلّح توزيع المبيعات الجغرافي للعملاء المتنقلين بتكلفة <strong><span class="mono">+259</span> صفاً تاريخياً فقط (+0.27%)</strong>، <strong>بدون أي تعديل على طبقة Silver</strong>، وبيدّي مشروعكم وزن تقني قوي جداً.
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi-box">
+          <span class="kpi-val mono">96,096</span>
+          <span class="kpi-lbl">إجمالي العملاء الفريدين (<span class="mono">customer_unique_id</span>)</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-val mono" style="color:var(--violet);">250 / 39</span>
+          <span class="kpi-lbl">عميل غير الرمز البريدي / غير الولاية</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-val mono" style="color:var(--teal);">96,355</span>
+          <span class="kpi-lbl">حجم <span class="mono">dim_customer</span> مع SCD2 (+259 نسخة)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="background:var(--surface-alt);">
+      <h3 style="margin-bottom:4px;">مقارنة الـ 3 استراتيجيات على داتانا</h3>
+      <p style="margin:0 0 10px;font-size:0.84rem;color:var(--ink-muted);">نفس البيانات من <span class="mono">silver.customers</span> — لاحظ الفرق في عدد الصفوف والدقة:</p>
+      <div class="verdict-row">
+        <div class="strat-card">
+          <div>
+            <strong>1. <span class="mono">SCD1</span> على مفتاح الطلب (<span class="mono">customer_id</span>)</strong>
+            <div style="font-size:0.78rem;color:var(--ink-muted);">يعيد الشخص كمشتري جديد مع كل طلب — يكسر تحليل تكرار الشراء (Retention).</div>
+          </div>
+          <span class="badge b-amber mono">99,441 rows</span>
+        </div>
+        <div class="strat-card">
+          <div>
+            <strong>2. <span class="mono">SCD1</span> على مفتاح الشخص (<span class="mono">customer_unique_id</span>)</strong>
+            <div style="font-size:0.78rem;color:var(--ink-muted);">يمسح العنوان القديم بآخر عنوان — ينسب مبيعات <span class="mono">2017</span> لولاية <span class="mono">2018</span> بالغلط!</div>
+          </div>
+          <span class="badge b-crimson mono">96,096 rows</span>
+        </div>
+        <div class="strat-card win">
+          <div>
+            <strong>3. <span class="mono">SCD2</span> على مفتاح الشخص + <span class="mono">customer_sk</span> ✓</strong>
+            <div style="font-size:0.78rem;color:var(--ink-soft);">يحفظ سطرًا لكل عنوان قديم (<span class="mono">is_current=false</span>) وسطرًا للعنوان الحالي (<span class="mono">true</span>).</div>
+          </div>
+          <span class="badge b-teal mono">96,355 rows</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: LIVE TIME-MACHINE SIMULATOR -->
+  <section class="sec" id="simulator">
+    <div class="sec-head">
+      <h2>آلة الزمن التفاعلية: شوف الـ <span class="mono">SCD2</span> شغّال على عملاء حقيقيين من Olist</h2>
+      <p>اختار عميلاً حقيقياً غيّر ولايته بين طلباته، واضغط على الخطوات (أو شغّل الأنيميشن) عشان تشوف إزاي <span class="mono">SCD2</span> بيقفل النسخة القديمة ويفتح الجديدة.</p>
+    </div>
+
+    <div class="card">
+      <div class="sim-bar">
+        <div class="pills" id="custPicker">
+          <button class="pill active" onclick="pickCustomer(0, this)">عميل #1: PE &larr; SP (R$ 289 &rarr; R$ 27.4)</button>
+          <button class="pill" onclick="pickCustomer(1, this)">عميل #2: PR &larr; SP (R$ 870 &rarr; R$ 69.9)</button>
+          <button class="pill" onclick="pickCustomer(2, this)">عميل #3: PB &larr; PE (R$ 130 &rarr; R$ 250)</button>
+        </div>
+        <button class="btn btn-violet" id="autoPlayBtn" onclick="toggleAutoPlay()">&#9654; تشغيل المحاكاة تلقائياً</button>
+      </div>
+
+      <div class="stepper-track" id="stepperTrack">
+        <button class="step-btn active" onclick="setSimStep(1)">
+          <strong>الخطوة 1: الطلب الأول (إنشاء النسخة v1)</strong>
+          <span id="step1Sub">...</span>
+        </button>
+        <button class="step-btn" onclick="setSimStep(2)">
+          <strong>الخطوة 2: العميل انتقل وطلب من ولاية جديدة (v2)</strong>
+          <span id="step2Sub">...</span>
+        </button>
+        <button class="step-btn" onclick="setSimStep(3)">
+          <strong>الخطوة 3: أثر التقرير في Power BI (SCD1 vs SCD2)</strong>
+          <span>شوف الفلوس بتتحسب لأي ولاية!</span>
+        </button>
+      </div>
+
+      <div class="grid-2" style="align-items:start;">
+        <div>
+          <figure style="margin:0;">
+            <svg viewBox="0 0 560 225" width="100%" style="background:var(--surface-alt);border:1px solid var(--line);border-radius:14px;" role="img" aria-label="رسم متحرك لدورة حياة سجل SCD2">
+              <defs>
+                <marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--teal)"/>
+                </marker>
+                <marker id="arrViol" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--violet)"/>
+                </marker>
+              </defs>
+              <text x="280" y="22" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink-muted)">SCD TYPE 2 VERSION TIMELINE (customer_unique_id)</text>
+
+              <!-- Order 1 Node -->
+              <rect x="20" y="42" width="160" height="72" rx="10" fill="var(--surface)" stroke="var(--cobalt)" stroke-width="1.8"/>
+              <text x="32" y="61" font-size="10" font-weight="700" fill="var(--cobalt)">ORDER 1 (FACT)</text>
+              <text id="svgO1Date" x="32" y="79" font-size="11" font-weight="700" fill="var(--ink)">2017-03-05</text>
+              <text id="svgO1Loc" x="32" y="98" font-size="10.5" fill="var(--ink-muted)">PE · R$ 289.00</text>
+
+              <!-- Connector Order 1 -> v1 -->
+              <path id="edgeO1V1" class="flow-dot" d="M 180 78 C 215 78, 220 78, 255 78" fill="none" stroke="var(--teal)" stroke-width="2.4" marker-end="url(#arrTeal)"/>
+
+              <!-- Version 1 Node -->
+              <rect id="svgV1Box" x="260" y="38" width="280" height="80" rx="12" fill="var(--surface)" stroke="var(--teal)" stroke-width="2.2"/>
+              <text id="svgV1Tag" x="275" y="57" font-size="10" font-weight="700" fill="var(--teal)">VERSION 1 · is_current = TRUE</text>
+              <text id="svgV1Loc" x="275" y="77" font-size="12" font-weight="700" fill="var(--ink)">zip=51150 | recife, PE</text>
+              <text id="svgV1Win" x="275" y="97" font-size="10" fill="var(--ink-muted)">2017-03-05  ->  9999-12-31</text>
+
+              <!-- Step 2+ Elements -->
+              <g id="svgStep2Group" style="opacity:0.2; transition:opacity 0.35s ease;">
+                <rect x="20" y="136" width="160" height="72" rx="10" fill="var(--surface)" stroke="var(--violet)" stroke-width="1.8"/>
+                <text x="32" y="155" font-size="10" font-weight="700" fill="var(--violet)">ORDER 2 (FACT)</text>
+                <text id="svgO2Date" x="32" y="173" font-size="11" font-weight="700" fill="var(--ink)">2017-05-09</text>
+                <text id="svgO2Loc" x="32" y="192" font-size="10.5" fill="var(--ink-muted)">SP · R$ 27.40</text>
+
+                <path class="flow-dot" d="M 180 172 C 215 172, 220 172, 255 172" fill="none" stroke="var(--violet)" stroke-width="2.4" marker-end="url(#arrViol)"/>
+                <path d="M 400 118 L 400 132" fill="none" stroke="var(--crimson)" stroke-width="2" stroke-dasharray="3 3"/>
+
+                <rect x="260" y="134" width="280" height="76" rx="12" fill="var(--surface)" stroke="var(--teal)" stroke-width="2.4"/>
+                <text x="275" y="153" font-size="10" font-weight="700" fill="var(--teal)">VERSION 2 · is_current = TRUE</text>
+                <text id="svgV2Loc" x="275" y="173" font-size="12" font-weight="700" fill="var(--ink)">zip=01321 | sao paulo, SP</text>
+                <text id="svgV2Win" x="275" y="193" font-size="10" fill="var(--ink-muted)">2017-05-09  ->  9999-12-31</text>
+              </g>
+            </svg>
+            <figcaption style="margin-top:8px;font-size:0.82rem;color:var(--ink-muted);" id="simCaption">
+              الطلب 1 مربوط بـ <span class="mono">customer_sk (v1)</span> ومفتوح للمستقبل <span class="mono">9999-12-31</span>.
+            </figcaption>
+          </figure>
+        </div>
+
+        <div>
+          <div id="impactCompareBox" style="padding:16px;border-radius:12px;background:var(--surface-alt);border:1px solid var(--line);height:100%;display:flex;flex-direction:column;justify-content:center;">
+            <div style="font-size:0.9rem;font-weight:700;margin-bottom:10px;">تأثير التقرير الجغرافي للعميل في Power BI:</div>
+            <div class="bar-compare" id="impactBars"></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:18px;">
+        <div style="font-size:0.9rem;font-weight:700;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <span>شكل صفوف <span class="mono">gold.dim_customer</span> في هذه اللحظة (بكامل العرض والمفاتيح الكاملة):</span>
+          <span style="font-size:0.78rem;color:var(--ink-soft);font-weight:500;">اسحب أفقياً عند الشاشات الضيقة لعرض كامل <span class="mono">SHA-256 (64 chars)</span></span>
+        </div>
+        <div class="table-wrap" dir="ltr">
+          <table class="data-tbl" dir="ltr">
+            <thead>
+              <tr>
+                <th>version_num</th>
+                <th>customer_sk</th>
+                <th>customer_unique_id</th>
+                <th>customer_zip_code_prefix</th>
+                <th>customer_city</th>
+                <th>customer_state</th>
+                <th>effective_from</th>
+                <th>effective_to</th>
+                <th>is_current</th>
+              </tr>
+            </thead>
+            <tbody id="simTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: SILVER VS GOLD IMPACT IN BATCH MODE -->
+  <section class="sec" id="impact">
+    <div class="sec-head">
+      <h2>سؤال مهم: هل هنعدل حاجة في <span class="mono">Silver</span> وإحنا لسه في وضع الـ <span class="mono">Batch</span>؟</h2>
+      <p>الإجابة المختصرة: <strong>لأ — صفر تعديلات في Silver!</strong> التغيير كله جوه طبقة <strong>Gold</strong> فقط. اضغط لتشوف الفرق على أعمدة سيناريو <span class="mono">3 Facts</span>.</p>
+    </div>
+
+    <div class="card">
+      <div class="sim-bar" style="margin-bottom:12px;">
+        <div class="pills" id="schemaDiffPills">
+          <button class="pill v-active" onclick="toggleSchemaMode('scd2', this)">إظهار نموذج 3 Facts مع SCD2 (المقترح)</button>
+          <button class="pill" onclick="toggleSchemaMode('scd1', this)">مقارنة مع SCD1 العادي</button>
+        </div>
+        <span class="badge b-teal">Silver Notebooks: 0 Changes Needed in Batch Mode</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel" style="background:var(--surface-alt);box-shadow:none;">
+          <span class="badge b-teal">طبقة Silver (ثابتة كما هي)</span>
+          <h3 style="margin:8px 0 6px;">ليه Silver مش هتتعدل دلوقتي؟</h3>
+          <ul style="margin:0;padding-right:18px;font-size:0.88rem;color:var(--ink-soft);display:grid;gap:6px;">
+            <li>جدول <span class="mono">silver.customers</span> شايل بالفعل <span class="mono">customer_id</span> + <span class="mono">customer_unique_id</span> + كل العناوين (`99,441` صف).</li>
+            <li>جدول <span class="mono">silver.orders</span> شايل <span class="mono">order_purchase_timestamp</span> اللي بنعرف منه ترتيب تغيّر عنوان العميل عبر الزمن.</li>
+            <li>في وضع <strong>Batch</strong>، نوتبوك Silver بتعمل <span class="mono">overwrite</span> نظيف، وبناء تاريخ الـ <span class="mono">SCD2</span> بالكامل بيتم بـ <strong>كويري واحدة في Gold</strong> بدون لمس أي نوتبوك في <span class="mono">notebooks/silver/</span>.</li>
+            <li><em>(ملاحظة مستقبلية: لما تفعلوا Incremental later، الـ Silver الجديدة في <span class="mono">incremental/</span> جاهزة بالفعل ومش هتتعارض مع Gold SCD2).</em></li>
+          </ul>
+        </div>
+
+        <div class="panel" style="box-shadow:none;" id="goldDiffPanel">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: CANDIDATE TABLES MATRIX -->
+  <section class="sec" id="candidates">
+    <div class="sec-head">
+      <h2>أنهي جداول مرشحة لـ <span class="mono">SCD Type 2</span> في مشروعنا؟</h2>
+      <p>مش كل Dimension ينفع يتعمل SCD2؛ لازم تسأل: هل التاريخ موجود أصلاً في البيانات، وهل البيزنس محتاج تتبّع تغيّره؟</p>
+    </div>
+
+    <div class="pills" style="margin-bottom:14px;" id="candFilter">
+      <button class="pill active" onclick="filterCandidates('all', this)">كل الـ 4 Dimensions</button>
+      <button class="pill" onclick="filterCandidates('scd2', this)">موصى به SCD2 (1)</button>
+      <button class="pill" onclick="filterCandidates('scd1', this)">يظل SCD1 (3)</button>
+    </div>
+
+    <div class="grid-2" id="candGrid"></div>
+  </section>
+
+  <!-- SECTION 5: TWO SQL METHODS + FUNCTION ANATOMY -->
+  <section class="sec" id="queries">
+    <div class="sec-head">
+      <h2>طريقتين كاملتين لبناء <span class="mono">SCD2</span> بـ <span class="mono">%%sql</span> + شرح كل Function</h2>
+      <p>الطريقة الأولى مخصّصة لوضع <strong>Batch الحالي</strong> (إعادة بناء التاريخ بالكامل من لقطة واحدة)، والطريقة الثانية للمستقبل مع <strong>التشغيل الدوري / Incremental</strong>.</p>
+    </div>
+
+    <div class="card">
+      <div class="sim-bar">
+        <div class="pills" id="methodTabs">
+          <button class="pill v-active" onclick="selectMethod('m1', this)">الطريقة 1: Window Timeline (LAG / LEAD) — للـ Batch الحالي</button>
+          <button class="pill" onclick="selectMethod('m2', this)">الطريقة 2: Delta MERGE INTO + INSERT — للتحديث الدوري</button>
+          <button class="pill" onclick="selectMethod('m3', this)">ربط fact_orders و fact_order_items بـ customer_sk</button>
+        </div>
+        <button class="btn" id="copySqlBtn" onclick="copyCurrentSql()">نسخ الكويري</button>
+      </div>
+
+      <div class="sql-box">
+        <div class="sql-head">
+          <span class="mono" id="sqlTitle" style="color:#E2E8F0;">Method 1 — gold.dim_customer (Batch Rebuild via LAG/LEAD)</span>
+          <span class="badge b-teal" id="sqlTag">Spark SQL (%%sql) · Fabric Lakehouse</span>
+        </div>
+        <pre class="sql-code" id="sqlCodePre"></pre>
+      </div>
+
+      <div style="margin-top:22px;">
+        <h3 style="margin:0 0 6px;">تشريح الفانكشنز (اضغط على أي دالة تفهم ليه استخدمناها ومين البديل المرفوض)</h3>
+        <p style="margin:0 0 12px;font-size:0.86rem;color:var(--ink-muted);">كل دالة في الكويريز دي ليها سبب هندسي محدد — اضغط هنا للمقارنة:</p>
+
+        <div class="fn-grid">
+          <div class="fn-list" id="fnList"></div>
+          <div class="fn-detail" id="fnDetail" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 6: SYNAPSE CASE STUDY VS HYBRID LAKEHOUSE GOLD -->
+  <section class="sec" id="synapse-compare">
+    <div class="sec-head">
+      <h2>مقارنة <span class="mono">Downloads\DWH</span> (Synapse Case Study) مقابل تصميم <span class="mono">Gold</span> في مشروعنا</h2>
+      <p>تحليل عملي لـ 6 ملفات موجودة في <span class="mono">C:\Users\Abdallah Gayel\Downloads\DWH\retail_synapse_dw</span>: هل نبني الـ Gold زيّها بالظبط، ولا كودنا في Fabric Lakehouse هو الصح؟</p>
+    </div>
+
+    <div class="card">
+      <div class="verdict-box" style="margin-bottom:18px;">
+        <strong>الحكم الهندسي المباشر (Bottom Line):</strong>
+        <div style="margin-top:6px;line-height:1.75;">
+          مجلد <span class="mono">retail_synapse_dw</span> ممتاز كـ <strong>Case Study مفاهيمية</strong> (Star Schema + SCD 0/1/2 + Point-in-Time Join)، لكنّه مكتوب بلهجة <strong>Azure Synapse Dedicated SQL Pool (MPP T-SQL)</strong> وليس <strong>Microsoft Fabric Lakehouse Spark SQL / Delta-Iceberg</strong>!
+          الالتزام بنفس الـ DDL الحرفي هو السبب المباشر في خطأ <span class="mono">PARSE_SYNTAX_ERROR</span> عند أقواس <span class="mono">[Day]</span> وكلمات <span class="mono">DISTRIBUTION</span> و<span class="mono">HEAP</span> و<span class="mono">IDENTITY(1,1)</span>.
+          لذلك <strong>نبني Gold بطريقتنا الحالية</strong> (<span class="mono">PySpark / Spark SQL + Delta-Iceberg + SHA-256 + Window LAG/LEAD + MERGE INTO + ClickHouse MergeTree</span>)، ونستعير من الـ Case Study <strong>أفضل 3 أفكار مفاهيمية</strong>: تصنيف SCD 0/1/2 الهجين، قاعدة Point-in-Time Join، وهيكل الـ Staging/Validation.
+        </div>
+      </div>
+
+      <div class="sim-bar">
+        <div class="pills" id="synapseTabs">
+          <button class="pill active" onclick="selectSynapseTab('steps', this)">1) خطوات البناء الـ 6</button>
+          <button class="pill" onclick="selectSynapseTab('ddl', this)">2) الـ Creation و الـ Keys</button>
+          <button class="pill" onclick="selectSynapseTab('dist', this)">3) الـ Distribution</button>
+          <button class="pill" onclick="selectSynapseTab('idx', this)">4) الـ Indexes و الـ Storage</button>
+          <button class="pill" onclick="selectSynapseTab('scd_merge', this)">5) طرق الـ Insertion و SCD &amp; MERGE</button>
+          <button class="pill" onclick="selectSynapseTab('cust_key', this)">6) مفتاح customers (فحص SSMS → Gold)</button>
+        </div>
+      </div>
+
+      <div id="synapseTabContent" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>دليل تطبيق SCD Type 2 في طبقة Gold (سيناريو 3 Facts) — مشروع Retail Lakehouse Platform</span>
+    <span><a href="Business_and_Gold_Blueprint_AR.html" style="color:var(--teal);text-decoration:none;font-weight:600;">العودة لدليل البيزنس وGold &larr;</a></span>
+  </footer>
+
+</main>
+
+<script>
+  const SIM_CASES = [
+    {
+      uid: "cbebce165db72a2bfba9e81a3411bdf7",
+      o1: { date: "2017-03-05 13:17:31", oid: "0cabda713646db439e030172e3feea6d", zip: "51150", city: "recife", state: "PE", gmv: 289.00, freight: 60.10 },
+      o2: { date: "2017-05-09 17:19:12", oid: "22fa8082b517d09f9120e84f11fbf3bd", zip: "01321", city: "sao paulo", state: "SP", gmv: 27.40, freight: 11.85 },
+      sk1: "e460d3e58cab23de7c72dbb46d4071e55e10c364188b9d6f8b81280bf4657ff5",
+      sk2: "4961f31fd5e8417d43c44586a54e74f00e757f00eadc926dad9e690cb1f35eaa"
+    },
+    {
+      uid: "6e1550b8966f327f29bc06b18972dbec",
+      o1: { date: "2017-05-20 00:04:17", oid: "f7e0a0ee22f80001cc0e9e7f0b906890", zip: "87014", city: "maringa", state: "PR", gmv: 869.97, freight: 87.18 },
+      o2: { date: "2017-05-30 20:09:15", oid: "8b88af6ab4bcba779184de098d66c9e7", zip: "15045", city: "sao jose do rio preto", state: "SP", gmv: 69.90, freight: 12.83 },
+      sk1: "86406a14fbb18d991cdafc3fcc5f0674e51fda2801eaea42ceb66cbce9176ab5",
+      sk2: "d09a09f14771756f2f1bd4a45cd9b5e50a071dfbbcbc032bea30d67f393289c4"
+    },
+    {
+      uid: "925751a747a151a7fa97f2f686d028c3",
+      o1: { date: "2018-01-30 15:07:08", oid: "72366f977e624d8ec1d8cbaadbbf3c7a", zip: "58040", city: "joao pessoa", state: "PB", gmv: 129.99, freight: 21.71 },
+      o2: { date: "2018-03-31 06:58:27", oid: "c142c7ab64bc271555af4edbff4d53b8", zip: "52060", city: "recife", state: "PE", gmv: 249.99, freight: 24.25 },
+      sk1: "4dfdcd16d76b291eba6267a4835bb3f9509462917e8777f71110a45b9dd18680",
+      sk2: "4a2dea7f9bd19a37b623715d80730962d59a34fab8723204c7df7225bb00967d"
+    }
+  ];
+
+  const CANDIDATES = [
+    {
+      tbl: "gold.dim_customer",
+      rec: "scd2",
+      badge: "موصى به: SCD Type 2",
+      badgeCls: "b-teal",
+      batchFit: "نعم — ممتاز ومثبت بالأرقام",
+      tracked: "customer_zip_code_prefix, customer_city, customer_state",
+      why: "المفاجأة في Olist أن كل طلب له سجل عميل وتاريخ شراء، فالتاريخ الكامل لتنقل 250 عميلاً (+259 صفاً) موجود جاهزاً من الآن في وضع Batch بدون انتظار Incremental!",
+      skipNote: "العملاء الـ 93,099 الذين اشتروا مرة واحدة يأخذون سطراً واحداً فقط في SCD2."
+    },
+    {
+      tbl: "gold.dim_seller",
+      rec: "scd1",
+      badge: "يظل SCD1 حالياً (SCD2 في Incremental)",
+      badgeCls: "b-amber",
+      batchFit: "أجّله — Batch لا يحتوي تاريخ تعديل البائع",
+      tracked: "seller_zip_code_prefix, seller_city, seller_state, business_segment",
+      why: "جدول silver.sellers في Batch عبارة عن لقطة واحدة فقط (3,095 صفاً بلا عمود تاريخ تعديل). لو عملته SCD2 في Batch هيبقى كله نسخة 1 فقط. يصبح مرشحاً جيداً فقط بعد تفعيل Pipeline يومي على مدى شهور.",
+      skipNote: "لا تضف تعقيداً لجدول لا يملك تاريخ تغييرات في المصدر الحالي."
+    },
+    {
+      tbl: "gold.dim_product",
+      rec: "scd1",
+      badge: "يظل SCD1",
+      badgeCls: "b-cobalt",
+      batchFit: "غير مناسب في Batch الحالي",
+      tracked: "product_category_name, product_weight_g, dimensions",
+      why: "المنتجات في Olist (32,951 SKU) ثابتة بدون سجل أسعار أو تاريخ تعديل فئات في اللقطة التاريخية؛ أبعاد الشحن تتبع آخر حالة تصحيح في Silver.",
+      skipNote: "التصحيح على الكتالوج (مثل إصلاح 6 أوزان صفرية) مقصود به استبدال القيمة الخطأ (SCD1)."
+    },
+    {
+      tbl: "gold.dim_date",
+      rec: "scd1",
+      badge: "ثابت — Static Dimension (SCD0/1)",
+      badgeCls: "b-cobalt",
+      batchFit: "أبداً لا يكون SCD2",
+      tracked: "تقويم الأيام (2016-01-01 .. 2020-12-31)",
+      why: "التاريخ يوم ثابت لا يتغير مع الزمن؛ يوم 5 مارس 2017 لن تتغير خصائصه لاحقاً.",
+      skipNote: "يُبنى مرة واحدة بـ sequence()."
+    }
+  ];
+
+  const SQL_METHODS = {
+    m1: {
+      title: "Method 1 — Window Timeline (LAG / LEAD) لوضع الـ Batch الحالي",
+      tag: "CREATE OR REPLACE · مثالي لـ Batch",
+      raw: `%%sql
+-- الطريقة 1: بناء التاريخ الكامل لـ gold.dim_customer من لقطة Batch واحدة
+CREATE OR REPLACE TABLE gold.dim_customer
+USING DELTA AS
+WITH customer_timeline AS (
+    SELECT
+        c.customer_unique_id,
+        c.customer_zip_code_prefix,
+        c.customer_city,
+        c.customer_state,
+        g.geolocation_lat AS customer_lat,
+        g.geolocation_lng AS customer_lng,
+        COALESCE(o.order_purchase_timestamp, TIMESTAMP'2016-09-01 00:00:00') AS event_ts,
+        -- بصمة نصية للعنوان لمقارنة أي تغير جغرافي
+        sha2(concat_ws('|',
+            COALESCE(c.customer_zip_code_prefix, ''),
+            COALESCE(c.customer_city, ''),
+            COALESCE(c.customer_state, '')
+        ), 256) AS row_hash
+    FROM silver.customers c
+    LEFT JOIN silver.orders o
+        ON c.customer_id = o.customer_id
+    LEFT JOIN silver.geolocation_zip_reference g
+        ON c.customer_zip_code_prefix = g.geolocation_zip_code_prefix
+),
+dedup_same_ts AS (
+    SELECT *,
+        ROW_NUMBER() OVER (PARTITION BY customer_unique_id, event_ts ORDER BY row_hash) AS same_ts_rn
+    FROM customer_timeline
+),
+changes_only AS (
+    SELECT
+        *,
+        LAG(row_hash) OVER (PARTITION BY customer_unique_id ORDER BY event_ts ASC) AS prev_hash
+    FROM dedup_same_ts
+    WHERE same_ts_rn = 1
+),
+scd_versions AS (
+    SELECT
+        customer_unique_id,
+        customer_zip_code_prefix,
+        customer_city,
+        customer_state,
+        customer_lat,
+        customer_lng,
+        row_hash,
+        event_ts AS effective_from,
+        LEAD(event_ts) OVER (PARTITION BY customer_unique_id ORDER BY event_ts ASC) AS next_effective_from,
+        ROW_NUMBER()   OVER (PARTITION BY customer_unique_id ORDER BY event_ts ASC) AS version_num
+    FROM changes_only
+    WHERE prev_hash IS NULL OR prev_hash <> row_hash
+)
+SELECT
+    sha2(concat_ws('|', customer_unique_id, CAST(effective_from AS STRING)), 256) AS customer_sk,
+    customer_unique_id,
+    customer_zip_code_prefix,
+    customer_city,
+    customer_state,
+    customer_lat,
+    customer_lng,
+    row_hash,
+    version_num,
+    effective_from,
+    COALESCE(next_effective_from, TIMESTAMP'9999-12-31 23:59:59') AS effective_to,
+    CASE WHEN next_effective_from IS NULL THEN true ELSE false END AS is_current
+FROM scd_versions;`
+    },
+    m2: {
+      title: "Method 2 — Delta Lake MERGE INTO + INSERT (للتشغيل المتكرر والـ Incremental)",
+      tag: "MERGE + INSERT · للتحديث الدوري",
+      raw: `%%sql
+-- الخطوة 2A: تجهيز آخر حالة وصلت لكل عميل في جدول مؤقت
+CREATE OR REPLACE TEMP VIEW stg_customer_latest AS
+WITH ranked AS (
+    SELECT
+        c.customer_unique_id,
+        c.customer_zip_code_prefix,
+        c.customer_city,
+        c.customer_state,
+        g.geolocation_lat AS customer_lat,
+        g.geolocation_lng AS customer_lng,
+        COALESCE(o.order_purchase_timestamp, current_timestamp()) AS event_ts,
+        sha2(concat_ws('|',
+            COALESCE(c.customer_zip_code_prefix, ''),
+            COALESCE(c.customer_city, ''),
+            COALESCE(c.customer_state, '')
+        ), 256) AS row_hash,
+        ROW_NUMBER() OVER (
+            PARTITION BY c.customer_unique_id
+            ORDER BY COALESCE(o.order_purchase_timestamp, c.silver_processed_at) DESC
+        ) AS rn
+    FROM silver.customers c
+    LEFT JOIN silver.orders o
+        ON c.customer_id = o.customer_id
+    LEFT JOIN silver.geolocation_zip_reference g
+        ON c.customer_zip_code_prefix = g.geolocation_zip_code_prefix
+)
+SELECT * FROM ranked WHERE rn = 1;
+
+-- الخطوة 2B: إقفال السجل الحالي للعميل اللي عنوانه اتغيّر فقط
+MERGE INTO gold.dim_customer AS tgt
+USING stg_customer_latest AS src
+ON tgt.customer_unique_id = src.customer_unique_id
+   AND tgt.is_current = true
+WHEN MATCHED AND tgt.row_hash <> src.row_hash THEN
+    UPDATE SET
+        tgt.effective_to = src.event_ts,
+        tgt.is_current   = false;
+
+-- الخطوة 2C: إدراج العملاء الجدد + النسخ الجديدة المفتوحة للعملاء اللي اتغيروا
+INSERT INTO gold.dim_customer
+SELECT
+    sha2(concat_ws('|', src.customer_unique_id, CAST(src.event_ts AS STRING)), 256) AS customer_sk,
+    src.customer_unique_id,
+    src.customer_zip_code_prefix,
+    src.customer_city,
+    src.customer_state,
+    src.customer_lat,
+    src.customer_lng,
+    src.row_hash,
+    COALESCE(mx.max_ver, 0) + 1 AS version_num,
+    src.event_ts                AS effective_from,
+    TIMESTAMP'9999-12-31 23:59:59' AS effective_to,
+    true                        AS is_current
+FROM stg_customer_latest src
+LEFT JOIN gold.dim_customer cur
+    ON src.customer_unique_id = cur.customer_unique_id AND cur.is_current = true
+LEFT JOIN (
+    SELECT customer_unique_id, MAX(version_num) AS max_ver
+    FROM gold.dim_customer
+    GROUP BY customer_unique_id
+) mx ON src.customer_unique_id = mx.customer_unique_id
+WHERE cur.customer_unique_id IS NULL;`
+    },
+    m3: {
+      title: "ربط fact_orders و fact_order_items في سيناريو 3 Facts بالـ customer_sk الصحيح",
+      tag: "Point-in-Time As-Of Join · Power BI Ready",
+      raw: `%%sql
+-- ربط fact_orders بـ customer_sk المطابق لتاريخ الطلب وقت الشراء (As-Of Join)
+-- ملاحظة: نربط على نطاق [effective_from, effective_to) وليس على is_current = true!
+CREATE OR REPLACE TABLE gold.fact_orders
+USING DELTA AS
+WITH item_agg AS (
+    SELECT order_id, COUNT(*) AS item_count,
+           SUM(price) AS items_gmv, SUM(freight_value) AS items_freight,
+           SUM(line_total_amount) AS items_total
+    FROM silver.order_items GROUP BY order_id
+),
+pay_agg AS (
+    SELECT order_id, SUM(payment_value) AS total_payment_value,
+           COUNT(*) AS payment_rows_count, MAX(payment_installments) AS max_installments,
+           MAX(CASE WHEN payment_type = 'voucher' THEN true ELSE false END) AS has_voucher,
+           MAX(is_multi_payment_order) AS is_multi_payment_order
+    FROM silver.order_payments GROUP BY order_id
+),
+pay_ranked AS (
+    SELECT order_id, payment_type,
+           ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY payment_value DESC, payment_sequential ASC) AS rn
+    FROM silver.order_payments
+),
+rev_agg AS (
+    SELECT order_id, COUNT(*) AS reviews_count,
+           ROUND(AVG(CAST(review_score AS DOUBLE)), 2) AS avg_review_score
+    FROM silver.order_reviews GROUP BY order_id
+)
+SELECT
+    o.order_id,
+    dc.customer_sk,                 -- المفتاح البديل للنسخة التاريخية الصحيحة وقت الطلب!
+    c.customer_unique_id,
+    CAST(date_format(CAST(o.order_purchase_timestamp AS DATE), 'yyyyMMdd') AS INT) AS order_date_key,
+    o.order_status,
+    o.order_purchase_timestamp,
+    o.is_late_delivery,
+    o.delivery_lead_time_days,
+    COALESCE(ia.item_count, 0) AS item_count,
+    CAST(COALESCE(ia.items_gmv, 0) AS DECIMAL(12,2))     AS items_gmv,
+    CAST(COALESCE(ia.items_freight, 0) AS DECIMAL(12,2)) AS items_freight,
+    CAST(COALESCE(pa.total_payment_value, 0) AS DECIMAL(12,2)) AS total_payment_value,
+    pr.payment_type AS primary_payment_type,
+    COALESCE(pa.has_voucher, false) AS has_voucher,
+    COALESCE(pa.is_multi_payment_order, false) AS is_multi_payment_order,
+    COALESCE(ra.reviews_count, 0) AS reviews_count,
+    ra.avg_review_score
+FROM silver.orders o
+JOIN silver.customers c
+    ON o.customer_id = c.customer_id
+LEFT JOIN gold.dim_customer dc
+    ON c.customer_unique_id = dc.customer_unique_id
+   AND o.order_purchase_timestamp >= dc.effective_from
+   AND o.order_purchase_timestamp <  dc.effective_to
+LEFT JOIN item_agg ia ON o.order_id = ia.order_id
+LEFT JOIN pay_agg  pa ON o.order_id = pa.order_id
+LEFT JOIN pay_ranked pr ON o.order_id = pr.order_id AND pr.rn = 1
+LEFT JOIN rev_agg  ra ON o.order_id = ra.order_id;`
+    }
+  };
+
+  const FN_ANATOMY = [
+    {
+      name: "sha2(concat_ws('|', ...), 256)",
+      tag: "Deterministic Hash",
+      what: "بتحول أعمدة العنوان أو (المفتاح + التاريخ) إلى بصمة سداسية ثابتة من 64 حرفًا (`row_hash` و `customer_sk`).",
+      why: "1) بتخلينا نقارن 3 أعمدة مرة واحدة بـ `tgt.row_hash <> src.row_hash` بدل ما نكتب شروط طويلة لكل عمود.\n2) بتصنع `customer_sk` ثابت (Deterministic) يتكرر بنفس القيمة لو أعدت بناء الجدول في Batch، عكس `monotonically_increasing_id()` اللي أرقامه بتتغير مع كل تشغيل في Spark!",
+      alt: "لو استخدمت `monotonically_increasing_id()` أو `UUID()` عشوائي، كل إعادة تشغيل لـ `dim_customer` هتغيّر الـ SK وتكسر ربط الـ Facts القديمة؛ ولو قارنت الأعمدة مباشرة في `MERGE` من غير Hash هتقع في فخ `NULL <> 'x'` اللي نتيجتها `UNKNOWN` مش `TRUE`!"
+    },
+    {
+      name: "COALESCE(col, '')",
+      tag: "NULL-Safety",
+      what: "بتستبدل أي قيمة `NULL` بنص فاضي `''` جوه الـ `concat_ws` أو بتاريخ افتراضي.",
+      why: "في SQL، أي مقارنة فيها `NULL` نتيجتها مجهولة (`UNKNOWN`)، وتكوين الـ Hash لو فيه `NULL` من غير توحيد ممكن يلخبط المطابقة.",
+      alt: "لو اعتمدت على `col1 <> col2` مباشرة من غير `COALESCE`، فلو مدينة اتغيرت من `NULL` إلى `'recife'` الشرط هيفشل ومش هيفتح نسخة SCD2 جديدة!"
+    },
+    {
+      name: "concat_ws('|', ...)",
+      tag: "Separator Safety",
+      what: "بتربط عدة أعمدة في نص واحد وبينهم فاصل واضح `|`.",
+      why: "الفاصل `|` بيمنع تصادم النصوص (Hash Collision)؛ مثلاً `('1234', '5')` مع فاصل تبقى `'1234|5'` ومستحيل تتساوى مع `('123', '45')` اللي هتبقى `'123|45'`.",
+      alt: "لو استخدمت `concat(a, b)` بدون فاصل، الحالتين هيطلعوا `'12345'` بنفس الـ Hash ومش هتكتشف التغيير!"
+    },
+    {
+      name: "LAG(row_hash) OVER (...)",
+      tag: "Change Detection",
+      what: "دالة Window بتبص على الصف السابق لنفس العميل مرتباً زمنياً (`ORDER BY event_ts ASC`) وتجيب الـ `row_hash` بتاعه.",
+      why: "عشان عملاء زي الـ 2,997 متكررين ممكن يطلبوا 3 مرات من **نفس العنوان**؛ فبـ `WHERE prev_hash IS NULL OR prev_hash <> row_hash` بنطنش الطلبات اللي العنوان فيها ما اتغيرش وبنفتح نسخة جديدة عند التغيير الحقيقي فقط.",
+      alt: "لو استغنيت عن `LAG()`، هتضطر تفتح نسخة جديدة مع كل طلب حتى لو العميل في نفس بيته (`99,441` صف بدل `96,355`) ويفقد SCD2 معناه!"
+    },
+    {
+      name: "LEAD(event_ts) OVER (...)",
+      tag: "Timeline Closing",
+      what: "دالة Window بتبص على الصف **التالي** (بعد فلترة التغييرات فقط) وتاخد تاريخ بداية النسخة الجديدة ليكون هو تاريخ نهاية النسخة الحالية (`effective_to`).",
+      why: "بتقفل الفجوات الزمنية أوتوماتيك (`effective_to` للنسخة 1 = `effective_from` للنسخة 2) من غير أي `Self-Join` تقيل على Spark.",
+      alt: "البديل التقليدي كان Self-Join بتعقيد O(N²)، بينما `LEAD()` بتتحل في تمريرة واحدة سريعة داخل نفس الـ Partition."
+    },
+    {
+      name: "TIMESTAMP'9999-12-31 23:59:59'",
+      tag: "Open-Ended Interval",
+      what: "بتحط تاريخ بعيد في المستقبل كـ `effective_to` للنسخة الحالية (`is_current = true`) بدل `NULL`.",
+      why: "بتخلي الـ As-Of Join في الـ Fact (`order_purchase_timestamp >= effective_from AND order_purchase_timestamp < effective_to`) نظيف جداً وسهل في الـ Partition/Range بدون شروط `OR dc.effective_to IS NULL` اللي بتبطّئ الـ Optimizer.",
+      alt: "لو سبت `effective_to = NULL` للنسخة الحالية، كل `JOIN` مع الـ Fact لازم يكتب `BETWEEN` مع معالجة `IS NULL` أو `COALESCE` في كل كويري."
+    },
+    {
+      name: "ROW_NUMBER() OVER (...)",
+      tag: "Tie-Breaker",
+      what: "بترقّم النسخ (`version_num`: 1, 2, 3...) وبتفصل لو عميل عمل طلبين في نفس اللحظة (`same_ts_rn = 1`).",
+      why: "1) بتمنع تداخل نطاقين بنفس التاريخ لو حصل طلبان في نفس الثانية.\n2) في الطريقة 2 (`stg_customer_latest`) بتختار آخر عنوان وصل فقط لتغذية `MERGE INTO` من غير خطأ Multiple Match.",
+      alt: "في Delta Lake، لو جدول `src` فيه صفين لنفس الـ `customer_unique_id` ودخلوا `MERGE INTO` هيرمي خطأ فوراً: `Multiple source rows matched`!"
+    },
+    {
+      name: "MERGE INTO ... WHEN MATCHED",
+      tag: "Delta ACID Upsert",
+      what: "بتعمل Update لحظي في جدول Delta عشان تقفل النسخة الحالية (`is_current = false`, `effective_to = src.event_ts`) لما الـ `row_hash` يختلف.",
+      why: "في الداتابيز التقليدية بتاخد Transaction مقفولة؛ في Delta Lake `MERGE INTO` بيتم بنظام ACID على مستوى ملفات Parquet بدون إعادة كتابة الجدول كله من الصفر لو الشغل Incremental.",
+      alt: "لو عملت `CREATE OR REPLACE` يومياً في المستقبل مع ملايين الصفوف هيبقى أبطأ وأغلى في CUs من `MERGE INTO` + `INSERT`."
+    }
+  ];
+
+  let curCustIdx = 0;
+  let curStep = 1;
+  let autoTimer = null;
+  let curMethod = "m1";
+  let curFnIdx = 0;
+
+  function toggleTheme() {
+    const html = document.documentElement;
+    const isDark = html.getAttribute("data-theme") === "dark";
+    html.setAttribute("data-theme", isDark ? "light" : "dark");
+    document.getElementById("themeBtn").textContent = isDark ? "الوضع الداكن" : "الوضع الفاتح";
+  }
+
+  function pickCustomer(idx, btn) {
+    curCustIdx = idx;
+    document.querySelectorAll("#custPicker .pill").forEach(b => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    renderSim();
+  }
+
+  function setSimStep(step) {
+    curStep = step;
+    document.querySelectorAll("#stepperTrack .step-btn").forEach((b, i) => {
+      b.classList.toggle("active", i + 1 === step);
+    });
+    renderSim();
+  }
+
+  function toggleAutoPlay() {
+    const btn = document.getElementById("autoPlayBtn");
+    if (autoTimer) {
+      clearInterval(autoTimer);
+      autoTimer = null;
+      btn.textContent = "\u25B6 تشغيل المحاكاة تلقائياً";
+      return;
+    }
+    btn.textContent = "\u23F8 إيقاف التشغيل التلقائي";
+    autoTimer = setInterval(() => {
+      setSimStep(curStep >= 3 ? 1 : curStep + 1);
+    }, 2400);
+  }
+
+  function renderSim() {
+    const c = SIM_CASES[curCustIdx];
+    document.getElementById("step1Sub").textContent = `${c.o1.date.slice(0,10)} · ${c.o1.city}, ${c.o1.state}`;
+    document.getElementById("step2Sub").textContent = `${c.o2.date.slice(0,10)} · ${c.o2.city}, ${c.o2.state}`;
+
+    document.getElementById("svgO1Date").textContent = c.o1.date.slice(0, 10);
+    document.getElementById("svgO1Loc").textContent = `${c.o1.state} · R$ ${c.o1.gmv.toFixed(2)}`;
+    document.getElementById("svgO2Date").textContent = c.o2.date.slice(0, 10);
+    document.getElementById("svgO2Loc").textContent = `${c.o2.state} · R$ ${c.o2.gmv.toFixed(2)}`;
+    document.getElementById("svgV1Loc").textContent = `zip=${c.o1.zip} | ${c.o1.city}, ${c.o1.state}`;
+    document.getElementById("svgV2Loc").textContent = `zip=${c.o2.zip} | ${c.o2.city}, ${c.o2.state}`;
+    document.getElementById("svgV2Win").textContent = `${c.o2.date.slice(0,10)} -> 9999-12-31`;
+
+    const s2Grp = document.getElementById("svgStep2Group");
+    const v1Box = document.getElementById("svgV1Box");
+    const v1Tag = document.getElementById("svgV1Tag");
+    const v1Win = document.getElementById("svgV1Win");
+    const tbody = document.getElementById("simTableBody");
+
+    if (curStep === 1) {
+      s2Grp.style.opacity = "0.22";
+      v1Box.setAttribute("stroke", "var(--teal)");
+      v1Tag.setAttribute("fill", "var(--teal)");
+      v1Tag.textContent = "VERSION 1 · is_current = TRUE";
+      v1Win.textContent = `${c.o1.date.slice(0,10)} -> 9999-12-31`;
+      tbody.innerHTML = `
+        <tr class="row-current row-pulse">
+          <td class="ltr mono">1</td>
+          <td class="ltr mono">${c.sk1}</td>
+          <td class="ltr mono">${c.uid}</td>
+          <td class="ltr mono">${c.o1.zip}</td>
+          <td class="ltr mono">${c.o1.city}</td>
+          <td class="ltr mono">${c.o1.state}</td>
+          <td class="ltr mono">${c.o1.date}</td>
+          <td class="ltr mono">9999-12-31 23:59:59</td>
+          <td class="ltr"><span class="badge b-teal mono">true</span></td>
+        </tr>
+      `;
+      document.getElementById("simCaption").innerHTML = `الطلب 1 اتسجل لنسخة <span class="mono">v1</span> في ولاية <strong>${c.o1.state}</strong> ومفتوحة للمستقبل.`;
+    } else {
+      s2Grp.style.opacity = "1";
+      v1Box.setAttribute("stroke", "var(--crimson)");
+      v1Tag.setAttribute("fill", "var(--crimson)");
+      v1Tag.textContent = "VERSION 1 · EXPIRED (is_current = FALSE)";
+      v1Win.textContent = `${c.o1.date.slice(0,10)} -> ${c.o2.date.slice(0,10)}`;
+      tbody.innerHTML = `
+        <tr class="row-expired">
+          <td class="ltr mono">1</td>
+          <td class="ltr mono">${c.sk1}</td>
+          <td class="ltr mono">${c.uid}</td>
+          <td class="ltr mono">${c.o1.zip}</td>
+          <td class="ltr mono">${c.o1.city}</td>
+          <td class="ltr mono">${c.o1.state}</td>
+          <td class="ltr mono">${c.o1.date}</td>
+          <td class="ltr mono">${c.o2.date}</td>
+          <td class="ltr"><span class="badge b-crimson mono">false</span></td>
+        </tr>
+        <tr class="row-current row-pulse">
+          <td class="ltr mono">2</td>
+          <td class="ltr mono">${c.sk2}</td>
+          <td class="ltr mono">${c.uid}</td>
+          <td class="ltr mono">${c.o2.zip}</td>
+          <td class="ltr mono">${c.o2.city}</td>
+          <td class="ltr mono">${c.o2.state}</td>
+          <td class="ltr mono">${c.o2.date}</td>
+          <td class="ltr mono">9999-12-31 23:59:59</td>
+          <td class="ltr"><span class="badge b-teal mono">true</span></td>
+        </tr>
+      `;
+      document.getElementById("simCaption").innerHTML = curStep === 2
+        ? `عند وصول الطلب 2 من <strong>${c.o2.state}</strong>: اتقفل سجل <span class="mono">v1</span> على <span class="mono">${c.o2.date}</span> واتفتحت نسخة <span class="mono">v2</span> جديدة.`
+        : `في Power BI: الطلب 1 مربوط بـ <span class="mono" style="font-size:0.76rem;">${c.sk1}</span> (${c.o1.state}) والطلب 2 مربوط بـ <span class="mono" style="font-size:0.76rem;">${c.sk2}</span> (${c.o2.state}) — دقة 100%!`;
+    }
+
+    const tot = c.o1.gmv + c.o2.gmv;
+    const p1 = Math.round((c.o1.gmv / tot) * 100);
+    const p2 = 100 - p1;
+    const barsEl = document.getElementById("impactBars");
+    if (curStep === 1) {
+      barsEl.innerHTML = `
+        <div class="bar-row">
+          <div class="bar-head"><span>الوضع عند الطلب 1 فقط</span><span class="mono">${c.o1.state}: R$ ${c.o1.gmv.toFixed(2)} (100%)</span></div>
+          <div class="bar-track"><div class="bar-seg" style="width:100%;background:var(--teal);"></div></div>
+        </div>
+      `;
+    } else {
+      barsEl.innerHTML = `
+        <div class="bar-row">
+          <div class="bar-head"><span style="color:var(--crimson);">مع SCD1 (خطأ: يمسح القديم ويحسب الكل للولاية الجديدة)</span><span class="mono">${c.o1.state}: R$ 0.00 | ${c.o2.state}: R$ ${tot.toFixed(2)}</span></div>
+          <div class="bar-track"><div class="bar-seg" style="width:100%;background:var(--crimson);"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-head"><span style="color:var(--teal);">مع SCD2 (صح: كل طلب محسوب للولاية التي كان فيها وقت الشراء)</span><span class="mono">${c.o1.state}: R$ ${c.o1.gmv.toFixed(2)} (${p1}%) | ${c.o2.state}: R$ ${c.o2.gmv.toFixed(2)} (${p2}%)</span></div>
+          <div class="bar-track">
+            <div class="bar-seg" style="width:${p1}%;background:var(--teal);" title="${c.o1.state}"></div>
+            <div class="bar-seg" style="width:${p2}%;background:var(--cobalt);" title="${c.o2.state}"></div>
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  function toggleSchemaMode(mode, btn) {
+    document.querySelectorAll("#schemaDiffPills .pill").forEach(b => b.classList.remove("v-active"));
+    if (btn) btn.classList.add("v-active");
+    const box = document.getElementById("goldDiffPanel");
+    if (mode === "scd2") {
+      box.innerHTML = `
+        <span class="badge b-violet">طبقة Gold (سيناريو 3 Facts مع SCD2)</span>
+        <h3 style="margin:8px 0 4px;">التعديلات المطلوبة في <span class="mono">gold.dim_customer</span> و الـ Facts</h3>
+        <div style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:6px;"><strong>1. <span class="mono">gold.dim_customer</span></strong> (تصبح <span class="mono">96,355</span> صفاً — المفتاح الأساسي الجديد <span class="mono">customer_sk</span>):</div>
+        <div class="schema-col-list">
+          <span class="col-chip added">+ customer_sk (PK)</span>
+          <span class="col-chip">customer_unique_id (BK)</span>
+          <span class="col-chip">zip / city / state / lat / lng</span>
+          <span class="col-chip added">+ row_hash</span>
+          <span class="col-chip added">+ version_num</span>
+          <span class="col-chip added">+ effective_from</span>
+          <span class="col-chip added">+ effective_to</span>
+          <span class="col-chip added">+ is_current</span>
+        </div>
+        <div style="font-size:0.84rem;color:var(--ink-muted);margin:12px 0 6px;"><strong>2. الـ Facts المرتبطة بالعميل (<span class="mono">fact_orders</span> و <span class="mono">fact_order_items</span>):</strong></div>
+        <div class="schema-col-list">
+          <span class="col-chip changed">~ customer_id &rarr; customer_sk (As-Of Join)</span>
+          <span class="col-chip">customer_unique_id (اختياري لـ DISTINCTCOUNT)</span>
+        </div>
+        <div style="font-size:0.82rem;color:var(--ink-soft);margin-top:10px;">أما <span class="mono">fact_marketing_funnel</span> فلا يرتبط بالعملاء، لذلك لا يتأثر نهائياً.</div>
+      `;
+    } else {
+      box.innerHTML = `
+        <span class="badge b-amber">طبقة Gold (سيناريو 3 Facts مع SCD1)</span>
+        <h3 style="margin:8px 0 4px;">الشكل الأبسط (بدون تتبع تاريخ العنوان)</h3>
+        <div style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:6px;"><strong>1. <span class="mono">gold.dim_customer</span></strong> (<span class="mono">99,441</span> أو <span class="mono">96,096</span> صفاً):</div>
+        <div class="schema-col-list">
+          <span class="col-chip">customer_id / customer_unique_id (PK)</span>
+          <span class="col-chip">zip / city / state / lat / lng</span>
+        </div>
+        <div style="font-size:0.84rem;color:var(--ink-muted);margin:12px 0 6px;"><strong>2. الـ Facts (<span class="mono">fact_orders</span> و <span class="mono">fact_order_items</span>):</strong></div>
+        <div class="schema-col-list">
+          <span class="col-chip">customer_id (Join مباشر بدون نطاق زمني)</span>
+        </div>
+        <div style="font-size:0.82rem;color:var(--crimson);margin-top:10px;">تنبيه: لو استخدمت <span class="mono">customer_unique_id</span> كـ PK في SCD1، فمبيعات 250 عميلًا انتقلوا ستُنسب لأحدث عنوان فقط.</div>
+      `;
+    }
+  }
+
+  function filterCandidates(filter, btn) {
+    document.querySelectorAll("#candFilter .pill").forEach(b => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    const list = CANDIDATES.filter(c => filter === "all" || c.rec === filter);
+    document.getElementById("candGrid").innerHTML = list.map(c => `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <h3 class="mono" style="margin:0;">${c.tbl}</h3>
+          <span class="badge ${c.badgeCls}">${c.badge}</span>
+        </div>
+        <div style="font-size:0.83rem;color:var(--ink-muted);"><strong>الملاءمة لـ Batch الحالي:</strong> ${c.batchFit}</div>
+        <div style="font-size:0.82rem;background:var(--surface-alt);border:1px solid var(--line);border-radius:8px;padding:8px 10px;">
+          <strong>الأعمدة المتتبَّعة:</strong> <span class="mono">${c.tracked}</span>
+        </div>
+        <p style="margin:0;font-size:0.88rem;color:var(--ink-soft);">${c.why}</p>
+        <div style="font-size:0.8rem;color:var(--ink-muted);border-top:1px dashed var(--line);padding-top:8px;">${c.skipNote}</div>
+      </div>
+    `).join("");
+  }
+
+  function highlightSql(raw) {
+    let esc = raw.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    esc = esc.replace(/(--[^\n]*)/g, '<span class="cm">$1</span>');
+    esc = esc.replace(/('[^']*')/g, '<span class="st">$1</span>');
+    const kws = /\b(CREATE|OR|REPLACE|TABLE|TEMP|VIEW|USING|DELTA|AS|WITH|SELECT|FROM|LEFT|JOIN|ON|WHERE|AND|CASE|WHEN|THEN|ELSE|END|OVER|PARTITION|BY|ORDER|ASC|DESC|MERGE|INTO|MATCHED|UPDATE|SET|INSERT|GROUP|IS|NULL|NOT|TIMESTAMP|STRING|INT|DOUBLE|DECIMAL|DATE|true|false)\b/g;
+    esc = esc.replace(kws, '<span class="kw">$1</span>');
+    const fns = /\b(sha2|concat_ws|COALESCE|LAG|LEAD|ROW_NUMBER|CAST|ROUND|AVG|SUM|COUNT|MAX|date_format|current_timestamp)\b/g;
+    esc = esc.replace(fns, '<span class="fn">$1</span>');
+    return esc;
+  }
+
+  function selectMethod(key, btn) {
+    curMethod = key;
+    document.querySelectorAll("#methodTabs .pill").forEach(b => b.classList.remove("v-active"));
+    if (btn) btn.classList.add("v-active");
+    const m = SQL_METHODS[key];
+    document.getElementById("sqlTitle").textContent = m.title;
+    document.getElementById("sqlTag").textContent = m.tag;
+    document.getElementById("sqlCodePre").innerHTML = highlightSql(m.raw);
+  }
+
+  function copyCurrentSql() {
+    const raw = SQL_METHODS[curMethod].raw;
+    navigator.clipboard.writeText(raw).then(() => {
+      const btn = document.getElementById("copySqlBtn");
+      btn.textContent = "تم النسخ \u2713";
+      setTimeout(() => { btn.textContent = "نسخ الكويري"; }, 1800);
+    });
+  }
+
+  function renderFnList() {
+    document.getElementById("fnList").innerHTML = FN_ANATOMY.map((f, idx) => `
+      <button class="fn-btn ${idx === curFnIdx ? 'active' : ''}" onclick="selectFn(${idx})">
+        <span>${f.name}</span>
+        <span class="badge b-teal" style="font-family:inherit;font-size:0.68rem;">${f.tag}</span>
+      </button>
+    `).join("");
+    const cur = FN_ANATOMY[curFnIdx];
+    document.getElementById("fnDetail").innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <h4 class="mono" style="margin:0;font-size:1.05rem;color:var(--violet);">${cur.name}</h4>
+        <span class="badge b-violet">${cur.tag}</span>
+      </div>
+      <div class="fn-block"><strong>1) بتعمل إيه؟</strong><br>${cur.what.replace(/\n/g, '<br>')}</div>
+      <div class="fn-block" style="border-color:var(--teal);background:var(--teal-soft);"><strong>2) ليه استخدمناها كده؟</strong><br>${cur.why.replace(/\n/g, '<br>')}</div>
+      <div class="fn-block" style="border-color:var(--crimson);background:var(--crimson-soft);"><strong>3) لو استبدلناها بغيرها إيه اللي يبوظ؟</strong><br>${cur.alt.replace(/\n/g, '<br>')}</div>
+    `;
+  }
+
+  function selectFn(idx) {
+    curFnIdx = idx;
+    renderFnList();
+  }
+
+  const SYNAPSE_SQL_SNIPPETS = {
+    ddl_synapse: `-- Synapse Dedicated SQL Pool (T-SQL MPP)
+-- ⚠️ لا يعمل في Fabric Spark SQL Notebook
+CREATE TABLE dw.DimCustomer
+(
+    CustomerKey INT IDENTITY(1,1),
+    CustomerID  INT,
+    FirstName   VARCHAR(100),
+    SignupDate  DATE,         -- Type 0
+    Email       VARCHAR(255), -- Type 1
+    City        VARCHAR(100), -- Type 2
+    StartDate   DATE,
+    EndDate     DATE,
+    IsCurrent   BIT
+)
+WITH (DISTRIBUTION = REPLICATE, HEAP);
+GO
+
+CREATE TABLE dw.DimDate
+(
+    DateKey INT, FullDate DATE,
+    [Day] TINYINT, [Month] TINYINT -- ❌ أقواس [] مرفوضة في Spark
+)
+WITH (DISTRIBUTION = REPLICATE, HEAP);`,
+    ddl_fabric: `-- Fabric Lakehouse / Spark SQL (Delta / Iceberg)
+-- ✅ الكود المعتمد في مشروعنا (Deterministic + ACID)
+CREATE OR REPLACE TABLE gold.dim_customer
+USING DELTA
+AS
+SELECT
+  sha2(concat_ws('|', customer_unique_id, CAST(effective_from AS STRING)), 256)
+                                                AS customer_sk,
+  customer_unique_id,
+  first_order_at,                               -- Type 0 (ثابت للأبد)
+  latest_order_id,                              -- Type 1 (أحدث مرجع)
+  customer_zip_code_prefix, customer_city, customer_state, -- Type 2
+  effective_from, effective_to, is_current, version_num
+FROM silver_timeline;
+
+-- ✅ DimDate متصلة بدون فجوات باستخدام SEQUENCE
+CREATE OR REPLACE TABLE gold.dim_date USING DELTA AS
+SELECT CAST(date_format(d, 'yyyyMMdd') AS INT) AS date_key,
+       d AS full_date, day(d) AS day_of_month,
+       month(d) AS month_num, year(d) AS year_num
+FROM (SELECT explode(sequence(DATE'2016-09-01', DATE'2018-12-31', INTERVAL 1 DAY)) AS d);`,
+    scd_synapse: `-- من ملف 04_scd_examples.sql (Synapse T-SQL)
+-- خطوة 1: قفل النسخة القديمة يدوياً لعميل واحد
+UPDATE dw.DimCustomer
+SET EndDate = '2025-01-01', IsCurrent = 0
+WHERE CustomerID = 7 AND IsCurrent = 1;
+GO
+
+-- خطوة 2: إدخال النسخة الجديدة يدوياً
+INSERT INTO dw.DimCustomer (CustomerID, FirstName, ..., City, Region, StartDate, EndDate, IsCurrent)
+SELECT CustomerID, FirstName, ..., 'Mansoura', 'Delta', '2025-01-01', '9999-12-31', 1
+FROM dw.DimCustomer
+WHERE CustomerID = 7 AND IsCurrent = 0 AND EndDate = '2025-01-01';
+-- ⚠️ خطوتان منفصلتان: لو الثانية وقعت تضيع النسخة النشطة! ومش بتعالج التواريخ التاريخية لـ 96k عميل في Batch.`,
+    scd_fabric: `-- من ملف 05_create_and_load_fact.sql (Point-in-Time Join)
+-- ✅ قاعدة الربط الذهبية التي نتفق عليها 100% في مشروعنا:
+JOIN gold.dim_customer AS c
+  ON o.customer_unique_id = c.customer_unique_id
+ AND o.order_purchase_timestamp >= c.effective_from
+ AND o.order_purchase_timestamp <  c.effective_to;
+
+-- أما التحديث نفسه:
+-- 1) في Batch الحالي: LAG/LEAD + CREATE OR REPLACE (أسرع وأنظف)
+-- 2) في Incremental مستقبلاً: Delta MERGE INTO (ذري Atomic في خطوة واحدة)`
+  };
+
+  function copySynapseSql(key, btnEl) {
+    const raw = SYNAPSE_SQL_SNIPPETS[key] || "";
+    navigator.clipboard.writeText(raw).then(() => {
+      const old = btnEl.textContent;
+      btnEl.textContent = "تم النسخ ✓";
+      setTimeout(() => { btnEl.textContent = old; }, 1600);
+    });
+  }
+
+  const SYNAPSE_TABS = {
+    steps: `
+      <div class="syn-banner ok">
+        <strong>الخلاصة السريعة:</strong> مجلد <span class="mono">retail_synapse_dw</span> يبني نفس نموذج الـ Star Schema بخطوات تعليمية نظيفة (<span class="mono">Staging -> Dimensions -> SCD -> Fact -> Analytics</span>)، وهو ممتاز لفهم المفاهيم — لكن في التنفيذ الفعلي، معمارية مشروعنا (<span class="mono">Bronze -> Silver -> Gold 3 Facts -> ClickHouse / Power BI</span>) أعمق وأدق في التعامل مع تواريخ Olist وبيئات Lakehouse.
+      </div>
+      <div class="table-wrap" style="margin-bottom:16px;">
+        <table class="cmp-tbl">
+          <thead>
+            <tr>
+              <th style="width:22%;">خطوة Synapse Case Study</th>
+              <th style="width:30%;">ماذا يفعل في <span class="mono">retail_synapse_dw</span>؟</th>
+              <th style="width:28%;">المكافئ المعتمد في مشروعنا</th>
+              <th style="width:20%;">القرار (ناخدها ولا نعدّل؟)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="mono">01_create_schemas.sql</span></td>
+              <td>ينشئ 2 Schema: <span class="mono">stg</span> للبيانات الخام و<span class="mono">dw</span> للجداول التحليلية.</td>
+              <td>معمارية Medallion بـ 3 طبقات: <span class="mono">bronze</span> و<span class="mono">silver</span> و<span class="mono">gold</span> على ADLS Gen2 كـ Delta/Iceberg.</td>
+              <td><span class="badge b-cobalt">معماريتنا أدق</span><br><small>فصل التنظيف والـ Quarantine في Silver.</small></td>
+            </tr>
+            <tr>
+              <td><span class="mono">02_create_and_load_staging.sql</span></td>
+              <td>جداول <span class="mono">stg.*</span> بـ <span class="mono">ROUND_ROBIN, HEAP</span> + تحميل CSV من ADLS عبر <span class="mono">COPY INTO</span> + فحص <span class="mono">COUNT_BIG(*)</span>.</td>
+              <td><span class="mono">NB_Bronze_*</span> و<span class="mono">NB_Silver_*</span>: قراءة CSV مع تنظيف الأنواع، إزالة التكرار، وعزل الأخطاء في Quarantine.</td>
+              <td><span class="badge b-teal">ناخد فكرة الفحص</span><br><small>استخدام Validation Row-Counts بعد كل Run.</small></td>
+            </tr>
+            <tr>
+              <td><span class="mono">03_create_and_load_dimensions.sql</span></td>
+              <td>يبني <span class="mono">DimCustomer</span> و<span class="mono">DimProduct</span> بـ <span class="mono">IDENTITY(1,1)</span>، ويبني <span class="mono">DimDate</span> من <span class="mono">SELECT DISTINCT OrderDate FROM stg.Orders</span>.</td>
+              <td><span class="mono">gold.dim_customer</span> بمفاتيح <span class="mono">SHA-256</span>، و<span class="mono">gold.dim_date</span> بتقويم متصل عبر <span class="mono">SEQUENCE</span>.</td>
+              <td><span class="badge b-crimson">لا تنسخ DimDate</span><br><small><span class="mono">DISTINCT OrderDate</span> يترك فجوات تكسر DAX.</small></td>
+            </tr>
+            <tr>
+              <td><span class="mono">04_scd_examples.sql</span></td>
+              <td>تطبيق توضيحي على <span class="mono">CustomerID = 7</span>: Type 0 (<span class="mono">SignupDate</span>) + Type 1 (<span class="mono">Email</span>) + Type 2 (<span class="mono">UPDATE + INSERT</span>).</td>
+              <td>خليط ذكي: Hybrid SCD0/1/2 مع إعادة بناء زمني كامل بـ <span class="mono">LAG/LEAD</span> للـ Batch و<span class="mono">MERGE INTO</span> للـ Incremental.</td>
+              <td><span class="badge b-teal">ممتاز كمفهوم</span><br><small>نطبّق نفس تقسيم SCD0/1/2 لكن بـ Spark SQL.</small></td>
+            </tr>
+            <tr>
+              <td><span class="mono">05_create_and_load_fact.sql</span></td>
+              <td>جدول <span class="mono">FactSales</span> واحد على مستوى OrderItem، مع ربط زمني: <span class="mono">OrderDate &gt;= StartDate AND OrderDate &lt; EndDate</span>.</td>
+              <td><strong>السيناريو 2 (3 Facts):</strong> <span class="mono">fact_orders</span>، <span class="mono">fact_order_items</span>، <span class="mono">fact_reviews</span> + View للـ payments، مع نفس الربط الزمني.</td>
+              <td><span class="badge b-teal">ربط ذهبي 100%</span><br><small>نأخذ قاعدة <span class="mono">Point-in-Time Join</span> كما هي.</small></td>
+            </tr>
+            <tr>
+              <td><span class="mono">06_analytical queries/query.sql</span></td>
+              <td>5 استعلامات BI: مبيعات شهرية، حسب الفئة، حسب المنطقة، Top 10 منتجات، وحسب شريحة العميل.</td>
+              <td>استعلامات ClickHouse Cloud MergeTree وتقارير Power BI (مع كشف أثر SCD2 على توزيع المبيعات بين الولايات).</td>
+              <td><span class="badge b-teal">متوافق</span><br><small>تصلح كـ Smoke Tests جاهزة بعد بناء Gold.</small></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="syn-banner warn">
+        <strong>تنبيه فني مهم في خطوة 3 (<span class="mono">DimDate</span>):</strong> في الكيس ستادي بتاع Synapse، جدول التاريخ اتبنى بـ <span class="mono">SELECT DISTINCT ... FROM stg.Orders</span>. ده معناه لو يوم مفيش فيه طلبات هيختفي من <span class="mono">DimDate</span>، وده يبوظ دوال الـ Time Intelligence في Power BI زي <span class="mono">DATESYTD</span> و<span class="mono">SAMEPERIODLASTYEAR</span>. في مشروعنا لازم نستمر في بناء <span class="mono">gold.dim_date</span> بتوليد جميع الأيام المتصلة بـ <span class="mono">SEQUENCE</span>.
+      </div>
+    `,
+    ddl: `
+      <div class="syn-banner warn">
+        <strong>ليه كود Synapse ضرب <span class="mono">PARSE_SYNTAX_ERROR</span> في Fabric Notebook؟</strong>
+        لأن الكيس ستادي مكتوب بـ <strong>T-SQL (Dedicated SQL Pool)</strong>: بيستخدم <span class="mono">[Day]</span>، <span class="mono">TINYINT</span>، <span class="mono">BIT</span>، <span class="mono">DATETIME2(0)</span>، <span class="mono">GO</span>، و<span class="mono">WITH (DISTRIBUTION = ..., HEAP)</span>. في Fabric Lakehouse Notebook أنت بتشغّل <strong>Spark SQL</strong> (على Delta/Iceberg Parquet) مش T-SQL!
+      </div>
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="sql-box">
+          <div class="sql-head">
+            <span class="mono" style="color:#E2E8F0;">Synapse Dedicated SQL Pool (T-SQL)</span>
+            <button class="btn" style="padding:3px 10px;font-size:0.74rem;" onclick="copySynapseSql('ddl_synapse', this)">نسخ</button>
+          </div>
+          <pre class="sql-code" id="synPre1"></pre>
+        </div>
+        <div class="sql-box">
+          <div class="sql-head">
+            <span class="mono" style="color:#E2E8F0;">Fabric Lakehouse Spark SQL (مشروعنا ✅)</span>
+            <button class="btn" style="padding:3px 10px;font-size:0.74rem;" onclick="copySynapseSql('ddl_fabric', this)">نسخ</button>
+          </div>
+          <pre class="sql-code" id="synPre2"></pre>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="cmp-tbl">
+          <thead>
+            <tr>
+              <th>نقطة المقارنة</th>
+              <th>Synapse (<span class="mono">IDENTITY(1,1)</span>)</th>
+              <th>مشروعنا (<span class="mono">SHA-256 Deterministic Hash</span>)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>ثبات المفتاح عند إعادة البناء</strong></td>
+              <td>غير ثابت (لو مسحت الجدول وبنيته من جديد أو اختلف ترتيب الـ Parallel threads، الرقم هيتغير ويضرب ربط الـ Facts).</td>
+              <td><strong>ثابت 100% (Idempotent):</strong> نفس <span class="mono">customer_unique_id + effective_from</span> يطلع دائماً نفس الـ <span class="mono">customer_sk</span> في أي إعادة تشغيل Batch!</td>
+            </tr>
+            <tr>
+              <td><strong>التوافق مع Spark + Iceberg + ClickHouse</strong></td>
+              <td>الترقيم التلقائي <span class="mono">IDENTITY(1,1)</span> يعتمد على حالة الجدول داخل T-SQL ولا يتسق بسهولة عبر محركات متعددة.</td>
+              <td>دالة Hash صافية (<span class="mono">sha2</span>): يمكن إعادة حسابها والتحقق منها في PySpark وSpark SQL وClickHouse بدون جدول وسيط.</td>
+            </tr>
+            <tr>
+              <td><strong>الأسماء المحجوزة (<span class="mono">Day / Month / Year</span>)</strong></td>
+              <td>T-SQL يهربها بالأقواس المربعة <span class="mono">[Day]</span>.</td>
+              <td>Spark SQL يهربها بالـ Backticks <span class="mono">\`day\`</span> أو الأفضل تسميتها صراحةً <span class="mono">day_of_month, month_num, year_num</span> لتجنب الأخطاء.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    `,
+    dist: `
+      <div class="syn-banner">
+        <strong>إيه موضوع جداول الـ Distribution في Synapse وإيه اللي يوازيه عندنا؟</strong>
+        Synapse Dedicated SQL Pool بيقسم الداتا على <strong>60 مخزن داخلي (60 Distributions)</strong>. لو ما اخترتش توزيع صح، الـ Query بيعمل <strong>Data Movement (Shuffle)</strong> مدمّر للسرعة. في Lakehouse (Delta/Iceberg + Spark) وClickHouse التوزيع بيتم بآليات مختلفة تماماً وأحدث!
+      </div>
+      <div class="table-wrap" style="margin-bottom:16px;">
+        <table class="cmp-tbl">
+          <thead>
+            <tr>
+              <th>نوع الجدول</th>
+              <th>توزيع Synapse (<span class="mono">WITH DISTRIBUTION = ...</span>)</th>
+              <th>ليه Synapse اختاره؟</th>
+              <th>البديل عندنا في Fabric Spark (Gold)</th>
+              <th>البديل عندنا في ClickHouse Cloud</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Staging / Bronze</strong><br><small>(أو أحمال مؤقتة)</small></td>
+              <td><span class="mono">ROUND_ROBIN</span></td>
+              <td>يرمي الصفوف بالتساوي على الـ 60 Distribution عشان الكتابة والـ <span class="mono">COPY INTO</span> تكون بأقصى سرعة ممكنة بلا حسابات Join.</td>
+              <td>Spark Distributed Parquet Write (كل Executor يكتب Partition File متوازن تلقائياً).</td>
+              <td>لا يوجد Staging في ClickHouse أو يستخدم جدول مؤقت بلا Sort ثقيل.</td>
+            </tr>
+            <tr>
+              <td><strong>Dimensions</strong><br><small>(<span class="mono">dim_customer, dim_date</span>)</small></td>
+              <td><span class="mono">REPLICATE</span></td>
+              <td>ينسخ نسخة كاملة من جدول الـ Dimension (أقل من 2GB) على كل الـ Compute Nodes فيتجنب نقل البيانات وقت الـ Join.</td>
+              <td><strong>Broadcast Hash Join (<span class="mono">BROADCAST(dim)</span>):</strong> Spark ينسخ أوتوماتيك الـ Dimension الصغير في RAM عند الـ Join، و<strong>V-Order</strong> يضغط ملفات الـ Parquet.</td>
+              <td><span class="mono">MergeTree</span> على جدول صغير بذاكرة الكاش أو <span class="mono">Dictionary</span> في الذاكرة لـ Joins فائقة السرعة.</td>
+            </tr>
+            <tr>
+              <td><strong>Facts</strong><br><small>(<span class="mono">fact_orders, fact_order_items</span>)</small></td>
+              <td><span class="mono">HASH(CustomerKey)</span></td>
+              <td>يضمن إن كل صفوف نفس العميل تقعد في نفس الـ Node، فيبقى التجميع <span class="mono">GROUP BY CustomerKey</span> محلي من غير Shuffle.</td>
+              <td><strong>Partitioning (<span class="mono">order_year_month</span>) + Liquid Clustering / Z-Order</strong> على <span class="mono">(customer_sk, order_id)</span> لتجميع الملفات حسب حجم كل جدول (~100K صف مش محتاج Over-partitioning).</td>
+              <td><strong><span class="mono">ENGINE = MergeTree()</span> مع <span class="mono">ORDER BY (order_purchase_date, customer_sk, order_id)</span></strong> لتوزيع القراءة والـ Granules بكفاءة عالية.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="grid-3">
+        <div class="syn-mini-card">
+          <h4>1. <span class="mono">ROUND_ROBIN</span> <span class="badge b-cobalt">Synapse Staging</span></h4>
+          <p style="margin:0;font-size:0.84rem;color:var(--ink-soft);">توزيع عشوائي متساوي لسرعة الإدخال، لكنه بطيء في الـ Joins. في Spark بيحصل أوتوماتيك بدون كلمة مفتاحية.</p>
+        </div>
+        <div class="syn-mini-card">
+          <h4>2. <span class="mono">REPLICATE</span> <span class="badge b-teal">Synapse Dims</span></h4>
+          <p style="margin:0;font-size:0.84rem;color:var(--ink-soft);">ممتاز لجداول أقل من ~2GB زي <span class="mono">DimDate</span> و<span class="mono">DimProduct</span>؛ تحذير: مع <span class="mono">dim_customer</span> لو كبر لملايين الصفوف يصبح مكلفاً، وهنا يكسب <span class="mono">HASH</span> أو <span class="mono">Cluster</span>.</p>
+        </div>
+        <div class="syn-mini-card">
+          <h4>3. <span class="mono">HASH(key)</span> <span class="badge b-violet">Synapse Facts</span></h4>
+          <p style="margin:0;font-size:0.84rem;color:var(--ink-soft);">أفضل اختيار للـ Facts الكبيرة في Synapse، بشرط ألا يكون العمود فيه Skew (قيمة NULL أو ضيف مكرر يجمع 50% من البيانات في Node واحدة!).</p>
+        </div>
+      </div>
+    `,
+    idx: `
+      <div class="syn-banner">
+        <strong>ليه Synapse عنده <span class="mono">HEAP</span> و<span class="mono">CLUSTERED COLUMNSTORE INDEX</span> وإحنا مش بنكتبهم في Delta/Iceberg؟</strong>
+        في T-SQL (Synapse)، الجدول الافتراضي محتاج تحدد له نوع تخزين فيزيائي: هل هو كومة صفوف سريعة الكتابة (<span class="mono">HEAP</span>) ولا عمودي مضغوط للتحليلات (<span class="mono">CCI</span>). في Lakehouse (Parquet/Delta/Iceberg)، <strong>الملفات عمودية ومضغوطة أصلاً بطبيعتها!</strong>
+      </div>
+      <div class="table-wrap" style="margin-bottom:16px;">
+        <table class="cmp-tbl">
+          <thead>
+            <tr>
+              <th>نوع التخزين / الـ Index</th>
+              <th>دوره في Synapse (<span class="mono">retail_synapse_dw</span>)</th>
+              <th>الحدود والمشاكل</th>
+              <th>المكافئ الأقوى في مشروعنا (Fabric Delta + ClickHouse)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="mono">HEAP</span></td>
+              <td>مستخدم في <span class="mono">stg.*</span> وفي <span class="mono">DimCustomer / DimProduct / DimDate</span> لأنها جداول صغيرة (أقل من 1M صف) أو للتحميل السريع دون تكلفة ضغط.</td>
+              <td>لا يضغط البيانات جيداً على الجداول الضخمة، والقراءة تمسح الجدول بالكامل (Full Scan) ما لم ينسخ الجدول بـ <span class="mono">REPLICATE</span>.</td>
+              <td>في Delta/Iceberg حتى الجداول الصغيرة تُخزن كـ <strong>Parquet عمودي مضغوط</strong> تلقائياً ولا تحتاج <span class="mono">HEAP</span>، والملفات الصغيرة تُقرأ في أجزاء من الثانية.</td>
+            </tr>
+            <tr>
+              <td><span class="mono">CLUSTERED COLUMNSTORE INDEX (CCI)</span></td>
+              <td>مستخدم في <span class="mono">dw.FactSales</span>: يحوّل الجدول لتخزين عمودي مضغوط (Rowgroups كل 1,048,576 صف × 60 Distribution ≈ يحتاج 60M+ صف للذروة المثالية!).</td>
+              <td>على بيانات صغيرة مثل Olist (~112K صف)، الـ 60 Distribution تفتت البيانات في <strong>Delta Stores غير مضغوطة</strong> وتقل فائدة الـ CCI!</td>
+              <td><strong>1) في Fabric Lakehouse:</strong> <strong>V-Order + Parquet Min/Max Stats + Liquid Clustering (أو Z-Order)</strong> تعطي Data Skipping سريع بدون حد الـ 60M صف.<br><strong>2) في ClickHouse Cloud:</strong> <strong>Sparse Primary Index (<span class="mono">ORDER BY</span> كل 8,192 صف)</strong> + ضغط ZSTD/LZ4 + Data Skipping Indexes أسرع بعشرات المرات على استعلامات BI.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="grid-2">
+        <div class="syn-mini-card" style="border-color:var(--teal);">
+          <h4>توصية عملية لـ Fabric Delta/Iceberg (Olist Scale ~100K)</h4>
+          <ul style="margin:0;padding-right:18px;font-size:0.85rem;color:var(--ink-soft);line-height:1.7;">
+            <li>لا تقسم <span class="mono">fact_orders</span> يومياً فتنتج آلاف الملفات الصغيرة (Small Files Problem) — تقسيم شهري أو عدم التقسيم مع <span class="mono">OPTIMIZE</span> أفضل.</li>
+            <li>استخدم <span class="mono">OPTIMIZE gold.dim_customer ZORDER BY (customer_unique_id, is_current)</span> لتسريع الـ Point-in-Time Lookup.</li>
+          </ul>
+        </div>
+        <div class="syn-mini-card" style="border-color:var(--violet);">
+          <h4>توصية عملية لـ ClickHouse Cloud Serving</h4>
+          <ul style="margin:0;padding-right:18px;font-size:0.85rem;color:var(--ink-soft);line-height:1.7;">
+            <li>في ClickHouse الجداول ليست Heap؛ الترتيب الفعلي يحدده <span class="mono">ORDER BY</span> داخل <span class="mono">MergeTree</span>.</li>
+            <li>اختر مثلاً <span class="mono">ORDER BY (order_purchase_date, customer_sk, order_id)</span> لتمكين القفز الفوري فوق الـ Granules دون مسح الجدول.</li>
+          </ul>
+        </div>
+      </div>
+    `,
+    scd_merge: `
+      <div class="syn-banner ok">
+        <strong>الـ Case Study علمتنا حاجة ممتازة، وخلتنا نتفادى فخّاً خطيراً:</strong>
+        في <span class="mono">04_scd_examples.sql</span> ظهر بوضوح دمج <strong>Type 0 + Type 1 + Type 2</strong> في جدول واحد (<span class="mono">DimCustomer</span>)، وهذا ممتاز! لكن طريقة التنفيذ هناك بـ <span class="mono">UPDATE</span> ثم <span class="mono">INSERT</span> لعميل واحد (<span class="mono">CustomerID = 7</span>) <strong>ليست Batch Rebuild</strong> ولا هي <strong>Atomic MERGE</strong>. تعالَ شوف الفرق بين الـ 3 طرق للـ Insertion والـ Merge:
+      </div>
+      <div class="table-wrap" style="margin-bottom:16px;">
+        <table class="cmp-tbl">
+          <thead>
+            <tr>
+              <th>طريقة الإدخال / التحديث</th>
+              <th>كيف تعمل؟</th>
+              <th>الذرية (Atomicity) وموثوقية الـ Pipeline</th>
+              <th>متى نستخدمها في مشروعنا؟</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1) Synapse 2-Step Manual (<span class="mono">UPDATE + INSERT</span>)</strong><br><small>موجود في <span class="mono">04_scd_examples.sql</span></small></td>
+              <td>الأمر 1 يقفل الصف القديم (<span class="mono">IsCurrent = 0</span>)، ثم الأمر 2 يعمل <span class="mono">INSERT</span> للنسخة الجديدة.</td>
+              <td><span class="badge b-crimson">غير ذرية (Non-Atomic)</span><br>لو الـ Job اتقطع بين الأمرين، العميل يفضل بدون نسخة نشطة (<span class="mono">IsCurrent = 1</span>) ويفشل الـ <span class="mono">JOIN</span>!</td>
+              <td>مفيدة للشرح التعليمي على حالة واحدة فقط؛ مرفوضة في الإنتاج أو Batch التاريخي.</td>
+            </tr>
+            <tr>
+              <td><strong>2) Spark Window Rebuild (<span class="mono">LAG / LEAD + CREATE OR REPLACE</span>)</strong><br><small>المعتمدة عندنا حالياً ✅</small></td>
+              <td>نقرأ تاريخ الطلبات كاملاً من Silver، نحذف التكرارات المتتالية بـ <span class="mono">LAG</span>، ونغلق الفترات بـ <span class="mono">LEAD</span> في Transaction واحدة.</td>
+              <td><span class="badge b-teal">Idempotent 100%</span><br>إعادة التشغيل 10 مرات تعطي نفس الجدول بالضبط بلا صفوف يتيمة أو أخطاء ترتيب وصول.</td>
+              <td><strong>ممتازة الآن (Batch Mode)</strong> لبناء تاريخ <span class="mono">96,096</span> عميل (<span class="mono">+259</span> نسخة تاريخية) من الصفر بضغطة واحدة.</td>
+            </tr>
+            <tr>
+              <td><strong>3) Delta <span class="mono">MERGE INTO</span> (Upsert Atomic)</strong><br><small>المرحلة القادمة في Incremental</small></td>
+              <td>توحيد قفل القديم (<span class="mono">WHEN MATCHED ... UPDATE SET is_current = false</span>) + فتح الجديد (<span class="mono">INSERT</span> عبر <span class="mono">staged_updates UNION</span>) في Transaction واحد.</td>
+              <td><span class="badge b-violet">ACID Atomic Single Commit</span><br>كل التغيير ينجح معاً أو يُلغى معاً (Rollback) على مستوى ملفات Delta/Iceberg.</td>
+              <td><strong>معتمدة بعد تفعيل Incremental CDC/Streaming</strong> لتجنب إعادة قراءة ملايين الصفوف يومياً.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div class="sql-box">
+          <div class="sql-head">
+            <span class="mono" style="color:#E2E8F0;">04_scd_examples.sql — الطريقة اليدوية (للتعلم فقط)</span>
+            <button class="btn" style="padding:3px 10px;font-size:0.74rem;" onclick="copySynapseSql('scd_synapse', this)">نسخ</button>
+          </div>
+          <pre class="sql-code" id="synPre3"></pre>
+        </div>
+        <div class="sql-box">
+          <div class="sql-head">
+            <span class="mono" style="color:#E2E8F0;">05_create_and_load_fact.sql — Point-in-Time Join ✅</span>
+            <button class="btn" style="padding:3px 10px;font-size:0.74rem;" onclick="copySynapseSql('scd_fabric', this)">نسخ</button>
+          </div>
+          <pre class="sql-code" id="synPre4"></pre>
+        </div>
+      </div>
+      <div class="syn-mini-card" style="border-color:var(--teal);">
+        <h4>معلومة ذهبية مستفادة من <span class="mono">04_scd_examples.sql</span>: تصنيف الأعمدة لـ Type 0 + Type 1 + Type 2 معاً!</h4>
+        <p style="margin:0;font-size:0.86rem;color:var(--ink-soft);line-height:1.7;">
+          لا يجب أن يكون كل الجدول SCD2! الأفضل دمج الأنواع الثلاثة في <span class="mono">gold.dim_customer</span> كما فعل التمرين:
+          <br>• <strong>SCD Type 0 (لا يتغير أبداً):</strong> <span class="mono">first_order_at</span> (أو <span class="mono">SignupDate</span>) — لحساب أفواج العملاء (Customer Cohorts).
+          <br>• <strong>SCD Type 1 (تحديث فوري فوق القديم):</strong> أي إصلاح إملائي في اسم المدينة من Silver quarantine/normalization لا يمثل انتقالاً جغرافياً.
+          <br>• <strong>SCD Type 2 (يفتح نسخة تاريخية جديدة):</strong> تغيّر <span class="mono">(customer_zip_code_prefix, customer_city, customer_state)</span> — لأنه يؤثر على توزيع المبيعات والشحن تاريخياً!
+        </p>
+      </div>
+    `,
+    cust_key: `
+      <div class="syn-banner ok">
+        <strong>الخلاصة المباشرة بعد فحص الداتابيز الحقيقية (<span class="mono">Cloud_Retail_Data_Lakehouse_v2.dbo.customers</span>):</strong>
+        <strong>مش هنعدّل أي حاجة لا في SQL Server (SSMS)، ولا في Bronze، ولا في Silver!</strong>
+        جدول <span class="mono">dbo.customers</span> أصلاً <strong>مفهوش أي عمود <span class="mono">IDENTITY</span></strong> (<span class="mono">is_identity = 0</span> لكل الـ 6 أعمدة). الـ Surrogate Key الخاص بالـ SCD2 (<span class="mono">customer_sk</span>) بيتولد <strong>أوتوماتيك في طبقة Gold فقط</strong> عشان ما نكسرش العلاقات في OLTP (<span class="mono">FK_orders_customers</span>) ولا نخلط مفاتيح التحليلات بالمصدر.
+      </div>
+
+      <h4 style="margin:0 0 10px;font-size:0.98rem;">1) نتائج الفحص الفعلي لجدول <span class="mono">dbo.customers</span> على SQL Server (<span class="mono">DESKTOP-TKUJVIC</span> · <span class="mono">99,441</span> صف)</h4>
+      <div class="table-wrap" style="margin-bottom:16px;">
+        <table class="cmp-tbl">
+          <thead>
+            <tr>
+              <th>العمود في SSMS</th>
+              <th>النوع (Data Type)</th>
+              <th><span class="mono">IDENTITY</span>؟</th>
+              <th>القيد / الفهرس الفعلي في DB</th>
+              <th>معناه الحقيقي وإيه اللي بيتولد أوتوماتيك؟</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="mono">customer_id</span></td>
+              <td><span class="mono">varchar(100) NOT NULL</span></td>
+              <td><span class="badge b-cobalt">لا (0)</span></td>
+              <td><span class="mono">PK_customers (CLUSTERED)</span><br><small>مربوط بـ <span class="mono">FK_orders_customers</span> من <span class="mono">dbo.orders</span></small></td>
+              <td>مفتاح نصّي (32-char hex) يمثل <strong>العميل على مستوى الطلب الواحد</strong>، بيبعته التطبيق/الـ Simulator عند إنشاء الطلب. <strong>ممنوع تعديله أو تغييره لـ INT IDENTITY</strong> وإلا هتتكسر علاقة <span class="mono">FK_orders_customers</span>!</td>
+            </tr>
+            <tr>
+              <td><span class="mono">customer_unique_id</span></td>
+              <td><span class="mono">varchar(100) NOT NULL</span></td>
+              <td><span class="badge b-cobalt">لا (0)</span></td>
+              <td><span class="mono">IX_customers_customer_unique_id</span></td>
+              <td><strong>الهوية الحقيقية للشخص (<span class="mono">Business Key</span>):</strong> لو نفس الشخص اشترى 3 مرات، بياخد 3 <span class="mono">customer_id</span> مختلفين لكن بنفس الـ <span class="mono">customer_unique_id</span>. ده اللي بنبني عليه الـ SCD2 في Gold!</td>
+            </tr>
+            <tr>
+              <td><span class="mono">customer_zip_code_prefix</span></td>
+              <td><span class="mono">varchar(5) NULL</span></td>
+              <td><span class="badge b-cobalt">لا (0)</span></td>
+              <td><span class="mono">IX_customers_zip_code</span></td>
+              <td>أول 5 أرقام للرمز البريدي وقت هذا الطلب (عمود مراقَب في SCD2).</td>
+            </tr>
+            <tr>
+              <td><span class="mono">customer_city</span></td>
+              <td><span class="mono">nvarchar(200) NULL</span></td>
+              <td><span class="badge b-cobalt">لا (0)</span></td>
+              <td>—</td>
+              <td>اسم المدينة وقت الطلب (عمود مراقَب في SCD2).</td>
+            </tr>
+            <tr>
+              <td><span class="mono">customer_state</span></td>
+              <td><span class="mono">char(2) NULL</span></td>
+              <td><span class="badge b-cobalt">لا (0)</span></td>
+              <td>—</td>
+              <td>رمز الولاية المكون من حرفين (عمود مراقَب في SCD2).</td>
+            </tr>
+            <tr>
+              <td><span class="mono">loaded_at</span></td>
+              <td><span class="mono">datetime2(7) NOT NULL</span></td>
+              <td><span class="badge b-cobalt">لا (0)</span></td>
+              <td><span class="mono">DF_customers_loaded_at = (sysutcdatetime())</span></td>
+              <td><span class="badge b-teal">العمود الوحيد المتولد أوتوماتيك في SSMS</span><br><small>توقيت إدخال الصف تلقائياً في SQL Server عشان Incremental Watermark يسحب الداتا الجديدة بس.</small></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4 style="margin:0 0 10px;font-size:0.98rem;">2) قرار الطبقات الـ 4: هل نعدّل أي طبقة لو دخلنا داتا جديدة؟</h4>
+      <div class="table-wrap" style="margin-bottom:16px;">
+        <table class="cmp-tbl">
+          <thead>
+            <tr>
+              <th>الطبقة</th>
+              <th>هل نعدل الكرييشن أو الكود؟</th>
+              <th>السبب الهندسي</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. SQL Server (SSMS · <span class="mono">dbo.customers</span>)</strong></td>
+              <td><span class="badge b-teal">لا نعدّل شيء ❌</span></td>
+              <td>المصدر OLTP يحفظ <span class="mono">customer_id</span> (PK لكل طلب) + <span class="mono">customer_unique_id</span> (هوية العميل) + <span class="mono">loaded_at</span> الأوتوماتيك. وضع <span class="mono">IDENTITY</span> هنا غير مطلوب ومخالف لفصل OLTP عن Warehouse.</td>
+            </tr>
+            <tr>
+              <td><strong>2. Bronze (<span class="mono">Files/bronze/crm/customers</span>)</strong></td>
+              <td><span class="badge b-teal">لا نعدّل شيء ❌</span></td>
+              <td>طبقة خام (Raw Immutable Copy) تنقل الصفوف كما هي من SQL Server إلى ADLS Gen2 Parquet.</td>
+            </tr>
+            <tr>
+              <td><strong>3. Silver (<span class="mono">silver.customers</span>)</strong></td>
+              <td><span class="badge b-teal">لا نعدّل شيء ❌</span></td>
+              <td>النوتبوك الحالي (<span class="mono">NB_Silver_Customers</span>) ينظف النصوص، يفحص تفرد <span class="mono">customer_id</span>، يعزل التالف في <span class="mono">_quarantine_customers</span>، ويُبقي على <span class="mono">customer_unique_id</span> سليماً للـ Gold.</td>
+            </tr>
+            <tr>
+              <td><strong>4. Gold (<span class="mono">gold.dim_customer</span>)</strong></td>
+              <td><span class="badge b-violet">هنا فقط يتولّد المفتاح ✅</span></td>
+              <td>نولّد <span class="mono">customer_sk</span> بـ <span class="mono">sha2(concat_ws('|', customer_unique_id, CAST(effective_from AS STRING)), 256)</span> فتظهر نسخة جديدة أوتوماتيك عند تغيّر العنوان بدون أي تدخل يدوي!</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4 style="margin:0 0 10px;font-size:0.98rem;">3) ماذا يحدث أوتوماتيك لو دخلنا داتا جديدة (عن طريق التطبيق / Simulator / SSMS)؟</h4>
+      <div class="grid-2">
+        <div class="syn-mini-card" style="border-color:var(--cobalt);">
+          <h4>سيناريو A: عميل جديد تماماً اشترى لأول مرة <span class="badge b-cobalt">New Customer</span></h4>
+          <ul style="margin:0;padding-right:18px;font-size:0.85rem;color:var(--ink-soft);line-height:1.7;">
+            <li><strong>في SSMS:</strong> التطبيق/الـ Simulator بيبعت <span class="mono">customer_id</span> و<span class="mono">customer_unique_id</span> جداد (<span class="mono">32 hex</span>)، و<span class="mono">loaded_at</span> يتسجل أوتوماتيك بـ <span class="mono">sysutcdatetime()</span>.</li>
+            <li><strong>في Bronze &rarr; Silver:</strong> الصف يمر بسلاسة كصف سليم بدون أي تغيير في التصميم.</li>
+            <li><strong>في Gold:</strong> يأخذ <span class="mono">customer_sk</span> جديد، <span class="mono">version_num = 1</span>، و<span class="mono">is_current = true</span>.</li>
+          </ul>
+        </div>
+        <div class="syn-mini-card" style="border-color:var(--teal);">
+          <h4>سيناريو B: عميل قديم طلب تاني من ولاية أو ZIP جديد <span class="badge b-teal">SCD2 Triggered</span></h4>
+          <ul style="margin:0;padding-right:18px;font-size:0.85rem;color:var(--ink-soft);line-height:1.7;">
+            <li><strong>في SSMS:</strong> بيدخل صف جديد بـ <span class="mono">customer_id</span> جديد، لكن بنفس الـ <span class="mono">customer_unique_id</span> القديم مع المدينة/الولاية الجديدة.</li>
+            <li><strong>في Bronze &rarr; Silver:</strong> ينضف الصف ويُقبل عادي لأن <span class="mono">customer_id</span> فريد.</li>
+            <li><strong>في Gold:</strong> كود الـ <span class="mono">LAG/LEAD</span> (أو <span class="mono">MERGE INTO</span> لاحقاً) يكتشف اختلاف العنوان &larr; يقفل <span class="mono">v1</span> ويوّلد <span class="mono">customer_sk</span> لـ <span class="mono">v2</span> أوتوماتيك!</li>
+          </ul>
+        </div>
+      </div>
+    `
+  };
+
+  function selectSynapseTab(tabId, btn) {
+    document.querySelectorAll("#synapseTabs .pill").forEach(b => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    const box = document.getElementById("synapseTabContent");
+    if (!box) return;
+    box.innerHTML = SYNAPSE_TABS[tabId] || "";
+    if (tabId === "ddl") {
+      const p1 = document.getElementById("synPre1");
+      const p2 = document.getElementById("synPre2");
+      if (p1) p1.innerHTML = highlightSql(SYNAPSE_SQL_SNIPPETS.ddl_synapse);
+      if (p2) p2.innerHTML = highlightSql(SYNAPSE_SQL_SNIPPETS.ddl_fabric);
+    } else if (tabId === "scd_merge") {
+      const p3 = document.getElementById("synPre3");
+      const p4 = document.getElementById("synPre4");
+      if (p3) p3.innerHTML = highlightSql(SYNAPSE_SQL_SNIPPETS.scd_synapse);
+      if (p4) p4.innerHTML = highlightSql(SYNAPSE_SQL_SNIPPETS.scd_fabric);
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    renderSim();
+    toggleSchemaMode("scd2", document.querySelector("#schemaDiffPills .pill"));
+    filterCandidates("all", document.querySelector("#candFilter .pill"));
+    selectMethod("m1", document.querySelector("#methodTabs .pill"));
+    renderFnList();
+    selectSynapseTab("steps", document.querySelector("#synapseTabs .pill"));
+  });
+</script>
+</body>
+</html>

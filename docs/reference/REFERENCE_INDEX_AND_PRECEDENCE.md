@@ -6,6 +6,7 @@ This folder preserves the architecture reference baseline alongside the reconcil
 
 1. `Retail_Lakehouse_Hybrid_Blueprint_v2.docx` — Hybrid architecture baseline, version 2.0, dated 12 November 2026.
 2. `LEGACY_README_2026-11-07.md` — Preserved copy of the original 7 November 2026 open-source-only planning `README.md`, superseded by the hybrid architecture baseline and reconciled root `README.md`.
+3. `diagrams/Blueprint_Digram.png` and `diagrams/Cloud Retail Data Lakehouse Architecture.png` — Preserved 7 November 2026 planning diagrams referenced by `LEGACY_README_2026-11-07.md`.
 
 ## How to interpret these documents
 

@@ -1,0 +1,157 @@
+table gov_dim_data_asset
+	lineageTag: 0566c758-4d23-534c-af2d-e779bebcfeb2
+
+	column asset_id
+		dataType: string
+		lineageTag: 3cda3ace-b087-5338-989a-6b613b7f9040
+		summarizeBy: none
+		sourceColumn: asset_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column schema_name
+		dataType: string
+		lineageTag: 9de366df-bd48-5daa-8108-0e7334e5725f
+		summarizeBy: none
+		sourceColumn: schema_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column object_name
+		dataType: string
+		lineageTag: 68a603ff-9399-5077-be04-a739e0a11633
+		summarizeBy: none
+		sourceColumn: object_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column full_name
+		dataType: string
+		lineageTag: 69338cdf-3204-53b5-a87b-020eea0c8bb7
+		summarizeBy: none
+		sourceColumn: full_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column object_type
+		dataType: string
+		lineageTag: 59f689be-dfa0-5d9b-9d9e-0c97fb40623a
+		summarizeBy: none
+		sourceColumn: object_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column medallion_layer
+		dataType: string
+		lineageTag: 99a522e7-9ed2-5212-a252-afa5ca452d7c
+		summarizeBy: none
+		sourceColumn: medallion_layer
+
+		annotation SummarizationSetBy = Automatic
+
+	column domain_id
+		dataType: string
+		lineageTag: 6cb0bb65-c2d6-599f-85a1-282b46a62a83
+		summarizeBy: none
+		sourceColumn: domain_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column onelake_security_role
+		dataType: string
+		lineageTag: 56c876cd-56e9-5b86-a9a9-9a2246b4f807
+		summarizeBy: none
+		sourceColumn: onelake_security_role
+
+		annotation SummarizationSetBy = Automatic
+
+	column endorsement_status
+		dataType: string
+		lineageTag: 6a2b38f7-b9da-5410-b8d6-d5d0f42e7789
+		summarizeBy: none
+		sourceColumn: endorsement_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column grain_description
+		dataType: string
+		lineageTag: f1ef1dcd-d407-5e42-a2a7-e051ec736dc5
+		summarizeBy: none
+		sourceColumn: grain_description
+
+		annotation SummarizationSetBy = Automatic
+
+	column primary_key_cols
+		dataType: string
+		lineageTag: 4513bf5c-081c-5b27-8d89-e382d999b9e5
+		summarizeBy: none
+		sourceColumn: primary_key_cols
+
+		annotation SummarizationSetBy = Automatic
+
+	column scd_type
+		dataType: string
+		lineageTag: 7d3ff0c1-fd12-521b-b291-1703c9600838
+		summarizeBy: none
+		sourceColumn: scd_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column pii_classification
+		dataType: string
+		lineageTag: f59543bb-f320-5756-bbfd-589a2037bc97
+		summarizeBy: none
+		sourceColumn: pii_classification
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_system
+		dataType: string
+		lineageTag: e088d8a9-3dd1-5d5c-bd71-d4a20003376d
+		summarizeBy: none
+		sourceColumn: source_system
+
+		annotation SummarizationSetBy = Automatic
+
+	column refresh_cadence
+		dataType: string
+		lineageTag: 4a59aefa-ea17-566f-a9cf-16d1e8b47fdb
+		summarizeBy: none
+		sourceColumn: refresh_cadence
+
+		annotation SummarizationSetBy = Automatic
+
+	column business_description
+		dataType: string
+		lineageTag: abe678df-2100-5585-bd25-7ed6b7c0fbe9
+		summarizeBy: none
+		sourceColumn: business_description
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_documented
+		dataType: boolean
+		lineageTag: 2616ccde-3c43-5404-b09e-22a9ec2f80a6
+		summarizeBy: none
+		sourceColumn: is_documented
+
+		annotation SummarizationSetBy = Automatic
+
+	column catalog_updated_at
+		dataType: dateTime
+		lineageTag: 8625d527-f5c1-5ccf-8ac1-d4ba0655156b
+		summarizeBy: none
+		sourceColumn: catalog_updated_at
+
+		annotation SummarizationSetBy = Automatic
+
+	partition gov_dim_data_asset = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlEndpointServer, LakehouseDatabase),
+				    TargetTable = Source{[Schema="gov",Item="dim_data_asset"]}[Data]
+				in
+				    TargetTable
+
+	annotation PBI_ResultType = Table

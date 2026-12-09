@@ -16,9 +16,10 @@ An enterprise-inspired **Hybrid Retail Data Lakehouse** built on **Azure Data La
 
 ![Retail Lakehouse Hybrid Architecture](docs/architecture/diagrams/Retail_Lakehouse_Hybrid_Architecture_Visual.png)
 
+- Interactive documentation portals (EN/AR): [**Live GitHub Pages Portal**](https://abdallahgayel.github.io/Cloud-Retail-Data-Lake-and-data-warehouse/) · Source HTMLs: [`docs/portal/`](docs/portal/)
 - Detailed technical swimlane diagram: [`hybrid_lakehouse_architecture.png`](docs/architecture/diagrams/hybrid_lakehouse_architecture.png) · Editable sources: [`hybrid_lakehouse_architecture.svg`](docs/architecture/diagrams/hybrid_lakehouse_architecture.svg) · [`HYBRID_TARGET_ARCHITECTURE.mmd`](docs/architecture/diagrams/HYBRID_TARGET_ARCHITECTURE.mmd)
 - Architecture baseline & ADRs: [`ARCHITECTURE_BASELINE.md`](docs/architecture/ARCHITECTURE_BASELINE.md) · [`DECISION_PRECEDENCE.md`](docs/architecture/DECISION_PRECEDENCE.md) · [`docs/decisions/`](docs/decisions/)
-- Preserved legacy planning artifacts (7 Nov 2026): [`LEGACY_README_2026-11-07.md`](docs/reference/LEGACY_README_2026-11-07.md) · [`Blueprint_Digram.png`](docs/Blueprint_Digram.png) · [`Cloud Retail Data Lakehouse Architecture.png`](docs/Cloud%20Retail%20Data%20Lakehouse%20Architecture.png)
+- Preserved legacy planning artifacts (7 Nov 2026): [`LEGACY_README_2026-11-07.md`](docs/reference/LEGACY_README_2026-11-07.md) · [`Blueprint_Digram.png`](docs/reference/diagrams/Blueprint_Digram.png) · [`Cloud Retail Data Lakehouse Architecture.png`](docs/reference/diagrams/Cloud%20Retail%20Data%20Lakehouse%20Architecture.png)
 
 ### Non-Negotiable Platform Decisions
 - **ADLS Gen2 (`retail-lakehouse`) is canonical:** Bronze/Silver/Gold data lives on ADLS Gen2; OneLake shortcuts expose canonical ADLS paths inside Fabric without mirroring the full lakehouse.
@@ -37,9 +38,17 @@ An enterprise-inspired **Hybrid Retail Data Lakehouse** built on **Azure Data La
 3. **Hybrid Metadata-Driven Fabric Pipeline -> ADLS Gen2 Bronze:**
    - Registered an **On-Premises Data Gateway** in Microsoft Fabric (`dev_env` workspace) and enabled gateway usage on the destination ADLS Gen2 connection.
    - Deployed [`PL_SQLServer_To_ADLS_Bronze_Metadata_Load`](pipelines/PL_SQLServer_To_ADLS_Bronze_Metadata_Load.template.json): sequential `Lookup` + `ForEach` loads all 10 SQL tables as Parquet (`snappy`, `VertiParquet`), followed by `Copy_MongoDB_Reviews_To_Bronze` exporting nested JSON (`setOfObjects`) to `retail-lakehouse/bronze/`.
-4. **OneLake Shortcut & Silver Delta Lake (`Retail_Analytics_Lakehouse`):**
+4. **OneLake Shortcut, Silver Delta Lake & Incremental Watermarking (`Retail_Analytics_Lakehouse`):**
    - Linked ADLS Gen2 `bronze/` into Fabric Lakehouse via a zero-copy **OneLake Shortcut**.
-   - Authored and validated Bronze-to-Silver PySpark Delta notebooks (`notebooks/silver/`) with schema enforcement, timestamp preservation, quarantine logging, and cross-table integrity checks.
+   - Authored and verified **11/11** Bronze-to-Silver PySpark Delta notebooks ([`notebooks/silver/`](notebooks/silver/)) plus the full **Incremental Silver** suite & orchestrator ([`notebooks/silver/incremental/`](notebooks/silver/incremental/)) backed by SQL Server watermark metadata ([`sql/ingestion/etl_bronze_watermark.sql`](sql/ingestion/etl_bronze_watermark.sql)).
+5. **Gold Star Schema (Batch + Incremental, SCD Type 2):**
+   - Implemented Gold Dimensions, Scenario-2 Facts, Validation/Smoke Tests ([`notebooks/gold/`](notebooks/gold/)) and Incremental Gold notebooks + orchestrator ([`notebooks/gold/incremental/`](notebooks/gold/incremental/)).
+6. **Real-Time Retail Event Simulator (`src/simulator/`):**
+   - Built [`retail_event_producer.py`](src/simulator/retail_event_producer.py) (with unit tests in [`tests/test_retail_event_producer.py`](tests/test_retail_event_producer.py)) generating Olist order-lifecycle events (`Event Contract v1.0`) to **Microsoft Fabric Eventstream** (Event Hubs protocol), local OLTP (**SQL Server + MongoDB**), or dual-path (`--target both`), with `--chaos-rate` quarantine testing.
+7. **Data Governance, Observability & Power BI PBIP (`notebooks/governance/`, `powerbi/`):**
+   - Implemented [`NB_Gov_Catalog_and_Glossary.ipynb`](notebooks/governance/NB_Gov_Catalog_and_Glossary.ipynb) (`gov.*` domains, assets, column catalog, business glossary, lineage) and [`NB_Ops_Monitoring_Collector.ipynb`](notebooks/governance/NB_Ops_Monitoring_Collector.ipynb) (`ops.*` pipeline audit, table/column inventory, Bronze file monitor, Delta operation trace).
+   - Configured Fabric **OneLake Security** domain roles, **Promoted** endorsements, and a 7-stage **Medallion Task Flow**.
+   - Built the code-generated **Power BI Project (PBIP)** monitoring & governance dashboard ([`powerbi/de_monitoring_governance/`](powerbi/de_monitoring_governance/)): 11 semantic tables, 39 DAX measures, 9 acyclic relationships, 4 report pages (55 visuals), and an automated validator ([`validate_pbip.py`](powerbi/de_monitoring_governance/scripts/validate_pbip.py)).
 
 ---
 
@@ -57,7 +66,7 @@ An enterprise-inspired **Hybrid Retail Data Lakehouse** built on **Azure Data La
 | 8 | `silver.marketing_qualified_leads` | SQL Server (`dbo.marketing_qualified_leads`) | Parquet | 8,000 | 8,000 | Typed `first_contact_date`, normalized `origin` (`1,159` unknown preserved) | Verified (Fabric) |
 | 9 | `silver.closed_deals` | SQL Server (`dbo.closed_deals`) | Parquet | 842 | 842 | Separates active (380) vs onboarding (462) sellers; flags `won < first_contact` (1) | Verified (Dry Run) |
 | 10 | `silver.order_reviews` | MongoDB (`retail_reviews.order_reviews`) | JSON (BSON) | 99,224 | 99,224 | Flattens nested BSON, `(review_id, order_id)` PK, prevents `+664` Gold join fan-out | Ready |
-| 11 | `silver.order_payments` | SQL Server (`dbo.order_payments`) | Parquet | 103,886 | — | Initial notebook skeleton ready for full profiling & quality rules | Draft (11/11 Pending) |
+| 11 | `silver.order_payments` | SQL Server (`dbo.order_payments`) | Parquet | 103,886 | 103,886 | Composite PK `(order_id, payment_sequential)`, `DECIMAL(12,2)`, seq-gap & zero-value flags | Ready |
 
 Detailed cell & table notes: [`notebooks/silver/README.md`](notebooks/silver/README.md)
 
@@ -69,7 +78,8 @@ Detailed cell & table notes: [`notebooks/silver/README.md`](notebooks/silver/REA
 Retail-Lakehouse-Platform/
 ├── README.md                                  # Project overview & live implementation status
 ├── .env.example                               # Safe environment variable placeholders (no secrets)
-├── .gitignore                                 # Excludes raw CSVs, secrets, certs, caches & local HTMLs
+├── .gitignore                                 # Excludes raw CSVs, secrets, certs, caches & local workspace
+├── .github/workflows/deploy-portal.yml        # Automated GitHub Pages deployment for docs/portal/
 ├── requirements.txt                           # Python dependencies (pymongo)
 ├── docs/
 │   ├── architecture/
@@ -78,14 +88,23 @@ Retail-Lakehouse-Platform/
 │   │   └── diagrams/                          # Architecture sources (.mmd, .svg, .png)
 │   ├── decisions/                             # Accepted ADRs (ADR-001 through ADR-004)
 │   ├── operations/                            # Fabric workspace & continuity register
-│   ├── reference/                             # Preserved blueprint & legacy 2026-11-07 README
+│   ├── portal/                                # Bilingual (EN/AR) Business & Project Journey web portals
+│   ├── reference/                             # Preserved blueprint, legacy 2026-11-07 README & diagrams/
 │   └── standards/                             # Naming, testing, DoD, and cost guardrails
-├── notebooks/silver/                          # 11 Fabric PySpark Bronze -> Silver notebooks + index
+├── notebooks/
+│   ├── silver/                                # 11 Fabric PySpark Bronze -> Silver notebooks + incremental/
+│   ├── gold/                                  # Fabric Spark SQL Silver -> Gold Star Schema + incremental/
+│   └── governance/                            # Governance catalog/glossary & Ops observability notebooks
 ├── pipelines/                                 # Sanitized Fabric Data Pipeline template + guide
-├── scripts/                                   # Local TLS setup helper for MongoDB <-> Fabric Gateway
-├── sql/                                       # SQL Server DDL & BULK INSERT ingestion scripts
-├── src/ingestion/                             # Python MongoDB nested-BSON reviews loader
-└── tests/                                     # Unit tests for MongoDB ingestion & idempotency
+├── powerbi/de_monitoring_governance/          # Code-generated PBIP dashboard (11 tables, 39 DAX, 4 pages)
+├── scripts/
+│   ├── setup_mongodb_tls.ps1                  # Local TLS setup helper for MongoDB <-> Fabric Gateway
+│   └── mongodb/                               # Idempotent MongoDB DDL, live-export & user mongosh scripts
+├── sql/                                       # SQL Server DDL, BULK INSERT & incremental watermark scripts
+├── src/
+│   ├── ingestion/                             # Python MongoDB nested-BSON reviews loader
+│   └── simulator/                             # Python Retail Event Producer (Eventstream + OLTP dual-path)
+└── tests/                                     # Unit tests for MongoDB loader & streaming simulator
 ```
 
 ---
@@ -115,7 +134,9 @@ python -m src.ingestion.mongodb_reviews_loader --csv .\datasets\Olist-Store\olis
 
 ## Roadmap
 
-- [ ] Upgrade and verify `NB_Silver_Order_Payments.ipynb` (`103,886` rows) to reach **11/11 Silver coverage**.
-- [ ] Build the canonical **Gold Star Schema** (`fact_order_items`, `fact_orders`, `fact_reviews_bridge`, `dim_customer`, `dim_product`, `dim_seller`, `dim_date`) with Apache Iceberg v2 on ADLS Gen2.
-- [ ] Validate **ClickHouse Cloud** direct ADLS Iceberg querying vs. selective native `MergeTree` materialization benchmarks.
-- [ ] Connect **Power BI** and publish executive retail & funnel analytics dashboards.
+- [x] Complete and verify **11/11 Silver coverage** + incremental Bronze/Silver/Gold pipelines & orchestrators.
+- [x] Build the **Gold Star Schema** (Dimensions, Facts Scenario 2, SCD Type 2, validation & smoke tests).
+- [x] Build the **Python Retail Event Simulator** (`Eventstream` + OLTP dual-path) and **Governance / Observability** lakehouse layer (`gov.*` & `ops.*`).
+- [x] Build the **Power BI DE Monitoring & Governance PBIP** dashboard (`4` pages, `39` DAX measures, `validate_pbip.py`).
+- [ ] Validate **Apache Iceberg v2** on ADLS Gen2 + **ClickHouse Cloud** direct Iceberg querying vs. selective native `MergeTree` materialization benchmarks.
+- [ ] Publish executive retail & funnel **Power BI** business dashboards on top of the Gold Star Schema.

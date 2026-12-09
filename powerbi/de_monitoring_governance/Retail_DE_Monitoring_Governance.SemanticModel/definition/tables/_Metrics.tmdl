@@ -1,0 +1,347 @@
+table _Metrics
+	lineageTag: 204ce757-1947-50bf-bcc6-43576328bea4
+
+	measure 'Latest Snapshot ID' = MAXX(TOPN(1, ALL(ops_fact_pipeline_run_audit), ops_fact_pipeline_run_audit[run_started_at], DESC), ops_fact_pipeline_run_audit[snapshot_id])
+		displayFolder: 01 Executive Health
+		lineageTag: 8d63a35e-647b-50ba-8f7e-461695f57aa5
+
+	measure 'Platform Health Score' = MAXX(TOPN(1, ops_fact_pipeline_run_audit, ops_fact_pipeline_run_audit[run_started_at], DESC), ops_fact_pipeline_run_audit[platform_health_score])
+		formatString: 0
+		displayFolder: 01 Executive Health
+		lineageTag: 2cbcff8b-148b-59ec-a2cb-df2633b623b4
+
+	measure 'Latest Run Status' = MAXX(TOPN(1, ops_fact_pipeline_run_audit, ops_fact_pipeline_run_audit[run_started_at], DESC), ops_fact_pipeline_run_audit[status])
+		displayFolder: 01 Executive Health
+		lineageTag: 72cf6f3b-28e9-558f-b2ef-90483df9af91
+
+	measure 'Latest Financial Parity' =
+			VAR _flag = MAXX(TOPN(1, ops_fact_pipeline_run_audit, ops_fact_pipeline_run_audit[run_started_at], DESC), IF(ops_fact_pipeline_run_audit[financial_parity_passed], 1, 0))
+			RETURN IF(ISBLANK(_flag), "N/A", IF(_flag = 1, "PASS", "FAIL"))
+		displayFolder: 01 Executive Health
+		lineageTag: 805da85d-a05d-5546-b7a6-4a98a96abd71
+
+	measure 'Latest SCD2 Integrity' =
+			VAR _flag = MAXX(TOPN(1, ops_fact_pipeline_run_audit, ops_fact_pipeline_run_audit[run_started_at], DESC), IF(ops_fact_pipeline_run_audit[scd2_integrity_passed], 1, 0))
+			RETURN IF(ISBLANK(_flag), "N/A", IF(_flag = 1, "PASS", "FAIL"))
+		displayFolder: 01 Executive Health
+		lineageTag: c70b3086-da3c-5271-b388-d7929bee0ecb
+
+	measure 'Latest Run Duration (sec)' = MAXX(TOPN(1, ops_fact_pipeline_run_audit, ops_fact_pipeline_run_audit[run_started_at], DESC), ops_fact_pipeline_run_audit[duration_seconds])
+		formatString: #,0.0
+		displayFolder: 01 Executive Health
+		lineageTag: 5556e925-7b75-51e0-8402-32c5210dfafc
+
+	measure 'Total Quarantine Rows' = MAXX(TOPN(1, ops_fact_pipeline_run_audit, ops_fact_pipeline_run_audit[run_started_at], DESC), ops_fact_pipeline_run_audit[total_quarantine_rows])
+		formatString: #,0
+		displayFolder: 01 Executive Health
+		lineageTag: 00276a1d-031c-5b35-bc0f-31fd353324b4
+
+	measure 'Error Objects Count' = MAXX(TOPN(1, ops_fact_pipeline_run_audit, ops_fact_pipeline_run_audit[run_started_at], DESC), ops_fact_pipeline_run_audit[error_object_count])
+		formatString: #,0
+		displayFolder: 01 Executive Health
+		lineageTag: 923bb382-1e02-5fbf-a092-c26aa239320f
+
+	measure 'Unreachable Bronze Folders' = MAXX(TOPN(1, ops_fact_pipeline_run_audit, ops_fact_pipeline_run_audit[run_started_at], DESC), ops_fact_pipeline_run_audit[unreachable_bronze_folders])
+		formatString: #,0
+		displayFolder: 01 Executive Health
+		lineageTag: 61228768-7cce-51e7-a42d-769fef9169a4
+
+	measure 'Latest Run Timestamp' = MAXX(TOPN(1, ops_fact_pipeline_run_audit, ops_fact_pipeline_run_audit[run_started_at], DESC), ops_fact_pipeline_run_audit[run_started_at])
+		formatString: yyyy-mm-dd hh:nn
+		displayFolder: 01 Executive Health
+		lineageTag: fbc33e71-f384-5bb0-b4fe-014eddeaeacd
+
+	measure 'Total Tables (Latest)' =
+			VAR _LatestSnap =
+			SELECTCOLUMNS(
+			TOPN(1, ALL(ops_fact_pipeline_run_audit), ops_fact_pipeline_run_audit[run_started_at], DESC),
+			"snapshot_id", ops_fact_pipeline_run_audit[snapshot_id]
+			)
+			RETURN CALCULATE(
+			DISTINCTCOUNT(ops_fact_table_inventory_snapshot[full_name]),
+			KEEPFILTERS(ops_fact_table_inventory_snapshot[snapshot_id] IN _LatestSnap),
+			KEEPFILTERS(ops_fact_table_inventory_snapshot[object_type] = "TABLE")
+			)
+		formatString: #,0
+		displayFolder: 02 Layer Inventory
+		lineageTag: 35adf6b6-76f9-5a9e-a8b2-b7be491371bf
+
+	measure 'Total Views (Latest)' =
+			VAR _LatestSnap =
+			SELECTCOLUMNS(
+			TOPN(1, ALL(ops_fact_pipeline_run_audit), ops_fact_pipeline_run_audit[run_started_at], DESC),
+			"snapshot_id", ops_fact_pipeline_run_audit[snapshot_id]
+			)
+			RETURN CALCULATE(
+			DISTINCTCOUNT(ops_fact_table_inventory_snapshot[full_name]),
+			KEEPFILTERS(ops_fact_table_inventory_snapshot[snapshot_id] IN _LatestSnap),
+			KEEPFILTERS(ops_fact_table_inventory_snapshot[object_type] = "VIEW")
+			)
+		formatString: #,0
+		displayFolder: 02 Layer Inventory
+		lineageTag: 645e5efa-4b3d-5706-91e4-82782e0e6946
+
+	measure 'Total Objects (Latest)' =
+			VAR _LatestSnap =
+			SELECTCOLUMNS(
+			TOPN(1, ALL(ops_fact_pipeline_run_audit), ops_fact_pipeline_run_audit[run_started_at], DESC),
+			"snapshot_id", ops_fact_pipeline_run_audit[snapshot_id]
+			)
+			RETURN CALCULATE(
+			DISTINCTCOUNT(ops_fact_table_inventory_snapshot[full_name]),
+			KEEPFILTERS(ops_fact_table_inventory_snapshot[snapshot_id] IN _LatestSnap)
+			)
+		formatString: #,0
+		displayFolder: 02 Layer Inventory
+		lineageTag: 2f4f561f-21fa-58a0-b1ed-68e6445e5f37
+
+	measure 'Total Rows (Latest)' =
+			VAR _LatestSnap =
+			SELECTCOLUMNS(
+			TOPN(1, ALL(ops_fact_pipeline_run_audit), ops_fact_pipeline_run_audit[run_started_at], DESC),
+			"snapshot_id", ops_fact_pipeline_run_audit[snapshot_id]
+			)
+			RETURN CALCULATE(
+			SUM(ops_fact_table_inventory_snapshot[row_count]),
+			KEEPFILTERS(ops_fact_table_inventory_snapshot[snapshot_id] IN _LatestSnap),
+			KEEPFILTERS(ops_fact_table_inventory_snapshot[object_type] = "TABLE")
+			)
+		formatString: #,0
+		displayFolder: 02 Layer Inventory
+		lineageTag: 932b9a05-cee6-5cc2-96f8-a22aaf950014
+
+	measure 'Total Columns (Latest)' =
+			VAR _LatestSnap =
+			SELECTCOLUMNS(
+			TOPN(1, ALL(ops_fact_pipeline_run_audit), ops_fact_pipeline_run_audit[run_started_at], DESC),
+			"snapshot_id", ops_fact_pipeline_run_audit[snapshot_id]
+			)
+			RETURN CALCULATE(
+			SUM(ops_fact_table_inventory_snapshot[column_count]),
+			KEEPFILTERS(ops_fact_table_inventory_snapshot[snapshot_id] IN _LatestSnap)
+			)
+		formatString: #,0
+		displayFolder: 02 Layer Inventory
+		lineageTag: 9fbfafe2-28ee-51f3-9a53-1a4c86985096
+
+	measure 'Total Storage (MB)' =
+			VAR _LatestSnap =
+			SELECTCOLUMNS(
+			TOPN(1, ALL(ops_fact_pipeline_run_audit), ops_fact_pipeline_run_audit[run_started_at], DESC),
+			"snapshot_id", ops_fact_pipeline_run_audit[snapshot_id]
+			)
+			RETURN CALCULATE(
+			SUM(ops_fact_table_inventory_snapshot[size_mb]),
+			KEEPFILTERS(ops_fact_table_inventory_snapshot[snapshot_id] IN _LatestSnap),
+			KEEPFILTERS(ops_fact_table_inventory_snapshot[object_type] = "TABLE")
+			)
+		formatString: #,0.00
+		displayFolder: 02 Layer Inventory
+		lineageTag: d0014376-4caf-5a85-9fb9-c48a79875733
+
+	measure 'Total Delta Files (Latest)' =
+			VAR _LatestSnap =
+			SELECTCOLUMNS(
+			TOPN(1, ALL(ops_fact_pipeline_run_audit), ops_fact_pipeline_run_audit[run_started_at], DESC),
+			"snapshot_id", ops_fact_pipeline_run_audit[snapshot_id]
+			)
+			RETURN CALCULATE(
+			SUM(ops_fact_table_inventory_snapshot[num_files]),
+			KEEPFILTERS(ops_fact_table_inventory_snapshot[snapshot_id] IN _LatestSnap),
+			KEEPFILTERS(ops_fact_table_inventory_snapshot[object_type] = "TABLE")
+			)
+		formatString: #,0
+		displayFolder: 02 Layer Inventory
+		lineageTag: 3af75a9c-d5e3-5bc7-99a3-a7b9950b0f75
+
+	measure 'Stale Objects Count' =
+			VAR _LatestSnap =
+			SELECTCOLUMNS(
+			TOPN(1, ALL(ops_fact_pipeline_run_audit), ops_fact_pipeline_run_audit[run_started_at], DESC),
+			"snapshot_id", ops_fact_pipeline_run_audit[snapshot_id]
+			)
+			RETURN CALCULATE(
+			DISTINCTCOUNT(ops_fact_table_inventory_snapshot[full_name]),
+			KEEPFILTERS(ops_fact_table_inventory_snapshot[snapshot_id] IN _LatestSnap),
+			KEEPFILTERS(ops_fact_table_inventory_snapshot[freshness_sla_status] = "Stale (>72h)")
+			)
+		formatString: #,0
+		displayFolder: 02 Layer Inventory
+		lineageTag: 5547c114-5a16-50f0-8d62-2fa64bd2e10b
+
+	measure 'Avg Hours Since Update' =
+			VAR _LatestSnap =
+			SELECTCOLUMNS(
+			TOPN(1, ALL(ops_fact_pipeline_run_audit), ops_fact_pipeline_run_audit[run_started_at], DESC),
+			"snapshot_id", ops_fact_pipeline_run_audit[snapshot_id]
+			)
+			RETURN CALCULATE(
+			AVERAGE(ops_fact_table_inventory_snapshot[hours_since_last_update]),
+			KEEPFILTERS(ops_fact_table_inventory_snapshot[snapshot_id] IN _LatestSnap)
+			)
+		formatString: #,0.0
+		displayFolder: 02 Layer Inventory
+		lineageTag: e2eff199-d1d4-5859-b9c1-1bc349b5c821
+
+	measure 'Schema Columns (Latest)' =
+			VAR _LatestSnap =
+			SELECTCOLUMNS(
+			TOPN(1, ALL(ops_fact_pipeline_run_audit), ops_fact_pipeline_run_audit[run_started_at], DESC),
+			"snapshot_id", ops_fact_pipeline_run_audit[snapshot_id]
+			)
+			RETURN CALCULATE(
+			COUNTROWS(ops_fact_column_schema_snapshot),
+			KEEPFILTERS(ops_fact_column_schema_snapshot[snapshot_id] IN _LatestSnap)
+			)
+		formatString: #,0
+		displayFolder: 02 Layer Inventory
+		lineageTag: df14f77e-577e-5810-9c92-58c5285cb990
+
+	measure 'Bronze Folders Monitored' =
+			VAR _LatestSnap =
+			SELECTCOLUMNS(
+			TOPN(1, ALL(ops_fact_pipeline_run_audit), ops_fact_pipeline_run_audit[run_started_at], DESC),
+			"snapshot_id", ops_fact_pipeline_run_audit[snapshot_id]
+			)
+			RETURN CALCULATE(
+			DISTINCTCOUNT(ops_fact_bronze_file_inventory[folder_path]),
+			KEEPFILTERS(ops_fact_bronze_file_inventory[snapshot_id] IN _LatestSnap)
+			)
+		formatString: #,0
+		displayFolder: 03 Bronze Files
+		lineageTag: dabee930-0d5d-5804-8316-09a9c7fbdaf6
+
+	measure 'Bronze Total Files' =
+			VAR _LatestSnap =
+			SELECTCOLUMNS(
+			TOPN(1, ALL(ops_fact_pipeline_run_audit), ops_fact_pipeline_run_audit[run_started_at], DESC),
+			"snapshot_id", ops_fact_pipeline_run_audit[snapshot_id]
+			)
+			RETURN CALCULATE(
+			SUM(ops_fact_bronze_file_inventory[file_count]),
+			KEEPFILTERS(ops_fact_bronze_file_inventory[snapshot_id] IN _LatestSnap)
+			)
+		formatString: #,0
+		displayFolder: 03 Bronze Files
+		lineageTag: a323dbd1-9ca0-5e32-a0df-ebed0558f87e
+
+	measure 'Bronze Total Size (MB)' =
+			VAR _LatestSnap =
+			SELECTCOLUMNS(
+			TOPN(1, ALL(ops_fact_pipeline_run_audit), ops_fact_pipeline_run_audit[run_started_at], DESC),
+			"snapshot_id", ops_fact_pipeline_run_audit[snapshot_id]
+			)
+			RETURN CALCULATE(
+			SUM(ops_fact_bronze_file_inventory[total_size_mb]),
+			KEEPFILTERS(ops_fact_bronze_file_inventory[snapshot_id] IN _LatestSnap)
+			)
+		formatString: #,0.00
+		displayFolder: 03 Bronze Files
+		lineageTag: 7d9f3431-13c5-5e14-a1cb-68c3b34953df
+
+	measure 'Bronze Healthy Folders' =
+			VAR _LatestSnap =
+			SELECTCOLUMNS(
+			TOPN(1, ALL(ops_fact_pipeline_run_audit), ops_fact_pipeline_run_audit[run_started_at], DESC),
+			"snapshot_id", ops_fact_pipeline_run_audit[snapshot_id]
+			)
+			RETURN CALCULATE(
+			DISTINCTCOUNT(ops_fact_bronze_file_inventory[folder_path]),
+			KEEPFILTERS(ops_fact_bronze_file_inventory[snapshot_id] IN _LatestSnap),
+			KEEPFILTERS(ops_fact_bronze_file_inventory[folder_status] = "OK")
+			)
+		formatString: #,0
+		displayFolder: 03 Bronze Files
+		lineageTag: 9b7754a4-09b3-5478-b9d2-0a486d973113
+
+	measure 'Total Delta Commits' = COUNTROWS(ops_fact_delta_operation_trace)
+		formatString: #,0
+		displayFolder: 04 Delta Tracing & Logs
+		lineageTag: c6ed45af-0dcf-55d6-80f4-1372d1392377
+
+	measure 'Total Rows Inserted' = SUM(ops_fact_delta_operation_trace[rows_inserted])
+		formatString: #,0
+		displayFolder: 04 Delta Tracing & Logs
+		lineageTag: b356784f-fb16-5988-a31d-ff2f852d1472
+
+	measure 'Total Rows Updated' = SUM(ops_fact_delta_operation_trace[rows_updated])
+		formatString: #,0
+		displayFolder: 04 Delta Tracing & Logs
+		lineageTag: 19b7513a-95c1-54aa-8b14-ab0519985cf2
+
+	measure 'Total Rows Deleted' = SUM(ops_fact_delta_operation_trace[rows_deleted])
+		formatString: #,0
+		displayFolder: 04 Delta Tracing & Logs
+		lineageTag: 1b65d64b-5a3c-5fd1-b60d-41437a1bcdc2
+
+	measure 'Total Data Written (MB)' = DIVIDE(SUM(ops_fact_delta_operation_trace[bytes_written]), 1048576, 0)
+		formatString: #,0.00
+		displayFolder: 04 Delta Tracing & Logs
+		lineageTag: 1a38e8b0-844d-50fb-9ae7-6911035c9208
+
+	measure 'Avg Commit Duration (sec)' = DIVIDE(AVERAGE(ops_fact_delta_operation_trace[execution_time_ms]), 1000, 0)
+		formatString: #,0.00
+		displayFolder: 04 Delta Tracing & Logs
+		lineageTag: b9b39600-f971-5972-91cc-7674776dd965
+
+	measure 'Business Domains Count' = DISTINCTCOUNT(gov_dim_business_domain[domain_id])
+		formatString: #,0
+		displayFolder: 05 Governance & Glossary
+		lineageTag: b56a084b-a4b4-51a2-a1da-310ca4bb74d6
+
+	measure 'Governed Assets Count' = DISTINCTCOUNT(gov_dim_data_asset[asset_id])
+		formatString: #,0
+		displayFolder: 05 Governance & Glossary
+		lineageTag: 89be0c00-f2ba-5627-82ad-ed6aa613fd64
+
+	measure 'Documented Assets Count' = CALCULATE(DISTINCTCOUNT(gov_dim_data_asset[asset_id]), KEEPFILTERS(gov_dim_data_asset[is_documented] = TRUE()))
+		formatString: #,0
+		displayFolder: 05 Governance & Glossary
+		lineageTag: 70fc48cf-0478-50d3-9e01-99896c7c9501
+
+	measure 'Documentation Coverage %' = DIVIDE([Documented Assets Count], [Governed Assets Count], 0)
+		formatString: 0.0%
+		displayFolder: 05 Governance & Glossary
+		lineageTag: e2eb7007-3e02-5bbf-a9dd-d2937f096c33
+
+	measure 'Promoted Assets Count' = CALCULATE(DISTINCTCOUNT(gov_dim_data_asset[asset_id]), KEEPFILTERS(gov_dim_data_asset[endorsement_status] = "Promoted"))
+		formatString: #,0
+		displayFolder: 05 Governance & Glossary
+		lineageTag: 79f2b035-14c2-5776-9bc8-555095018204
+
+	measure 'Approved Glossary KPIs' = DISTINCTCOUNT(gov_dim_business_glossary[term_id])
+		formatString: #,0
+		displayFolder: 05 Governance & Glossary
+		lineageTag: 3a3ab1a1-7edd-5455-96a8-9b3898310566
+
+	measure 'Glossary Lineage Links' = COUNTROWS(gov_bridge_glossary_column_lineage)
+		formatString: #,0
+		displayFolder: 05 Governance & Glossary
+		lineageTag: fc3b8d53-9500-5c66-a928-a2c611d139f9
+
+	measure 'PII Candidate Columns' = CALCULATE(COUNTROWS(gov_dim_column_catalog), KEEPFILTERS(gov_dim_column_catalog[is_pii_candidate] = TRUE()))
+		formatString: #,0
+		displayFolder: 05 Governance & Glossary
+		lineageTag: 3912957a-09aa-5dc2-a1ce-ea4a02221f9a
+
+	measure 'Cataloged Columns Count' = COUNTROWS(gov_dim_column_catalog)
+		formatString: #,0
+		displayFolder: 05 Governance & Glossary
+		lineageTag: a0d77695-b918-5df7-972a-d0d47d89044b
+
+	column _Placeholder
+		dataType: string
+		isHidden
+		lineageTag: c4475225-60a7-5922-82bd-022f2131635d
+		summarizeBy: none
+		sourceColumn: _Placeholder
+
+	partition _Metrics = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [_Placeholder = text], {})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

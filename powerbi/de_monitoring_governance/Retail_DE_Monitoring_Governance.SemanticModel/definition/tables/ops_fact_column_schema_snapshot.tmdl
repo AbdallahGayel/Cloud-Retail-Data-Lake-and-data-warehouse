@@ -1,0 +1,109 @@
+table ops_fact_column_schema_snapshot
+	lineageTag: 98be8473-4dbe-56f9-bf9a-9d09eb1e0543
+
+	column snapshot_id
+		dataType: string
+		lineageTag: e3a46418-46f1-5937-a79b-b4ef380b360a
+		summarizeBy: none
+		sourceColumn: snapshot_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column snapshot_ts
+		dataType: dateTime
+		lineageTag: 65c1c4db-f0f9-5d33-9764-ef0bc56cd542
+		summarizeBy: none
+		sourceColumn: snapshot_ts
+
+		annotation SummarizationSetBy = Automatic
+
+	column schema_name
+		dataType: string
+		lineageTag: 258fb783-188e-575d-8d74-2811602fc7bd
+		summarizeBy: none
+		sourceColumn: schema_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column object_name
+		dataType: string
+		lineageTag: d618d3e4-2596-5d06-b514-a875b73e726d
+		summarizeBy: none
+		sourceColumn: object_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column full_name
+		dataType: string
+		lineageTag: 09027e28-e64e-51f9-96c9-e997bdc4522c
+		summarizeBy: none
+		sourceColumn: full_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column object_type
+		dataType: string
+		lineageTag: ad0a2c20-30ec-51b1-b7e8-4c3cc269667a
+		summarizeBy: none
+		sourceColumn: object_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column medallion_layer
+		dataType: string
+		lineageTag: 2a5bef52-87a7-593f-bb61-5bdeb15e3d4a
+		summarizeBy: none
+		sourceColumn: medallion_layer
+
+		annotation SummarizationSetBy = Automatic
+
+	column ordinal_position
+		dataType: int64
+		lineageTag: 98c8c373-43db-591a-aa05-b06e134566b1
+		summarizeBy: none
+		sourceColumn: ordinal_position
+
+		annotation SummarizationSetBy = Automatic
+
+	column column_name
+		dataType: string
+		lineageTag: 5aa2c27e-765a-5f6c-b647-16b4da746a1d
+		summarizeBy: none
+		sourceColumn: column_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_type
+		dataType: string
+		lineageTag: 4f33586f-8822-58dd-8250-08c51e740704
+		summarizeBy: none
+		sourceColumn: data_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_nullable
+		dataType: boolean
+		lineageTag: 677e9f42-08f9-5722-9193-504896c045a1
+		summarizeBy: none
+		sourceColumn: is_nullable
+
+		annotation SummarizationSetBy = Automatic
+
+	column column_comment
+		dataType: string
+		lineageTag: 7dce34fe-1743-5c96-ba9c-b9a0c05570ed
+		summarizeBy: none
+		sourceColumn: column_comment
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ops_fact_column_schema_snapshot = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlEndpointServer, LakehouseDatabase),
+				    TargetTable = Source{[Schema="ops",Item="fact_column_schema_snapshot"]}[Data]
+				in
+				    TargetTable
+
+	annotation PBI_ResultType = Table

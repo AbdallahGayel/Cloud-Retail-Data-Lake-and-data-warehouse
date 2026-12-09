@@ -75,6 +75,18 @@ GO
 -- 4) Bulk Load dbo.closed_deals via Staging Table
 --    (Handles quoted commas like "cat, wolf", 'True'/'False' -> BIT, '2000.0' -> INT)
 -- ----------------------------------------------------------------------------
+
+/*
+بخصوص إزالة #stg_closed_deals:
+
+ ومينفعش نشيل الـ temp table مع 
+ الـ BULK INSERT المباشر بسبب عمودين:
+
+has_company و has_gtin فيهم قيم 'True' و 'False'، و SQL Server BULK INSERT على BIT بيقبل 1/0 فقط وبيضرب خطأ تحويل.
+declared_product_catalog_size فيه أرقام عشرية زي '1.0' و '2000.0'، و BULK INSERT المباشر على INT بيضرب خطأ.
+
+عشان كده سبت #stg_closed_deals (جدول مؤقت بيتحذف تلقائيًا في آخر السكريبت) عشان يفضل الجدول النهائي dbo.closed_deals بنفس الـ types الصحيحة (BIT و INT).
+*/
 IF OBJECT_ID('tempdb..#stg_closed_deals') IS NOT NULL
     DROP TABLE #stg_closed_deals;
 

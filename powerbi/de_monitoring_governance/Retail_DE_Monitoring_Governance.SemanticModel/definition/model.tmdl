@@ -1,0 +1,24 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+ref table _Metrics
+ref table ops_fact_pipeline_run_audit
+ref table ops_fact_table_inventory_snapshot
+ref table ops_fact_column_schema_snapshot
+ref table ops_fact_bronze_file_inventory
+ref table ops_fact_delta_operation_trace
+ref table gov_dim_business_domain
+ref table gov_dim_data_asset
+ref table gov_dim_business_glossary
+ref table gov_bridge_glossary_column_lineage
+ref table gov_dim_column_catalog
+
+ref expression SqlEndpointServer
+ref expression LakehouseDatabase
+
+ref cultureInfo en-US

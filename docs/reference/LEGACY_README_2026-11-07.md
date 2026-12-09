@@ -16,7 +16,7 @@ The platform supports three distinct ingestion patterns:
 
 All ingested data is organized into Bronze, Silver, and Gold Iceberg tables stored in ADLS Gen2. Gold contains the canonical dimensional model. ClickHouse is the only query engine. It first queries selected Gold Iceberg tables directly; a controlled benchmark then compares those queries with selected native ClickHouse MergeTree tables or aggregates.
 
-![Cloud Retail Data Lakehouse Architecture](docs/Cloud%20Retail%20Data%20Lakehouse%20Architecture.png)
+![Cloud Retail Data Lakehouse Architecture](diagrams/Cloud%20Retail%20Data%20Lakehouse%20Architecture.png)
 
 ## 2. Business scenario
 
@@ -269,7 +269,7 @@ A phase is complete only when:
 - actual versions and test evidence are recorded;
 - no unverified performance or reliability claim is made.
 
-![Blueprint Diagram](docs/Blueprint_Digram.png)
+![Blueprint Diagram](diagrams/Blueprint_Digram.png)
 
 ## 17. Open questions
 

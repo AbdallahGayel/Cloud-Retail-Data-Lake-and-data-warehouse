@@ -1,0 +1,579 @@
+{
+  "config": "{\"version\":\"5.55\",\"themeCollection\":{\"baseTheme\":{\"name\":\"CY24SU06\",\"version\":\"5.55\",\"type\":2},\"customTheme\":{\"name\":\"RetailObservabilityTheme\",\"version\":\"5.55\",\"type\":1}},\"activeSectionIndex\":0,\"defaultDrillFilterOtherVisuals\":true,\"slowDataSourceSettings\":{\"isCrossHighlightingDisabled\":false,\"isSlicerSelectionsButtonEnabled\":false,\"isFilterSelectionsButtonEnabled\":false,\"isFieldWellButtonEnabled\":false,\"isApplyAllButtonEnabled\":false},\"linguisticSchemaSyncVersion\":2,\"settings\":{\"useNewFilterPaneExperience\":true,\"allowChangeFilterTypes\":true,\"useStylableVisualContainerHeader\":true,\"exportDataMode\":1,\"defaultFilterPaneHidden\":true}}",
+  "layoutOptimization": 0,
+  "resourcePackages": [
+    {
+      "resourcePackage": {
+        "disabled": false,
+        "items": [
+          {
+            "name": "CY24SU06",
+            "path": "BaseThemes/CY24SU06.json",
+            "type": 202
+          }
+        ],
+        "name": "SharedResources",
+        "type": 2
+      }
+    },
+    {
+      "resourcePackage": {
+        "disabled": false,
+        "items": [
+          {
+            "name": "RetailObservabilityTheme",
+            "path": "RetailObservabilityTheme.json",
+            "type": 201
+          }
+        ],
+        "name": "RegisteredResources",
+        "type": 1
+      }
+    }
+  ],
+  "sections": [
+    {
+      "config": "{}",
+      "displayName": "Executive Health & Layers",
+      "displayOption": 1,
+      "filters": "[]",
+      "height": 720.0,
+      "name": "d199f16625a6530a9b1c",
+      "ordinal": 0,
+      "visualContainers": [
+        {
+          "config": "{\"name\":\"4b63716ec5d45fee830b\",\"layouts\":[{\"id\":0,\"position\":{\"x\":16,\"y\":8,\"z\":0,\"width\":1248,\"height\":60,\"tabOrder\":0}}],\"singleVisual\":{\"visualType\":\"textbox\",\"drillFilterOtherVisuals\":true,\"objects\":{\"general\":[{\"properties\":{\"paragraphs\":[{\"textRuns\":[{\"value\":\"Retail Lakehouse Platform \\u2014 Data Engineering Health & Medallion Overview\",\"textStyle\":{\"fontWeight\":\"bold\",\"fontSize\":\"15pt\",\"color\":\"#FFFFFF\"}}]},{\"textRuns\":[{\"value\":\"Live monitoring across Bronze, Bronze Stream, Silver, Quarantine, Gold, Gov & Ops (Snapshot-Deduplicated)\",\"textStyle\":{\"fontSize\":\"9pt\",\"color\":\"#CBD5E1\"}}]}]}}]},\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 60.0,
+          "width": 1248.0,
+          "x": 16.0,
+          "y": 8.0,
+          "z": 0.0
+        },
+        {
+          "config": "{\"name\":\"4eeb6a3e8d4e50bfae62\",\"layouts\":[{\"id\":0,\"position\":{\"x\":16,\"y\":76,\"z\":1,\"width\":408,\"height\":64,\"tabOrder\":1}}],\"singleVisual\":{\"visualType\":\"slicer\",\"projections\":{\"Values\":[{\"queryRef\":\"ops_fact_table_inventory_snapshot.medallion_layer\",\"active\":true}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t\",\"Entity\":\"ops_fact_table_inventory_snapshot\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t\"}},\"Property\":\"medallion_layer\"},\"Name\":\"ops_fact_table_inventory_snapshot.medallion_layer\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"data\":[{\"properties\":{\"mode\":{\"expr\":{\"Literal\":{\"Value\":\"'Dropdown'\"}}}}}],\"header\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Medallion Layer'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 64.0,
+          "width": 408.0,
+          "x": 16.0,
+          "y": 76.0,
+          "z": 1.0
+        },
+        {
+          "config": "{\"name\":\"57d66fe35cf458f2b5eb\",\"layouts\":[{\"id\":0,\"position\":{\"x\":436,\"y\":76,\"z\":2,\"width\":408,\"height\":64,\"tabOrder\":2}}],\"singleVisual\":{\"visualType\":\"slicer\",\"projections\":{\"Values\":[{\"queryRef\":\"gov_dim_business_domain.domain_name\",\"active\":true}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t\",\"Entity\":\"gov_dim_business_domain\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t\"}},\"Property\":\"domain_name\"},\"Name\":\"gov_dim_business_domain.domain_name\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"data\":[{\"properties\":{\"mode\":{\"expr\":{\"Literal\":{\"Value\":\"'Dropdown'\"}}}}}],\"header\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Business Domain'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 64.0,
+          "width": 408.0,
+          "x": 436.0,
+          "y": 76.0,
+          "z": 2.0
+        },
+        {
+          "config": "{\"name\":\"0c41bc0ff0135e2eaa7e\",\"layouts\":[{\"id\":0,\"position\":{\"x\":856,\"y\":76,\"z\":3,\"width\":408,\"height\":64,\"tabOrder\":3}}],\"singleVisual\":{\"visualType\":\"slicer\",\"projections\":{\"Values\":[{\"queryRef\":\"ops_fact_table_inventory_snapshot.freshness_sla_status\",\"active\":true}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t\",\"Entity\":\"ops_fact_table_inventory_snapshot\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t\"}},\"Property\":\"freshness_sla_status\"},\"Name\":\"ops_fact_table_inventory_snapshot.freshness_sla_status\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"data\":[{\"properties\":{\"mode\":{\"expr\":{\"Literal\":{\"Value\":\"'Dropdown'\"}}}}}],\"header\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Freshness SLA'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 64.0,
+          "width": 408.0,
+          "x": 856.0,
+          "y": 76.0,
+          "z": 3.0
+        },
+        {
+          "config": "{\"name\":\"e789e537ceec53b38179\",\"layouts\":[{\"id\":0,\"position\":{\"x\":16,\"y\":148,\"z\":4,\"width\":198,\"height\":84,\"tabOrder\":4}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Metrics.Platform Health Score\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Metrics\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Platform Health Score\"},\"Name\":\"_Metrics.Platform Health Score\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"labelDisplayUnits\":{\"expr\":{\"Literal\":{\"Value\":\"1D\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"20D\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Health Score (0-100)'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 84.0,
+          "width": 198.0,
+          "x": 16.0,
+          "y": 148.0,
+          "z": 4.0
+        },
+        {
+          "config": "{\"name\":\"3f3d99aacc715536af24\",\"layouts\":[{\"id\":0,\"position\":{\"x\":226,\"y\":148,\"z\":5,\"width\":198,\"height\":84,\"tabOrder\":5}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Metrics.Total Tables (Latest)\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Metrics\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Total Tables (Latest)\"},\"Name\":\"_Metrics.Total Tables (Latest)\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"labelDisplayUnits\":{\"expr\":{\"Literal\":{\"Value\":\"1D\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"20D\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Delta Tables'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 84.0,
+          "width": 198.0,
+          "x": 226.0,
+          "y": 148.0,
+          "z": 5.0
+        },
+        {
+          "config": "{\"name\":\"94dae519a959531eb433\",\"layouts\":[{\"id\":0,\"position\":{\"x\":436,\"y\":148,\"z\":6,\"width\":198,\"height\":84,\"tabOrder\":6}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Metrics.Total Views (Latest)\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Metrics\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Total Views (Latest)\"},\"Name\":\"_Metrics.Total Views (Latest)\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"labelDisplayUnits\":{\"expr\":{\"Literal\":{\"Value\":\"1D\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"20D\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Analytical Views'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 84.0,
+          "width": 198.0,
+          "x": 436.0,
+          "y": 148.0,
+          "z": 6.0
+        },
+        {
+          "config": "{\"name\":\"33255a40b81d5b7a8df6\",\"layouts\":[{\"id\":0,\"position\":{\"x\":646,\"y\":148,\"z\":7,\"width\":198,\"height\":84,\"tabOrder\":7}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Metrics.Total Rows (Latest)\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Metrics\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Total Rows (Latest)\"},\"Name\":\"_Metrics.Total Rows (Latest)\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"labelDisplayUnits\":{\"expr\":{\"Literal\":{\"Value\":\"1D\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"20D\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Total Rows'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 84.0,
+          "width": 198.0,
+          "x": 646.0,
+          "y": 148.0,
+          "z": 7.0
+        },
+        {
+          "config": "{\"name\":\"749d2a4099895682b64a\",\"layouts\":[{\"id\":0,\"position\":{\"x\":856,\"y\":148,\"z\":8,\"width\":198,\"height\":84,\"tabOrder\":8}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Metrics.Total Columns (Latest)\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Metrics\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Total Columns (Latest)\"},\"Name\":\"_Metrics.Total Columns (Latest)\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"labelDisplayUnits\":{\"expr\":{\"Literal\":{\"Value\":\"1D\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"20D\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Total Columns'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 84.0,
+          "width": 198.0,
+          "x": 856.0,
+          "y": 148.0,
+          "z": 8.0
+        },
+        {
+          "config": "{\"name\":\"2d46b310789c53f39edf\",\"layouts\":[{\"id\":0,\"position\":{\"x\":1066,\"y\":148,\"z\":9,\"width\":198,\"height\":84,\"tabOrder\":9}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Metrics.Total Storage (MB)\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Metrics\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Total Storage (MB)\"},\"Name\":\"_Metrics.Total Storage (MB)\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"labelDisplayUnits\":{\"expr\":{\"Literal\":{\"Value\":\"1D\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"20D\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Storage Size (MB)'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 84.0,
+          "width": 198.0,
+          "x": 1066.0,
+          "y": 148.0,
+          "z": 9.0
+        },
+        {
+          "config": "{\"name\":\"42a2fd56b98f5756a172\",\"layouts\":[{\"id\":0,\"position\":{\"x\":16,\"y\":240,\"z\":10,\"width\":408,\"height\":72,\"tabOrder\":10}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Metrics.Latest Financial Parity\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Metrics\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Latest Financial Parity\"},\"Name\":\"_Metrics.Latest Financial Parity\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"labelDisplayUnits\":{\"expr\":{\"Literal\":{\"Value\":\"1D\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"20D\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Silver vs Gold Financial Parity'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 72.0,
+          "width": 408.0,
+          "x": 16.0,
+          "y": 240.0,
+          "z": 10.0
+        },
+        {
+          "config": "{\"name\":\"172d5bdab28e5763b3cf\",\"layouts\":[{\"id\":0,\"position\":{\"x\":436,\"y\":240,\"z\":11,\"width\":408,\"height\":72,\"tabOrder\":11}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Metrics.Latest SCD2 Integrity\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Metrics\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Latest SCD2 Integrity\"},\"Name\":\"_Metrics.Latest SCD2 Integrity\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"labelDisplayUnits\":{\"expr\":{\"Literal\":{\"Value\":\"1D\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"20D\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'dim_customer SCD2 Integrity'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 72.0,
+          "width": 408.0,
+          "x": 436.0,
+          "y": 240.0,
+          "z": 11.0
+        },
+        {
+          "config": "{\"name\":\"abc99a595cc1557a9636\",\"layouts\":[{\"id\":0,\"position\":{\"x\":856,\"y\":240,\"z\":12,\"width\":408,\"height\":72,\"tabOrder\":12}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Metrics.Total Quarantine Rows\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Metrics\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Total Quarantine Rows\"},\"Name\":\"_Metrics.Total Quarantine Rows\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"labelDisplayUnits\":{\"expr\":{\"Literal\":{\"Value\":\"1D\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"20D\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Quarantined Rows Requiring Triage'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 72.0,
+          "width": 408.0,
+          "x": 856.0,
+          "y": 240.0,
+          "z": 12.0
+        },
+        {
+          "config": "{\"name\":\"de49d64cf2615a55bd4a\",\"layouts\":[{\"id\":0,\"position\":{\"x\":16,\"y\":320,\"z\":13,\"width\":618,\"height\":190,\"tabOrder\":13}}],\"singleVisual\":{\"visualType\":\"clusteredBarChart\",\"projections\":{\"Category\":[{\"queryRef\":\"ops_fact_table_inventory_snapshot.medallion_layer\",\"active\":true}],\"Y\":[{\"queryRef\":\"_Metrics.Total Rows (Latest)\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"c\",\"Entity\":\"ops_fact_table_inventory_snapshot\",\"Type\":0},{\"Name\":\"m\",\"Entity\":\"_Metrics\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"c\"}},\"Property\":\"medallion_layer\"},\"Name\":\"ops_fact_table_inventory_snapshot.medallion_layer\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Total Rows (Latest)\"},\"Name\":\"_Metrics.Total Rows (Latest)\"}]},\"drillFilterOtherVisuals\":true,\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Total Rows by Medallion Layer (Latest Snapshot)'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 190.0,
+          "width": 618.0,
+          "x": 16.0,
+          "y": 320.0,
+          "z": 13.0
+        },
+        {
+          "config": "{\"name\":\"8606be192d8751d7aa2c\",\"layouts\":[{\"id\":0,\"position\":{\"x\":646,\"y\":320,\"z\":14,\"width\":618,\"height\":190,\"tabOrder\":14}}],\"singleVisual\":{\"visualType\":\"clusteredColumnChart\",\"projections\":{\"Category\":[{\"queryRef\":\"ops_fact_table_inventory_snapshot.medallion_layer\",\"active\":true}],\"Y\":[{\"queryRef\":\"_Metrics.Total Tables (Latest)\"},{\"queryRef\":\"_Metrics.Total Views (Latest)\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"c\",\"Entity\":\"ops_fact_table_inventory_snapshot\",\"Type\":0},{\"Name\":\"m\",\"Entity\":\"_Metrics\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"c\"}},\"Property\":\"medallion_layer\"},\"Name\":\"ops_fact_table_inventory_snapshot.medallion_layer\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Total Tables (Latest)\"},\"Name\":\"_Metrics.Total Tables (Latest)\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Total Views (Latest)\"},\"Name\":\"_Metrics.Total Views (Latest)\"}]},\"drillFilterOtherVisuals\":true,\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Tables vs Views Count by Medallion Layer'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 190.0,
+          "width": 618.0,
+          "x": 646.0,
+          "y": 320.0,
+          "z": 14.0
+        },
+        {
+          "config": "{\"name\":\"c1e406c17cfc50ba9b34\",\"layouts\":[{\"id\":0,\"position\":{\"x\":16,\"y\":518,\"z\":15,\"width\":530,\"height\":192,\"tabOrder\":15}}],\"singleVisual\":{\"visualType\":\"lineChart\",\"projections\":{\"Category\":[{\"queryRef\":\"ops_fact_pipeline_run_audit.run_started_at\",\"active\":true}],\"Y\":[{\"queryRef\":\"_Metrics.Platform Health Score\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"c\",\"Entity\":\"ops_fact_pipeline_run_audit\",\"Type\":0},{\"Name\":\"m\",\"Entity\":\"_Metrics\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"c\"}},\"Property\":\"run_started_at\"},\"Name\":\"ops_fact_pipeline_run_audit.run_started_at\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Platform Health Score\"},\"Name\":\"_Metrics.Platform Health Score\"}]},\"drillFilterOtherVisuals\":true,\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Platform Health Score Trend Across Collector Runs'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 192.0,
+          "width": 530.0,
+          "x": 16.0,
+          "y": 518.0,
+          "z": 15.0
+        },
+        {
+          "config": "{\"name\":\"99d93d3ba55150b0aaef\",\"layouts\":[{\"id\":0,\"position\":{\"x\":558,\"y\":518,\"z\":16,\"width\":706,\"height\":192,\"tabOrder\":16}}],\"singleVisual\":{\"visualType\":\"tableEx\",\"projections\":{\"Values\":[{\"queryRef\":\"ops_fact_table_inventory_snapshot.medallion_layer\"},{\"queryRef\":\"_Metrics.Total Tables (Latest)\"},{\"queryRef\":\"_Metrics.Total Views (Latest)\"},{\"queryRef\":\"_Metrics.Total Rows (Latest)\"},{\"queryRef\":\"_Metrics.Total Columns (Latest)\"},{\"queryRef\":\"_Metrics.Total Storage (MB)\"},{\"queryRef\":\"_Metrics.Stale Objects Count\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"e0\",\"Entity\":\"ops_fact_table_inventory_snapshot\",\"Type\":0},{\"Name\":\"e1\",\"Entity\":\"_Metrics\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"medallion_layer\"},\"Name\":\"ops_fact_table_inventory_snapshot.medallion_layer\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e1\"}},\"Property\":\"Total Tables (Latest)\"},\"Name\":\"_Metrics.Total Tables (Latest)\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e1\"}},\"Property\":\"Total Views (Latest)\"},\"Name\":\"_Metrics.Total Views (Latest)\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e1\"}},\"Property\":\"Total Rows (Latest)\"},\"Name\":\"_Metrics.Total Rows (Latest)\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e1\"}},\"Property\":\"Total Columns (Latest)\"},\"Name\":\"_Metrics.Total Columns (Latest)\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e1\"}},\"Property\":\"Total Storage (MB)\"},\"Name\":\"_Metrics.Total Storage (MB)\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e1\"}},\"Property\":\"Stale Objects Count\"},\"Name\":\"_Metrics.Stale Objects Count\"}]},\"drillFilterOtherVisuals\":true,\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Medallion Layer Breakdown (Latest Snapshot)'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 192.0,
+          "width": 706.0,
+          "x": 558.0,
+          "y": 518.0,
+          "z": 16.0
+        }
+      ],
+      "width": 1280.0
+    },
+    {
+      "config": "{}",
+      "displayName": "Inventory, Schema & Bronze",
+      "displayOption": 1,
+      "filters": "[]",
+      "height": 720.0,
+      "name": "1b4f9c17266e5f6da92a",
+      "ordinal": 1,
+      "visualContainers": [
+        {
+          "config": "{\"name\":\"42bc90ff9eac560292cb\",\"layouts\":[{\"id\":0,\"position\":{\"x\":16,\"y\":8,\"z\":0,\"width\":1248,\"height\":60,\"tabOrder\":0}}],\"singleVisual\":{\"visualType\":\"textbox\",\"drillFilterOtherVisuals\":true,\"objects\":{\"general\":[{\"properties\":{\"paragraphs\":[{\"textRuns\":[{\"value\":\"Table, View, Column Schema & Bronze ADLS File Inventory\",\"textStyle\":{\"fontWeight\":\"bold\",\"fontSize\":\"15pt\",\"color\":\"#FFFFFF\"}}]},{\"textRuns\":[{\"value\":\"Inspect per-object row/column counts, Delta file counts, Freshness SLA, Schema Snapshot types, and 11 Bronze ADLS folders\",\"textStyle\":{\"fontSize\":\"9pt\",\"color\":\"#CBD5E1\"}}]}]}}]},\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 60.0,
+          "width": 1248.0,
+          "x": 16.0,
+          "y": 8.0,
+          "z": 0.0
+        },
+        {
+          "config": "{\"name\":\"8aeea029ae965fcd8413\",\"layouts\":[{\"id\":0,\"position\":{\"x\":16,\"y\":76,\"z\":1,\"width\":303,\"height\":64,\"tabOrder\":1}}],\"singleVisual\":{\"visualType\":\"slicer\",\"projections\":{\"Values\":[{\"queryRef\":\"ops_fact_table_inventory_snapshot.medallion_layer\",\"active\":true}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t\",\"Entity\":\"ops_fact_table_inventory_snapshot\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t\"}},\"Property\":\"medallion_layer\"},\"Name\":\"ops_fact_table_inventory_snapshot.medallion_layer\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"data\":[{\"properties\":{\"mode\":{\"expr\":{\"Literal\":{\"Value\":\"'Dropdown'\"}}}}}],\"header\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Medallion Layer'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 64.0,
+          "width": 303.0,
+          "x": 16.0,
+          "y": 76.0,
+          "z": 1.0
+        },
+        {
+          "config": "{\"name\":\"f9308eefb1005763b710\",\"layouts\":[{\"id\":0,\"position\":{\"x\":331,\"y\":76,\"z\":2,\"width\":303,\"height\":64,\"tabOrder\":2}}],\"singleVisual\":{\"visualType\":\"slicer\",\"projections\":{\"Values\":[{\"queryRef\":\"ops_fact_table_inventory_snapshot.object_type\",\"active\":true}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t\",\"Entity\":\"ops_fact_table_inventory_snapshot\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t\"}},\"Property\":\"object_type\"},\"Name\":\"ops_fact_table_inventory_snapshot.object_type\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"data\":[{\"properties\":{\"mode\":{\"expr\":{\"Literal\":{\"Value\":\"'Dropdown'\"}}}}}],\"header\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Object Type'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 64.0,
+          "width": 303.0,
+          "x": 331.0,
+          "y": 76.0,
+          "z": 2.0
+        },
+        {
+          "config": "{\"name\":\"1a93c74c6309562b9668\",\"layouts\":[{\"id\":0,\"position\":{\"x\":646,\"y\":76,\"z\":3,\"width\":303,\"height\":64,\"tabOrder\":3}}],\"singleVisual\":{\"visualType\":\"slicer\",\"projections\":{\"Values\":[{\"queryRef\":\"ops_fact_table_inventory_snapshot.freshness_sla_status\",\"active\":true}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t\",\"Entity\":\"ops_fact_table_inventory_snapshot\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t\"}},\"Property\":\"freshness_sla_status\"},\"Name\":\"ops_fact_table_inventory_snapshot.freshness_sla_status\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"data\":[{\"properties\":{\"mode\":{\"expr\":{\"Literal\":{\"Value\":\"'Dropdown'\"}}}}}],\"header\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Freshness SLA'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 64.0,
+          "width": 303.0,
+          "x": 646.0,
+          "y": 76.0,
+          "z": 3.0
+        },
+        {
+          "config": "{\"name\":\"c41f8ed5a8d05635a316\",\"layouts\":[{\"id\":0,\"position\":{\"x\":961,\"y\":76,\"z\":4,\"width\":303,\"height\":64,\"tabOrder\":4}}],\"singleVisual\":{\"visualType\":\"slicer\",\"projections\":{\"Values\":[{\"queryRef\":\"ops_fact_table_inventory_snapshot.schema_name\",\"active\":true}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t\",\"Entity\":\"ops_fact_table_inventory_snapshot\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t\"}},\"Property\":\"schema_name\"},\"Name\":\"ops_fact_table_inventory_snapshot.schema_name\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"data\":[{\"properties\":{\"mode\":{\"expr\":{\"Literal\":{\"Value\":\"'Dropdown'\"}}}}}],\"header\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Schema Name'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 64.0,
+          "width": 303.0,
+          "x": 961.0,
+          "y": 76.0,
+          "z": 4.0
+        },
+        {
+          "config": "{\"name\":\"db3e263827ba5d888183\",\"layouts\":[{\"id\":0,\"position\":{\"x\":16,\"y\":148,\"z\":5,\"width\":303,\"height\":82,\"tabOrder\":5}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Metrics.Total Objects (Latest)\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Metrics\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Total Objects (Latest)\"},\"Name\":\"_Metrics.Total Objects (Latest)\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"labelDisplayUnits\":{\"expr\":{\"Literal\":{\"Value\":\"1D\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"20D\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Tables + Views'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 82.0,
+          "width": 303.0,
+          "x": 16.0,
+          "y": 148.0,
+          "z": 5.0
+        },
+        {
+          "config": "{\"name\":\"1acd282a15895a00865c\",\"layouts\":[{\"id\":0,\"position\":{\"x\":331,\"y\":148,\"z\":6,\"width\":303,\"height\":82,\"tabOrder\":6}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Metrics.Bronze Total Files\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Metrics\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Bronze Total Files\"},\"Name\":\"_Metrics.Bronze Total Files\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"labelDisplayUnits\":{\"expr\":{\"Literal\":{\"Value\":\"1D\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"20D\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'ADLS Bronze Files'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 82.0,
+          "width": 303.0,
+          "x": 331.0,
+          "y": 148.0,
+          "z": 6.0
+        },
+        {
+          "config": "{\"name\":\"b14b833a9a5e541e83d0\",\"layouts\":[{\"id\":0,\"position\":{\"x\":646,\"y\":148,\"z\":7,\"width\":303,\"height\":82,\"tabOrder\":7}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Metrics.Bronze Total Size (MB)\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Metrics\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Bronze Total Size (MB)\"},\"Name\":\"_Metrics.Bronze Total Size (MB)\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"labelDisplayUnits\":{\"expr\":{\"Literal\":{\"Value\":\"1D\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"20D\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'ADLS Bronze Size (MB)'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 82.0,
+          "width": 303.0,
+          "x": 646.0,
+          "y": 148.0,
+          "z": 7.0
+        },
+        {
+          "config": "{\"name\":\"51e9218a9dcf5bca92ea\",\"layouts\":[{\"id\":0,\"position\":{\"x\":961,\"y\":148,\"z\":8,\"width\":303,\"height\":82,\"tabOrder\":8}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Metrics.Error Objects Count\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Metrics\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Error Objects Count\"},\"Name\":\"_Metrics.Error Objects Count\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"labelDisplayUnits\":{\"expr\":{\"Literal\":{\"Value\":\"1D\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"20D\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Failed Inspection Objects'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 82.0,
+          "width": 303.0,
+          "x": 961.0,
+          "y": 148.0,
+          "z": 8.0
+        },
+        {
+          "config": "{\"name\":\"6d0b3cf3508f5184b545\",\"layouts\":[{\"id\":0,\"position\":{\"x\":16,\"y\":238,\"z\":9,\"width\":1248,\"height\":242,\"tabOrder\":9}}],\"singleVisual\":{\"visualType\":\"tableEx\",\"projections\":{\"Values\":[{\"queryRef\":\"ops_fact_table_inventory_snapshot.full_name\"},{\"queryRef\":\"ops_fact_table_inventory_snapshot.medallion_layer\"},{\"queryRef\":\"ops_fact_table_inventory_snapshot.object_type\"},{\"queryRef\":\"ops_fact_table_inventory_snapshot.table_format\"},{\"queryRef\":\"ops_fact_table_inventory_snapshot.freshness_sla_status\"},{\"queryRef\":\"ops_fact_table_inventory_snapshot.collection_status\"},{\"queryRef\":\"_Metrics.Total Rows (Latest)\"},{\"queryRef\":\"_Metrics.Total Columns (Latest)\"},{\"queryRef\":\"_Metrics.Total Delta Files (Latest)\"},{\"queryRef\":\"_Metrics.Total Storage (MB)\"},{\"queryRef\":\"_Metrics.Avg Hours Since Update\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"e0\",\"Entity\":\"ops_fact_table_inventory_snapshot\",\"Type\":0},{\"Name\":\"e1\",\"Entity\":\"_Metrics\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"full_name\"},\"Name\":\"ops_fact_table_inventory_snapshot.full_name\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"medallion_layer\"},\"Name\":\"ops_fact_table_inventory_snapshot.medallion_layer\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"object_type\"},\"Name\":\"ops_fact_table_inventory_snapshot.object_type\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"table_format\"},\"Name\":\"ops_fact_table_inventory_snapshot.table_format\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"freshness_sla_status\"},\"Name\":\"ops_fact_table_inventory_snapshot.freshness_sla_status\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"collection_status\"},\"Name\":\"ops_fact_table_inventory_snapshot.collection_status\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e1\"}},\"Property\":\"Total Rows (Latest)\"},\"Name\":\"_Metrics.Total Rows (Latest)\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e1\"}},\"Property\":\"Total Columns (Latest)\"},\"Name\":\"_Metrics.Total Columns (Latest)\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e1\"}},\"Property\":\"Total Delta Files (Latest)\"},\"Name\":\"_Metrics.Total Delta Files (Latest)\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e1\"}},\"Property\":\"Total Storage (MB)\"},\"Name\":\"_Metrics.Total Storage (MB)\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e1\"}},\"Property\":\"Avg Hours Since Update\"},\"Name\":\"_Metrics.Avg Hours Since Update\"}]},\"drillFilterOtherVisuals\":true,\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Lakehouse Object Inventory (Tables & Views)'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 242.0,
+          "width": 1248.0,
+          "x": 16.0,
+          "y": 238.0,
+          "z": 9.0
+        },
+        {
+          "config": "{\"name\":\"00e0f4f5d0535714a4ad\",\"layouts\":[{\"id\":0,\"position\":{\"x\":16,\"y\":488,\"z\":10,\"width\":750,\"height\":222,\"tabOrder\":10}}],\"singleVisual\":{\"visualType\":\"tableEx\",\"projections\":{\"Values\":[{\"queryRef\":\"ops_fact_bronze_file_inventory.bronze_domain\"},{\"queryRef\":\"ops_fact_bronze_file_inventory.entity_name\"},{\"queryRef\":\"ops_fact_bronze_file_inventory.file_format\"},{\"queryRef\":\"ops_fact_bronze_file_inventory.folder_status\"},{\"queryRef\":\"ops_fact_bronze_file_inventory.latest_file_name\"},{\"queryRef\":\"_Metrics.Bronze Total Files\"},{\"queryRef\":\"_Metrics.Bronze Total Size (MB)\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"e0\",\"Entity\":\"ops_fact_bronze_file_inventory\",\"Type\":0},{\"Name\":\"e1\",\"Entity\":\"_Metrics\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"bronze_domain\"},\"Name\":\"ops_fact_bronze_file_inventory.bronze_domain\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"entity_name\"},\"Name\":\"ops_fact_bronze_file_inventory.entity_name\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"file_format\"},\"Name\":\"ops_fact_bronze_file_inventory.file_format\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"folder_status\"},\"Name\":\"ops_fact_bronze_file_inventory.folder_status\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"latest_file_name\"},\"Name\":\"ops_fact_bronze_file_inventory.latest_file_name\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e1\"}},\"Property\":\"Bronze Total Files\"},\"Name\":\"_Metrics.Bronze Total Files\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e1\"}},\"Property\":\"Bronze Total Size (MB)\"},\"Name\":\"_Metrics.Bronze Total Size (MB)\"}]},\"drillFilterOtherVisuals\":true,\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Bronze ADLS Gen2 / OneLake Shortcut Folder Monitor (11 Sources)'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 222.0,
+          "width": 750.0,
+          "x": 16.0,
+          "y": 488.0,
+          "z": 10.0
+        },
+        {
+          "config": "{\"name\":\"943ac86c7dff520e9738\",\"layouts\":[{\"id\":0,\"position\":{\"x\":778,\"y\":488,\"z\":11,\"width\":486,\"height\":222,\"tabOrder\":11}}],\"singleVisual\":{\"visualType\":\"clusteredBarChart\",\"projections\":{\"Category\":[{\"queryRef\":\"ops_fact_column_schema_snapshot.data_type\",\"active\":true}],\"Y\":[{\"queryRef\":\"_Metrics.Schema Columns (Latest)\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"c\",\"Entity\":\"ops_fact_column_schema_snapshot\",\"Type\":0},{\"Name\":\"m\",\"Entity\":\"_Metrics\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"c\"}},\"Property\":\"data_type\"},\"Name\":\"ops_fact_column_schema_snapshot.data_type\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Schema Columns (Latest)\"},\"Name\":\"_Metrics.Schema Columns (Latest)\"}]},\"drillFilterOtherVisuals\":true,\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Column Schema Distribution by Spark Data Type'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 222.0,
+          "width": 486.0,
+          "x": 778.0,
+          "y": 488.0,
+          "z": 11.0
+        }
+      ],
+      "width": 1280.0
+    },
+    {
+      "config": "{}",
+      "displayName": "Delta Tracing & Logs",
+      "displayOption": 1,
+      "filters": "[]",
+      "height": 720.0,
+      "name": "6b5b81ea37a154bdbcc3",
+      "ordinal": 2,
+      "visualContainers": [
+        {
+          "config": "{\"name\":\"5480f0e3547f55c79abd\",\"layouts\":[{\"id\":0,\"position\":{\"x\":16,\"y\":8,\"z\":0,\"width\":1248,\"height\":60,\"tabOrder\":0}}],\"singleVisual\":{\"visualType\":\"textbox\",\"drillFilterOtherVisuals\":true,\"objects\":{\"general\":[{\"properties\":{\"paragraphs\":[{\"textRuns\":[{\"value\":\"Delta Transaction Tracing & Pipeline Audit Logs\",\"textStyle\":{\"fontWeight\":\"bold\",\"fontSize\":\"15pt\",\"color\":\"#FFFFFF\"}}]},{\"textRuns\":[{\"value\":\"Track DESCRIBE HISTORY commits (MERGE INTO, WRITE, STREAMING), row-level deltas, written MB, and collector audit history\",\"textStyle\":{\"fontSize\":\"9pt\",\"color\":\"#CBD5E1\"}}]}]}}]},\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 60.0,
+          "width": 1248.0,
+          "x": 16.0,
+          "y": 8.0,
+          "z": 0.0
+        },
+        {
+          "config": "{\"name\":\"a245c92ddffc5ee6929b\",\"layouts\":[{\"id\":0,\"position\":{\"x\":16,\"y\":76,\"z\":1,\"width\":408,\"height\":64,\"tabOrder\":1}}],\"singleVisual\":{\"visualType\":\"slicer\",\"projections\":{\"Values\":[{\"queryRef\":\"ops_fact_delta_operation_trace.medallion_layer\",\"active\":true}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t\",\"Entity\":\"ops_fact_delta_operation_trace\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t\"}},\"Property\":\"medallion_layer\"},\"Name\":\"ops_fact_delta_operation_trace.medallion_layer\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"data\":[{\"properties\":{\"mode\":{\"expr\":{\"Literal\":{\"Value\":\"'Dropdown'\"}}}}}],\"header\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Medallion Layer'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 64.0,
+          "width": 408.0,
+          "x": 16.0,
+          "y": 76.0,
+          "z": 1.0
+        },
+        {
+          "config": "{\"name\":\"8c766347389557bfa3b8\",\"layouts\":[{\"id\":0,\"position\":{\"x\":436,\"y\":76,\"z\":2,\"width\":408,\"height\":64,\"tabOrder\":2}}],\"singleVisual\":{\"visualType\":\"slicer\",\"projections\":{\"Values\":[{\"queryRef\":\"ops_fact_delta_operation_trace.operation\",\"active\":true}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t\",\"Entity\":\"ops_fact_delta_operation_trace\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t\"}},\"Property\":\"operation\"},\"Name\":\"ops_fact_delta_operation_trace.operation\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"data\":[{\"properties\":{\"mode\":{\"expr\":{\"Literal\":{\"Value\":\"'Dropdown'\"}}}}}],\"header\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Delta Operation'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 64.0,
+          "width": 408.0,
+          "x": 436.0,
+          "y": 76.0,
+          "z": 2.0
+        },
+        {
+          "config": "{\"name\":\"bbf96509b3ed52c5b080\",\"layouts\":[{\"id\":0,\"position\":{\"x\":856,\"y\":76,\"z\":3,\"width\":408,\"height\":64,\"tabOrder\":3}}],\"singleVisual\":{\"visualType\":\"slicer\",\"projections\":{\"Values\":[{\"queryRef\":\"ops_fact_delta_operation_trace.full_name\",\"active\":true}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t\",\"Entity\":\"ops_fact_delta_operation_trace\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t\"}},\"Property\":\"full_name\"},\"Name\":\"ops_fact_delta_operation_trace.full_name\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"data\":[{\"properties\":{\"mode\":{\"expr\":{\"Literal\":{\"Value\":\"'Dropdown'\"}}}}}],\"header\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Table Full Name'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 64.0,
+          "width": 408.0,
+          "x": 856.0,
+          "y": 76.0,
+          "z": 3.0
+        },
+        {
+          "config": "{\"name\":\"e06c7593134f5d01b3d2\",\"layouts\":[{\"id\":0,\"position\":{\"x\":16,\"y\":148,\"z\":4,\"width\":240,\"height\":82,\"tabOrder\":4}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Metrics.Total Delta Commits\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Metrics\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Total Delta Commits\"},\"Name\":\"_Metrics.Total Delta Commits\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"labelDisplayUnits\":{\"expr\":{\"Literal\":{\"Value\":\"1D\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"20D\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Delta Commits'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 82.0,
+          "width": 240.0,
+          "x": 16.0,
+          "y": 148.0,
+          "z": 4.0
+        },
+        {
+          "config": "{\"name\":\"8064366a778d57d19898\",\"layouts\":[{\"id\":0,\"position\":{\"x\":268,\"y\":148,\"z\":5,\"width\":240,\"height\":82,\"tabOrder\":5}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Metrics.Total Rows Inserted\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Metrics\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Total Rows Inserted\"},\"Name\":\"_Metrics.Total Rows Inserted\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"labelDisplayUnits\":{\"expr\":{\"Literal\":{\"Value\":\"1D\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"20D\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Rows Inserted'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 82.0,
+          "width": 240.0,
+          "x": 268.0,
+          "y": 148.0,
+          "z": 5.0
+        },
+        {
+          "config": "{\"name\":\"588a7851eb715521a438\",\"layouts\":[{\"id\":0,\"position\":{\"x\":520,\"y\":148,\"z\":6,\"width\":240,\"height\":82,\"tabOrder\":6}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Metrics.Total Rows Updated\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Metrics\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Total Rows Updated\"},\"Name\":\"_Metrics.Total Rows Updated\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"labelDisplayUnits\":{\"expr\":{\"Literal\":{\"Value\":\"1D\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"20D\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Rows Updated'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 82.0,
+          "width": 240.0,
+          "x": 520.0,
+          "y": 148.0,
+          "z": 6.0
+        },
+        {
+          "config": "{\"name\":\"31ab39fadde253318dee\",\"layouts\":[{\"id\":0,\"position\":{\"x\":772,\"y\":148,\"z\":7,\"width\":240,\"height\":82,\"tabOrder\":7}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Metrics.Total Data Written (MB)\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Metrics\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Total Data Written (MB)\"},\"Name\":\"_Metrics.Total Data Written (MB)\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"labelDisplayUnits\":{\"expr\":{\"Literal\":{\"Value\":\"1D\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"20D\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Data Written (MB)'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 82.0,
+          "width": 240.0,
+          "x": 772.0,
+          "y": 148.0,
+          "z": 7.0
+        },
+        {
+          "config": "{\"name\":\"a24c073986705290a2a4\",\"layouts\":[{\"id\":0,\"position\":{\"x\":1024,\"y\":148,\"z\":8,\"width\":240,\"height\":82,\"tabOrder\":8}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Metrics.Latest Run Duration (sec)\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Metrics\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Latest Run Duration (sec)\"},\"Name\":\"_Metrics.Latest Run Duration (sec)\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"labelDisplayUnits\":{\"expr\":{\"Literal\":{\"Value\":\"1D\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"20D\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Audit Duration (sec)'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 82.0,
+          "width": 240.0,
+          "x": 1024.0,
+          "y": 148.0,
+          "z": 8.0
+        },
+        {
+          "config": "{\"name\":\"f37b841505495330aa96\",\"layouts\":[{\"id\":0,\"position\":{\"x\":16,\"y\":238,\"z\":9,\"width\":618,\"height\":172,\"tabOrder\":9}}],\"singleVisual\":{\"visualType\":\"clusteredBarChart\",\"projections\":{\"Category\":[{\"queryRef\":\"ops_fact_delta_operation_trace.operation\",\"active\":true}],\"Y\":[{\"queryRef\":\"_Metrics.Total Delta Commits\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"c\",\"Entity\":\"ops_fact_delta_operation_trace\",\"Type\":0},{\"Name\":\"m\",\"Entity\":\"_Metrics\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"c\"}},\"Property\":\"operation\"},\"Name\":\"ops_fact_delta_operation_trace.operation\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Total Delta Commits\"},\"Name\":\"_Metrics.Total Delta Commits\"}]},\"drillFilterOtherVisuals\":true,\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Delta Commits by Operation Type'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 172.0,
+          "width": 618.0,
+          "x": 16.0,
+          "y": 238.0,
+          "z": 9.0
+        },
+        {
+          "config": "{\"name\":\"172a6289685258a69636\",\"layouts\":[{\"id\":0,\"position\":{\"x\":646,\"y\":238,\"z\":10,\"width\":618,\"height\":172,\"tabOrder\":10}}],\"singleVisual\":{\"visualType\":\"clusteredBarChart\",\"projections\":{\"Category\":[{\"queryRef\":\"ops_fact_delta_operation_trace.full_name\",\"active\":true}],\"Y\":[{\"queryRef\":\"_Metrics.Total Rows Inserted\"},{\"queryRef\":\"_Metrics.Total Rows Updated\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"c\",\"Entity\":\"ops_fact_delta_operation_trace\",\"Type\":0},{\"Name\":\"m\",\"Entity\":\"_Metrics\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"c\"}},\"Property\":\"full_name\"},\"Name\":\"ops_fact_delta_operation_trace.full_name\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Total Rows Inserted\"},\"Name\":\"_Metrics.Total Rows Inserted\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Total Rows Updated\"},\"Name\":\"_Metrics.Total Rows Updated\"}]},\"drillFilterOtherVisuals\":true,\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Rows Inserted vs Updated by Table'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 172.0,
+          "width": 618.0,
+          "x": 646.0,
+          "y": 238.0,
+          "z": 10.0
+        },
+        {
+          "config": "{\"name\":\"6d3dd7078cd55855a9c9\",\"layouts\":[{\"id\":0,\"position\":{\"x\":16,\"y\":418,\"z\":11,\"width\":1248,\"height\":144,\"tabOrder\":11}}],\"singleVisual\":{\"visualType\":\"tableEx\",\"projections\":{\"Values\":[{\"queryRef\":\"ops_fact_delta_operation_trace.commit_ts\"},{\"queryRef\":\"ops_fact_delta_operation_trace.full_name\"},{\"queryRef\":\"ops_fact_delta_operation_trace.delta_version\"},{\"queryRef\":\"ops_fact_delta_operation_trace.operation\"},{\"queryRef\":\"ops_fact_delta_operation_trace.execution_source\"},{\"queryRef\":\"ops_fact_delta_operation_trace.user_name\"},{\"queryRef\":\"_Metrics.Total Rows Inserted\"},{\"queryRef\":\"_Metrics.Total Rows Updated\"},{\"queryRef\":\"_Metrics.Total Data Written (MB)\"},{\"queryRef\":\"_Metrics.Avg Commit Duration (sec)\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"e0\",\"Entity\":\"ops_fact_delta_operation_trace\",\"Type\":0},{\"Name\":\"e1\",\"Entity\":\"_Metrics\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"commit_ts\"},\"Name\":\"ops_fact_delta_operation_trace.commit_ts\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"full_name\"},\"Name\":\"ops_fact_delta_operation_trace.full_name\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"delta_version\"},\"Name\":\"ops_fact_delta_operation_trace.delta_version\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"operation\"},\"Name\":\"ops_fact_delta_operation_trace.operation\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"execution_source\"},\"Name\":\"ops_fact_delta_operation_trace.execution_source\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"user_name\"},\"Name\":\"ops_fact_delta_operation_trace.user_name\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e1\"}},\"Property\":\"Total Rows Inserted\"},\"Name\":\"_Metrics.Total Rows Inserted\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e1\"}},\"Property\":\"Total Rows Updated\"},\"Name\":\"_Metrics.Total Rows Updated\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e1\"}},\"Property\":\"Total Data Written (MB)\"},\"Name\":\"_Metrics.Total Data Written (MB)\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e1\"}},\"Property\":\"Avg Commit Duration (sec)\"},\"Name\":\"_Metrics.Avg Commit Duration (sec)\"}]},\"drillFilterOtherVisuals\":true,\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Delta Commit Operation Trace Log'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 144.0,
+          "width": 1248.0,
+          "x": 16.0,
+          "y": 418.0,
+          "z": 11.0
+        },
+        {
+          "config": "{\"name\":\"7386c840e1265c6f9635\",\"layouts\":[{\"id\":0,\"position\":{\"x\":16,\"y\":570,\"z\":12,\"width\":1248,\"height\":140,\"tabOrder\":12}}],\"singleVisual\":{\"visualType\":\"tableEx\",\"projections\":{\"Values\":[{\"queryRef\":\"ops_fact_pipeline_run_audit.run_started_at\"},{\"queryRef\":\"ops_fact_pipeline_run_audit.collection_trigger\"},{\"queryRef\":\"ops_fact_pipeline_run_audit.pipeline_run_id\"},{\"queryRef\":\"ops_fact_pipeline_run_audit.status\"},{\"queryRef\":\"ops_fact_pipeline_run_audit.platform_health_score\"},{\"queryRef\":\"ops_fact_pipeline_run_audit.financial_parity_passed\"},{\"queryRef\":\"ops_fact_pipeline_run_audit.scd2_integrity_passed\"},{\"queryRef\":\"ops_fact_pipeline_run_audit.summary_notes\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"e0\",\"Entity\":\"ops_fact_pipeline_run_audit\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"run_started_at\"},\"Name\":\"ops_fact_pipeline_run_audit.run_started_at\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"collection_trigger\"},\"Name\":\"ops_fact_pipeline_run_audit.collection_trigger\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"pipeline_run_id\"},\"Name\":\"ops_fact_pipeline_run_audit.pipeline_run_id\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"status\"},\"Name\":\"ops_fact_pipeline_run_audit.status\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"platform_health_score\"},\"Name\":\"ops_fact_pipeline_run_audit.platform_health_score\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"financial_parity_passed\"},\"Name\":\"ops_fact_pipeline_run_audit.financial_parity_passed\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"scd2_integrity_passed\"},\"Name\":\"ops_fact_pipeline_run_audit.scd2_integrity_passed\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"summary_notes\"},\"Name\":\"ops_fact_pipeline_run_audit.summary_notes\"}]},\"drillFilterOtherVisuals\":true,\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Pipeline Collector Run Audit History'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 140.0,
+          "width": 1248.0,
+          "x": 16.0,
+          "y": 570.0,
+          "z": 12.0
+        }
+      ],
+      "width": 1280.0
+    },
+    {
+      "config": "{}",
+      "displayName": "Governance & Glossary",
+      "displayOption": 1,
+      "filters": "[]",
+      "height": 720.0,
+      "name": "640e6e18bff8513e96a1",
+      "ordinal": 3,
+      "visualContainers": [
+        {
+          "config": "{\"name\":\"00c8d84b367b5b7e8479\",\"layouts\":[{\"id\":0,\"position\":{\"x\":16,\"y\":8,\"z\":0,\"width\":1248,\"height\":60,\"tabOrder\":0}}],\"singleVisual\":{\"visualType\":\"textbox\",\"drillFilterOtherVisuals\":true,\"objects\":{\"general\":[{\"properties\":{\"paragraphs\":[{\"textRuns\":[{\"value\":\"Multi-Domain Governance, OneLake Security & Bilingual Business Glossary\",\"textStyle\":{\"fontWeight\":\"bold\",\"fontSize\":\"15pt\",\"color\":\"#FFFFFF\"}}]},{\"textRuns\":[{\"value\":\"Explore Business Domains, OneLake Security Read Roles, Data Owners/Stewards, PII Candidates, and 25 Approved KPIs\",\"textStyle\":{\"fontSize\":\"9pt\",\"color\":\"#CBD5E1\"}}]}]}}]},\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 60.0,
+          "width": 1248.0,
+          "x": 16.0,
+          "y": 8.0,
+          "z": 0.0
+        },
+        {
+          "config": "{\"name\":\"8dff0a4595cb54ec9e75\",\"layouts\":[{\"id\":0,\"position\":{\"x\":16,\"y\":76,\"z\":1,\"width\":303,\"height\":64,\"tabOrder\":1}}],\"singleVisual\":{\"visualType\":\"slicer\",\"projections\":{\"Values\":[{\"queryRef\":\"gov_dim_business_domain.domain_name\",\"active\":true}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t\",\"Entity\":\"gov_dim_business_domain\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t\"}},\"Property\":\"domain_name\"},\"Name\":\"gov_dim_business_domain.domain_name\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"data\":[{\"properties\":{\"mode\":{\"expr\":{\"Literal\":{\"Value\":\"'Dropdown'\"}}}}}],\"header\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Business Domain'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 64.0,
+          "width": 303.0,
+          "x": 16.0,
+          "y": 76.0,
+          "z": 1.0
+        },
+        {
+          "config": "{\"name\":\"4c42cd35ffda50d0bf70\",\"layouts\":[{\"id\":0,\"position\":{\"x\":331,\"y\":76,\"z\":2,\"width\":303,\"height\":64,\"tabOrder\":2}}],\"singleVisual\":{\"visualType\":\"slicer\",\"projections\":{\"Values\":[{\"queryRef\":\"gov_dim_business_domain.onelake_security_role\",\"active\":true}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t\",\"Entity\":\"gov_dim_business_domain\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t\"}},\"Property\":\"onelake_security_role\"},\"Name\":\"gov_dim_business_domain.onelake_security_role\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"data\":[{\"properties\":{\"mode\":{\"expr\":{\"Literal\":{\"Value\":\"'Dropdown'\"}}}}}],\"header\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'OneLake Security Role'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 64.0,
+          "width": 303.0,
+          "x": 331.0,
+          "y": 76.0,
+          "z": 2.0
+        },
+        {
+          "config": "{\"name\":\"689c17ba49a15a47910b\",\"layouts\":[{\"id\":0,\"position\":{\"x\":646,\"y\":76,\"z\":3,\"width\":303,\"height\":64,\"tabOrder\":3}}],\"singleVisual\":{\"visualType\":\"slicer\",\"projections\":{\"Values\":[{\"queryRef\":\"gov_dim_data_asset.pii_classification\",\"active\":true}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t\",\"Entity\":\"gov_dim_data_asset\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t\"}},\"Property\":\"pii_classification\"},\"Name\":\"gov_dim_data_asset.pii_classification\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"data\":[{\"properties\":{\"mode\":{\"expr\":{\"Literal\":{\"Value\":\"'Dropdown'\"}}}}}],\"header\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'PII Classification'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 64.0,
+          "width": 303.0,
+          "x": 646.0,
+          "y": 76.0,
+          "z": 3.0
+        },
+        {
+          "config": "{\"name\":\"9fc381b028875abda08e\",\"layouts\":[{\"id\":0,\"position\":{\"x\":961,\"y\":76,\"z\":4,\"width\":303,\"height\":64,\"tabOrder\":4}}],\"singleVisual\":{\"visualType\":\"slicer\",\"projections\":{\"Values\":[{\"queryRef\":\"gov_dim_business_glossary.category\",\"active\":true}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t\",\"Entity\":\"gov_dim_business_glossary\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t\"}},\"Property\":\"category\"},\"Name\":\"gov_dim_business_glossary.category\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"data\":[{\"properties\":{\"mode\":{\"expr\":{\"Literal\":{\"Value\":\"'Dropdown'\"}}}}}],\"header\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Glossary Category'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 64.0,
+          "width": 303.0,
+          "x": 961.0,
+          "y": 76.0,
+          "z": 4.0
+        },
+        {
+          "config": "{\"name\":\"80334a13ccdb5c5fa5ed\",\"layouts\":[{\"id\":0,\"position\":{\"x\":16,\"y\":148,\"z\":5,\"width\":240,\"height\":82,\"tabOrder\":5}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Metrics.Business Domains Count\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Metrics\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Business Domains Count\"},\"Name\":\"_Metrics.Business Domains Count\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"labelDisplayUnits\":{\"expr\":{\"Literal\":{\"Value\":\"1D\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"20D\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Business Domains'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 82.0,
+          "width": 240.0,
+          "x": 16.0,
+          "y": 148.0,
+          "z": 5.0
+        },
+        {
+          "config": "{\"name\":\"1ca88caaceb356e487a1\",\"layouts\":[{\"id\":0,\"position\":{\"x\":268,\"y\":148,\"z\":6,\"width\":240,\"height\":82,\"tabOrder\":6}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Metrics.Approved Glossary KPIs\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Metrics\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Approved Glossary KPIs\"},\"Name\":\"_Metrics.Approved Glossary KPIs\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"labelDisplayUnits\":{\"expr\":{\"Literal\":{\"Value\":\"1D\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"20D\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Approved Glossary Terms'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 82.0,
+          "width": 240.0,
+          "x": 268.0,
+          "y": 148.0,
+          "z": 6.0
+        },
+        {
+          "config": "{\"name\":\"476659b02c985cc5b7b3\",\"layouts\":[{\"id\":0,\"position\":{\"x\":520,\"y\":148,\"z\":7,\"width\":240,\"height\":82,\"tabOrder\":7}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Metrics.Glossary Lineage Links\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Metrics\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Glossary Lineage Links\"},\"Name\":\"_Metrics.Glossary Lineage Links\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"labelDisplayUnits\":{\"expr\":{\"Literal\":{\"Value\":\"1D\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"20D\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'KPI-to-Column Links'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 82.0,
+          "width": 240.0,
+          "x": 520.0,
+          "y": 148.0,
+          "z": 7.0
+        },
+        {
+          "config": "{\"name\":\"5ada7cd0cdbd5b2dac40\",\"layouts\":[{\"id\":0,\"position\":{\"x\":772,\"y\":148,\"z\":8,\"width\":240,\"height\":82,\"tabOrder\":8}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Metrics.Documentation Coverage %\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Metrics\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Documentation Coverage %\"},\"Name\":\"_Metrics.Documentation Coverage %\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"labelDisplayUnits\":{\"expr\":{\"Literal\":{\"Value\":\"1D\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"20D\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Asset Documentation %'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 82.0,
+          "width": 240.0,
+          "x": 772.0,
+          "y": 148.0,
+          "z": 8.0
+        },
+        {
+          "config": "{\"name\":\"fdfd290e920f5ea6b513\",\"layouts\":[{\"id\":0,\"position\":{\"x\":1024,\"y\":148,\"z\":9,\"width\":240,\"height\":82,\"tabOrder\":9}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Metrics.PII Candidate Columns\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Metrics\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"PII Candidate Columns\"},\"Name\":\"_Metrics.PII Candidate Columns\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"labelDisplayUnits\":{\"expr\":{\"Literal\":{\"Value\":\"1D\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"20D\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'PII Candidate Columns'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 82.0,
+          "width": 240.0,
+          "x": 1024.0,
+          "y": 148.0,
+          "z": 9.0
+        },
+        {
+          "config": "{\"name\":\"f3b23ab548375811a2a8\",\"layouts\":[{\"id\":0,\"position\":{\"x\":16,\"y\":238,\"z\":10,\"width\":1248,\"height\":144,\"tabOrder\":10}}],\"singleVisual\":{\"visualType\":\"tableEx\",\"projections\":{\"Values\":[{\"queryRef\":\"gov_dim_business_domain.domain_id\"},{\"queryRef\":\"gov_dim_business_domain.domain_name\"},{\"queryRef\":\"gov_dim_business_domain.onelake_security_role\"},{\"queryRef\":\"gov_dim_business_domain.data_owner\"},{\"queryRef\":\"gov_dim_business_domain.data_steward\"},{\"queryRef\":\"_Metrics.Governed Assets Count\"},{\"queryRef\":\"_Metrics.Promoted Assets Count\"},{\"queryRef\":\"_Metrics.Approved Glossary KPIs\"},{\"queryRef\":\"_Metrics.PII Candidate Columns\"},{\"queryRef\":\"_Metrics.Cataloged Columns Count\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"e0\",\"Entity\":\"gov_dim_business_domain\",\"Type\":0},{\"Name\":\"e1\",\"Entity\":\"_Metrics\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"domain_id\"},\"Name\":\"gov_dim_business_domain.domain_id\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"domain_name\"},\"Name\":\"gov_dim_business_domain.domain_name\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"onelake_security_role\"},\"Name\":\"gov_dim_business_domain.onelake_security_role\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"data_owner\"},\"Name\":\"gov_dim_business_domain.data_owner\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"data_steward\"},\"Name\":\"gov_dim_business_domain.data_steward\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e1\"}},\"Property\":\"Governed Assets Count\"},\"Name\":\"_Metrics.Governed Assets Count\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e1\"}},\"Property\":\"Promoted Assets Count\"},\"Name\":\"_Metrics.Promoted Assets Count\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e1\"}},\"Property\":\"Approved Glossary KPIs\"},\"Name\":\"_Metrics.Approved Glossary KPIs\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e1\"}},\"Property\":\"PII Candidate Columns\"},\"Name\":\"_Metrics.PII Candidate Columns\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e1\"}},\"Property\":\"Cataloged Columns Count\"},\"Name\":\"_Metrics.Cataloged Columns Count\"}]},\"drillFilterOtherVisuals\":true,\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Multi-Domain Ownership, OneLake Security & Governance Coverage'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 144.0,
+          "width": 1248.0,
+          "x": 16.0,
+          "y": 238.0,
+          "z": 10.0
+        },
+        {
+          "config": "{\"name\":\"8cbba6619fea509babb5\",\"layouts\":[{\"id\":0,\"position\":{\"x\":16,\"y\":390,\"z\":11,\"width\":706,\"height\":320,\"tabOrder\":11}}],\"singleVisual\":{\"visualType\":\"tableEx\",\"projections\":{\"Values\":[{\"queryRef\":\"gov_dim_business_glossary.term_id\"},{\"queryRef\":\"gov_dim_business_glossary.term_name\"},{\"queryRef\":\"gov_dim_business_glossary.term_name_ar\"},{\"queryRef\":\"gov_dim_business_glossary.category\"},{\"queryRef\":\"gov_dim_business_glossary.canonical_table\"},{\"queryRef\":\"gov_dim_business_glossary.calculation_formula\"},{\"queryRef\":\"gov_dim_business_glossary.unit_of_measure\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"e0\",\"Entity\":\"gov_dim_business_glossary\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"term_id\"},\"Name\":\"gov_dim_business_glossary.term_id\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"term_name\"},\"Name\":\"gov_dim_business_glossary.term_name\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"term_name_ar\"},\"Name\":\"gov_dim_business_glossary.term_name_ar\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"category\"},\"Name\":\"gov_dim_business_glossary.category\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"canonical_table\"},\"Name\":\"gov_dim_business_glossary.canonical_table\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"calculation_formula\"},\"Name\":\"gov_dim_business_glossary.calculation_formula\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"unit_of_measure\"},\"Name\":\"gov_dim_business_glossary.unit_of_measure\"}]},\"drillFilterOtherVisuals\":true,\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Official Bilingual Business Glossary (25 Terms & KPIs)'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 320.0,
+          "width": 706.0,
+          "x": 16.0,
+          "y": 390.0,
+          "z": 11.0
+        },
+        {
+          "config": "{\"name\":\"f4a3a2da6803502791a3\",\"layouts\":[{\"id\":0,\"position\":{\"x\":734,\"y\":390,\"z\":12,\"width\":530,\"height\":320,\"tabOrder\":12}}],\"singleVisual\":{\"visualType\":\"tableEx\",\"projections\":{\"Values\":[{\"queryRef\":\"gov_bridge_glossary_column_lineage.term_id\"},{\"queryRef\":\"gov_bridge_glossary_column_lineage.full_table_name\"},{\"queryRef\":\"gov_bridge_glossary_column_lineage.column_name\"},{\"queryRef\":\"gov_bridge_glossary_column_lineage.lineage_role\"},{\"queryRef\":\"gov_bridge_glossary_column_lineage.notes\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"e0\",\"Entity\":\"gov_bridge_glossary_column_lineage\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"term_id\"},\"Name\":\"gov_bridge_glossary_column_lineage.term_id\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"full_table_name\"},\"Name\":\"gov_bridge_glossary_column_lineage.full_table_name\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"column_name\"},\"Name\":\"gov_bridge_glossary_column_lineage.column_name\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"lineage_role\"},\"Name\":\"gov_bridge_glossary_column_lineage.lineage_role\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"e0\"}},\"Property\":\"notes\"},\"Name\":\"gov_bridge_glossary_column_lineage.notes\"}]},\"drillFilterOtherVisuals\":true,\"vcObjects\":{\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}}}}],\"border\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#E2E8F0'\"}}}}},\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'KPI-to-Column Lineage & Impact Analysis'\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#0F172A'\"}}}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 320.0,
+          "width": 530.0,
+          "x": 734.0,
+          "y": 390.0,
+          "z": 12.0
+        }
+      ],
+      "width": 1280.0
+    }
+  ]
+}

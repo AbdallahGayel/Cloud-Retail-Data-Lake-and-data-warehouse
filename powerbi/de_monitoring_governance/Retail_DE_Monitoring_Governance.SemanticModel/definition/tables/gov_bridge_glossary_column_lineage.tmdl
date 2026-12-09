@@ -1,0 +1,69 @@
+table gov_bridge_glossary_column_lineage
+	lineageTag: b8c1e7e7-d9fb-522e-bf88-8a7456c0ac1b
+
+	column term_id
+		dataType: string
+		lineageTag: 847154e8-2d91-5367-a859-0fdbccfe4d03
+		summarizeBy: none
+		sourceColumn: term_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column schema_name
+		dataType: string
+		lineageTag: 56a15df1-233f-5475-bcfc-e2890f61e40c
+		summarizeBy: none
+		sourceColumn: schema_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column table_name
+		dataType: string
+		lineageTag: 10f50957-558a-5e64-8857-cc5334d464b8
+		summarizeBy: none
+		sourceColumn: table_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column full_table_name
+		dataType: string
+		lineageTag: 2bac58d1-49a6-521c-9ef7-d015fbf79f8f
+		summarizeBy: none
+		sourceColumn: full_table_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column column_name
+		dataType: string
+		lineageTag: e21a42fb-3b96-5047-8b40-0c8a700e0aa8
+		summarizeBy: none
+		sourceColumn: column_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column lineage_role
+		dataType: string
+		lineageTag: ca93d06a-8759-5d23-b5bc-107e0d0e50b5
+		summarizeBy: none
+		sourceColumn: lineage_role
+
+		annotation SummarizationSetBy = Automatic
+
+	column notes
+		dataType: string
+		lineageTag: 4d13db05-3994-5f33-86ea-78f80d47c720
+		summarizeBy: none
+		sourceColumn: notes
+
+		annotation SummarizationSetBy = Automatic
+
+	partition gov_bridge_glossary_column_lineage = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlEndpointServer, LakehouseDatabase),
+				    TargetTable = Source{[Schema="gov",Item="bridge_glossary_column_lineage"]}[Data]
+				in
+				    TargetTable
+
+	annotation PBI_ResultType = Table
