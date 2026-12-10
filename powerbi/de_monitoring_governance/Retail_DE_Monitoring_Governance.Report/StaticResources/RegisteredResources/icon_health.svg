@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" width="44" height="44">
+  <rect x="2" y="2" width="40" height="40" rx="12" fill="#E8F0FE" stroke="#1456F1" stroke-opacity="0.22" stroke-width="1.2"/>
+  <g stroke="#1456F1" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M22 8 L33 12 V21 C33 28 28 33 22 36 C16 33 11 28 11 21 V12 Z" fill="none"/><polyline points="15,22 19,22 21,17 24,26 26,22 29,22" fill="none" stroke-dasharray="32"><animate attributeName="stroke-dashoffset" values="32;0;0" keyTimes="0;0.45;1" dur="3.2s" repeatCount="indefinite"/></polyline>
+  </g>
+</svg>

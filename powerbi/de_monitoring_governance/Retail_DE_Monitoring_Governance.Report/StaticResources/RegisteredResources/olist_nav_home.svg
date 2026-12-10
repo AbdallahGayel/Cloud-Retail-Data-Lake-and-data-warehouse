@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 98 34" width="98" height="34">
+  <rect x="1" y="1" width="96" height="32" rx="16" fill="#0D2566" stroke="#38BDF8" stroke-opacity="0.65" stroke-width="1.2"/>
+  <path d="M15 17 L22 11 L29 17 M17 16 V23 H21 V19 H23 V23 H27 V16" fill="none" stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="37" y="21.5" fill="#FFFFFF" font-family="Segoe UI Semibold, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">Home</text>
+</svg>

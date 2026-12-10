@@ -508,6 +508,10 @@ class OltpWriter:
                 },
                 "source_lineage": {
                     "source_system": "python_retail_simulator",
+                    "source_file": f"simulator://{order.sim_tag}",
+                    "source_file_sha256": "0" * 64,
+                    "source_row_number": 1,
+                    "ingestion_run_id": order.sim_tag,
                     "sim_tag": order.sim_tag,
                     "ingested_at_utc": now_utc,
                     "schema_version": EVENT_VERSION,

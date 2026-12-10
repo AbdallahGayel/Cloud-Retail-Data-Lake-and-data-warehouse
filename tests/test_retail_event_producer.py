@@ -137,6 +137,50 @@ class TestRetailEventProducer(unittest.TestCase):
             self.assertEqual(first["event_version"], EVENT_VERSION)
             self.assertTrue(first["order_id"].startswith(SIM_HEX_PREFIX))
 
+    def test_mongo_review_lineage_matches_json_schema(self) -> None:
+        from src.simulator.retail_event_producer import OltpWriter
+
+        class _FakeCursor:
+            def execute(self, *_args, **_kwargs):
+                return self
+
+        class _FakeSqlConn:
+            def cursor(self):
+                return _FakeCursor()
+
+            def commit(self):
+                pass
+
+        class _FakeMongoCol:
+            def __init__(self):
+                self.docs = []
+
+            def insert_one(self, doc):
+                self.docs.append(doc)
+
+        rng = random.Random(7)
+        order = generate_order_lifecycle(self.catalog, rng, seq_num=1, cancel_rate=0.0)
+        writer = OltpWriter.__new__(OltpWriter)
+        writer._sql_conn = _FakeSqlConn()
+        writer._with_reviews = True
+        writer._mongo_client = None
+        writer._mongo_col = _FakeMongoCol()
+
+        res = writer.write_order(order, rng)
+        self.assertEqual(res["mongo_reviews"], 1)
+        doc = writer._mongo_col.docs[0]
+        required_lineage = {
+            "source_system",
+            "source_file",
+            "source_file_sha256",
+            "source_row_number",
+            "ingestion_run_id",
+            "ingested_at_utc",
+            "schema_version",
+        }
+        self.assertTrue(required_lineage.issubset(doc["source_lineage"].keys()))
+        self.assertIsInstance(doc["source_lineage"]["source_row_number"], int)
+
 
 if __name__ == "__main__":
     unittest.main()

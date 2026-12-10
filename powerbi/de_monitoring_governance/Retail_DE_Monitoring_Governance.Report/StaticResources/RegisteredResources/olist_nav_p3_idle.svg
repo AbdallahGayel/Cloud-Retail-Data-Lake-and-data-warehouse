@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 34" width="176" height="34">
+  <rect x="1" y="1" width="174" height="32" rx="16" fill="#0A1E54" stroke="#1E3A8A" stroke-width="1.2"/>
+  
+  <text x="88.0" y="21" text-anchor="middle" fill="#B8D0FA" font-family="Segoe UI Semibold, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">Delta Tracing</text>
+</svg>

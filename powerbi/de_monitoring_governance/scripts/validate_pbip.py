@@ -162,37 +162,63 @@ def validate_project(project_dir: Path) -> None:
         assert tt in table_cols and tc in table_cols[tt], f"Invalid relationship toColumn: {tt}.{tc}"
     assert_acyclic(set(table_cols.keys()), rels)
 
-    # 4. Validate every page & visual in report.json (cross-refs + bounding boxes + zero overlaps)
+    # 4. Validate every page & visual in report.json (cross-refs + bounding boxes + zero overlaps + bookmarks + page nav)
+    report_cfg = json.loads(report["config"])
+    bookmark_names = {bm["name"] for bm in report_cfg.get("bookmarks", [])}
     total_visuals = 0
     total_field_refs = 0
     sections = report["sections"]
-    assert len(sections) == 4, f"Expected 4 pages, found {len(sections)}"
+    assert len(sections) == 5, f"Expected 5 pages, found {len(sections)}"
+    page_ids = {p["name"] for p in sections}
 
     for page in sections:
         pw = page["width"]
         ph = page["height"]
-        assert pw == 1280 and ph == 720, f"Unexpected page size: {pw}x{ph}"
-        boxes: list[tuple[str, float, float, float, float]] = []
+        assert (pw, ph) in ((1280, 720), (1600, 900)), f"Unexpected page size: {pw}x{ph}"
+        main_boxes: list[tuple[str, float, float, float, float]] = []
+        drawer_boxes: list[tuple[str, float, float, float, float]] = []
 
         for vc in page["visualContainers"]:
             total_visuals += 1
             cfg = json.loads(vc["config"])
             _ = json.loads(vc["filters"])
             vname = cfg["name"]
-            x, y, w, h = vc["x"], vc["y"], vc["width"], vc["height"]
+            x, y, w, h, z = vc["x"], vc["y"], vc["width"], vc["height"], vc.get("z", 0)
             assert 0 <= x and x + w <= pw, f"{page['displayName']} visual {vname} out of X bounds: x={x}, w={w}"
             assert 0 <= y and y + h <= ph, f"{page['displayName']} visual {vname} out of Y bounds: y={y}, h={h}"
 
-            for prev_name, px, py, pw2, ph2 in boxes:
-                overlap_x = (x < px + pw2) and (x + w > px)
-                overlap_y = (y < py + ph2) and (y + h > py)
-                assert not (overlap_x and overlap_y), (
-                    f"Overlap on '{page['displayName']}' between {vname} ({x},{y},{w},{h}) "
-                    f"and {prev_name} ({px},{py},{pw2},{ph2})"
-                )
-            boxes.append((vname, x, y, w, h))
+            # Check overlaps per z-layer (z < 200 main canvas; z == 200 card icon adornments; z == 500 drawer backdrop; z > 500 interactive drawer items)
+            if z < 200:
+                target_boxes = main_boxes
+            elif z > 500:
+                target_boxes = drawer_boxes
+            else:
+                target_boxes = None
+
+            if target_boxes is not None:
+                for prev_name, px, py, pw2, ph2 in target_boxes:
+                    overlap_x = (x < px + pw2) and (x + w > px)
+                    overlap_y = (y < py + ph2) and (y + h > py)
+                    assert not (overlap_x and overlap_y), (
+                        f"Overlap on '{page['displayName']}' between {vname} ({x},{y},{w},{h}) "
+                        f"and {prev_name} ({px},{py},{pw2},{ph2})"
+                    )
+                target_boxes.append((vname, x, y, w, h))
 
             sv = cfg["singleVisual"]
+            for vlink in sv.get("vcObjects", {}).get("visualLink", []):
+                props = vlink.get("properties", {})
+                ltype = props.get("type", {}).get("expr", {}).get("Literal", {}).get("Value", "").strip("'")
+                if ltype == "Bookmark":
+                    bm_ref = props.get("bookmark", {}).get("expr", {}).get("Literal", {}).get("Value", "").strip("'")
+                    assert bm_ref in bookmark_names, f"Broken bookmark link '{bm_ref}' on '{page['displayName']}' ({vname})"
+                elif ltype == "PageNavigation":
+                    nav_ref = props.get("navigationSection", {}).get("expr", {}).get("Literal", {}).get("Value", "").strip("'")
+                    assert nav_ref in page_ids, f"Broken PageNavigation target '{nav_ref}' on '{page['displayName']}' ({vname})"
+                elif ltype == "Back":
+                    pass
+                else:
+                    raise AssertionError(f"Unsupported visualLink type '{ltype}' on '{page['displayName']}' ({vname})")
             pq = sv.get("prototypeQuery", {})
             from_map = {f["Name"]: f["Entity"] for f in pq.get("From", [])}
             for sel in pq.get("Select", []):
@@ -216,7 +242,7 @@ def validate_project(project_dir: Path) -> None:
     # 5. Secret scan across all project files (excluding this validator's regex literal)
     this_file = Path(__file__).resolve()
     for fpath in project_dir.rglob("*"):
-        if fpath.is_file() and fpath.resolve() != this_file:
+        if fpath.is_file() and fpath.resolve() != this_file and ".pbi" not in fpath.parts:
             content = fpath.read_text(encoding="utf-8")
             m = SECRET_PATTERN.search(content)
             assert not m, f"Secret pattern found in {fpath}: {m.group(0)}"

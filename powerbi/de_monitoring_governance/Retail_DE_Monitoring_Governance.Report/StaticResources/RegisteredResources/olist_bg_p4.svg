@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <style>
+      @media (prefers-reduced-motion: reduce) {
+        .anim-pulse, .anim-beam, .anim-glow { animation: none; display: none; }
+      }
+    </style>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EEF3FB"/>
+      <stop offset="55%" stop-color="#F6F9FE"/>
+      <stop offset="100%" stop-color="#E9F0FB"/>
+    </linearGradient>
+    <linearGradient id="hdrGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#020B26"/>
+      <stop offset="50%" stop-color="#081C5C"/>
+      <stop offset="100%" stop-color="#030E32"/>
+    </linearGradient>
+    <linearGradient id="accentLine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1456F1"/>
+      <stop offset="45%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#1456F1" stop-opacity="0.25"/>
+    </linearGradient>
+    <linearGradient id="beamGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#7DD3FC" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="pillGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1456F1"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+    <radialGradient id="blueGlowL" cx="0.12" cy="0.06" r="0.35">
+      <stop offset="0%" stop-color="#1456F1" stop-opacity="0.44"/>
+      <stop offset="100%" stop-color="#1456F1" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="blueGlowR" cx="0.92" cy="0.08" r="0.28">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#1456F1" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dotGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#CBD8EE" opacity="0.45"/>
+    </pattern>
+    <filter id="pillShadow" x="-15%" y="-30%" width="130%" height="180%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#1456F1" flood-opacity="0.55"/>
+    </filter>
+    <clipPath id="beamClip">
+      <rect x="0" y="71" width="1600" height="4"/>
+    </clipPath>
+  </defs>
+
+  <!-- Airy cool-ice canvas + subtle architectural dot grid -->
+  <rect width="1600" height="900" fill="url(#bgGrad)"/>
+  <rect y="122" width="1600" height="778" fill="url(#dotGrid)"/>
+
+  <!-- Subtle decorative corner geometry -->
+  <path d="M0 900 L0 790 Q120 865 260 900 Z" fill="#1456F1" opacity="0.035"/>
+  <path d="M1600 900 L1600 760 Q1440 855 1280 900 Z" fill="#06B6D4" opacity="0.04"/>
+
+  <!-- Olist Midnight Navy Compact Hero Header (y=0..74) -->
+  <rect x="0" y="0" width="1600" height="74" fill="url(#hdrGrad)"/>
+  <rect class="anim-glow" x="0" y="0" width="1600" height="74" fill="url(#blueGlowL)">
+    <animate attributeName="opacity" values="0.72;1;0.72" dur="7s" repeatCount="indefinite"/>
+  </rect>
+  <rect x="0" y="0" width="1600" height="74" fill="url(#blueGlowR)"/>
+  <rect x="0" y="72" width="1600" height="2.5" fill="url(#accentLine)"/>
+
+  <!-- Sub-header Navigation Bar Strip (y=74..122) -->
+  <rect x="0" y="74" width="1600" height="48" fill="#06143E"/>
+  <line x1="0" y1="121.5" x2="1600" y2="121.5" stroke="#1E3A8A" stroke-width="1"/>
+  <line x1="238" y1="84" x2="238" y2="112" stroke="#1E3A8A" stroke-width="1.2"/>
+
+  <!-- Medallion Data-Stream Shimmer Beam -->
+  <g clip-path="url(#beamClip)">
+    <rect class="anim-beam" x="-220" y="71.5" width="220" height="3.5" rx="1.75" fill="url(#beamGrad)">
+      <animate attributeName="x" from="-220" to="1600" dur="6.5s" repeatCount="indefinite"/>
+    </rect>
+  </g>
+
+  <!-- Vector Olist Brand Logo Mark + Wordmark -->
+  <g transform="translate(28, 15)">
+    <rect x="0" y="2" width="38" height="38" rx="10" fill="url(#pillGrad)" filter="url(#pillShadow)"/>
+    <circle cx="19" cy="21" r="9" fill="none" stroke="#FFFFFF" stroke-width="4"/>
+    <circle cx="27" cy="12" r="2.4" fill="#38BDF8"/>
+    <text x="49" y="31" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="800" letter-spacing="-0.8">olist</text>
+  </g>
+
+  <!-- Vertical separator -->
+  <line x1="164" y1="16" x2="164" y2="58" stroke="#334E88" stroke-width="1.5"/>
+
+  <!-- Page Title & Subtitle -->
+  <text x="184" y="34" fill="#FFFFFF" font-family="Segoe UI Semibold, Segoe UI, Arial, sans-serif" font-size="19.5" font-weight="700">Multi-Domain Governance, OneLake Security &amp; Glossary</text>
+  <text x="184" y="56" fill="#9FB5E0" font-family="Segoe UI, Arial, sans-serif" font-size="12">Business Domains, OneLake Security Read Roles, Data Owners, PII Candidates &amp; 25 Approved KPIs</text>
+
+  <!-- Glowing Olist Status Pill (left of Filter Toggle Button) -->
+  <g transform="translate(1148, 19)">
+    <rect x="0" y="0" width="242" height="36" rx="18" fill="#0D2566" stroke="#2563EB" stroke-width="1.2"/>
+    <circle class="anim-pulse" cx="20" cy="18" r="4.5" fill="none" stroke="#34D399" stroke-width="1.6">
+      <animate attributeName="r" values="4.5;11;11" dur="2.8s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.85;0;0" dur="2.8s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="20" cy="18" r="4.5" fill="#34D399"/>
+    <text x="34" y="22.5" fill="#E2EEFF" font-family="Segoe UI Semibold, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" letter-spacing="0.7">GOVERNANCE &amp; PII</text>
+  </g>
+</svg>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 371 276" width="371" height="276">
+  <defs>
+    <filter id="cardDrop" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#020B26" flood-opacity="0.08"/>
+    </filter>
+    <clipPath id="cardClip">
+      <rect x="2" y="2" width="367" height="272" rx="16"/>
+    </clipPath>
+  </defs>
+  <rect x="2" y="2" width="367" height="272" rx="16" fill="#FFFFFF" stroke="#D6E2F6" stroke-width="1.5" filter="url(#cardDrop)"/>
+  <g clip-path="url(#cardClip)">
+    <rect x="2" y="2" width="367" height="6" fill="#10B981"/>
+  </g>
+
+  <!-- Tinted Vector Icon Badge -->
+  <rect x="24" y="28" width="48" height="48" rx="13" fill="#ECFDF5" stroke="#10B981" stroke-opacity="0.25" stroke-width="1.2"/>
+  <g transform="translate(26, 30)" stroke="#10B981" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="22" cy="22" r="4.5" fill="none"/><line x1="9" y1="22" x2="17.5" y2="22"/><line x1="26.5" y1="22" x2="35" y2="22"/>
+  </g>
+
+  <!-- Dashboard Tag Pill -->
+  <rect x="218" y="38" width="129" height="26" rx="13" fill="#ECFDF5"/>
+  <text x="282.5" y="55" text-anchor="middle" fill="#10B981" font-family="Segoe UI Semibold, Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.5">DASHBOARD 03</text>
+
+  <!-- Card Title & Description -->
+  <text x="24" y="108" fill="#0B1F5C" font-family="Segoe UI Semibold, Segoe UI, Arial, sans-serif" font-size="18.5" font-weight="700">Delta Tracing &amp; Logs</text>
+  <text x="24" y="136" fill="#334E88" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">Delta DESCRIBE HISTORY commits, MERGE</text>
+  <text x="24" y="156" fill="#334E88" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">row deltas, MB written &amp; audit runs.</text>
+
+  <!-- Divider & Metadata Pill -->
+  <line x1="24" y1="180" x2="347" y2="180" stroke="#E8EFFA" stroke-width="1.2"/>
+  <text x="24" y="203" fill="#475569" font-family="Segoe UI Semibold, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600">5 KPIs · 2 Charts · 2 Audit Logs</text>
+
+  <!-- Action CTA Pill -->
+  <rect x="24" y="220" width="323" height="36" rx="18" fill="#1456F1"/>
+  <text x="172" y="243" text-anchor="middle" fill="#FFFFFF" font-family="Segoe UI Semibold, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">Open Dashboard</text>
+  <path d="M238 238 H252 M247 233 L252 238 L247 243" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

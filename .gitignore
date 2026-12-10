@@ -51,6 +51,7 @@ venv/
 *.p12
 *.bak
 
-# OS / Editor files
+# OS / Editor / Power BI Desktop local cache files
 .DS_Store
 Thumbs.db
+**/.pbi/

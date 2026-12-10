@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <style>
+      @media (prefers-reduced-motion: reduce) {
+        .anim-pkt, .anim-pulse, .anim-beam { animation: none; display: none; }
+      }
+    </style>
+    <linearGradient id="landBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EEF3FB"/>
+      <stop offset="55%" stop-color="#F6F9FE"/>
+      <stop offset="100%" stop-color="#E9F0FB"/>
+    </linearGradient>
+    <linearGradient id="landHero" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#020B26"/>
+      <stop offset="55%" stop-color="#07194E"/>
+      <stop offset="100%" stop-color="#0B2A7A"/>
+    </linearGradient>
+    <radialGradient id="landGlow1" cx="0.16" cy="0.22" r="0.45">
+      <stop offset="0%" stop-color="#1456F1" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#1456F1" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="landGlow2" cx="0.82" cy="0.45" r="0.38">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#1456F1" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="landPill" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1456F1"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+    <linearGradient id="conduitGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#60A5FA"/>
+    </linearGradient>
+    <pattern id="landGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#CBD8EE" opacity="0.45"/>
+    </pattern>
+    <filter id="landShadow" x="-15%" y="-25%" width="130%" height="160%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#1456F1" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <!-- Lower airy ice canvas -->
+  <rect width="1600" height="900" fill="url(#landBg)"/>
+  <rect y="430" width="1600" height="470" fill="url(#landGrid)"/>
+
+  <!-- Upper Olist Midnight Navy Hero with curved transition -->
+  <path d="M0 0 H1600 V414 Q1200 442 800 424 Q400 406 0 430 Z" fill="url(#landHero)"/>
+  <path d="M0 0 H1600 V414 Q1200 442 800 424 Q400 406 0 430 Z" fill="url(#landGlow1)"/>
+  <path d="M0 0 H1600 V414 Q1200 442 800 424 Q400 406 0 430 Z" fill="url(#landGlow2)"/>
+
+  <!-- Top Bar Brand Logo & Live Telemetry Pill -->
+  <g transform="translate(28, 22)">
+    <rect x="0" y="2" width="42" height="42" rx="12" fill="url(#landPill)" filter="url(#landShadow)"/>
+    <circle cx="21" cy="23" r="10" fill="none" stroke="#FFFFFF" stroke-width="4.2"/>
+    <circle cx="29.5" cy="13.5" r="2.7" fill="#38BDF8"/>
+    <text x="55" y="34" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="31" font-weight="800" letter-spacing="-0.8">olist</text>
+  </g>
+  <line x1="172" y1="24" x2="172" y2="66" stroke="#334E88" stroke-width="1.5"/>
+  <text x="192" y="42" fill="#FFFFFF" font-family="Segoe UI Semibold, Segoe UI, Arial, sans-serif" font-size="16" font-weight="700">Retail Lakehouse Platform</text>
+  <text x="192" y="61" fill="#9FB5E0" font-family="Segoe UI, Arial, sans-serif" font-size="12">Data Engineering Observability &amp; Multi-Domain Governance Hub</text>
+
+  <g transform="translate(1254, 26)">
+    <rect x="0" y="0" width="318" height="38" rx="19" fill="#0D2566" stroke="#2563EB" stroke-width="1.2"/>
+    <circle class="anim-pulse" cx="22" cy="19" r="4.5" fill="none" stroke="#34D399" stroke-width="1.6">
+      <animate attributeName="r" values="4.5;11;11" dur="2.8s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.85;0;0" dur="2.8s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="22" cy="19" r="4.5" fill="#34D399"/>
+    <text x="38" y="23.5" fill="#E2EEFF" font-family="Segoe UI Semibold, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" letter-spacing="0.7">PLATFORM LIVE · HEALTH &amp; GOVERNANCE</text>
+  </g>
+
+  <!-- Left Narrative Hero Copy (x=28..572) -->
+  <text x="28" y="150" fill="#FFFFFF" font-family="Segoe UI Semibold, Segoe UI, Arial, sans-serif" font-size="31" font-weight="700">From Olist Store Operations</text>
+  <text x="28" y="190" fill="#60A5FA" font-family="Segoe UI Semibold, Segoe UI, Arial, sans-serif" font-size="31" font-weight="700">to Trusted Data Governance</text>
+  <text x="28" y="230" fill="#CBD9F5" font-family="Segoe UI, Arial, sans-serif" font-size="14">End-to-end observability uniting Olist orders, BSON reviews, and B2B</text>
+  <text x="28" y="252" fill="#CBD9F5" font-family="Segoe UI, Arial, sans-serif" font-size="14">funnel analytics with automated financial parity, SCD2, and OneLake security.</text>
+
+  <!-- 3 Compact Platform Pillar Badges -->
+  <g transform="translate(28, 286)">
+    <rect x="0" y="0" width="166" height="62" rx="12" fill="#0D2566" fill-opacity="0.75" stroke="#2563EB" stroke-opacity="0.65"/>
+    <text x="16" y="27" fill="#38BDF8" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700">1.66M+ Rows</text>
+    <text x="16" y="47" fill="#B8D0FA" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">11 Medallion Entities</text>
+
+    <rect x="180" y="0" width="176" height="62" rx="12" fill="#0D2566" fill-opacity="0.75" stroke="#10B981" stroke-opacity="0.6"/>
+    <text x="196" y="27" fill="#34D399" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700">100% Parity</text>
+    <text x="196" y="47" fill="#B8D0FA" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">Silver vs Gold + SCD2</text>
+
+    <rect x="370" y="0" width="166" height="62" rx="12" fill="#0D2566" fill-opacity="0.75" stroke="#6366F1" stroke-opacity="0.65"/>
+    <text x="386" y="27" fill="#A5B4FC" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700">4 Roles · 25 KPIs</text>
+    <text x="386" y="47" fill="#B8D0FA" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">OneLake Security &amp; PII</text>
+  </g>
+
+  <!-- Right Animated Business-to-Governance Flow Simulation (x=600..1572, y=104..394) -->
+  <g transform="translate(600, 102)">
+    <rect x="0" y="0" width="972" height="288" rx="18" fill="#041136" fill-opacity="0.88" stroke="#1D4ED8" stroke-opacity="0.55" stroke-width="1.5"/>
+    <text x="24" y="30" fill="#9FB5E0" font-family="Segoe UI Semibold, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" letter-spacing="0.9">LIVE LAKEHOUSE TELEMETRY &amp; GOVERNANCE SIMULATION</text>
+    <circle cx="944" cy="25" r="4" fill="#34D399"/>
+
+    <!-- Curved Data Conduits (drawn behind nodes) -->
+    <path id="c1" d="M222 146 C250 146, 246 146, 272 146" fill="none" stroke="url(#conduitGrad)" stroke-width="2.5" stroke-opacity="0.55"/>
+    <path id="c2" d="M472 146 C500 146, 496 146, 522 146" fill="none" stroke="url(#conduitGrad)" stroke-width="2.5" stroke-opacity="0.55"/>
+    <path id="c3" d="M722 146 C750 146, 746 146, 772 146" fill="none" stroke="url(#conduitGrad)" stroke-width="2.5" stroke-opacity="0.55"/>
+    <!-- Quarantine bypass arc below Gate -->
+    <path id="cQuar" d="M372 208 Q497 262 622 208" fill="none" stroke="#F59E0B" stroke-width="1.8" stroke-dasharray="5 5" stroke-opacity="0.7"/>
+    <text x="497" y="252" text-anchor="middle" fill="#FCD34D" font-family="Segoe UI, Arial, sans-serif" font-size="10.5">Quarantine Triage &amp; Audit Trace</text>
+
+    <!-- Animated Glowing Data Packets -->
+    <circle class="anim-pkt" r="4.5" fill="#38BDF8">
+      <animateMotion dur="1.8s" repeatCount="indefinite" path="M222 146 L272 146"/>
+    </circle>
+    <circle class="anim-pkt" r="4.5" fill="#34D399">
+      <animateMotion dur="1.8s" begin="0.5s" repeatCount="indefinite" path="M472 146 L522 146"/>
+    </circle>
+    <circle class="anim-pkt" r="4.5" fill="#60A5FA">
+      <animateMotion dur="1.8s" begin="1.0s" repeatCount="indefinite" path="M722 146 L772 146"/>
+    </circle>
+    <circle class="anim-pkt" r="3.5" fill="#F59E0B">
+      <animateMotion dur="2.8s" repeatCount="indefinite" path="M372 208 Q497 262 622 208"/>
+    </circle>
+
+    <!-- Node 1: Olist Business Sources -->
+    <g transform="translate(22, 62)">
+      <rect x="0" y="0" width="200" height="146" rx="14" fill="#0B2261" stroke="#38BDF8" stroke-opacity="0.6"/>
+      <rect x="0" y="0" width="200" height="5" rx="2.5" fill="#38BDF8"/>
+      <text x="16" y="34" fill="#FFFFFF" font-family="Segoe UI Semibold, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">1. Olist Sources</text>
+      <text x="16" y="58" fill="#B8D0FA" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">· SQL Server (10 Tables)</text>
+      <text x="16" y="78" fill="#B8D0FA" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">· MongoDB (99.2K Reviews)</text>
+      <text x="16" y="98" fill="#B8D0FA" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">· Eventstream Live</text>
+      <rect x="16" y="112" width="168" height="22" rx="11" fill="#1456F1" fill-opacity="0.45"/>
+      <text x="100" y="127" text-anchor="middle" fill="#E0F2FE" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="600">ADLS Gen2 + Shortcuts</text>
+    </g>
+
+    <!-- Node 2: Data Quality Gate -->
+    <g transform="translate(272, 62)">
+      <rect x="0" y="0" width="200" height="146" rx="14" fill="#0B2261" stroke="#10B981" stroke-opacity="0.65"/>
+      <rect x="0" y="0" width="200" height="5" rx="2.5" fill="#10B981"/>
+      <text x="16" y="34" fill="#FFFFFF" font-family="Segoe UI Semibold, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">2. Quality Gate</text>
+      <text x="16" y="58" fill="#B8D0FA" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">· Financial Parity Check</text>
+      <text x="16" y="78" fill="#B8D0FA" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">· SCD Type 2 Integrity</text>
+      <text x="16" y="98" fill="#B8D0FA" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">· Zero Silent Drops</text>
+      <rect x="16" y="112" width="168" height="22" rx="11" fill="#065F46" fill-opacity="0.7"/>
+      <text x="100" y="127" text-anchor="middle" fill="#A7F3D0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="600">Delta ACID Verified</text>
+    </g>
+
+    <!-- Node 3: Governance & Security -->
+    <g transform="translate(522, 62)">
+      <rect x="0" y="0" width="200" height="146" rx="14" fill="#0B2261" stroke="#6366F1" stroke-opacity="0.65"/>
+      <rect x="0" y="0" width="200" height="5" rx="2.5" fill="#6366F1"/>
+      <text x="16" y="34" fill="#FFFFFF" font-family="Segoe UI Semibold, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">3. Governance</text>
+      <text x="16" y="58" fill="#B8D0FA" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">· 4 OneLake Security Roles</text>
+      <text x="16" y="78" fill="#B8D0FA" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">· 25 Bilingual KPIs</text>
+      <text x="16" y="98" fill="#B8D0FA" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">· PII &amp; Column Lineage</text>
+      <rect x="16" y="112" width="168" height="22" rx="11" fill="#312E81" fill-opacity="0.75"/>
+      <text x="100" y="127" text-anchor="middle" fill="#C7D2FE" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="600">gov.* Catalog Active</text>
+    </g>
+
+    <!-- Node 4: Executive Observability -->
+    <g transform="translate(772, 62)">
+      <rect x="0" y="0" width="178" height="146" rx="14" fill="#0B2261" stroke="#1456F1" stroke-opacity="0.8"/>
+      <rect x="0" y="0" width="178" height="5" rx="2.5" fill="#1456F1"/>
+      <text x="16" y="34" fill="#FFFFFF" font-family="Segoe UI Semibold, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">4. Observability</text>
+      <text x="16" y="58" fill="#B8D0FA" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">· Health Score Trend</text>
+      <text x="16" y="78" fill="#B8D0FA" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">· Schema &amp; Bronze SLA</text>
+      <text x="16" y="98" fill="#B8D0FA" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">· Delta Commit Trace</text>
+      <rect x="16" y="112" width="146" height="22" rx="11" fill="#1456F1" fill-opacity="0.75"/>
+      <text x="89" y="127" text-anchor="middle" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="600">4 Live Dashboards</text>
+    </g>
+  </g>
+</svg>
