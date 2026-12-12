@@ -1,70 +1,212 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="en" dir="ltr" data-theme="dark" data-olist-scene="portal-hub">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="refresh" content="0; url=Business_and_Gold_Blueprint_EN.html" />
-  <title>Retail Lakehouse Platform — Documentation Portal</title>
+  <title>3D Command Center — Retail Lakehouse Platform (Olist Store Edition)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <link rel="stylesheet" href="assets/olist-3d-theme.css" />
+  <script src="assets/olist-3d-engine.js" defer></script>
   <style>
-    :root {
-      --bg: #f6f4ef;
-      --card: #ffffff;
-      --ink: #1e293b;
-      --muted: #64748b;
-      --accent: #0f766e;
-      --border: #e2e8f0;
-    }
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      min-height: 100vh;
+      font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+      line-height: 1.7;
+      font-variant-numeric: tabular-nums;
+    }
+    .topbar { position: sticky; top: 0; z-index: 150; }
+    .topbar-inner {
+      max-width: 1480px; margin: 0 auto; padding: 12px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 1rem; }
+    .nav-links { display: flex; gap: 6px; flex-wrap: wrap; }
+    .nav-link { text-decoration: none; font-size: 0.85rem; font-weight: 600; padding: 6px 12px; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; text-decoration: none;
+      border: 1px solid var(--line-strong); font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    }
+    .page { max-width: 1480px; margin: 0 auto; padding: 24px 24px 72px; }
+    .sec-head { margin: 28px 0 16px; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+    .sec-head h2 { margin: 0; font-size: 1.42rem; }
+    .sec-head p { margin: 4px 0 0; color: var(--ink-muted); font-size: 0.92rem; }
+    .portal-grid {
       display: grid;
-      place-items: center;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      padding: 24px;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
     }
-    .card {
-      max-width: 560px;
-      width: 100%;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 28px;
-      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    .portal-card {
+      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+      background: var(--bg-glass); border: 1px solid var(--line); border-radius: 20px; padding: 22px;
+      text-decoration: none; color: inherit; box-shadow: var(--shadow);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    h1 { margin: 0 0 8px; font-size: 1.35rem; }
-    p { margin: 0 0 20px; color: var(--muted); line-height: 1.6; }
-    .links { display: grid; gap: 10px; }
-    a {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 16px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      text-decoration: none;
-      color: var(--ink);
-      font-weight: 600;
-      transition: border-color 0.15s, background 0.15s;
+    .portal-card:hover {
+      transform: translateY(-4px);
+      border-color: #38BDF8 !important;
+      box-shadow: 0 22px 48px rgba(20, 86, 241, 0.26) !important;
     }
-    a:hover { border-color: var(--accent); background: #f0fdfa; }
-    span.lang { font-size: 0.85rem; color: var(--accent); }
+    .portal-card.featured {
+      border-color: rgba(56, 189, 248, 0.50) !important;
+      background: linear-gradient(145deg, rgba(20, 86, 241, 0.18), rgba(7, 23, 66, 0.84)) !important;
+    }
+    html[data-theme="light"] .portal-card.featured {
+      background: linear-gradient(145deg, rgba(20, 86, 241, 0.08), #FFFFFF) !important;
+    }
+    .pc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pc-tag {
+      padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+      background: var(--cobalt-soft); color: var(--cobalt); border: 1px solid var(--line);
+    }
+    .pc-lang {
+      font-family: "IBM Plex Mono", Consolas, monospace; font-size: 0.72rem; font-weight: 700;
+      padding: 3px 9px; border-radius: 999px; background: var(--emerald-soft); color: var(--emerald);
+    }
+    .portal-card h3 { margin: 4px 0 6px; font-size: 1.12rem; line-height: 1.4; }
+    .portal-card p { margin: 0; font-size: 0.88rem; color: var(--ink-soft); }
+    .pc-foot {
+      display: flex; justify-content: space-between; align-items: center; padding-top: 10px;
+      border-top: 1px solid var(--line); font-size: 0.78rem; color: var(--ink-muted); font-weight: 600;
+    }
+    .pc-arrow { color: var(--cobalt); font-weight: 700; }
+    .stats-band {
+      margin-top: 26px; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px;
+    }
+    .stat-box {
+      background: var(--bg-glass); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-box .sv { font-family: "IBM Plex Mono", monospace; font-size: 1.38rem; font-weight: 700; color: var(--cobalt); display: block; direction: ltr; unicode-bidi: embed; }
+    .stat-box .sl { font-size: 0.80rem; color: var(--ink-muted); }
   </style>
 </head>
 <body>
-  <main class="card">
-    <h1>Retail Lakehouse Platform — Documentation Portal</h1>
-    <p>Redirecting you to the English Business &amp; Gold Layer Blueprint... If not redirected, select a portal below:</p>
-    <div class="links">
-      <a href="Chapter_01_Sources_SQL_Mongo_AR.html"><span>الفصل 1: القصة التفاعلية 3D — البيزنس، ERD، SQL Server و MongoDB + TLS</span><span class="lang">3D · العربية</span></a>
-      <a href="Business_and_Gold_Blueprint_EN.html"><span>Business &amp; Gold Layer Blueprint</span><span class="lang">English</span></a>
-      <a href="Business_and_Gold_Blueprint_AR.html"><span>دليل البيزنس وتصميم طبقة Gold</span><span class="lang">العربية</span></a>
-      <a href="Project_Journey_Status_EN.html"><span>Project Journey &amp; Execution Status</span><span class="lang">English</span></a>
-      <a href="Project_Journey_Status_AR.html"><span>رحلة المشروع وحالة التنفيذ</span><span class="lang">العربية</span></a>
-      <a href="Gold_SCD2_Master_Guide_AR.html"><span>دليل SCD Type 2 في طبقة Gold</span><span class="lang">العربية</span></a>
-      <a href="Team_End_to_End_Setup_Guide_AR.html"><span>الدليل التعليمي والتشغيلي الشامل للتيم (SQL + MongoDB + Azure + Fabric)</span><span class="lang">العربية</span></a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <svg width="74" height="26" viewBox="0 0 110 38" role="img" aria-label="olist logo">
+          <circle cx="14" cy="21" r="10" fill="none" stroke="currentColor" stroke-width="5.5"/>
+          <rect x="31" y="6" width="5.5" height="25" rx="2.75" fill="currentColor"/>
+          <rect x="43" y="13" width="5.5" height="18" rx="2.75" fill="currentColor"/>
+          <circle cx="45.75" cy="7.5" r="3" fill="#38BDF8"/>
+          <path d="M55 17c0-3 2.5-5 6.5-5 3.6 0 6.2 1.6 6.4 4.4h-4.6c-.2-1-.9-1.5-2-1.5-1.1 0-1.8.4-1.8 1.1 0 2 8.7.9 8.7 6.3 0 3.3-2.9 5.3-7 5.3-4.1 0-6.8-1.9-7-4.8h4.8c.2 1.1 1 1.7 2.3 1.7 1.3 0 2-.5 2-1.2 0-2.1-8.3-1-8.3-6.3z" fill="currentColor"/>
+          <rect x="73" y="8" width="5.5" height="23" rx="2.75" fill="currentColor"/>
+          <circle cx="88" cy="26" r="5" fill="#1456F1"/>
+        </svg>
+        <span>Retail Lakehouse Platform · 3D Documentation Portal</span>
+      </div>
+      <nav class="nav-links" aria-label="Quick Links">
+        <a class="nav-link" href="#portals">Interactive Portals</a>
+        <a class="nav-link" href="#verified">Verified 2016–2026 Metrics</a>
+      </nav>
+      <div class="controls">
+        <a class="btn" href="index_AR.html">🌐 العربية</a>
+        <button type="button" class="btn" data-olist-theme-btn="1" onclick="toggleTheme()">☀️ Light Mode</button>
+      </div>
     </div>
+  </header>
+
+  <main class="page">
+    <div id="olist3dMount"></div>
+
+    <section id="portals">
+      <div class="sec-head">
+        <div>
+          <h2>Interactive Project Portals (Olist Brand + Three.js 3D)</h2>
+          <p>Explore the English &amp; bilingual documentation portals powered by the unified Olist Store dark/light system, GSAP motion, and bespoke 3D stages.</p>
+        </div>
+      </div>
+
+      <div class="portal-grid">
+        <a class="portal-card featured" href="Chapter_01_Sources_SQL_Mongo_EN.html">
+          <div>
+            <div class="pc-top">
+              <span class="pc-tag">Three.js 3D · GSAP · Canvas Particles</span>
+              <span class="pc-lang">EN · العربية Inside</span>
+            </div>
+            <h3>Chapter 1: Business &amp; Polyglot Sources (SQL Server + MongoDB TLS)</h3>
+            <p>Full interactive story: Olist ERD with live 3-row CSV samples, 60-FPS Bulk Insert simulator, FK/type challenges, and MongoDB TLS 1.3 security.</p>
+          </div>
+          <div class="pc-foot"><span>Explore 3D Storytelling</span><span class="pc-arrow">Open →</span></div>
+        </a>
+
+        <a class="portal-card featured" href="Chapter_02_Azure_Fabric_Bronze_EN.html">
+          <div>
+            <div class="pc-top">
+              <span class="pc-tag">Three.js 3D · ADLS Gen2 · RBAC · Gateway</span>
+              <span class="pc-lang">EN · العربية Inside</span>
+            </div>
+            <h3>Chapter 2: Azure ADLS Gen2, Gateway &amp; Fabric Bronze</h3>
+            <p>HNS storage provisioning, 6-domain bronze/ tree, Storage Blob Data Contributor RBAC simulator, Workspace setup, Gateway bridge &amp; Zero-Copy OneLake Shortcut.</p>
+          </div>
+          <div class="pc-foot"><span>Explore Cloud &amp; Bronze 3D</span><span class="pc-arrow">Open →</span></div>
+        </a>
+
+        <a class="portal-card" href="Business_and_Gold_Blueprint_EN.html">
+          <div>
+            <div class="pc-top">
+              <span class="pc-tag">Gold Star Schema 3D</span>
+              <span class="pc-lang">EN · العربية Inside</span>
+            </div>
+            <h3>Business Understanding &amp; Gold Star Schema Blueprint</h3>
+            <p>Complete architectural blueprint detailing Star Schema (3 Facts + 4 Dimensions + 2 Views), financial parity rules, and executive BI readiness.</p>
+          </div>
+          <div class="pc-foot"><span>Interactive 3D Star Schema</span><span class="pc-arrow">Open →</span></div>
+        </a>
+
+        <a class="portal-card" href="Project_Journey_Status_EN.html">
+          <div>
+            <div class="pc-top">
+              <span class="pc-tag">Live Medallion 3D Simulator</span>
+              <span class="pc-lang">EN · العربية Inside</span>
+            </div>
+            <h3>Project Journey &amp; Live Execution Status</h3>
+            <p>End-to-end 14-stage engineering milestone map with interactive 3D Batch (2019–2026), Eventstream, and Chaos DQ Quarantine simulations.</p>
+          </div>
+          <div class="pc-foot"><span>Explore Live Architecture</span><span class="pc-arrow">Open →</span></div>
+        </a>
+
+        <a class="portal-card" href="Gold_SCD2_Master_Guide_EN.html">
+          <div>
+            <div class="pc-top">
+              <span class="pc-tag">SCD Type 2 Time-Travel 3D</span>
+              <span class="pc-lang">EN · العربية Inside</span>
+            </div>
+            <h3>Gold SCD Type 2 Master Guide (259 Historical Versions)</h3>
+            <p>Deep-dive guide with interactive 3D Time-Travel simulator demonstrating how Delta MERGE preserves point-in-time customer history without fact fan-out.</p>
+          </div>
+          <div class="pc-foot"><span>Launch 3D Time-Travel Simulator</span><span class="pc-arrow">Open →</span></div>
+        </a>
+
+        <a class="portal-card" href="Team_End_to_End_Setup_Guide_EN.html">
+          <div>
+            <div class="pc-top">
+              <span class="pc-tag">Hybrid Gateway + TLS 3D</span>
+              <span class="pc-lang">EN · العربية Inside</span>
+            </div>
+            <h3>Team End-to-End Setup &amp; Operations Runbook</h3>
+            <p>Step-by-step engineering runbook: exact SQL Server DDLs, Bulk Insert staging scripts, MongoDB TLS setup, Azure ADLS Gen2, and Fabric Gateway wiring.</p>
+          </div>
+          <div class="pc-foot"><span>Inspect 3D Hybrid Topology</span><span class="pc-arrow">Open →</span></div>
+        </a>
+      </div>
+    </section>
+
+    <section id="verified" class="stats-band" aria-label="Verified Platform Metrics">
+      <div class="stat-box"><span class="sv">103,446</span><span class="sl">Verified Orders (2016–2026) in Gold</span></div>
+      <div class="stat-box"><span class="sv">117,386</span><span class="sl">Order Line Items (<span class="mono">fact_order_items</span>)</span></div>
+      <div class="stat-box"><span class="sv">14,184,501.12</span><span class="sl">Total GMV (R$) · 100% Layer Parity</span></div>
+      <div class="stat-box"><span class="sv">2,346,910.74</span><span class="sl">Total Freight (R$) · 0.00 Variance</span></div>
+      <div class="stat-box"><span class="sv">102,971</span><span class="sl">MongoDB + Silver Review Docs</span></div>
+      <div class="stat-box"><span class="sv">95 / 100</span><span class="sl">Platform Health (<span class="mono">33</span> Tables / <span class="mono">9</span> Views)</span></div>
+    </section>
   </main>
 </body>
 </html>

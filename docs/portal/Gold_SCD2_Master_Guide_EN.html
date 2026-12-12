@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark" data-olist-scene="scd2-timeline">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Gold Layer SCD Type 2 Master Guide (3-Fact Scenario) — Retail Lakehouse Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<link rel="stylesheet" href="assets/olist-3d-theme.css" />
+<script src="assets/olist-3d-engine.js" defer></script>
+<style>
+  :root {
+    --canvas: #F6F5F0;
+    --surface: #FFFFFF;
+    --surface-alt: #F0EFE9;
+    --ink: #0F172A;
+    --ink-soft: #334155;
+    --ink-muted: #64748B;
+    --line: #E2E0D6;
+    --line-strong: #CBD5E1;
+    --teal: #0F766E;
+    --teal-soft: rgba(15, 118, 110, 0.11);
+    --cobalt: #2563EB;
+    --cobalt-soft: rgba(37, 99, 235, 0.10);
+    --amber: #B45309;
+    --amber-soft: rgba(180, 83, 9, 0.11);
+    --crimson: #BE123C;
+    --crimson-soft: rgba(190, 18, 60, 0.10);
+    --violet: #6D28D9;
+    --violet-soft: rgba(109, 40, 217, 0.10);
+    --code-bg: #0F172A;
+    --code-ink: #E2E8F0;
+    --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.05);
+    --dot-color: rgba(15, 23, 42, 0.06);
+  }
+  [data-theme="dark"] {
+    --canvas: #0B1120;
+    --surface: #111827;
+    --surface-alt: #1E293B;
+    --ink: #F1F5F9;
+    --ink-soft: #CBD5E1;
+    --ink-muted: #94A3B8;
+    --line: #1F2937;
+    --line-strong: #334155;
+    --teal: #2DD4BF;
+    --teal-soft: rgba(45, 212, 191, 0.14);
+    --cobalt: #60A5FA;
+    --cobalt-soft: rgba(96, 165, 250, 0.14);
+    --amber: #FBBF24;
+    --amber-soft: rgba(251, 191, 36, 0.14);
+    --crimson: #FB7185;
+    --crimson-soft: rgba(251, 113, 133, 0.14);
+    --violet: #A78BFA;
+    --violet-soft: rgba(167, 139, 250, 0.14);
+    --code-bg: #020617;
+    --code-ink: #E2E8F0;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 12px 28px rgba(0, 0, 0, 0.35);
+    --dot-color: rgba(148, 163, 184, 0.10);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; overflow-x: clip; max-width: 100%; }
+  body {
+    margin: 0; overflow-x: clip; max-width: 100%;
+    background-color: var(--canvas);
+    background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
+    background-size: 22px 22px;
+    color: var(--ink);
+    font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+    line-height: 1.72;
+    font-variant-numeric: tabular-nums;
+  }
+  .mono {
+    font-family: "IBM Plex Mono", Consolas, monospace;
+    direction: ltr; unicode-bidi: embed; display: inline-block;
+    max-width: 100%; overflow-wrap: anywhere; word-break: break-word;
+  }
+  svg { direction: ltr; unicode-bidi: isolate; }
+  svg text { direction: ltr; unicode-bidi: embed; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 100;
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner {
+    max-width: 1540px; margin: 0 auto; padding: 12px 24px;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 0.98rem; }
+  .brand-mark {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: var(--violet); color: #fff; display: grid; place-items: center; flex-shrink: 0;
+  }
+  .nav-links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .nav-link {
+    text-decoration: none; color: var(--ink-soft); font-size: 0.85rem; font-weight: 600;
+    padding: 6px 11px; border-radius: 8px;
+  }
+  .nav-link:hover { background: var(--surface-alt); color: var(--ink); }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+    padding: 7px 13px; border-radius: 9px; font: inherit; font-size: 0.83rem; font-weight: 600;
+    cursor: pointer; text-decoration: none; transition: all 0.16s ease;
+  }
+  .btn:hover { border-color: var(--teal); transform: translateY(-1px); }
+  .btn-primary { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .btn-violet { background: var(--violet); border-color: var(--violet); color: #fff; }
+
+  .page { max-width: 1540px; margin: 0 auto; padding: 28px 24px 72px; min-width: 0; }
+  .sec { margin-top: 46px; min-width: 0; max-width: 100%; }
+  .sec-head { margin-bottom: 18px; }
+  .sec-head h2 { margin: 0 0 4px; font-size: 1.42rem; }
+  .sec-head p { margin: 0; color: var(--ink-muted); font-size: 0.92rem; }
+
+  .badge {
+    display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px;
+    font-size: 0.75rem; font-weight: 700; white-space: nowrap;
+  }
+  .b-teal { background: var(--teal-soft); color: var(--teal); }
+  .b-cobalt { background: var(--cobalt-soft); color: var(--cobalt); }
+  .b-amber { background: var(--amber-soft); color: var(--amber); }
+  .b-crimson { background: var(--crimson-soft); color: var(--crimson); }
+  .b-violet { background: var(--violet-soft); color: var(--violet); }
+
+  .hero, .card, .panel {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+    padding: 24px; box-shadow: var(--shadow); min-width: 0; max-width: 100%;
+  }
+  .hero { display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px; align-items: center; padding: 28px; }
+  .hero h1 { margin: 8px 0 10px; font-size: clamp(1.5rem, 2.5vw, 2.15rem); line-height: 1.28; }
+  .hero-lead { margin: 0; color: var(--ink-soft); font-size: 0.96rem; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .grid-2 > *, .grid-3 > *, .hero > * { min-width: 0; max-width: 100%; }
+
+  .kpi-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+  .kpi-box { background: var(--surface-alt); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .kpi-val { font-size: 1.22rem; font-weight: 700; display: block; color: var(--ink); }
+  .kpi-lbl { font-size: 0.77rem; color: var(--ink-muted); }
+
+  .verdict-box {
+    background: var(--teal-soft); border: 1.5px solid var(--teal); border-radius: 14px;
+    padding: 16px 18px; font-size: 0.92rem; color: var(--ink);
+  }
+  .verdict-row { display: grid; gap: 10px; margin-top: 12px; }
+  .strat-card {
+    background: var(--surface-alt); border: 1px solid var(--line); border-radius: 12px;
+    padding: 13px 15px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  .strat-card.win { border-color: var(--teal); background: var(--surface); box-shadow: 0 4px 12px rgba(15,118,110,0.1); }
+
+  .sim-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink-soft);
+    padding: 7px 13px; border-radius: 999px; font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .pill:hover { border-color: var(--teal); color: var(--ink); }
+  .pill.active { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .pill.v-active { background: var(--violet); border-color: var(--violet); color: #fff; }
+
+  .stepper-track { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .step-btn {
+    text-align: left; border: 1.5px solid var(--line); background: var(--surface-alt);
+    color: var(--ink); border-radius: 12px; padding: 12px 14px; cursor: pointer; font: inherit; transition: all 0.15s ease;
+  }
+  .step-btn.active { border-color: var(--violet); background: var(--violet-soft); }
+  .step-btn .snum { font-size: 0.72rem; font-weight: 700; color: var(--ink-muted); display: block; }
+  .step-btn .stitle { font-size: 0.88rem; font-weight: 700; display: block; margin-top: 2px; }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { background: var(--surface-alt); color: var(--ink-muted); font-size: 0.76rem; font-weight: 700; white-space: nowrap; }
+  tr.row-expired td { opacity: 0.78; background: rgba(148, 163, 184, 0.06); }
+  tr.row-current td { background: var(--teal-soft); font-weight: 600; }
+  tr.row-new td { background: var(--violet-soft); font-weight: 600; }
+
+  .sql-box { background: var(--code-bg); color: var(--code-ink); border-radius: 14px; overflow: hidden; border: 1px solid #1E293B; }
+  .sql-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 10px 16px; background: rgba(255,255,255,0.04); border-bottom: 1px solid rgba(255,255,255,0.09); font-size: 0.8rem;
+  }
+  pre.sql-code {
+    margin: 0; padding: 16px 18px; overflow-x: auto; direction: ltr; text-align: left;
+    font-family: "IBM Plex Mono", Consolas, monospace; font-size: 0.80rem; line-height: 1.62;
+  }
+  .kw { color: #93C5FD; font-weight: 600; }
+  .fn { color: #34D399; }
+  .str { color: #FCD34D; }
+  .cm { color: #94A3B8; font-style: italic; }
+
+  .syn-banner { padding: 13px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-alt); margin-bottom: 14px; font-size: 0.88rem; }
+  .syn-banner.ok { border-color: var(--teal); background: var(--teal-soft); }
+  .syn-mini-card { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: var(--surface-alt); }
+  .syn-mini-card h4 { margin: 0 0 8px; font-size: 0.94rem; }
+
+  @media (max-width: 1060px) {
+    .hero, .grid-2, .grid-3, .stepper-track { grid-template-columns: 1fr; }
+    .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">SCD2</div>
+      <span>Gold Layer SCD Type 2 Master Guide (3-Fact Scenario)</span>
+    </div>
+    <nav class="nav-links" aria-label="Sections">
+      <a class="nav-link" href="#verdict">Architectural Verdict</a>
+      <a class="nav-link" href="#simulator">Time-Travel Simulator</a>
+      <a class="nav-link" href="#impact">OLTP vs Gold Protection</a>
+      <a class="nav-link" href="#candidates">Dimension Strategy</a>
+      <a class="nav-link" href="#queries">SQL &amp; PySpark MERGE</a>
+      <a class="nav-link" href="#synapse-compare">Synapse vs Fabric</a>
+    </nav>
+    <div class="controls">
+      <a class="btn" href="Gold_SCD2_Master_Guide_AR.html">🌐 العربية</a>
+      <a class="btn" href="Business_and_Gold_Blueprint_EN.html">Gold Blueprint</a>
+      <a class="btn" href="Project_Journey_Status_EN.html">Project Journey</a>
+      <button class="btn" type="button" onclick="toggleTheme()" id="themeBtn">☀️ Light Mode</button>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+  <div id="olist3dMount"></div>
+
+  <!-- HERO / VERDICT -->
+  <section class="hero" id="verdict">
+    <div>
+      <span class="badge b-violet">Gold Layer · Scenario 2 (3 Facts + 4 Dims)</span>
+      <h1>Why Hybrid SCD Type 0 + Type 2 Exclusively on <span class="mono">gold.dim_customer</span>?</h1>
+      <p class="hero-lead">
+        Across Olist (2016–2018) and our 2019–2026 backfill, customers move between Brazilian states and cities. Applying SCD2 only to <span class="mono">dim_customer</span> preserves exact <strong>Point-in-Time ("As-Was")</strong> attribution across all historical orders without causing duplicate row fan-out in any of the 3 Fact tables (<span class="mono">fact_orders</span>, <span class="mono">fact_order_items</span>, <span class="mono">fact_marketing_funnel</span>).
+      </p>
+      <div class="kpi-strip">
+        <div class="kpi-box"><span class="kpi-val">99,788</span><span class="kpi-lbl">Total <span class="mono">dim_customer</span> Rows</span></div>
+        <div class="kpi-box"><span class="kpi-val">99,529</span><span class="kpi-lbl">Active (<span class="mono">is_current = true</span>)</span></div>
+        <div class="kpi-box"><span class="kpi-val">259</span><span class="kpi-lbl">Closed Historical Versions</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="verdict-box">
+        <strong>Production Gold Integrity Verdict:</strong><br/>
+        • Zero overlapping SCD2 date windows (<span class="mono">0</span>)<br/>
+        • Zero people with != 1 active row (<span class="mono">0</span>)<br/>
+        • Zero orphan <span class="mono">customer_sk</span> FKs in <span class="mono">fact_orders</span> &amp; <span class="mono">fact_order_items</span>
+      </div>
+      <div class="verdict-row">
+        <div class="strat-card win">
+          <div>
+            <strong>Hybrid SCD0 + SCD2 on <span class="mono">dim_customer</span></strong>
+            <div style="font-size:0.8rem; color:var(--ink-muted);">Tracked: <span class="mono">(zip_prefix, city, state)</span> · Cohort Type 0: <span class="mono">first_order_at</span></div>
+          </div>
+          <span class="badge b-teal">APPROVED ✅</span>
+        </div>
+        <div class="strat-card">
+          <div>
+            <strong>Type 1 Only on <span class="mono">dim_product, dim_seller, dim_date</span></strong>
+            <div style="font-size:0.8rem; color:var(--ink-muted);">Natural SKs kept lean; avoids 3x meaningless version bloat</div>
+          </div>
+          <span class="badge b-cobalt">LEAN SCD1</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TIME-TRAVEL SIMULATOR -->
+  <section class="sec" id="simulator">
+    <div class="sec-head">
+      <h2>Interactive Time-Travel Simulator: Compare SCD1 Overwrite vs. SCD2 Version History</h2>
+      <p>Pick a real multi-order customer profile and step through each lifecycle transition—watch how As-Was analytics stay immutable.</p>
+    </div>
+    <div class="card">
+      <div class="sim-bar">
+        <div class="pills" id="custPicker">
+          <button class="pill active" onclick="pickCustomer(0, this)">Customer A: Relocation (SP &rarr; RJ &rarr; MG)</button>
+          <button class="pill" onclick="pickCustomer(1, this)">Customer B: City Correction + Move (BA &rarr; DF)</button>
+          <button class="pill" onclick="pickCustomer(2, this)">Customer C: Stable Buyer (1 Address · 2 Orders)</button>
+        </div>
+        <button class="btn btn-violet" type="button" id="autoPlayBtn" onclick="toggleAutoPlay()">▶ Auto-Play Timeline</button>
+      </div>
+
+      <div class="stepper-track" id="stepperTrack">
+        <button class="step-btn active" onclick="setSimStep(0)"><span class="snum">STEP 1</span><span class="stitle">First Order (v1 Active)</span><span class="snum" id="step1Sub"></span></button>
+        <button class="step-btn" onclick="setSimStep(1)"><span class="snum">STEP 2</span><span class="stitle">Customer Relocates (SCD2 Split)</span><span class="snum" id="step2Sub"></span></button>
+        <button class="step-btn" onclick="setSimStep(2)"><span class="snum">STEP 3</span><span class="stitle">Repeat Order in New City</span><span class="snum" id="step3Sub"></span></button>
+        <button class="step-btn" onclick="setSimStep(3)"><span class="snum">STEP 4</span><span class="stitle">As-Was vs As-Is Revenue Check</span><span class="snum" id="step4Sub"></span></button>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <h4 style="margin:0 0 8px; font-size:0.95rem;"><span class="mono">gold.dim_customer</span> State at Selected Step</h4>
+          <div class="table-wrap"><table id="simDimTable"></table></div>
+        </div>
+        <div>
+          <h4 style="margin:0 0 8px; font-size:0.95rem;"><span class="mono">gold.fact_orders</span> Linked via Surrogate Key (<span class="mono">customer_sk</span>)</h4>
+          <div class="table-wrap"><table id="simFactTable"></table></div>
+        </div>
+      </div>
+      <div class="verdict-box" style="margin-top:16px;" id="simNote"></div>
+    </div>
+  </section>
+
+  <!-- IMPACT ON OLTP / SILVER / GOLD -->
+  <section class="sec" id="impact">
+    <div class="sec-head">
+      <h2>Critical Question: Do We Modify SQL Server, Bronze, or Silver Tables for SCD2?</h2>
+      <p>No! Surrogate Key generation and historical windowing happen strictly inside Gold (<span class="mono">gold.dim_customer</span>).</p>
+    </div>
+    <div class="card">
+      <div class="sim-bar" style="margin-bottom:12px;">
+        <span style="font-weight:700; font-size:0.95rem;">Inspect Column Schema Diff:</span>
+        <div class="pills" id="schemaDiffPills">
+          <button class="pill active" onclick="toggleSchemaMode('scd2', this)">Gold dim_customer (With SCD2 Columns)</button>
+          <button class="pill" onclick="toggleSchemaMode('base', this)">SQL Server / Silver Baseline (Unchanged)</button>
+        </div>
+      </div>
+      <div id="schemaDiffBox"></div>
+    </div>
+  </section>
+
+  <!-- CANDIDATE MATRIX -->
+  <section class="sec" id="candidates">
+    <div class="sec-head">
+      <h2>Which Gold Dimensions Should Use SCD Type 2 vs. SCD Type 1?</h2>
+      <p>Only <span class="mono">gold.dim_customer</span> contains business-critical address migration history across orders.</p>
+    </div>
+    <div class="card">
+      <div class="pills" id="candFilter" style="margin-bottom:14px;">
+        <button class="pill active" onclick="filterCandidates('all', this)">All 4 Dimensions</button>
+        <button class="pill" onclick="filterCandidates('scd2', this)">SCD Type 2 (1 Dim)</button>
+        <button class="pill" onclick="filterCandidates('scd1', this)">SCD Type 1 / Static (3 Dims)</button>
+      </div>
+      <div class="table-wrap" id="candTableWrap"></div>
+    </div>
+  </section>
+
+  <!-- PRODUCTION SQL & PYSPARK METHODS -->
+  <section class="sec" id="queries">
+    <div class="sec-head">
+      <h2>Two Complete Ways to Build &amp; Maintain <span class="mono">gold.dim_customer</span> SCD2</h2>
+      <p>Method 1: Idempotent PySpark <span class="mono">LAG/LEAD</span> Full Rebuild (Batch Baseline) · Method 2: Atomic Delta SQL <span class="mono">MERGE INTO</span> (Incremental Pipeline).</p>
+    </div>
+    <div class="card">
+      <div class="sim-bar">
+        <div class="pills" id="methodTabs">
+          <button class="pill active" onclick="selectMethod('m1', this)">Method 1: PySpark Window Rebuild (LAG / LEAD)</button>
+          <button class="pill v-active" onclick="selectMethod('m2', this)">Method 2: Atomic Delta MERGE INTO (Incremental)</button>
+          <button class="pill" onclick="selectMethod('m3', this)">Power BI DAX: As-Was vs. As-Is</button>
+        </div>
+        <button class="btn btn-primary" type="button" onclick="copyCurrentSql()" id="copySqlBtn">Copy Code</button>
+      </div>
+      <div class="sql-box">
+        <div class="sql-head">
+          <span class="mono" id="sqlTitle"></span>
+          <span class="badge b-teal" id="sqlBadge"></span>
+        </div>
+        <pre class="sql-code" id="sqlCodePre"></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- SYNAPSE / OLTP KEY PROTECTION COMPARISON -->
+  <section class="sec" id="synapse-compare">
+    <div class="sec-head">
+      <h2>Architecture &amp; Key Comparison: Synapse vs. Fabric Delta Lakehouse + SQL Server Source Protection</h2>
+      <p>Why we never add <span class="mono">IDENTITY</span> to <span class="mono">dbo.customers</span> in SSMS and how Fabric Delta Lake beats legacy Dedicated SQL Pool.</p>
+    </div>
+    <div class="card">
+      <div class="pills" id="synapseTabs" style="margin-bottom:16px;">
+        <button class="pill active" onclick="selectSynapseTab('cust_key', this)">1. Why dbo.customers Keeps Natural Keys</button>
+        <button class="pill" onclick="selectSynapseTab('scd_merge', this)">2. Manual UPDATE+INSERT vs Atomic Delta MERGE</button>
+        <button class="pill" onclick="selectSynapseTab('idx', this)">3. HEAP / CCI vs V-Order &amp; ClickHouse MergeTree</button>
+      </div>
+      <div id="synapseTabContent"></div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  function toggleTheme() {
+    const html = document.documentElement;
+    const isDark = html.getAttribute("data-theme") === "dark";
+    html.setAttribute("data-theme", isDark ? "light" : "dark");
+    const btn = document.getElementById("themeBtn");
+    if (btn) btn.textContent = isDark ? "🌙 Dark Mode" : "☀️ Light Mode";
+  }
+
+  const SIM_CASES = [
+    {
+      label: "Customer A",
+      steps: [
+        {
+          s1: "2018-05-12 · SP", s2: "Pending Move", s3: "—", s4: "Pending",
+          dims: [
+            { sk: 101, uid: "861eff47...935b", zip: "01310", city: "sao paulo", st: "SP", from: "2018-05-12", to: "9999-12-31", cur: true, cls: "row-current" }
+          ],
+          facts: [
+            { oid: "ord_2018_001", dt: "2018-05-12", sk: 101, city: "sao paulo (SP)", amt: "R$ 240.00" }
+          ],
+          note: "<strong>Step 1 (Initial Load):</strong> Customer A purchases from Sao Paulo (SP) and receives surrogate key <span class='mono'>customer_sk = 101</span> (<span class='mono'>is_current = true</span>)."
+        },
+        {
+          s1: "2018-05-12 · SP", s2: "2020-11-04 · RJ", s3: "—", s4: "Ready",
+          dims: [
+            { sk: 101, uid: "861eff47...935b", zip: "01310", city: "sao paulo", st: "SP", from: "2018-05-12", to: "2020-11-03", cur: false, cls: "row-expired" },
+            { sk: 204, uid: "861eff47...935b", zip: "20040", city: "rio de janeiro", st: "RJ", from: "2020-11-04", to: "9999-12-31", cur: true, cls: "row-new" }
+          ],
+          facts: [
+            { oid: "ord_2018_001", dt: "2018-05-12", sk: 101, city: "sao paulo (SP)", amt: "R$ 240.00" }
+          ],
+          note: "<strong>Step 2 (SCD2 Split):</strong> Customer A orders from Rio de Janeiro (RJ). Delta MERGE closes <span class='mono'>sk=101</span> (<span class='mono'>is_current = false</span>) and inserts <span class='mono'>sk=204</span>. Notice 2018 revenue stays pinned to SP!"
+        },
+        {
+          s1: "2018-05-12 · SP", s2: "2020-11-04 · RJ", s3: "2024-03-19 · MG", s4: "Ready",
+          dims: [
+            { sk: 101, uid: "861eff47...935b", zip: "01310", city: "sao paulo", st: "SP", from: "2018-05-12", to: "2020-11-03", cur: false, cls: "row-expired" },
+            { sk: 204, uid: "861eff47...935b", zip: "20040", city: "rio de janeiro", st: "RJ", from: "2020-11-04", to: "2024-03-18", cur: false, cls: "row-expired" },
+            { sk: 309, uid: "861eff47...935b", zip: "30130", city: "belo horizonte", st: "MG", from: "2024-03-19", to: "9999-12-31", cur: true, cls: "row-new" }
+          ],
+          facts: [
+            { oid: "ord_2018_001", dt: "2018-05-12", sk: 101, city: "sao paulo (SP)", amt: "R$ 240.00" },
+            { oid: "ord_2020_088", dt: "2020-11-04", sk: 204, city: "rio de janeiro (RJ)", amt: "R$ 410.00" },
+            { oid: "ord_2024_512", dt: "2024-03-19", sk: 309, city: "belo horizonte (MG)", amt: "R$ 350.00" }
+          ],
+          note: "<strong>Step 3 (Multi-Year Timeline):</strong> Three orders, three cities, zero ambiguity. Each <span class='mono'>fact_orders</span> row links via <span class='mono'>customer_sk</span> to its exact historical residence."
+        },
+        {
+          s1: "2018-05-12 · SP", s2: "2020-11-04 · RJ", s3: "2024-03-19 · MG", s4: "R$ 1,000 Total",
+          dims: [
+            { sk: 101, uid: "861eff47...935b", zip: "01310", city: "sao paulo", st: "SP", from: "2018-05-12", to: "2020-11-03", cur: false, cls: "row-expired" },
+            { sk: 204, uid: "861eff47...935b", zip: "20040", city: "rio de janeiro", st: "RJ", from: "2020-11-04", to: "2024-03-18", cur: false, cls: "row-expired" },
+            { sk: 309, uid: "861eff47...935b", zip: "30130", city: "belo horizonte", st: "MG", from: "2024-03-19", to: "9999-12-31", cur: true, cls: "row-new" }
+          ],
+          facts: [
+            { oid: "ord_2018_001", dt: "2018-05-12", sk: 101, city: "As-Was: SP", amt: "R$ 240.00" },
+            { oid: "ord_2020_088", dt: "2020-11-04", sk: 204, city: "As-Was: RJ", amt: "R$ 410.00" },
+            { oid: "ord_2024_512", dt: "2024-03-19", sk: 309, city: "As-Was & As-Is: MG", amt: "R$ 350.00" }
+          ],
+          note: "<strong>Step 4 (As-Was vs As-Is):</strong> Joining on <span class='mono'>customer_sk</span> yields <strong>SP R$240 | RJ R$410 | MG R$350</strong> (Historical Truth). Joining via <span class='mono'>customer_unique_id WHERE is_current = true</span> yields <strong>MG R$1,000</strong> (CRM Current Profile) — both supported cleanly without duplicating facts!"
+        }
+      ]
+    },
+    {
+      label: "Customer B",
+      steps: [
+        {
+          s1: "2019-02-10 · BA", s2: "—", s3: "—", s4: "—",
+          dims: [{ sk: 501, uid: "b2c99e1a...7710", zip: "40020", city: "salvador", st: "BA", from: "2019-02-10", to: "9999-12-31", cur: true, cls: "row-current" }],
+          facts: [{ oid: "ord_2019_104", dt: "2019-02-10", sk: 501, city: "salvador (BA)", amt: "R$ 180.00" }],
+          note: "Initial purchase recorded in Salvador, BA (<span class='mono'>sk=501</span>)."
+        },
+        {
+          s1: "2019-02-10 · BA", s2: "2022-08-15 · DF", s3: "—", s4: "—",
+          dims: [
+            { sk: 501, uid: "b2c99e1a...7710", zip: "40020", city: "salvador", st: "BA", from: "2019-02-10", to: "2022-08-14", cur: false, cls: "row-expired" },
+            { sk: 589, uid: "b2c99e1a...7710", zip: "70040", city: "brasilia", st: "DF", from: "2022-08-15", to: "9999-12-31", cur: true, cls: "row-new" }
+          ],
+          facts: [
+            { oid: "ord_2019_104", dt: "2019-02-10", sk: 501, city: "salvador (BA)", amt: "R$ 180.00" },
+            { oid: "ord_2022_715", dt: "2022-08-15", sk: 589, city: "brasilia (DF)", amt: "R$ 520.00" }
+          ],
+          note: "Relocation from BA to DF generates <span class='mono'>sk=589</span> without modifying historical BA freight &amp; SLA stats."
+        },
+        {
+          s1: "2019-02-10 · BA", s2: "2022-08-15 · DF", s3: "No Move (SCD1)", s4: "Same SK",
+          dims: [
+            { sk: 501, uid: "b2c99e1a...7710", zip: "40020", city: "salvador", st: "BA", from: "2019-02-10", to: "2022-08-14", cur: false, cls: "row-expired" },
+            { sk: 589, uid: "b2c99e1a...7710", zip: "70040", city: "brasilia", st: "DF", from: "2022-08-15", to: "9999-12-31", cur: true, cls: "row-new" }
+          ],
+          facts: [
+            { oid: "ord_2019_104", dt: "2019-02-10", sk: 501, city: "salvador (BA)", amt: "R$ 180.00" },
+            { oid: "ord_2022_715", dt: "2022-08-15", sk: 589, city: "brasilia (DF)", amt: "R$ 520.00" },
+            { oid: "ord_2025_033", dt: "2025-01-12", sk: 589, city: "brasilia (DF)", amt: "R$ 195.00" }
+          ],
+          note: "Order in 2025 shares the exact same ZIP/city/state, so SCD2 does <strong>not</strong> bloat the table—it reuses <span class='mono'>sk=589</span>!"
+        },
+        {
+          s1: "BA", s2: "DF", s3: "DF", s4: "Zero Bloat",
+          dims: [
+            { sk: 501, uid: "b2c99e1a...7710", zip: "40020", city: "salvador", st: "BA", from: "2019-02-10", to: "2022-08-14", cur: false, cls: "row-expired" },
+            { sk: 589, uid: "b2c99e1a...7710", zip: "70040", city: "brasilia", st: "DF", from: "2022-08-15", to: "9999-12-31", cur: true, cls: "row-new" }
+          ],
+          facts: [
+            { oid: "ord_2019_104", dt: "2019-02-10", sk: 501, city: "salvador (BA)", amt: "R$ 180.00" },
+            { oid: "ord_2022_715", dt: "2022-08-15", sk: 589, city: "brasilia (DF)", amt: "R$ 520.00" },
+            { oid: "ord_2025_033", dt: "2025-01-12", sk: 589, city: "brasilia (DF)", amt: "R$ 195.00" }
+          ],
+          note: "3 orders -> only 2 dimension versions. That is why across 103,446 orders we only have 259 closed historical SCD2 rows!"
+        }
+      ]
+    },
+    {
+      label: "Customer C",
+      steps: [
+        { s1: "PR · 1 Order", s2: "—", s3: "—", s4: "—", dims: [{ sk: 810, uid: "4f21aa0c...1120", zip: "80010", city: "curitiba", st: "PR", from: "2021-04-02", to: "9999-12-31", cur: true, cls: "row-current" }], facts: [{ oid: "ord_2021_220", dt: "2021-04-02", sk: 810, city: "curitiba (PR)", amt: "R$ 149.90" }], note: "Customer C buys from Curitiba, PR (<span class='mono'>sk=810</span>)." },
+        { s1: "PR", s2: "PR (Same Addr)", s3: "—", s4: "—", dims: [{ sk: 810, uid: "4f21aa0c...1120", zip: "80010", city: "curitiba", st: "PR", from: "2021-04-02", to: "9999-12-31", cur: true, cls: "row-current" }], facts: [{ oid: "ord_2021_220", dt: "2021-04-02", sk: 810, city: "curitiba (PR)", amt: "R$ 149.90" }, { oid: "ord_2026_901", dt: "2026-06-18", sk: 810, city: "curitiba (PR)", amt: "R$ 219.90" }], note: "Second order in 2026 uses identical address -> reuses <span class='mono'>sk=810</span> with zero extra rows!" },
+        { s1: "PR", s2: "PR", s3: "1 Row Only", s4: "Optimal", dims: [{ sk: 810, uid: "4f21aa0c...1120", zip: "80010", city: "curitiba", st: "PR", from: "2021-04-02", to: "9999-12-31", cur: true, cls: "row-current" }], facts: [{ oid: "ord_2021_220", dt: "2021-04-02", sk: 810, city: "curitiba (PR)", amt: "R$ 149.90" }, { oid: "ord_2026_901", dt: "2026-06-18", sk: 810, city: "curitiba (PR)", amt: "R$ 219.90" }], note: "Consecutive identical-state rows are collapsed via <span class='mono'>LAG()</span> deduplication before creating surrogate keys." },
+        { s1: "PR", s2: "PR", s3: "PR", s4: "1:N Clean", dims: [{ sk: 810, uid: "4f21aa0c...1120", zip: "80010", city: "curitiba", st: "PR", from: "2021-04-02", to: "9999-12-31", cur: true, cls: "row-current" }], facts: [{ oid: "ord_2021_220", dt: "2021-04-02", sk: 810, city: "curitiba (PR)", amt: "R$ 149.90" }, { oid: "ord_2026_901", dt: "2026-06-18", sk: 810, city: "curitiba (PR)", amt: "R$ 219.90" }], note: "Strict 1:N join guaranteed for both <span class='mono'>fact_orders</span> and <span class='mono'>fact_order_items</span>." }
+      ]
+    }
+  ];
+
+  let curCustIdx = 0;
+  let curStep = 0;
+  let autoTimer = null;
+
+  function pickCustomer(idx, btn) {
+    curCustIdx = idx;
+    document.querySelectorAll("#custPicker .pill").forEach(b => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    renderSim();
+  }
+  function setSimStep(step) {
+    curStep = step;
+    document.querySelectorAll("#stepperTrack .step-btn").forEach((b, i) => b.classList.toggle("active", i === step));
+    renderSim();
+  }
+  function toggleAutoPlay() {
+    const btn = document.getElementById("autoPlayBtn");
+    if (autoTimer) {
+      clearInterval(autoTimer);
+      autoTimer = null;
+      btn.textContent = "▶ Auto-Play Timeline";
+    } else {
+      autoTimer = setInterval(() => { setSimStep((curStep + 1) % 4); }, 2200);
+      btn.textContent = "⏸ Pause Timeline";
+    }
+  }
+  function renderSim() {
+    const st = SIM_CASES[curCustIdx].steps[curStep];
+    document.getElementById("step1Sub").textContent = st.s1;
+    document.getElementById("step2Sub").textContent = st.s2;
+    document.getElementById("step3Sub").textContent = st.s3;
+    document.getElementById("step4Sub").textContent = st.s4;
+    document.getElementById("simDimTable").innerHTML =
+      "<thead><tr><th>customer_sk</th><th>unique_id</th><th>ZIP</th><th>City</th><th>State</th><th>effective_from</th><th>effective_to</th><th>is_current</th></tr></thead><tbody>" +
+      st.dims.map(d => `<tr class="${d.cls}"><td><span class="mono">${d.sk}</span></td><td><span class="mono">${d.uid}</span></td><td><span class="mono">${d.zip}</span></td><td>${d.city}</td><td><strong>${d.st}</strong></td><td><span class="mono">${d.from}</span></td><td><span class="mono">${d.to}</span></td><td>${d.cur ? "✅ true" : "false"}</td></tr>`).join("") +
+      "</tbody>";
+    document.getElementById("simFactTable").innerHTML =
+      "<thead><tr><th>order_id</th><th>purchase_date</th><th>FK customer_sk</th><th>Attributed Region</th><th>Total</th></tr></thead><tbody>" +
+      st.facts.map(f => `<tr><td><span class="mono">${f.oid}</span></td><td><span class="mono">${f.dt}</span></td><td><strong><span class="mono">${f.sk}</span></strong></td><td>${f.city}</td><td><strong>${f.amt}</strong></td></tr>`).join("") +
+      "</tbody>";
+    document.getElementById("simNote").innerHTML = st.note;
+  }
+
+  function toggleSchemaMode(mode, btn) {
+    document.querySelectorAll("#schemaDiffPills .pill").forEach(b => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    const box = document.getElementById("schemaDiffBox");
+    if (mode === "scd2") {
+      box.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Column</th><th>Type</th><th>SCD Role</th><th>Description</th></tr></thead><tbody>
+        <tr><td><span class="mono">customer_sk</span></td><td><span class="mono">STRING (SHA-256)</span></td><td><span class="badge b-violet">Surrogate PK</span></td><td>Deterministic hash of <span class="mono">(customer_unique_id | effective_from)</span>.</td></tr>
+        <tr><td><span class="mono">customer_unique_id</span></td><td><span class="mono">STRING</span></td><td><span class="badge b-cobalt">Business Key</span></td><td>Real person identity linking across multiple orders.</td></tr>
+        <tr><td><span class="mono">customer_zip_code_prefix, city, state</span></td><td><span class="mono">STRING</span></td><td><span class="badge b-teal">SCD Type 2 Tracked</span></td><td>Triggers a new version row whenever geographic attributes change.</td></tr>
+        <tr><td><span class="mono">first_order_at</span></td><td><span class="mono">TIMESTAMP</span></td><td><span class="badge b-amber">SCD Type 0</span></td><td>Immutable first-purchase timestamp for customer cohort analysis.</td></tr>
+        <tr><td><span class="mono">effective_from, effective_to, is_current, version_num</span></td><td><span class="mono">TIMESTAMP / BOOLEAN / INT</span></td><td><span class="badge b-violet">SCD2 Control</span></td><td>Non-overlapping validity windows supporting exact Point-in-Time joins.</td></tr>
+      </tbody></table></div>`;
+    } else {
+      box.innerHTML = `<div class="verdict-box"><strong>OLTP &amp; Silver Stay 100% Untouched:</strong> <span class="mono">dbo.customers</span> (SQL Server) and <span class="mono">silver.customers</span> keep natural keys (<span class="mono">customer_id, customer_unique_id, zip, city, state, loaded_at</span>). No <span class="mono">IDENTITY</span> or SCD metadata is ever leaked upstream into operational databases!</div>`;
+    }
+  }
+
+  const CANDIDATES = [
+    { tbl: "gold.dim_customer", type: "scd2", strategy: "Hybrid SCD Type 0 + Type 2", tracked: "zip_prefix, city, state (Type 2) · first_order_at (Type 0)", rows: "99,788 (99,529 active + 259 closed)", reason: "Customers relocate across states over 2016–2026; Point-in-Time SKs preserve historic state revenue." },
+    { tbl: "gold.dim_product", type: "scd1", strategy: "SCD Type 1", tracked: "product_id (Natural SK)", rows: "32,951", reason: "Category names/weights rarely mutate meaningfully; SCD1 prevents artificial catalog fragmentation." },
+    { tbl: "gold.dim_seller", type: "scd1", strategy: "SCD Type 1", tracked: "seller_id (Natural SK)", rows: "3,095", reason: "Lean Type 1 lookup keeps joins fast across both order items and B2B marketing funnel." },
+    { tbl: "gold.dim_date", type: "scd1", strategy: "SCD Type 0 (Static)", tracked: "date_key (YYYYMMDD)", rows: "5,479 (2016–2030)", reason: "Static calendar dimension; dates never change." }
+  ];
+  function filterCandidates(f, btn) {
+    document.querySelectorAll("#candFilter .pill").forEach(b => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    const rows = CANDIDATES.filter(c => f === "all" || c.type === f);
+    document.getElementById("candTableWrap").innerHTML =
+      "<table><thead><tr><th>Gold Dimension</th><th>SCD Pattern</th><th>Tracked Attributes</th><th>Row Count</th><th>Architectural Rationale</th></tr></thead><tbody>" +
+      rows.map(r => `<tr><td><span class="mono">${r.tbl}</span></td><td><span class="badge ${r.type==='scd2'?'b-violet':'b-cobalt'}">${r.strategy}</span></td><td><span class="mono">${r.tracked}</span></td><td>${r.rows}</td><td>${r.reason}</td></tr>`).join("") +
+      "</tbody></table>";
+  }
+
+  const SQL_METHODS = {
+    m1: {
+      title: "01_NB_Gold_Dimensions.ipynb — Idempotent PySpark Window Rebuild (LAG/LEAD)",
+      badge: "Batch Baseline · Idempotent",
+      raw: `-- 1. Collapse consecutive duplicate addresses per customer_unique_id via LAG()
+WITH ordered_events AS (
+  SELECT
+    c.customer_unique_id,
+    c.customer_zip_code_prefix,
+    c.customer_city,
+    c.customer_state,
+    o.order_purchase_timestamp AS event_ts,
+    MIN(o.order_purchase_timestamp) OVER (PARTITION BY c.customer_unique_id) AS first_order_at,
+    LAG(CONCAT_WS('|', COALESCE(c.customer_zip_code_prefix,''), COALESCE(c.customer_city,''), COALESCE(c.customer_state,'')))
+      OVER (PARTITION BY c.customer_unique_id ORDER BY o.order_purchase_timestamp, c.customer_id) AS prev_geo
+  FROM silver.customers c
+  JOIN silver.orders o ON c.customer_id = o.customer_id
+),
+state_changes AS (
+  SELECT *,
+    CONCAT_WS('|', COALESCE(customer_zip_code_prefix,''), COALESCE(customer_city,''), COALESCE(customer_state,'')) AS curr_geo
+  FROM ordered_events
+  WHERE prev_geo IS NULL OR prev_geo <> curr_geo
+)
+SELECT
+  sha2(CONCAT_WS('|', customer_unique_id, CAST(event_ts AS STRING)), 256) AS customer_sk,
+  customer_unique_id, customer_zip_code_prefix, customer_city, customer_state,
+  first_order_at,
+  event_ts AS effective_from,
+  COALESCE(LEAD(event_ts) OVER (PARTITION BY customer_unique_id ORDER BY event_ts) - INTERVAL 1 SECOND,
+           TIMESTAMP '9999-12-31 23:59:59') AS effective_to,
+  LEAD(event_ts) OVER (PARTITION BY customer_unique_id ORDER BY event_ts) IS NULL AS is_current,
+  ROW_NUMBER() OVER (PARTITION BY customer_unique_id ORDER BY event_ts) AS version_num
+FROM state_changes;`
+    },
+    m2: {
+      title: "NB_Gold_Dimensions_Incremental.ipynb — Atomic Delta SQL MERGE INTO",
+      badge: "Incremental · ACID Single-Commit",
+      raw: `-- Atomic single-commit Delta MERGE (expires changed current rows & inserts new versions)
+MERGE INTO gold.dim_customer AS target
+USING (
+  -- Union: (A) Row matched to expire old active version + (B) NULL merge_key row to insert new version
+  SELECT customer_unique_id AS merge_key, s.* FROM staged_changes s
+  UNION ALL
+  SELECT NULL AS merge_key, s.* FROM staged_changes s
+) AS src
+ON target.customer_unique_id = src.merge_key AND target.is_current = true
+WHEN MATCHED AND (
+  COALESCE(target.customer_zip_code_prefix,'') <> COALESCE(src.customer_zip_code_prefix,'') OR
+  COALESCE(target.customer_city,'')            <> COALESCE(src.customer_city,'') OR
+  COALESCE(target.customer_state,'')           <> COALESCE(src.customer_state,'')
+) THEN
+  UPDATE SET
+    target.effective_to = src.effective_from - INTERVAL 1 SECOND,
+    target.is_current   = false,
+    target.gold_updated_at = CURRENT_TIMESTAMP()
+WHEN NOT MATCHED AND src.merge_key IS NULL THEN
+  INSERT (
+    customer_sk, customer_unique_id, customer_zip_code_prefix, customer_city, customer_state,
+    first_order_at, effective_from, effective_to, is_current, version_num, gold_updated_at
+  )
+  VALUES (
+    src.customer_sk, src.customer_unique_id, src.customer_zip_code_prefix, src.customer_city, src.customer_state,
+    src.first_order_at, src.effective_from, TIMESTAMP '9999-12-31 23:59:59', true, src.next_version_num, CURRENT_TIMESTAMP()
+  );`
+    },
+    m3: {
+      title: "Power BI DAX Measures — Point-in-Time (As-Was) vs Current Profile (As-Is)",
+      badge: "Semantic Model Pattern",
+      raw: `// 1. Default Star Schema Relationship: fact_orders[customer_sk] -> dim_customer[customer_sk]
+//    Automatically attributes every order to the exact customer state at purchase time ("As-Was"):
+GMV Historical (As-Was) :=
+SUM(gold_fact_orders[items_gmv])
+
+// 2. Current-Residence ("As-Is") Measure filtering active SCD2 flag:
+Active Customers Count :=
+CALCULATE(
+  DISTINCTCOUNT(gold_dim_customer[customer_unique_id]),
+  gold_dim_customer[is_current] = TRUE()
+)`
+    }
+  };
+  let curMethod = "m1";
+  function highlightSql(raw) {
+    let esc = raw.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    esc = esc.replace(/(--[^\n]*|\/\/[^\n]*)/g, '<span class="cm">$1</span>');
+    esc = esc.replace(/\b(SELECT|FROM|WHERE|JOIN|ON|OVER|PARTITION BY|ORDER BY|WITH|AS|AND|OR|IS NULL|MERGE INTO|USING|WHEN MATCHED|THEN|UPDATE SET|WHEN NOT MATCHED|INSERT|VALUES|UNION ALL|TRUE|INTERVAL|SECOND|TIMESTAMP|STRING|BOOLEAN|INT)\b/g, '<span class="kw">$1</span>');
+    esc = esc.replace(/\b(sha2|CONCAT_WS|COALESCE|LEAD|LAG|MIN|SUM|CALCULATE|DISTINCTCOUNT|CURRENT_TIMESTAMP|ROW_NUMBER|CAST)\b/g, '<span class="fn">$1</span>');
+    return esc;
+  }
+  function selectMethod(key, btn) {
+    curMethod = key;
+    document.querySelectorAll("#methodTabs .pill").forEach(b => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    const m = SQL_METHODS[key];
+    document.getElementById("sqlTitle").textContent = m.title;
+    document.getElementById("sqlBadge").textContent = m.badge;
+    document.getElementById("sqlCodePre").innerHTML = highlightSql(m.raw);
+  }
+  function copyCurrentSql() {
+    const raw = SQL_METHODS[curMethod].raw;
+    if (navigator.clipboard) navigator.clipboard.writeText(raw);
+    const btn = document.getElementById("copySqlBtn");
+    btn.textContent = "✓ Copied!";
+    setTimeout(() => { btn.textContent = "Copy Code"; }, 1400);
+  }
+
+  const SYNAPSE_TABS = {
+    cust_key: `<div class="syn-banner ok"><strong>OLTP Key Protection Verdict:</strong> Never add <span class="mono">IDENTITY</span> to <span class="mono">dbo.customers</span> in SQL Server! <span class="mono">customer_id</span> is the order-level PK referenced by <span class="mono">FK_orders_customers</span>, while <span class="mono">customer_unique_id</span> is the true person Business Key. Gold generates <span class="mono">customer_sk</span> deterministically via SHA-256 without touching SQL Server, Bronze, or Silver.</div>`,
+    scd_merge: `<div class="syn-banner ok"><strong>Atomic Single Commit vs Manual 2-Step UPDATE+INSERT:</strong> Legacy Synapse samples run two separate statements (<span class="mono">UPDATE IsCurrent=0</span> then <span class="mono">INSERT</span>), risking orphan states on mid-job failure. Our Delta <span class="mono">MERGE INTO</span> executes expiry + insertion inside one ACID transaction.</div>`,
+    idx: `<div class="syn-banner"><strong>HEAP / CCI vs Fabric V-Order &amp; ClickHouse MergeTree:</strong> Dedicated SQL Pool splits tables across 60 distributions requiring ~60M rows for efficient CCI. Fabric Delta uses <strong>V-Order Parquet + Z-Order</strong>, while ClickHouse uses <strong>MergeTree Sparse Primary Indexes</strong>—both deliver sub-second BI at Olist's 100K–1M scale.</div>`
+  };
+  function selectSynapseTab(tabId, btn) {
+    document.querySelectorAll("#synapseTabs .pill").forEach(b => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    document.getElementById("synapseTabContent").innerHTML = SYNAPSE_TABS[tabId] || "";
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    renderSim();
+    toggleSchemaMode("scd2", document.querySelector("#schemaDiffPills .pill"));
+    filterCandidates("all", document.querySelector("#candFilter .pill"));
+    selectMethod("m1", document.querySelector("#methodTabs .pill"));
+    selectSynapseTab("cust_key", document.querySelector("#synapseTabs .pill"));
+  });
+</script>
+</body>
+</html>

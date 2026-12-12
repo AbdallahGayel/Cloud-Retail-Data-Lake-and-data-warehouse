@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr" data-theme="light">
+<html lang="en" dir="ltr" data-theme="dark" data-olist-scene="gold-star-schema">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -306,6 +306,11 @@
     .card, .hero, .tbl-detail, .mart-card, .kpi-card { box-shadow: none; break-inside: avoid; }
   }
 </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <link rel="stylesheet" href="assets/olist-3d-theme.css" />
+  <script src="assets/olist-3d-engine.js" defer></script>
 </head>
 <body>
 
@@ -334,6 +339,8 @@
 </header>
 
 <main class="page">
+  <div id="olist3dMount"></div>
+
 
   <section class="hero" id="story">
     <div>

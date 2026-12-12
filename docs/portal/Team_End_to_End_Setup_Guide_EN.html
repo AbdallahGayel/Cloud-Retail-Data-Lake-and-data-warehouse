@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark" data-olist-scene="infra-topology">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Team End-to-End Setup &amp; Operations Runbook — Retail Lakehouse Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<link rel="stylesheet" href="assets/olist-3d-theme.css" />
+<script src="assets/olist-3d-engine.js" defer></script>
+<style>
+  :root {
+    --olist-abyss: #020B26;
+    --olist-navy: #071742;
+    --olist-ink: #0B1F5C;
+    --olist-cobalt: #1456F1;
+    --olist-sky: #0EA5E9;
+    --olist-cyan: #38BDF8;
+    --olist-emerald: #10B981;
+    --olist-amber: #F59E0B;
+    --olist-crimson: #F43F5E;
+    --canvas: #020B26;
+    --surface: #071742;
+    --surface-alt: #0B1F5C;
+    --ink: #F8FAFC;
+    --ink-soft: #CBD5E1;
+    --ink-muted: #93A8D1;
+    --line: rgba(56, 189, 248, 0.22);
+    --line-strong: rgba(56, 189, 248, 0.45);
+    --code-bg: #010617;
+    --shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; overflow-x: clip; max-width: 100%; }
+  body {
+    margin: 0; overflow-x: clip; max-width: 100%;
+    font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+    line-height: 1.72; font-variant-numeric: tabular-nums;
+  }
+  .mono { font-family: "IBM Plex Mono", Consolas, monospace; direction: ltr; unicode-bidi: embed; display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+
+  .topbar { position: sticky; top: 0; z-index: 120; }
+  .topbar-inner { max-width: 1480px; margin: 0 auto; padding: 11px 22px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 0.96rem; }
+  .nav-links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .nav-link { text-decoration: none; font-size: 0.83rem; font-weight: 600; padding: 5px 11px; border-radius: 999px; }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line-strong);
+    padding: 6px 13px; border-radius: 999px; font: inherit; font-size: 0.81rem; font-weight: 600; cursor: pointer; text-decoration: none;
+  }
+
+  .page { max-width: 1480px; margin: 0 auto; padding: 26px 22px 72px; }
+  .sec { margin-top: 38px; }
+  .sec-head { margin-bottom: 18px; display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
+  .sec-head h2 { margin: 0 0 4px; font-size: 1.42rem; }
+  .sec-head p { margin: 0; color: var(--ink-muted); font-size: 0.92rem; }
+
+  .card { border: 1px solid var(--line); border-radius: 18px; padding: 24px; box-shadow: var(--shadow); }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .grid-2 > *, .grid-3 > * { min-width: 0; max-width: 100%; }
+
+  .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; white-space: nowrap; }
+  .b-cobalt { background: var(--cobalt-soft); color: var(--cobalt); }
+  .b-teal { background: var(--emerald-soft); color: var(--emerald); }
+  .b-amber { background: var(--amber-soft); color: var(--amber); }
+  .b-crimson { background: var(--crimson-soft); color: var(--crimson); }
+
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    border: 1px solid var(--line-strong); background: var(--surface-alt); color: var(--ink-soft);
+    padding: 6px 12px; border-radius: 999px; font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+  }
+  .pill.active { background: #1456F1; border-color: #1456F1; color: #FFFFFF; }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { font-size: 0.77rem; font-weight: 700; white-space: nowrap; }
+
+  .code-viewer { background: var(--code-bg); border: 1px solid rgba(56,189,248,0.28); border-radius: 14px; overflow: hidden; margin-top: 12px; }
+  .code-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; background: rgba(255,255,255,0.04); border-bottom: 1px solid rgba(255,255,255,0.08); }
+  pre.code-body { margin: 0; padding: 15px 16px; overflow-x: auto; color: #E2E8F0; direction: ltr; text-align: left; font-family: "IBM Plex Mono", Consolas, monospace; font-size: 0.78rem; line-height: 1.58; }
+
+  .chk-row { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-alt); }
+  .chk-row.done { border-color: var(--emerald); background: var(--emerald-soft); }
+  .tr-card { border: 1px solid var(--line); border-radius: 14px; padding: 16px; background: var(--surface-alt); }
+
+  @media (max-width: 1020px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <svg width="68" height="24" viewBox="0 0 110 38" role="img" aria-label="olist logo">
+        <text x="2" y="29" fill="currentColor" font-family="Segoe UI, Arial, sans-serif" font-size="30" font-weight="800" letter-spacing="-1">olist</text>
+        <circle cx="80" cy="24" r="6" fill="#1456F1"/>
+      </svg>
+      <span>Team End-to-End Setup &amp; Operations Runbook</span>
+    </div>
+    <nav class="nav-links" aria-label="Sections">
+      <a class="nav-link" href="#checklist">12-Step Checklist</a>
+      <a class="nav-link" href="#sqlserver">1. SQL Server DDL &amp; Bulk</a>
+      <a class="nav-link" href="#mongodb">2. MongoDB + TLS</a>
+      <a class="nav-link" href="#azure">3. ADLS Gen2</a>
+      <a class="nav-link" href="#fabric">4. Fabric Gateway</a>
+      <a class="nav-link" href="#trouble">5. Troubleshooting</a>
+    </nav>
+    <div class="controls">
+      <a class="btn btn-top" href="Team_End_to_End_Setup_Guide_AR.html">🌐 العربية</a>
+      <a class="btn btn-top" href="index.html">Portal 3D</a>
+      <a class="btn btn-top" href="Project_Journey_Status_EN.html">Project Journey</a>
+      <button class="btn btn-top" type="button" onclick="toggleTheme()" id="themeBtn">☀️ Light Mode</button>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+  <div id="olist3dMount"></div>
+
+  <!-- 12-STEP CHECKLIST -->
+  <section class="sec card" id="checklist">
+    <div class="sec-head">
+      <div>
+        <h2>Team Onboarding Checklist (12 Verified Setup Milestones)</h2>
+        <p>Progress is saved locally in your browser (<span class="mono">localStorage</span>). Complete each phase from local databases through Fabric refresh.</p>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <span class="badge b-teal" id="chkProgressBadge">0 / 12 Done</span>
+        <button class="btn" type="button" onclick="resetChecklist()">Reset</button>
+      </div>
+    </div>
+    <div id="chkGrid" style="display:grid; gap:10px;"></div>
+  </section>
+
+  <!-- 1. SQL SERVER -->
+  <section class="sec card" id="sqlserver">
+    <div class="sec-head">
+      <div>
+        <h2>1. Local SQL Server: 12 Tables, Exact DDLs &amp; Bulk Insert Staging</h2>
+        <p>Creation order (Tier 1 &rarr; Tier 4), <span class="mono">loaded_at</span> watermark columns, and LF (<span class="mono">0x0a</span>) vs CRLF handling.</p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a class="btn btn-primary" href="../../sql/ingestion/00_create_all_sqlserver_tables_ddl.sql" target="_blank" rel="noopener noreferrer">Open DDL Script ↗</a>
+        <a class="btn" href="../../sql/ingestion/02_bulk_insert_all_olist_tables.sql" target="_blank" rel="noopener noreferrer">Open Bulk Insert Script ↗</a>
+      </div>
+    </div>
+
+    <div class="pills" id="sqlFilterPills" style="margin-bottom:14px;">
+      <button class="pill active" onclick="filterSqlTables('all', this)">All (12 Objects)</button>
+      <button class="pill" onclick="filterSqlTables('olist', this)">Olist B2C (8)</button>
+      <button class="pill" onclick="filterSqlTables('funnel', this)">B2B Funnel (2)</button>
+      <button class="pill" onclick="filterSqlTables('ops', this)">Watermark &amp; Sim Control (2)</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Table / Object</th><th>Domain</th><th>Baseline Rows (w/ Sim)</th><th>PK / FK Rule</th><th>Key Engineering Note</th></tr></thead>
+        <tbody id="sqlTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="code-viewer" id="sqlCodeViewer">
+      <div class="code-head">
+        <div class="pills">
+          <button class="pill active" onclick="switchTab('sqlCodeViewer','sql-ddl', this)">Tiered DDL Pattern</button>
+          <button class="pill" onclick="switchTab('sqlCodeViewer','sql-bulk', this)">#stg_* Bulk Insert</button>
+          <button class="pill" onclick="switchTab('sqlCodeViewer','sql-wm', this)">Watermark Stored Proc</button>
+        </div>
+        <button class="btn" type="button" onclick="copyActiveCode('sqlCodeViewer', this)">Copy</button>
+      </div>
+      <pre class="code-body" data-pane="sql-ddl">-- Tier 1 -> Tier 4 creation order guarantees zero FK Msg 1767 errors
+-- Every Bronze-tracked table auto-stamps loaded_at for incremental extraction:
+CREATE TABLE dbo.orders (
+    order_id                      VARCHAR(100) NOT NULL,
+    customer_id                   VARCHAR(100) NOT NULL,
+    order_status                  VARCHAR(30)  NOT NULL,
+    order_purchase_timestamp      DATETIME2(3) NOT NULL,
+    order_approved_at             DATETIME2(3) NULL,
+    order_delivered_carrier_date  DATETIME2(3) NULL,
+    order_delivered_customer_date DATETIME2(3) NULL,
+    order_estimated_delivery_date DATETIME2(3) NOT NULL,
+    loaded_at                     DATETIME2(3) NOT NULL DEFAULT SYSUTCDATETIME(),
+    CONSTRAINT PK_orders PRIMARY KEY (order_id)
+);
+ALTER TABLE dbo.orders WITH NOCHECK
+  ADD CONSTRAINT FK_orders_customers FOREIGN KEY (customer_id) REFERENCES dbo.customers (customer_id);</pre>
+      <pre class="code-body" data-pane="sql-bulk" style="display:none;">-- Use ROWTERMINATOR='0x0a' for 9 Olist LF CSVs; use '\r\n' for translation &amp; order_reviews!
+-- Stage deceptive columns ('True'/'False' -> BIT, '2000.0' -> INT) in #stg_closed_deals:
+BULK INSERT #stg_closed_deals
+FROM 'D:\Retail-Lakehouse-Platform\datasets\Olist_Marketing_funnel\olist_closed_deals_dataset.csv'
+WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDQUOTE = '"', ROWTERMINATOR = '0x0a', CODEPAGE = '65001', TABLOCK);</pre>
+      <pre class="code-body" data-pane="sql-wm" style="display:none;">-- Incremental watermark handoff procedure executed by Fabric Pipeline:
+GRANT EXECUTE ON dbo.usp_update_bronze_watermark TO retail_fabric_ro;
+-- Each pipeline run selects rows WHERE loaded_at &gt; @LastWatermark, copies to ADLS Parquet,
+-- and calls usp_update_bronze_watermark(@TableName, @NewMaxLoadedAt, @RunId).</pre>
+    </div>
+  </section>
+
+  <!-- 2. MONGODB -->
+  <section class="sec card" id="mongodb">
+    <div class="sec-head">
+      <div>
+        <h2>2. MongoDB 8.3: Nested BSON Schema, Read-Only User &amp; TLS 1.3</h2>
+        <p>Customer reviews live in <span class="mono">retail_reviews.order_reviews</span> with strict <span class="mono">$jsonSchema</span> and X.509 certificate encryption.</p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a class="btn btn-primary" href="../../scripts/mongodb/01_create_order_reviews_collection.mongosh.js" target="_blank" rel="noopener noreferrer">DDL Script ↗</a>
+        <a class="btn" href="../../scripts/mongodb/02_create_fabric_reader_user.mongosh.js" target="_blank" rel="noopener noreferrer">User Script ↗</a>
+        <a class="btn" href="../../scripts/setup_mongodb_tls.ps1" target="_blank" rel="noopener noreferrer">TLS Script ↗</a>
+      </div>
+    </div>
+
+    <div class="code-viewer" id="mongoViewer">
+      <div class="code-head">
+        <div class="pills">
+          <button class="pill active" onclick="switchTab('mongoViewer','m-ddl', this)">$jsonSchema Validator</button>
+          <button class="pill" onclick="switchTab('mongoViewer','m-user', this)">fabric_reader Auth</button>
+          <button class="pill" onclick="switchTab('mongoViewer','m-tls', this)">TLS 8.3 Config</button>
+        </div>
+        <button class="btn" type="button" onclick="copyActiveCode('mongoViewer', this)">Copy</button>
+      </div>
+      <pre class="code-body" data-pane="m-ddl">db.getSiblingDB("retail_reviews").createCollection("order_reviews", {
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["_id", "review_id", "order_id", "review_score", "comment", "timestamps", "source_lineage"],
+      properties: {
+        _id: { bsonType: "string" },
+        review_score: { bsonType: "int", minimum: 1, maximum: 5 }
+      }
+    }
+  },
+  validationLevel: "strict",
+  validationAction: "error"
+});</pre>
+      <pre class="code-body" data-pane="m-user" style="display:none;">// Must exist in BOTH admin and retail_reviews with identical alphanumeric-only password!
+["admin", "retail_reviews"].forEach(authDb =&gt; {
+  db.getSiblingDB(authDb).createUser({
+    user: "fabric_reader",
+    pwd: passwordPrompt(),
+    roles: [{ role: "read", db: "retail_reviews" }],
+    mechanisms: ["SCRAM-SHA-256", "SCRAM-SHA-1"]
+  });
+});</pre>
+      <pre class="code-body" data-pane="m-tls" style="display:none;"># mongod.cfg snippet solving MongoDB 8.3 SERVER-72839 startup crash:
+net:
+  port: 27017
+  bindIp: 127.0.0.1
+  tls:
+    mode: preferTLS
+    certificateKeyFile: C:\Program Files\MongoDB\Server\8.3\bin\mongodb.pem
+    CAFile: C:\Program Files\MongoDB\Server\8.3\bin\mongodb.crt
+    allowConnectionsWithoutCertificates: true</pre>
+    </div>
+  </section>
+
+  <!-- 3. AZURE ADLS -->
+  <section class="sec card" id="azure">
+    <div class="sec-head">
+      <div>
+        <h2>3. Azure ADLS Gen2 Storage &amp; Domain Folder Hierarchy</h2>
+        <p>ADLS Gen2 (<span class="mono">stolistlakehouse01 / retail-lakehouse</span>) owns canonical raw Bronze snapshots across 6 governed business domains.</p>
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="tr-card"><span class="badge b-cobalt">CRM &amp; Sales</span><h4 style="margin:6px 0;">customers, orders, order_items, order_payments</h4><p style="margin:0;font-size:0.84rem;color:var(--ink-soft);">Landed as timestamped VertiParquet via <span class="mono">Files/bronze/crm/</span> &amp; <span class="mono">Files/bronze/sales/</span>.</p></div>
+      <div class="tr-card"><span class="badge b-teal">Catalog, Reference &amp; Funnel</span><h4 style="margin:6px 0;">products, sellers, translation, geolocation, MQLs, closed_deals</h4><p style="margin:0;font-size:0.84rem;color:var(--ink-soft);">Mounted zero-copy inside Fabric Lakehouse via OneLake Shortcuts.</p></div>
+      <div class="tr-card"><span class="badge b-amber">Reviews &amp; Streaming</span><h4 style="margin:6px 0;">MongoDB JSONL + Eventstream Lifecycle Events</h4><p style="margin:0;font-size:0.84rem;color:var(--ink-soft);">Semi-structured JSON Set-of-Objects plus real-time Event Hubs telemetry.</p></div>
+    </div>
+  </section>
+
+  <!-- 4. FABRIC GATEWAY & BI -->
+  <section class="sec card" id="fabric">
+    <div class="sec-head">
+      <div>
+        <h2>4. Microsoft Fabric Connections, Lakehouse Shortcuts &amp; Power BI Cloud Refresh</h2>
+        <p>Connecting local sources securely through <span class="mono">Retail-Lakehouse-Gateway-01</span> and refreshing semantic models via OAuth 2.0 Cloud Connections.</p>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="tr-card">
+        <span class="badge b-cobalt">Pipeline + Medallion Execution</span>
+        <ul style="margin:8px 0 0; padding-left:18px; font-size:0.86rem; color:var(--ink-soft); line-height:1.75;">
+          <li><strong>Step A:</strong> <span class="mono">PL_SQLServer_To_ADLS_Bronze_Metadata_Load</span> pulls SQL &amp; MongoDB deltas via On-Premises Gateway into ADLS Bronze.</li>
+          <li><strong>Step B:</strong> <span class="mono">NB_Orchestrate_Silver</span> executes incremental Delta MERGE notebooks across 11 Silver tables + Quarantine.</li>
+          <li><strong>Step C:</strong> <span class="mono">NB_Orchestrate_Gold</span> updates Star Schema + SCD2 + validates 100% GMV parity (<span class="mono">03_NB_Gold_Validation_and_Smoke_Tests</span>).</li>
+          <li><strong>Step D:</strong> <span class="mono">NB_Ops_Monitoring_Collector</span> snapshots Lakehouse health (<span class="mono">95/100</span>).</li>
+        </ul>
+      </div>
+      <div class="tr-card">
+        <span class="badge b-teal">Power BI Cloud Refresh Setup</span>
+        <ul style="margin:8px 0 0; padding-left:18px; font-size:0.86rem; color:var(--ink-soft); line-height:1.75;">
+          <li>Create Shareable Cloud Connection <span class="mono">Fabric-SQL-Retail-Lakehouse</span> (<span class="mono">SQL Server</span> + <span class="mono">OAuth 2.0</span> + <span class="mono">Organizational</span>).</li>
+          <li>Bind both <span class="mono">Retail_Analytics_SM</span> and <span class="mono">Retail_DE_Monitoring_Governance</span> in Semantic Model Settings &rarr; Gateway and cloud connections.</li>
+          <li>Note: Fabric Web Modeling refresh buttons do not support Shareable Cloud Connections — always refresh from the Workspace list or Power BI REST API.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. TROUBLESHOOTING -->
+  <section class="sec card" id="trouble">
+    <div class="sec-head">
+      <div>
+        <h2>5. Production Troubleshooting Playbook</h2>
+        <p>Verified fixes for every real error encountered while building the platform end to end.</p>
+      </div>
+    </div>
+    <div class="grid-3" id="troubleGrid"></div>
+  </section>
+
+</main>
+
+<script>
+  function toggleTheme() {
+    const html = document.documentElement;
+    const isDark = html.getAttribute("data-theme") === "dark";
+    html.setAttribute("data-theme", isDark ? "light" : "dark");
+    const btn = document.getElementById("themeBtn");
+    if (btn) btn.textContent = isDark ? "🌙 Dark Mode" : "☀️ Light Mode";
+  }
+
+  const CHECKLIST_ITEMS = [
+    { id: 1, title: "Create 12 SQL Server tables in Tier 1 -> Tier 4 dependency order", tag: "SQL DDL" },
+    { id: 2, title: "Load 11 Kaggle CSVs via BULK INSERT (#stg_* + 0x0a / CRLF)", tag: "Bulk Load" },
+    { id: 3, title: "Provision MongoDB 8.3 retail_reviews with strict $jsonSchema", tag: "MongoDB" },
+    { id: 4, title: "Create fabric_reader user in admin + retail_reviews (alphanumeric pwd)", tag: "Auth" },
+    { id: 5, title: "Enable MongoDB TLS 1.3 (CAFile + allowConnectionsWithoutCertificates)", tag: "TLS 8.3" },
+    { id: 6, title: "Provision Azure ADLS Gen2 (stolistlakehouse01 / retail-lakehouse)", tag: "Azure" },
+    { id: 7, title: "Install On-Premises Data Gateway (Retail-Lakehouse-Gateway-01)", tag: "Gateway" },
+    { id: 8, title: "Create OneLake Shortcuts (Files/bronze/* -> ADLS Gen2)", tag: "Zero-Copy" },
+    { id: 9, title: "Run PL_SQLServer_To_ADLS_Bronze_Metadata_Load (Watermark Incremental)", tag: "Pipeline" },
+    { id: 10, title: "Verify 11 Silver Delta tables + streaming order_lifecycle_events", tag: "Silver" },
+    { id: 11, title: "Run NB_Orchestrate_Gold + Validation Smoke Tests (100% Parity)", tag: "Gold SCD2" },
+    { id: 12, title: "Bind Power BI Cloud OAuth 2.0 Connection & refresh Semantic Models", tag: "Power BI" }
+  ];
+
+  const CHK_KEY = "retail_lakehouse_team_checklist_en_v1";
+  function loadChk() { try { return JSON.parse(localStorage.getItem(CHK_KEY) || "{}"); } catch { return {}; } }
+  function toggleChk(id, checked) {
+    const st = loadChk(); st[id] = checked; localStorage.setItem(CHK_KEY, JSON.stringify(st)); renderChecklist();
+  }
+  function resetChecklist() { localStorage.removeItem(CHK_KEY); renderChecklist(); }
+  function renderChecklist() {
+    const st = loadChk();
+    let done = 0;
+    document.getElementById("chkGrid").innerHTML = CHECKLIST_ITEMS.map(it => {
+      const ok = !!st[it.id];
+      if (ok) done++;
+      return `<label class="chk-row ${ok ? 'done' : ''}"><input type="checkbox" ${ok ? 'checked' : ''} onchange="toggleChk(${it.id}, this.checked)" /><span><strong>${it.id}.</strong> ${it.title}</span><span class="badge ${ok ? 'b-teal' : 'b-cobalt'}">${it.tag}</span></label>`;
+    }).join("");
+    document.getElementById("chkProgressBadge").textContent = `${done} / ${CHECKLIST_ITEMS.length} Done`;
+  }
+
+  const SQL_TABLES = [
+    { name: "dbo.customers", kind: "olist", rows: "99,441 (103,446 w/ Sim)", pk: "PK customer_id", note: "Carries customer_unique_id + auto loaded_at watermark" },
+    { name: "dbo.orders", kind: "olist", rows: "99,441 (103,446 w/ Sim)", pk: "PK order_id | FK customers (NOCHECK)", note: "5 lifecycle timestamps + loaded_at" },
+    { name: "dbo.order_items", kind: "olist", rows: "112,650 (117,386 w/ Sim)", pk: "PK (order_id, order_item_id)", note: "Source of GMV & freight parity" },
+    { name: "dbo.order_payments", kind: "olist", rows: "103,886 (108,110 w/ Sim)", pk: "PK (order_id, payment_sequential)", note: "Trusted FK -> dbo.orders" },
+    { name: "dbo.products", kind: "olist", rows: "32,951", pk: "PK product_id | FK category (NOCHECK)", note: "Keeps source 'lenght' typos verbatim in Bronze" },
+    { name: "dbo.sellers", kind: "olist", rows: "3,095", pk: "PK seller_id", note: "Active storefront sellers" },
+    { name: "dbo.product_category_name_translation", kind: "olist", rows: "71", pk: "PK product_category_name", note: "CSV uses CRLF (\\r\\n)" },
+    { name: "dbo.dim_geolocation", kind: "olist", rows: "1,000,163", pk: "No PK (Raw multi-point ZIPs)", note: "Deduplicated to 19,015 centroids in Silver" },
+    { name: "dbo.marketing_qualified_leads", kind: "funnel", rows: "8,000", pk: "PK mql_id", note: "LF 0x0a terminator" },
+    { name: "dbo.closed_deals", kind: "funnel", rows: "842", pk: "PK mql_id -> MQL (No FK -> sellers)", note: "Coerced via #stg_closed_deals" },
+    { name: "dbo.etl_bronze_watermark", kind: "ops", rows: "10 tables tracked", pk: "PK table_name", note: "Metadata control for incremental Copy Data" },
+    { name: "dbo.usp_update_bronze_watermark", kind: "ops", rows: "Stored Proc", pk: "EXECUTE -> retail_fabric_ro", note: "Commits latest loaded_at after Bronze landing" }
+  ];
+  function filterSqlTables(kind, btn) {
+    document.querySelectorAll("#sqlFilterPills .pill").forEach(p => p.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    const rows = SQL_TABLES.filter(t => kind === "all" || t.kind === kind);
+    document.getElementById("sqlTableBody").innerHTML = rows.map(r =>
+      `<tr><td><span class="mono">${r.name}</span></td><td><span class="badge b-cobalt">${r.kind}</span></td><td>${r.rows}</td><td><span class="mono">${r.pk}</span></td><td>${r.note}</td></tr>`
+    ).join("");
+  }
+
+  function switchTab(viewerId, paneId, btn) {
+    const wrap = document.getElementById(viewerId);
+    wrap.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    wrap.querySelectorAll(".code-body").forEach(pre => {
+      pre.style.display = pre.getAttribute("data-pane") === paneId ? "block" : "none";
+    });
+  }
+  function copyActiveCode(viewerId, btn) {
+    const wrap = document.getElementById(viewerId);
+    const activePre = Array.from(wrap.querySelectorAll(".code-body")).find(p => p.style.display !== "none");
+    if (activePre && navigator.clipboard) navigator.clipboard.writeText(activePre.textContent);
+    btn.textContent = "✓ Copied";
+    setTimeout(() => { btn.textContent = "Copy"; }, 1400);
+  }
+
+  const TROUBLE = [
+    { badge: "MongoDB 8.3 TLS", title: "SERVER-72839 Startup Failure", fix: "Configure BOTH CAFile and allowConnectionsWithoutCertificates: true alongside certificateKeyFile under net.tls.mode: preferTLS." },
+    { badge: "SQL Bulk Insert", title: "0 Rows / Msg 4866 Type Crash", fix: "Use ROWTERMINATOR='0x0a' for LF Olist CSVs and stage quoted strings/'True'/'2000.0' through #stg_* temp tables." },
+    { badge: "Power BI Refresh", title: "Credentials Missing in Web Modeling", fix: "Web Modeling ignores Shareable Cloud Connections. Always trigger refresh from Workspace list or Power BI REST API via OAuth 2.0." },
+    { badge: "Fabric Trial 430", title: "TooManyRequestsForCapacity", fix: "Allow 30–35s Spark Livy cooldown between sequential notebook triggers or chain cleanly inside NB_Orchestrate_Silver/Gold." },
+    { badge: "SQL Endpoint Lag", title: "New Delta Table Not Visible in T-SQL", fix: "Call POST .../sqlEndpoints/{id}/refreshMetadata via Fabric REST API before querying newly materialized Gold Delta tables." },
+    { badge: "Silver Financial Parity", title: "Static Sum == Assertion Fails on Backfill", fix: "Replace static exact-row assertions with baseline '>=' checks + exact mathematical identities (line_total = price + freight)." }
+  ];
+  function renderTrouble() {
+    document.getElementById("troubleGrid").innerHTML = TROUBLE.map(t =>
+      `<div class="tr-card"><span class="badge b-amber">${t.badge}</span><h4 style="margin:8px 0 6px;">${t.title}</h4><p style="margin:0;font-size:0.85rem;color:var(--ink-soft);">${t.fix}</p></div>`
+    ).join("");
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    renderChecklist();
+    filterSqlTables("all", document.querySelector("#sqlFilterPills .pill"));
+    renderTrouble();
+  });
+</script>
+</body>
+</html>

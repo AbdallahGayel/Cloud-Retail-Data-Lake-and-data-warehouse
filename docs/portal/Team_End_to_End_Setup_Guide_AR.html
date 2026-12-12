@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="light">
+<html lang="ar" dir="rtl" data-theme="dark" data-olist-scene="infra-topology">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -328,6 +328,11 @@
     .code-pane { display: block !important; max-height: none; }
   }
 </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <link rel="stylesheet" href="assets/olist-3d-theme.css" />
+  <script src="assets/olist-3d-engine.js" defer></script>
 </head>
 <body>
 
@@ -351,7 +356,8 @@
       <a class="nav-link" href="#trouble">الأخطاء وحلولها</a>
     </nav>
     <div class="controls">
-      <a class="btn btn-top" href="index.html">بوابة الوثائق</a>
+      <a class="btn btn-top" href="Team_End_to_End_Setup_Guide_EN.html">🌐 English</a>
+      <a class="btn btn-top" href="index_AR.html">بوابة الوثائق</a>
       <a class="btn btn-top" href="Project_Journey_Status_AR.html">رحلة المشروع</a>
       <button class="btn btn-primary" type="button" onclick="toggleTheme()" id="themeBtn">الوضع الداكن</button>
     </div>
@@ -359,6 +365,8 @@
 </header>
 
 <main class="page">
+  <div id="olist3dMount"></div>
+
 
   <!-- OLIST BRANDED HERO -->
   <section class="olist-hero">
@@ -1919,7 +1927,7 @@ foreach ($dir in @(
 
   <footer>
     <span>Retail Lakehouse Platform (Olist Brand Edition) — الدليل التفاعلي الشامل للتيم</span>
-    <span><a href="index.html" style="color:var(--olist-cobalt); text-decoration:none; font-weight:700;">العودة لبوابة الوثائق</a></span>
+    <span><a href="index_AR.html" style="color:var(--olist-cobalt); text-decoration:none; font-weight:700;">العودة لبوابة الوثائق</a></span>
   </footer>
 
 </main>

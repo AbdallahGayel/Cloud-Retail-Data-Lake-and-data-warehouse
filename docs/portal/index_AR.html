@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark" data-olist-scene="portal-hub">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مركز القيادة 3D — منصة Retail Lakehouse (Olist Store Edition)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <link rel="stylesheet" href="assets/olist-3d-theme.css" />
+  <script src="assets/olist-3d-engine.js" defer></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+      line-height: 1.7;
+      font-variant-numeric: tabular-nums;
+    }
+    .topbar { position: sticky; top: 0; z-index: 150; }
+    .topbar-inner {
+      max-width: 1480px; margin: 0 auto; padding: 12px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 1rem; }
+    .nav-links { display: flex; gap: 6px; flex-wrap: wrap; }
+    .nav-link { text-decoration: none; font-size: 0.85rem; font-weight: 600; padding: 6px 12px; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; text-decoration: none;
+      border: 1px solid var(--line-strong); font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    }
+    .page { max-width: 1480px; margin: 0 auto; padding: 24px 24px 72px; }
+    .sec-head { margin: 28px 0 16px; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+    .sec-head h2 { margin: 0; font-size: 1.42rem; }
+    .sec-head p { margin: 4px 0 0; color: var(--ink-muted); font-size: 0.92rem; }
+    .portal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+    }
+    .portal-card {
+      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+      background: var(--bg-glass); border: 1px solid var(--line); border-radius: 20px; padding: 22px;
+      text-decoration: none; color: inherit; box-shadow: var(--shadow);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .portal-card:hover {
+      transform: translateY(-4px);
+      border-color: #38BDF8 !important;
+      box-shadow: 0 22px 48px rgba(20, 86, 241, 0.26) !important;
+    }
+    .portal-card.featured {
+      border-color: rgba(56, 189, 248, 0.50) !important;
+      background: linear-gradient(145deg, rgba(20, 86, 241, 0.18), rgba(7, 23, 66, 0.84)) !important;
+    }
+    html[data-theme="light"] .portal-card.featured {
+      background: linear-gradient(145deg, rgba(20, 86, 241, 0.08), #FFFFFF) !important;
+    }
+    .pc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pc-tag {
+      padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+      background: var(--cobalt-soft); color: var(--cobalt); border: 1px solid var(--line);
+    }
+    .pc-lang {
+      font-family: "IBM Plex Mono", Consolas, monospace; font-size: 0.72rem; font-weight: 700;
+      padding: 3px 9px; border-radius: 999px; background: var(--emerald-soft); color: var(--emerald);
+    }
+    .portal-card h3 { margin: 4px 0 6px; font-size: 1.12rem; line-height: 1.4; }
+    .portal-card p { margin: 0; font-size: 0.88rem; color: var(--ink-soft); }
+    .pc-foot {
+      display: flex; justify-content: space-between; align-items: center; padding-top: 10px;
+      border-top: 1px solid var(--line); font-size: 0.78rem; color: var(--ink-muted); font-weight: 600;
+    }
+    .pc-arrow { color: var(--cobalt); font-weight: 700; }
+    .stats-band {
+      margin-top: 26px; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px;
+    }
+    .stat-box {
+      background: var(--bg-glass); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-box .sv { font-family: "IBM Plex Mono", monospace; font-size: 1.38rem; font-weight: 700; color: var(--cobalt); display: block; direction: ltr; unicode-bidi: embed; }
+    .stat-box .sl { font-size: 0.80rem; color: var(--ink-muted); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <svg width="74" height="26" viewBox="0 0 110 38" role="img" aria-label="olist logo">
+          <circle cx="14" cy="21" r="10" fill="none" stroke="currentColor" stroke-width="5.5"/>
+          <rect x="31" y="6" width="5.5" height="25" rx="2.75" fill="currentColor"/>
+          <rect x="43" y="13" width="5.5" height="18" rx="2.75" fill="currentColor"/>
+          <circle cx="45.75" cy="7.5" r="3" fill="#38BDF8"/>
+          <path d="M55 17c0-3 2.5-5 6.5-5 3.6 0 6.2 1.6 6.4 4.4h-4.6c-.2-1-.9-1.5-2-1.5-1.1 0-1.8.4-1.8 1.1 0 2 8.7.9 8.7 6.3 0 3.3-2.9 5.3-7 5.3-4.1 0-6.8-1.9-7-4.8h4.8c.2 1.1 1 1.7 2.3 1.7 1.3 0 2-.5 2-1.2 0-2.1-8.3-1-8.3-6.3z" fill="currentColor"/>
+          <rect x="73" y="8" width="5.5" height="23" rx="2.75" fill="currentColor"/>
+          <circle cx="88" cy="26" r="5" fill="#1456F1"/>
+        </svg>
+        <span>Retail Lakehouse Platform · بوابة التوثيق 3D</span>
+      </div>
+      <nav class="nav-links" aria-label="Quick Links">
+        <a class="nav-link" href="#portals">البوابات الخمس</a>
+        <a class="nav-link" href="#verified">أرقام المنصة الحية</a>
+      </nav>
+      <div class="controls">
+        <a class="btn" href="index.html">🌐 English</a>
+        <button type="button" class="btn" data-olist-theme-btn="1" onclick="toggleTheme()">☀️ الوضع الفاتح</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <div id="olist3dMount"></div>
+
+    <section id="portals">
+      <div class="sec-head">
+        <div>
+          <h2>بوابات المشروع التفاعلية (هوية Olist + عروض 3D)</h2>
+          <p>استكشف دليل البيزنس والرحلة التنفيذية وأدلة الفريق بالهوية الموحدة لمتجر Olist ومشاهد Three.js ثلاثية الأبعاد.</p>
+        </div>
+      </div>
+
+      <div class="portal-grid">
+        <a class="portal-card featured" href="Chapter_01_Sources_SQL_Mongo_AR.html">
+          <div>
+            <div class="pc-top">
+              <span class="pc-tag">Three.js 3D · GSAP · Canvas Particles</span>
+              <span class="pc-lang">AR · English بالداخل</span>
+            </div>
+            <h3>الفصل 1: البيزنس والمصادر (SQL Server + MongoDB TLS)</h3>
+            <p>القصة التفاعلية الكاملة: فهم Olist ERD، محاكي Bulk Insert بـ 60 FPS، تحديات العلاقات والأنواع، وتشفير MongoDB TLS 1.3.</p>
+          </div>
+          <div class="pc-foot"><span>استكشف القصة التفاعلية 3D</span><span class="pc-arrow">فتح ←</span></div>
+        </a>
+
+        <a class="portal-card featured" href="Chapter_02_Azure_Fabric_Bronze_AR.html">
+          <div>
+            <div class="pc-top">
+              <span class="pc-tag">Three.js 3D · ADLS Gen2 · RBAC · Gateway</span>
+              <span class="pc-lang">AR · English بالداخل</span>
+            </div>
+            <h3>الفصل 2: Azure ADLS Gen2 وبوابة البيانات و Fabric Bronze</h3>
+            <p>تفعيل HNS، هيكلة مجالات bronze/ الستة، محاكي صلاحية Storage Blob Data Contributor، إعداد Workspace و Gateway، وربط OneLake Zero-Copy Shortcut.</p>
+          </div>
+          <div class="pc-foot"><span>استكشف السحابة و Bronze 3D</span><span class="pc-arrow">فتح ←</span></div>
+        </a>
+
+        <a class="portal-card" href="Business_and_Gold_Blueprint_AR.html">
+          <div>
+            <div class="pc-top">
+              <span class="pc-tag">Gold Star Schema 3D</span>
+              <span class="pc-lang">AR · English بالداخل</span>
+            </div>
+            <h3>دليل البيزنس والبيانات وتصميم طبقة Gold</h3>
+            <p>نموذج النجمة الكامل (3 Facts + 4 Dimensions + 2 Views)، تعريفات القياس المالي، وقواعد الحوكمة وحفظ السلسلة الزمنية.</p>
+          </div>
+          <div class="pc-foot"><span>Star Schema 3D + فحص التطابق</span><span class="pc-arrow">فتح ←</span></div>
+        </a>
+
+        <a class="portal-card" href="Project_Journey_Status_AR.html">
+          <div>
+            <div class="pc-top">
+              <span class="pc-tag">Live Medallion 3D Simulator</span>
+              <span class="pc-lang">AR · English بالداخل</span>
+            </div>
+            <h3>خريطة الإنجاز والمعمارية الحية (Batch + Eventstream)</h3>
+            <p>محاكي 3D لطبقات Bronze/Silver/Quarantine/Gold مع نتائج اختبارات المحاكي الشاملة وتغطية السنوات 2016–2026.</p>
+          </div>
+          <div class="pc-foot"><span>جرّب محاكي Batch / Stream / Chaos</span><span class="pc-arrow">فتح ←</span></div>
+        </a>
+
+        <a class="portal-card" href="Gold_SCD2_Master_Guide_AR.html">
+          <div>
+            <div class="pc-top">
+              <span class="pc-tag">SCD Type 2 Time-Travel 3D</span>
+              <span class="pc-lang">AR · English بالداخل</span>
+            </div>
+            <h3>دليل SCD Type 2 في طبقة Gold (259 نسخة تاريخية)</h3>
+            <p>شرح عملي وتفاعلي لآلية تتبع انتقالات العملاء تاريخيًا مع محاكاة 3D فورية لعملية Delta MERGE دون كسر حقائق المبيعات السابقة.</p>
+          </div>
+          <div class="pc-foot"><span>محاكي السفر عبر الزمن 3D</span><span class="pc-arrow">فتح ←</span></div>
+        </a>
+
+        <a class="portal-card" href="Team_End_to_End_Setup_Guide_AR.html">
+          <div>
+            <div class="pc-top">
+              <span class="pc-tag">Hybrid Gateway + TLS 3D</span>
+              <span class="pc-lang">AR · English بالداخل</span>
+            </div>
+            <h3>الدليل التعليمي والتشغيلي الشامل للتيم</h3>
+            <p>مرجع الفريق العملي من الصفر: DDL SQL Server، سكريبتات Bulk Insert الموثّقة، إعداد MongoDB + TLS، ربط Azure ADLS و Fabric Gateway.</p>
+          </div>
+          <div class="pc-foot"><span>طوبولوجيا الربط الهجين 3D</span><span class="pc-arrow">فتح ←</span></div>
+        </a>
+      </div>
+    </section>
+
+    <section id="verified" class="stats-band" aria-label="Verified Platform Metrics">
+      <div class="stat-box"><span class="sv">103,446</span><span class="sl">الطلبات المحققة (2016–2026) في Gold</span></div>
+      <div class="stat-box"><span class="sv">117,386</span><span class="sl">بنود الطلبات (<span class="mono">fact_order_items</span>)</span></div>
+      <div class="stat-box"><span class="sv">14,184,501.12</span><span class="sl">إجمالي GMV بعملة R$ (تطابق 100%)</span></div>
+      <div class="stat-box"><span class="sv">2,346,910.74</span><span class="sl">إجمالي الشحن (Freight) بتطابق 0.00 فرق</span></div>
+      <div class="stat-box"><span class="sv">102,971</span><span class="sl">وثيقة تقييم في MongoDB + Silver</span></div>
+      <div class="stat-box"><span class="sv">95 / 100</span><span class="sl">مؤشر صحة المنصة (<span class="mono">33</span> جدول / <span class="mono">9</span> Views)</span></div>
+    </section>
+  </main>
+</body>
+</html>

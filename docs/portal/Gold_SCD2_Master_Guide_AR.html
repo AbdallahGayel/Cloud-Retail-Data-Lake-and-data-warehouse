@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="light">
+<html lang="ar" dir="rtl" data-theme="dark" data-olist-scene="scd2-timeline">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -286,6 +286,11 @@
     .badge { white-space: normal; }
   }
 </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <link rel="stylesheet" href="assets/olist-3d-theme.css" />
+  <script src="assets/olist-3d-engine.js" defer></script>
 </head>
 <body>
 
@@ -306,6 +311,7 @@
       <a class="nav-link" href="#synapse-compare">مقارنة Synapse Case Study</a>
     </nav>
     <div class="controls">
+      <a class="btn" href="Gold_SCD2_Master_Guide_EN.html">🌐 English</a>
       <a class="btn" href="Business_and_Gold_Blueprint_AR.html">دليل البيزنس وGold</a>
       <a class="btn" href="Project_Journey_Status_AR.html">رحلة المشروع</a>
       <button class="btn" id="themeBtn" onclick="toggleTheme()">الوضع الداكن</button>
@@ -314,6 +320,8 @@
 </header>
 
 <main class="page">
+  <div id="olist3dMount"></div>
+
 
   <!-- SECTION 1: HERO / VERDICT -->
   <section class="hero" id="verdict">

@@ -35,11 +35,11 @@
     --bg: #F4F7FC;
     --bg-elev: #FFFFFF;
     --bg-card: #EDF2FA;
-    --bg-glass: rgba(255, 255, 255, 0.88);
+    --bg-glass: rgba(255, 255, 255, 0.92);
     --ink: #0B1F5C;
-    --ink-soft: #334E88;
-    --ink-muted: #5E74A3;
-    --line: #D6E2F6;
+    --ink-soft: #1E3A8A;
+    --ink-muted: #475569;
+    --line: #CBD9F0;
     --line-strong: #93B4EC;
     --code-bg: #020B26;
     --shadow: 0 10px 30px rgba(11, 31, 92, 0.08);
@@ -132,13 +132,26 @@
   .hkpi .l { font-size: 0.74rem; color: #93C5FD; }
 
   .three-wrap {
-    position: relative; height: 370px; border-radius: 18px; overflow: hidden;
+    position: relative; height: 410px; border-radius: 18px; overflow: hidden;
     background: radial-gradient(circle at center, rgba(20,86,241,0.22), rgba(2,11,38,0.92));
     border: 1px solid rgba(56,189,248,0.32);
   }
   #threeHero { width: 100%; height: 100%; display: block; cursor: grab; }
+  .ch1-3d-pins { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+  .ch1-3d-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 4; }
+  .ch1-3d-chip {
+    position: absolute; transform: translate(-50%, -50%); pointer-events: auto; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 9px;
+    background: rgba(2, 11, 38, 0.90); backdrop-filter: blur(8px);
+    border: 1px solid rgba(148, 163, 184, 0.36); border-inline-start: 3px solid var(--chip-col, #38BDF8);
+    color: #F8FAFC; font: inherit; text-align: start; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+    white-space: nowrap; transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .ch1-3d-chip:hover { border-color: #38BDF8; box-shadow: 0 0 18px rgba(56, 189, 248, 0.5); z-index: 20 !important; }
+  .ch1-3d-chip .t1 { font-size: 0.69rem; font-weight: 700; display: block; line-height: 1.15; color: #FFFFFF; }
+  .ch1-3d-chip .t2 { font-family: "IBM Plex Mono", monospace; font-size: 0.60rem; color: #93C5FD; display: block; direction: ltr; unicode-bidi: embed; }
   .three-legend {
-    position: absolute; bottom: 10px; right: 12px; left: 12px;
+    position: absolute; bottom: 10px; right: 12px; left: 12px; z-index: 6;
     display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
     font-size: 0.74rem; color: #CBD5E1; pointer-events: none;
   }
@@ -154,19 +167,49 @@
   .mini-card .big { font-family: "IBM Plex Mono", monospace; font-size: 1.55rem; font-weight: 700; display: block; margin: 4px 0; }
 
   /* ERD Interactive Lab */
-  .erd-layout { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; align-items: stretch; }
+  .erd-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: stretch; }
+  .erd-layout > * { min-width: 0; max-width: 100%; }
   .erd-canvas {
-    background: #020B26; border: 1px solid rgba(56,189,248,0.3); border-radius: 16px; padding: 14px;
-    display: flex; flex-direction: column; justify-content: center;
+    background: #020B26; border: 1px solid rgba(56,189,248,0.3); border-radius: 16px; padding: 18px;
+    display: flex; flex-direction: column; gap: 14px; overflow-x: auto;
   }
+  .erd-canvas svg { width: 100%; max-width: 980px; height: auto; margin: 0 auto; display: block; }
+  .erd-pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .erd-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px;
+    background: rgba(11, 31, 92, 0.85); border: 1px solid rgba(56, 189, 248, 0.30);
+    color: #E2E8F0; font-family: "IBM Plex Mono", Consolas, monospace; font-size: 0.74rem; font-weight: 600;
+    cursor: pointer; transition: all 0.16s ease; white-space: nowrap;
+  }
+  .erd-pill:hover { border-color: #38BDF8; color: #FFFFFF; background: rgba(20, 86, 241, 0.35); transform: translateY(-1px); }
+  .erd-pill.active {
+    background: #1456F1; border-color: #38BDF8; color: #FFFFFF;
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+  }
+  .erd-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  .z-b2c { background: #38BDF8; }
+  .z-cat { background: #0EA5E9; }
+  .z-b2b { background: #F59E0B; }
+  .z-mongo { background: #10B981; }
+  .erd-legend {
+    display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: center;
+    padding-top: 10px; border-top: 1px solid rgba(148, 163, 184, 0.20);
+    font-size: 0.74rem; color: #CBD5E1;
+  }
+  .erd-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .erd-line { width: 20px; height: 0; border-top: 2px solid #38BDF8; display: inline-block; }
+  .erd-line.warn { border-top: 2px dashed #F59E0B; }
+  .erd-line.nofk { border-top: 2px dashed #F43F5E; }
+  .erd-line.mongo { border-top: 2px dashed #10B981; }
   .erd-node { cursor: pointer; transition: filter 0.16s ease; }
   .erd-node:hover { filter: brightness(1.18); }
   .erd-node.active rect { stroke: #38BDF8 !important; stroke-width: 3; filter: drop-shadow(0 0 10px rgba(56,189,248,0.65)); }
   .erd-lab {
+    min-width: 0; max-width: 100%;
     background: var(--bg-card); border: 1px solid var(--line); border-radius: 16px; padding: 18px;
     display: flex; flex-direction: column; gap: 12px;
   }
-  .tbl-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--code-bg); }
+  .tbl-scroll { max-width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--code-bg); }
   table.sample-tbl { width: 100%; border-collapse: collapse; font-family: "IBM Plex Mono", monospace; font-size: 0.72rem; direction: ltr; text-align: left; color: #E2E8F0; }
   table.sample-tbl th { background: #0B1F5C; padding: 7px 9px; border-bottom: 1px solid #1E3A8A; color: #7DD3FC; white-space: nowrap; }
   table.sample-tbl td { padding: 6px 9px; border-bottom: 1px solid rgba(30,58,138,0.45); white-space: nowrap; }
@@ -194,7 +237,7 @@
   .sim-hud {
     display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
     padding: 12px 16px; background: rgba(2,11,38,0.88); border-top: 1px solid rgba(56,189,248,0.22);
-    font-size: 0.84rem;
+    font-size: 0.84rem; color: #F8FAFC;
   }
 
   /* Presentation Jump Bar */
@@ -239,14 +282,15 @@
     </div>
     <nav class="chapter-pills" aria-label="فصول السلسلة">
       <a class="ch-pill active" href="#act0">1. البيزنس والمصادر SQL+Mongo</a>
-      <span class="ch-pill soon" title="قريباً">2. Azure &amp; Fabric Bronze</span>
-      <span class="ch-pill soon" title="قريباً">3. Silver Delta</span>
-      <span class="ch-pill soon" title="قريباً">4. Gold SCD2</span>
-      <span class="ch-pill soon" title="قريباً">5. Streaming Simulator</span>
-      <span class="ch-pill soon" title="قريباً">6. Gov &amp; Power BI</span>
+      <a class="ch-pill link" href="Chapter_02_Azure_Fabric_Bronze_AR.html">2. Azure &amp; Fabric Bronze</a>
+      <a class="ch-pill link" href="Project_Journey_Status_AR.html">3. Silver &amp; Stream</a>
+      <a class="ch-pill link" href="Business_and_Gold_Blueprint_AR.html">4. Gold Blueprint</a>
+      <a class="ch-pill link" href="Gold_SCD2_Master_Guide_AR.html">5. Gold SCD2</a>
+      <a class="ch-pill link" href="Team_End_to_End_Setup_Guide_AR.html">6. دليل التجهيز E2E</a>
     </nav>
     <div class="controls">
-      <a class="btn btn-top" href="index.html">البوابة</a>
+      <a class="btn btn-top" href="Chapter_01_Sources_SQL_Mongo_EN.html">🌐 English</a>
+      <a class="btn btn-top" href="index_AR.html">البوابة</a>
       <a class="btn btn-top" href="Team_End_to_End_Setup_Guide_AR.html">السكربتات الكاملة</a>
       <button class="btn btn-top" type="button" onclick="togglePresMode()">وضع العرض 🎬</button>
       <button class="btn btn-cobalt" type="button" onclick="toggleTheme()" id="themeBtn">الوضع الفاتح</button>
@@ -278,9 +322,11 @@
 
     <div class="three-wrap">
       <canvas id="threeHero"></canvas>
+      <svg class="ch1-3d-pins" id="ch1ThreePins" aria-hidden="true"></svg>
+      <div class="ch1-3d-labels" id="ch1ThreeLabels"></div>
       <div class="three-legend">
         <span><span class="badge b-cobalt">SQL Server (OLTP)</span> <span class="badge b-emerald">MongoDB (BSON)</span> <span class="badge b-sky">Python Stream</span></span>
-        <span class="mono" style="font-size:0.7rem; color:#93C5FD;">Drag / Hover 3D Scene</span>
+        <span class="mono" style="font-size:0.7rem; color:#93C5FD;">Click Node / Drag 3D</span>
       </div>
     </div>
   </section>
@@ -322,6 +368,19 @@
 
     <div class="erd-layout">
       <div class="erd-canvas">
+        <div class="erd-pills" role="tablist" aria-label="اختيار جدول لعرض العينة والـ DDL">
+          <button type="button" class="erd-pill active" id="erd-pill-orders" onclick="selectEntity('orders')"><span class="erd-dot z-b2c"></span>orders</button>
+          <button type="button" class="erd-pill" id="erd-pill-customers" onclick="selectEntity('customers')"><span class="erd-dot z-b2c"></span>customers</button>
+          <button type="button" class="erd-pill" id="erd-pill-order_items" onclick="selectEntity('order_items')"><span class="erd-dot z-b2c"></span>order_items</button>
+          <button type="button" class="erd-pill" id="erd-pill-order_payments" onclick="selectEntity('order_payments')"><span class="erd-dot z-b2c"></span>order_payments</button>
+          <button type="button" class="erd-pill" id="erd-pill-products" onclick="selectEntity('products')"><span class="erd-dot z-cat"></span>products</button>
+          <button type="button" class="erd-pill" id="erd-pill-translation" onclick="selectEntity('translation')"><span class="erd-dot z-cat"></span>translation</button>
+          <button type="button" class="erd-pill" id="erd-pill-sellers" onclick="selectEntity('sellers')"><span class="erd-dot z-cat"></span>sellers</button>
+          <button type="button" class="erd-pill" id="erd-pill-geolocation" onclick="selectEntity('geolocation')"><span class="erd-dot z-cat"></span>geolocation</button>
+          <button type="button" class="erd-pill" id="erd-pill-mql" onclick="selectEntity('mql')"><span class="erd-dot z-b2b"></span>marketing_leads</button>
+          <button type="button" class="erd-pill" id="erd-pill-closed_deals" onclick="selectEntity('closed_deals')"><span class="erd-dot z-b2b"></span>closed_deals</button>
+          <button type="button" class="erd-pill" id="erd-pill-order_reviews" onclick="selectEntity('order_reviews')"><span class="erd-dot z-mongo"></span>order_reviews (BSON)</button>
+        </div>
         <svg viewBox="0 0 700 410" width="100%" role="img" aria-label="Interactive Olist ERD">
           <defs>
             <marker id="fkSolid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#38BDF8"/></marker>
@@ -410,6 +469,12 @@
             <text x="572" y="348" text-anchor="middle" fill="#A7F3D0" font-family="IBM Plex Mono, monospace" font-size="9.5">99,224 Docs · MongoDB 8.3</text>
           </g>
         </svg>
+        <div class="erd-legend">
+          <span class="erd-legend-item"><span class="erd-line"></span>FK صارم (Strict FK)</span>
+          <span class="erd-legend-item"><span class="erd-line warn"></span>FK WITH NOCHECK</span>
+          <span class="erd-legend-item"><span class="erd-line nofk"></span>NO FK (462 غير نشط)</span>
+          <span class="erd-legend-item"><span class="erd-line mongo"></span>ربط منطقي (MongoDB BSON)</span>
+        </div>
       </div>
 
       <div class="erd-lab" id="erdLab"></div>
@@ -505,7 +570,7 @@ FROM #stg_closed_deals;</div>
         <div><span class="badge b-sky">1. LF vs CRLF</span> 9 ملفات Olist تنتهي بـ <span class="mono">0x0a</span>، وملفا <span class="mono">translation</span> و <span class="mono">order_reviews</span> بـ <span class="mono">
 </span>.</div>
         <div><span class="badge b-amber">2. Staging #stg_*</span> يحل أخطاء <span class="mono">'True' &rarr; BIT</span> و <span class="mono">'2000.0' &rarr; INT</span> ويمرر <span class="mono">loaded_at</span> تلقائياً.</div>
-        <div><a class="btn btn-cobalt" href="../../sql/ingestion/02_bulk_insert_all_olist_tables.sql">فتح سكربت BULK INSERT الكامل (11 جدول)</a></div>
+        <div><a class="btn btn-cobalt" href="../../sql/ingestion/02_bulk_insert_all_olist_tables.sql" target="_blank" rel="noopener noreferrer">فتح سكربت BULK INSERT الكامل (11 جدول) ↗</a></div>
       </div>
     </div>
   </section>
@@ -545,9 +610,9 @@ FROM #stg_closed_deals;</div>
         </div>
         <div class="code-box" id="mongoCodeBox" style="max-height:245px; overflow:auto;"></div>
         <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
-          <a class="btn" href="../../scripts/mongodb/01_create_order_reviews_collection.mongosh.js">DDL Script</a>
-          <a class="btn" href="../../scripts/mongodb/02_create_fabric_reader_user.mongosh.js">User Script</a>
-          <a class="btn" href="../../scripts/setup_mongodb_tls.ps1">TLS PowerShell</a>
+          <a class="btn" href="../../scripts/mongodb/01_create_order_reviews_collection.mongosh.js" target="_blank" rel="noopener noreferrer">DDL Script ↗</a>
+          <a class="btn" href="../../scripts/mongodb/02_create_fabric_reader_user.mongosh.js" target="_blank" rel="noopener noreferrer">User Script ↗</a>
+          <a class="btn" href="../../scripts/setup_mongodb_tls.ps1" target="_blank" rel="noopener noreferrer">TLS PowerShell ↗</a>
         </div>
       </div>
     </div>
@@ -561,8 +626,9 @@ FROM #stg_closed_deals;</div>
       <p style="margin:0; color:#CBD5E1; font-size:0.88rem;">في الفصل القادم نتابع رحلة البيانات من SQL و MongoDB عبر البوابة إلى حاوية ADLS و OneLake Shortcuts.</p>
     </div>
     <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a class="btn btn-emerald" href="Chapter_02_Azure_Fabric_Bronze_AR.html">انتقل للفصل 2: Azure &amp; Fabric Bronze &larr;</a>
       <a class="btn btn-cobalt" href="Team_End_to_End_Setup_Guide_AR.html">المرجع الكامل للسكربتات (E2E)</a>
-      <a class="btn btn-top" href="index.html">العودة لبوابة الوثائق</a>
+      <a class="btn btn-top" href="index_AR.html">العودة لبوابة الوثائق</a>
     </div>
   </footer>
 
@@ -584,11 +650,40 @@ FROM #stg_closed_deals;</div>
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
+  function syncCh1ThemeCharts() {
+    if (!window._ch1Charts) return;
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    const titleCol = isLight ? '#0B1F5C' : '#93C5FD';
+    const tickX = isLight ? '#1E3A8A' : '#CBD5E1';
+    const tickY = isLight ? '#0B1F5C' : '#E2E8F0';
+    const gridCol = isLight ? 'rgba(11, 31, 92, 0.12)' : 'rgba(148, 163, 184, 0.14)';
+    const donutBorder = isLight ? '#EDF2FA' : '#020B26';
+
+    const vol = window._ch1Charts.vol;
+    if (vol) {
+      vol.options.plugins.title.color = titleCol;
+      vol.options.scales.x.ticks.color = tickX;
+      vol.options.scales.x.grid.color = gridCol;
+      vol.options.scales.y.ticks.color = tickY;
+      vol.update('none');
+    }
+    const dom = window._ch1Charts.dom;
+    if (dom) {
+      dom.options.plugins.title.color = titleCol;
+      dom.options.plugins.legend.labels.color = tickY;
+      dom.data.datasets[0].borderColor = donutBorder;
+      dom.update('none');
+    }
+  }
+
   function toggleTheme() {
     const el = document.documentElement;
     const isDark = el.getAttribute('data-theme') === 'dark';
-    el.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    const next = isDark ? 'light' : 'dark';
+    el.setAttribute('data-theme', next);
+    try { localStorage.setItem('olist_portal_theme', next); } catch (e) {}
     document.getElementById('themeBtn').textContent = isDark ? 'الوضع الداكن' : 'الوضع الفاتح';
+    syncCh1ThemeCharts();
   }
 
   /* Presentation Mode & Keyboard Navigation */
@@ -628,6 +723,9 @@ FROM #stg_closed_deals;</div>
     document.querySelectorAll('.erd-node').forEach(n => n.classList.remove('active'));
     const node = document.getElementById('erd-' + key);
     if (node) node.classList.add('active');
+    document.querySelectorAll('.erd-pill').forEach(p => p.classList.remove('active'));
+    const pill = document.getElementById('erd-pill-' + key);
+    if (pill) pill.classList.add('active');
     const hdrs = ent.sample.cols.map(c => `<th>${escHtml(c)}</th>`).join('');
     const rows = ent.sample.rows.map(r => `<tr>${r.map(v => `<td>${escHtml(v)}</td>`).join('')}</tr>`).join('');
     document.getElementById('erdLab').innerHTML = `
@@ -642,11 +740,11 @@ FROM #stg_closed_deals;</div>
         ${ent.role}
       </div>
       <div>
-        <div style="font-size:0.78rem; font-weight:700; color:var(--ink-muted); margin-bottom:4px;">عينة حقيقية من ملف CSV (أول 3 صفوف):</div>
+        <div style="font-size:0.78rem; font-weight:700; color:var(--ink-muted); margin-bottom:4px;">عينة حقيقية من البيانات (أول 3 صفوف):</div>
         <div class="tbl-scroll"><table class="sample-tbl"><thead><tr>${hdrs}</tr></thead><tbody>${rows}</tbody></table></div>
       </div>
       <div class="code-box" style="margin:0;">${escHtml(ent.ddl)}</div>
-      <div><a class="btn btn-cobalt" href="${ent.script}">فتح السكربت الكامل في الريبو</a></div>
+      <div><a class="btn btn-cobalt" href="${ent.script}" target="_blank" rel="noopener noreferrer">فتح السكربت الكامل في الريبو ↗</a></div>
     `;
   }
 
@@ -668,7 +766,7 @@ FROM #stg_closed_deals;</div>
       <span class="badge b-cobalt">${t.tier}</span>
       <h3 style="margin:8px 0 6px; font-size:1.02rem;">الاعتماديات والسبب الهندسي</h3>
       <p style="margin:0; font-size:0.88rem; color:var(--ink-soft);">${t.why}</p>
-      <div style="margin-top:10px;"><a class="btn" href="../../sql/ingestion/00_create_all_sqlserver_tables_ddl.sql">عرض DDL الكامل (12 جدول)</a></div>
+      <div style="margin-top:10px;"><a class="btn" href="../../sql/ingestion/00_create_all_sqlserver_tables_ddl.sql" target="_blank" rel="noopener noreferrer">عرض DDL الكامل (12 جدول) ↗</a></div>
     `;
     document.getElementById('tierCode').textContent = t.code;
   }
@@ -793,6 +891,14 @@ FROM #stg_closed_deals;</div>
 
   /* Chart.js Init + Three.js 3D Scene + GSAP ScrollTrigger */
   window.addEventListener('DOMContentLoaded', () => {
+    try {
+      const savedTheme = localStorage.getItem('olist_portal_theme');
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        document.getElementById('themeBtn').textContent = savedTheme === 'light' ? 'الوضع الداكن' : 'الوضع الفاتح';
+      }
+    } catch (e) {}
+
     selectEntity('orders');
     selectTier(0);
     setBulkMode('pass');
@@ -802,7 +908,7 @@ FROM #stg_closed_deals;</div>
 
     if (typeof Chart !== 'undefined') {
       const ctxVol = document.getElementById('chartVolume');
-      new Chart(ctxVol, {
+      const volChart = new Chart(ctxVol, {
         type: 'bar',
         data: {
           labels: ['geolocation', 'order_items', 'order_payments', 'orders', 'customers', 'order_reviews', 'products', 'MQLs', 'sellers', 'closed_deals', 'translation'],
@@ -810,13 +916,16 @@ FROM #stg_closed_deals;</div>
         },
         options: {
           indexAxis: 'y', responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { display: false }, title: { display: true, text: 'حجم البيانات عبر الـ 11 ملف Olist + Funnel', color: '#93C5FD' } },
-          scales: { x: { type: 'logarithmic', ticks: { color: '#CBD5E1' }, grid: { color: 'rgba(148,163,184,0.12)' } }, y: { ticks: { color: '#E2E8F0', font: { family: 'IBM Plex Mono' } }, grid: { display: false } } }
+          plugins: { legend: { display: false }, title: { display: true, text: 'حجم البيانات عبر الـ 11 ملف Olist + Funnel', color: '#93C5FD', font: { size: 13, weight: '700' } } },
+          scales: {
+            x: { type: 'logarithmic', ticks: { color: '#CBD5E1', font: { family: 'IBM Plex Mono', size: 11 } }, grid: { color: 'rgba(148,163,184,0.14)' } },
+            y: { ticks: { color: '#E2E8F0', font: { family: 'IBM Plex Mono', size: 11, weight: '600' } }, grid: { display: false } }
+          }
         }
       });
 
       const ctxDom = document.getElementById('chartDomain');
-      new Chart(ctxDom, {
+      const domChart = new Chart(ctxDom, {
         type: 'doughnut',
         data: {
           labels: ['SQL Server B2C Core (8 Tables)', 'MongoDB Reviews BSON (99.2K)', 'SQL Server B2B Funnel (8.8K)'],
@@ -824,9 +933,14 @@ FROM #stg_closed_deals;</div>
         },
         options: {
           responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { position: 'bottom', labels: { color: '#E2E8F0' } }, title: { display: true, text: 'توزيع السجلات على المحركات (1.66M إجمالي)', color: '#93C5FD' } }
+          plugins: {
+            legend: { position: 'bottom', labels: { color: '#E2E8F0', font: { size: 11.5, weight: '600' } } },
+            title: { display: true, text: 'توزيع السجلات على المحركات (1.66M إجمالي)', color: '#93C5FD', font: { size: 13, weight: '700' } }
+          }
         }
       });
+      window._ch1Charts = { vol: volChart, dom: domChart };
+      syncCh1ThemeCharts();
     }
 
     if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
@@ -847,7 +961,7 @@ FROM #stg_closed_deals;</div>
         renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(46, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
-        camera.position.set(0, 1.4, 8.2);
+        camera.position.set(0, 1.3, 9.6);
 
         scene.add(new THREE.AmbientLight(0x93c5fd, 0.9));
         const pLight = new THREE.PointLight(0x38bdf8, 2.2, 30); pLight.position.set(4, 5, 6); scene.add(pLight);
@@ -908,6 +1022,32 @@ FROM #stg_closed_deals;</div>
           targetRx = ((e.clientY - rect.top) / rect.height - 0.5) * 0.4;
         });
 
+        const ch1PinsEl = document.getElementById('ch1ThreePins');
+        const ch1LabelsEl = document.getElementById('ch1ThreeLabels');
+        const ch1Nodes = [
+          { mesh: csvMesh, dy: -66, ico: '📦', t1: 'Kaggle Olist', t2: '11 CSVs (1.66M)', col: '#0EA5E9', actId: 'act1' },
+          { mesh: sqlGroup, dy: -64, ico: '🗄️', t1: 'SQL Server', t2: '12 Tables · PK/FK', col: '#1456F1', actId: 'act3' },
+          { mesh: mongoMesh, dy: 58, ico: '🍃', t1: 'MongoDB TLS', t2: '99,224+ BSON', col: '#10B981', actId: 'act5' },
+          { mesh: pyRing, dy: 52, ico: '🐍', t1: 'Python Sim', t2: 'Batch & Stream', col: '#F59E0B', actId: 'act2' }
+        ];
+        if (ch1LabelsEl) {
+          ch1LabelsEl.innerHTML = '';
+          ch1Nodes.forEach(n => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'ch1-3d-chip';
+            btn.style.setProperty('--chip-col', n.col);
+            btn.innerHTML = `<span style="font-size:0.86rem">${n.ico}</span><span><span class="t1">${n.t1}</span><span class="t2">${n.t2}</span></span>`;
+            btn.addEventListener('click', () => {
+              const sec = document.getElementById(n.actId);
+              if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+            ch1LabelsEl.appendChild(btn);
+            n.el = btn;
+          });
+        }
+        const projV = new THREE.Vector3();
+
         function animate3D(t) {
           const s = t * 0.001;
           csvMesh.rotation.y = s * 0.7; csvMesh.rotation.x = s * 0.3;
@@ -926,7 +1066,31 @@ FROM #stg_closed_deals;</div>
             arr[i * 3 + 2] = Math.sin(prog * Math.PI * 2 + i) * 0.35;
           }
           pGeo.attributes.position.needsUpdate = true;
+          group.updateMatrixWorld();
           renderer.render(scene, camera);
+
+          if (ch1LabelsEl) {
+            const w = canvas.clientWidth || 500;
+            const h = canvas.clientHeight || 410;
+            let pinsSvg = '';
+            ch1Nodes.forEach(n => {
+              if (!n.el) return;
+              n.mesh.getWorldPosition(projV);
+              projV.project(camera);
+              const ax = (projV.x * 0.5 + 0.5) * w;
+              const ay = (-projV.y * 0.5 + 0.5) * h;
+              const lx = Math.max(66, Math.min(w - 66, ax));
+              const ly = Math.max(24, Math.min(h - 60, ay + n.dy));
+              n.el.style.left = lx.toFixed(1) + 'px';
+              n.el.style.top = ly.toFixed(1) + 'px';
+              pinsSvg += `<line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${lx.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="${n.col}" stroke-width="1.3" stroke-dasharray="3 3" stroke-opacity="0.72" />` +
+                         `<circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="3.2" fill="${n.col}" stroke="#020B26" stroke-width="1.2" />`;
+            });
+            if (ch1PinsEl) {
+              ch1PinsEl.setAttribute('viewBox', `0 0 ${w} ${h}`);
+              ch1PinsEl.innerHTML = pinsSvg;
+            }
+          }
           requestAnimationFrame(animate3D);
         }
         requestAnimationFrame(animate3D);
