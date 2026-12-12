@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Chapter 3 (Part 3.1): Silver Business Solution Story — Turning Raw Chaos into Trusted Truth — Retail Lakehouse Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+<style>
+  :root {
+    --bg: #020B26;
+    --bg-elev: #071742;
+    --bg-card: #0B1F5C;
+    --bg-glass: rgba(7, 23, 66, 0.76);
+    --ink: #F8FAFC;
+    --ink-soft: #CBD5E1;
+    --ink-muted: #93A8D1;
+    --line: rgba(56, 189, 248, 0.22);
+    --line-strong: rgba(56, 189, 248, 0.45);
+    --cobalt: #1456F1;
+    --sky: #0EA5E9;
+    --cyan: #38BDF8;
+    --emerald: #10B981;
+    --amber: #F59E0B;
+    --crimson: #F43F5E;
+    --code-bg: #010617;
+    --shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
+  }
+  [data-theme="light"] {
+    --bg: #F4F7FC;
+    --bg-elev: #FFFFFF;
+    --bg-card: #EDF2FA;
+    --bg-glass: rgba(255, 255, 255, 0.94);
+    --ink: #0B1F5C;
+    --ink-soft: #1E3A8A;
+    --ink-muted: #475569;
+    --line: #CBD9F0;
+    --line-strong: #93B4EC;
+    --code-bg: #020B26;
+    --shadow: 0 10px 30px rgba(11, 31, 92, 0.08);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; overflow-x: clip; max-width: 100%; }
+  body {
+    margin: 0; overflow-x: clip; max-width: 100%;
+    background: var(--bg);
+    background-image: radial-gradient(rgba(56,189,248,0.08) 1px, transparent 1px);
+    background-size: 26px 26px;
+    color: var(--ink);
+    font-family: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+    line-height: 1.72;
+    font-variant-numeric: tabular-nums;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+  .mono { font-family: "IBM Plex Mono", Consolas, monospace; display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+
+  .series-bar {
+    position: sticky; top: 0; z-index: 150;
+    background: rgba(2, 11, 38, 0.94); backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.25); color: #F8FAFC;
+  }
+  .series-inner {
+    max-width: 1480px; margin: 0 auto; padding: 10px 22px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 0.95rem; }
+  .chapter-pills { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .ch-pill {
+    padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 600;
+    border: 1px solid rgba(147,197,253,0.22); color: #CBD5E1; text-decoration: none; transition: all 0.16s ease;
+  }
+  .ch-pill.link:hover { border-color: #38BDF8; color: #FFFFFF; background: rgba(20,86,241,0.25); }
+  .ch-pill.active { background: linear-gradient(135deg, #1456F1, #0EA5E9); color: #FFFFFF; border-color: transparent; box-shadow: 0 0 18px rgba(20,86,241,0.5); }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; border-radius: 999px;
+    border: 1px solid var(--line-strong); background: var(--bg-elev); color: var(--ink);
+    font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; text-decoration: none; transition: all 0.16s ease;
+  }
+  .btn:hover { transform: translateY(-1px); border-color: var(--cyan); }
+  .btn-top { background: rgba(255,255,255,0.08); border-color: rgba(147,197,253,0.3); color: #F8FAFC; }
+  .btn-cobalt { background: linear-gradient(135deg, #1456F1, #0EA5E9); border-color: transparent; color: #FFFFFF; }
+  .btn-emerald { background: #059669; border-color: #10B981; color: #FFFFFF; }
+  .btn-crimson { background: #BE123C; border-color: #F43F5E; color: #FFFFFF; }
+
+  .page { max-width: 1480px; margin: 0 auto; padding: 22px 22px 84px; }
+
+  .subtrack-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    background: var(--bg-glass); border: 1px solid var(--line-strong); border-radius: 16px;
+    padding: 10px 18px; margin-bottom: 20px; box-shadow: 0 8px 24px rgba(0,0,0,0.16);
+  }
+  .subtrack-pills { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .sub-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
+    font-size: 0.78rem; font-weight: 700; text-decoration: none; border: 1px solid var(--line-strong);
+    color: var(--ink-soft); background: var(--bg-elev);
+  }
+  .sub-pill.current { background: linear-gradient(135deg, #1456F1, #0EA5E9); color: #FFFFFF; border-color: transparent; }
+
+  .act { margin-top: 38px; }
+  .card {
+    background: var(--bg-glass); backdrop-filter: blur(10px);
+    border: 1px solid var(--line); border-radius: 20px; padding: 26px; box-shadow: var(--shadow);
+    min-width: 0; max-width: 100%;
+  }
+  .act-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+  .act-head h2 { margin: 4px 0 4px; font-size: 1.48rem; }
+  .act-head p { margin: 0; color: var(--ink-muted); font-size: 0.92rem; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px; padding: 3px 11px; border-radius: 999px;
+    font-size: 0.74rem; font-weight: 700; white-space: nowrap;
+  }
+  .b-cobalt { background: rgba(20,86,241,0.20); color: #60A5FA; border: 1px solid rgba(59,130,246,0.4); }
+  .b-sky { background: rgba(14,165,233,0.18); color: #38BDF8; border: 1px solid rgba(56,189,248,0.35); }
+  .b-emerald { background: rgba(16,185,129,0.18); color: #34D399; border: 1px solid rgba(16,185,129,0.35); }
+  .b-amber { background: rgba(245,158,11,0.18); color: #FBBF24; border: 1px solid rgba(245,158,11,0.35); }
+  .b-crimson { background: rgba(244,63,94,0.18); color: #FB7185; border: 1px solid rgba(244,63,94,0.35); }
+  [data-theme="light"] .b-cobalt { color: #1456F1; } [data-theme="light"] .b-sky { color: #0284C7; }
+  [data-theme="light"] .b-emerald { color: #059669; } [data-theme="light"] .b-amber { color: #B45309; } [data-theme="light"] .b-crimson { color: #BE123C; }
+
+  .hero-stage {
+    position: relative; overflow: hidden; border-radius: 24px;
+    border: 1px solid rgba(56,189,248,0.35);
+    background: linear-gradient(135deg, #020B26 0%, #071742 52%, #0B1F5C 100%);
+    padding: 30px; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 24px; align-items: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); color: #FFFFFF;
+  }
+  .hero-stage h1 { margin: 10px 0 12px; font-size: clamp(1.55rem, 2.6vw, 2.25rem); line-height: 1.25; }
+  .hero-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 20px; }
+  .hkpi { background: rgba(255,255,255,0.06); border: 1px solid rgba(56,189,248,0.25); border-radius: 14px; padding: 11px 13px; }
+  .hkpi .v { font-family: "IBM Plex Mono", monospace; font-size: 1.18rem; font-weight: 700; display: block; color: #FFFFFF; }
+  .hkpi .l { font-size: 0.74rem; color: #93C5FD; }
+
+  .three-wrap {
+    position: relative; height: 420px; border-radius: 18px; overflow: hidden;
+    background: radial-gradient(circle at center, rgba(20,86,241,0.24), rgba(2,11,38,0.94));
+    border: 1px solid rgba(56,189,248,0.32);
+  }
+  #ch3Three { width: 100%; height: 100%; display: block; cursor: grab; }
+  .ch3-3d-pins { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+  .ch3-3d-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 4; }
+  .ch3-3d-chip {
+    position: absolute; transform: translate(-50%, -50%); pointer-events: auto; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 9px;
+    background: rgba(2, 11, 38, 0.90); backdrop-filter: blur(8px);
+    border: 1px solid rgba(148, 163, 184, 0.36); border-left: 3px solid var(--chip-col, #38BDF8);
+    color: #F8FAFC; font: inherit; text-align: left; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+    white-space: nowrap; transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .ch3-3d-chip:hover { border-color: #38BDF8; box-shadow: 0 0 18px rgba(56, 189, 248, 0.5); z-index: 20 !important; }
+  .ch3-3d-chip .t1 { font-size: 0.69rem; font-weight: 700; display: block; line-height: 1.15; color: #FFFFFF; }
+  .ch3-3d-chip .t2 { font-family: "IBM Plex Mono", monospace; font-size: 0.60rem; color: #93C5FD; display: block; }
+  .three-legend {
+    position: absolute; bottom: 10px; right: 12px; left: 12px; z-index: 6;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    font-size: 0.74rem; color: #CBD5E1; pointer-events: none;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .grid-2 > *, .grid-3 > *, .grid-4 > *, .hero-stage > * { min-width: 0; max-width: 100%; }
+
+  .mini-card { background: var(--bg-card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+  .mini-card .big { font-family: "IBM Plex Mono", monospace; font-size: 1.5rem; font-weight: 700; display: block; margin: 6px 0 4px; }
+
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line-strong);
+    background: var(--bg-elev); color: var(--ink-soft); font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .pill:hover { border-color: var(--cyan); color: var(--ink); }
+  .pill.active { background: #1456F1; color: #FFFFFF; border-color: #1456F1; box-shadow: 0 0 14px rgba(20,86,241,0.35); }
+
+  .xray-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+  .xray-btn {
+    text-align: left; background: var(--bg-card); border: 1.5px solid var(--line); border-radius: 14px;
+    padding: 12px 14px; cursor: pointer; font: inherit; color: var(--ink); transition: all 0.16s ease;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .xray-btn:hover { border-color: var(--cyan); transform: translateY(-2px); }
+  .xray-btn.active { border-color: #38BDF8; background: rgba(20,86,241,0.22); box-shadow: 0 0 18px rgba(56,189,248,0.25); }
+  [data-theme="light"] .xray-btn.active { background: rgba(20,86,241,0.10); }
+  .xray-quad { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .quad-box { background: var(--bg-elev); border: 1px solid var(--line); border-radius: 14px; padding: 15px 17px; }
+  .meter-track { height: 10px; border-radius: 999px; background: rgba(148,163,184,0.22); overflow: hidden; margin-top: 8px; }
+  .meter-fill { height: 100%; border-radius: 999px; transition: width 0.6s cubic-bezier(0.22,1,0.36,1); }
+
+  .canvas-stage {
+    position: relative; background: #010617; border: 1px solid rgba(56,189,248,0.35);
+    border-radius: 16px; padding: 14px; overflow: hidden;
+  }
+  #refineryCanvas { width: 100%; height: 290px; display: block; }
+
+  .wave-btn-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .wave-btn {
+    text-align: left; background: var(--bg-card); border: 1.5px solid var(--line); border-radius: 14px;
+    padding: 12px; cursor: pointer; font: inherit; color: var(--ink); transition: all 0.16s ease;
+  }
+  .wave-btn.active { border-color: #38BDF8; background: rgba(20,86,241,0.20); }
+  [data-theme="light"] .wave-btn.active { background: rgba(20,86,241,0.09); }
+
+  .chart-box { background: var(--bg-card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; height: 340px; position: relative; }
+
+  .pres-bar {
+    display: none; position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 200;
+    background: rgba(2,11,38,0.94); border: 1px solid #38BDF8; border-radius: 999px;
+    padding: 8px 16px; gap: 10px; align-items: center; color: #FFF; box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+  }
+  body.pres-mode .pres-bar { display: flex; }
+  body.pres-mode .series-bar { display: none; }
+
+  footer {
+    margin-top: 44px; padding: 22px 26px; border-radius: 18px;
+    background: linear-gradient(135deg, #071742, #0B1F5C);
+    border: 1px solid rgba(56,189,248,0.35); color: #FFFFFF;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+  }
+
+  @media (max-width: 1060px) {
+    .hero-stage, .xray-tabs, .xray-quad, .wave-btn-row, .grid-2, .grid-3, .grid-4 { grid-template-columns: minmax(0, 1fr); }
+    .hero-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+
+<header class="series-bar">
+  <div class="series-inner">
+    <div class="brand">
+      <svg width="64" height="22" viewBox="0 0 110 38" role="img" aria-label="olist logo">
+        <text x="2" y="29" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="30" font-weight="800" letter-spacing="-1">olist</text>
+        <circle cx="80" cy="24" r="6" fill="#1456F1"/>
+        <circle cx="80" cy="24" r="9.5" fill="none" stroke="#38BDF8" stroke-width="1.5" opacity="0.65"/>
+      </svg>
+      <span>Platform Build Series</span>
+    </div>
+    <nav class="chapter-pills" aria-label="Portal Navigation">
+      <a class="ch-pill link" href="index.html">Portal 3D</a>
+      <a class="ch-pill link" href="Chapter_01_Sources_SQL_Mongo_EN.html">Ch.1 Sources</a>
+      <a class="ch-pill link" href="Chapter_02_Azure_Fabric_Bronze_EN.html">Ch.2 Azure &amp; Bronze</a>
+      <a class="ch-pill active" href="#act0">Ch.3 Silver Story</a>
+      <a class="ch-pill link" href="Project_Journey_Status_EN.html">Journey</a>
+      <a class="ch-pill link" href="Business_and_Gold_Blueprint_EN.html">Blueprint</a>
+      <a class="ch-pill link" href="Gold_SCD2_Master_Guide_EN.html">SCD2 Guide</a>
+      <a class="ch-pill link" href="Team_End_to_End_Setup_Guide_EN.html">Team Setup</a>
+    </nav>
+    <div class="controls">
+      <a class="btn btn-top" href="Chapter_03_Silver_Solution_Story_AR.html">🌐 العربية</a>
+      <button class="btn btn-top" type="button" onclick="togglePresMode()">Present 🎬</button>
+      <button class="btn btn-cobalt" type="button" onclick="toggleTheme()" id="themeBtn">Light Mode</button>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+
+  <!-- MULTI-PAGE TRACK BANNER -->
+  <div class="subtrack-bar">
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <span class="badge b-sky">Silver &amp; Stream Multi-Page Track</span>
+      <strong style="font-size:0.88rem;">Split across dedicated experiences to capture every business challenge &amp; runtime flow:</strong>
+    </div>
+    <div class="subtrack-pills">
+      <span class="sub-pill current">Part 3.1: Executive Data Rescue &amp; Silver Solution Story (Here)</span>
+      <a class="sub-pill" href="Project_Journey_Status_EN.html">Part 3.2: Incremental MERGE, DAG Orchestrator &amp; Live Eventstream &rarr;</a>
+    </div>
+  </div>
+
+  <!-- ACT 0: EXECUTIVE HERO + 3D SILVER REFINERY PRISM -->
+  <section class="hero-stage" id="act0" data-act="0">
+    <div>
+      <span class="badge b-emerald">Executive Solution Pitch · Business Value Before Code</span>
+      <h1>How Our Silver Refinery Saved Olist Leadership from Silent Data Lies — Turning 1.66M Chaotic Rows into Executive Truth</h1>
+      <p style="color:#CBD5E1; margin:0; font-size:0.95rem;">
+        The hardest problem in enterprise data isn't missing rows — it is <strong style="color:#FBBF24;">plausible numbers that quietly mislead executives!</strong> Exposing raw Olist exports straight to BI would have <strong style="color:#FB7185;">erased 4,446 split-payment transactions</strong>, <strong style="color:#FB7185;">dropped 55% of signed B2B seller contracts</strong>, and <strong style="color:#FB7185;">bloated geo maps 52x</strong>. Our <strong style="color:#38BDF8;">Silver Solution</strong> resolves every pathology while preserving 100% of legitimate revenue.
+      </p>
+      <div class="hero-kpis">
+        <div class="hkpi"><span class="v mono">100%</span><span class="l">GMV &amp; Payments Preserved (13.59M)</span></div>
+        <div class="hkpi"><span class="v mono">98.1%</span><span class="l">Geo Bloat Compressed (1M &rarr; 19K)</span></div>
+        <div class="hkpi"><span class="v mono">462</span><span class="l">Onboarding Sellers Rescued</span></div>
+        <div class="hkpi"><span class="v mono">29</span><span class="l">Ocean GPS Quarantined Safely</span></div>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:18px;">
+        <button class="btn btn-crimson" type="button" onclick="setRefinery3D('chaos')">🚨 Raw Chaos State</button>
+        <button class="btn btn-cobalt" type="button" onclick="setRefinery3D('refine')">✨ Activate Silver Refinery</button>
+        <button class="btn btn-emerald" type="button" onclick="setRefinery3D('quarantine')">🛡️ Quarantine Routing</button>
+      </div>
+      <div id="hero3dNote" style="margin-top:12px; font-size:0.83rem; color:#93C5FD;">
+        Move pointer to orbit the 3D Refinery Prism or click any node chip to inspect the business solution.
+      </div>
+    </div>
+
+    <div class="three-wrap">
+      <canvas id="ch3Three"></canvas>
+      <svg class="ch3-3d-pins" id="ch3ThreePins" aria-hidden="true"></svg>
+      <div class="ch3-3d-labels" id="ch3ThreeLabels"></div>
+      <div class="three-legend">
+        <span>Silver Refinery Prism + Quarantine Vault</span>
+        <span style="color:#38BDF8;">Three.js WebGL · Executive Twin</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT 1: EXECUTIVE ILLUSION VS SILVER REALITY -->
+  <section class="act card gsap-act" id="act1" data-act="1">
+    <div class="act-head">
+      <div>
+        <span class="badge b-crimson">Act 1 · Misleading Raw Reports vs Trusted Executive Reality</span>
+        <h2>What Happens If Olist Leadership Makes Decisions Directly From Raw Data?</h2>
+        <p>Switch modes below to watch the exact executive KPI distortion vanish when Silver rules are applied.</p>
+      </div>
+      <div class="pills">
+        <button class="pill active" type="button" onclick="setRealityMode('silver', this)">✅ Silver Solution Reality</button>
+        <button class="pill" type="button" onclick="setRealityMode('raw', this)">❌ Raw Data Illusion (Before)</button>
+      </div>
+    </div>
+    <div class="grid-4" id="illusionGrid"></div>
+  </section>
+
+  <!-- ACT 2: CREATIVE 8-CASE BUSINESS ANOMALY X-RAY -->
+  <section class="act card gsap-act" id="act2" data-act="2">
+    <div class="act-head">
+      <div>
+        <span class="badge b-amber">Act 2 · The 11-Table Business Anomaly X-Ray Room</span>
+        <h2>Every Data Pathology We Found Across Olist — And How Our Solution Monetized It</h2>
+        <p>Click any business challenge card to inspect what was broken in raw exports, what it would cost the business, how Silver fixed it cleanly, and the ROI unlocked.</p>
+      </div>
+      <span class="badge b-sky">8 Major Cases · Covers All 11 Assets</span>
+    </div>
+
+    <div class="xray-tabs" id="xrayTabs">
+      <button type="button" class="xray-btn active" onclick="selectXray('geo', this)">
+        <span class="badge b-crimson">Geolocation · 52x Bloat</span>
+        <strong>1. 1M Duplicate ZIP Rows + 29 Ocean Pins</strong>
+      </button>
+      <button type="button" class="xray-btn" onclick="selectXray('payments', this)">
+        <span class="badge b-crimson">Payments · Revenue Leak</span>
+        <strong>2. 4,446 Split-Payment Rows Vanishing</strong>
+      </button>
+      <button type="button" class="xray-btn" onclick="selectXray('funnel', this)">
+        <span class="badge b-amber">B2B Funnel + Sellers</span>
+        <strong>3. 462 Signed Sellers With Zero Sales (55%)</strong>
+      </button>
+      <button type="button" class="xray-btn" onclick="selectXray('products', this)">
+        <span class="badge b-amber">Products + Translation</span>
+        <strong>4. 610 Uncategorized Items + Unmapped Cats</strong>
+      </button>
+      <button type="button" class="xray-btn" onclick="selectXray('orders', this)">
+        <span class="badge b-sky">Orders Lifecycle SLA</span>
+        <strong>5. 23 Time-Travel Orders + 7,827 Late SLAs</strong>
+      </button>
+      <button type="button" class="xray-btn" onclick="selectXray('items', this)">
+        <span class="badge b-emerald">Order Items Revenue</span>
+        <strong>6. 383 Free-Shipping + Decimal Precision</strong>
+      </button>
+      <button type="button" class="xray-btn" onclick="selectXray('reviews', this)">
+        <span class="badge b-emerald">MongoDB Reviews BSON</span>
+        <strong>7. Nested BSON + +664 Revenue Fan-Out Trap</strong>
+      </button>
+      <button type="button" class="xray-btn" onclick="selectXray('customers', this)">
+        <span class="badge b-cobalt">Customers Identity</span>
+        <strong>8. Fake "0% Repeat Buyers" Key Trap</strong>
+      </button>
+    </div>
+
+    <div id="xrayInspector" class="mini-card"></div>
+  </section>
+
+  <!-- ACT 3: SMART REFINERY VS NAIVE DROP SIMULATOR (CANVAS 2D) -->
+  <section class="act card gsap-act" id="act3" data-act="3">
+    <div class="act-head">
+      <div>
+        <span class="badge b-emerald">Act 3 · Solution Philosophy: "Never Silently Drop Business Truth"</span>
+        <h2>Why Our Enrich, Flag &amp; Quarantine Model Outperforms Naive Data Cleaning</h2>
+        <p>Naive scripts drop incomplete rows or enforce rigid Inner Joins — silently destroying contracts and GMV. Watch how Silver routes signals safely.</p>
+      </div>
+      <div class="pills">
+        <button class="btn btn-emerald" type="button" onclick="setRefineryMode('smart')">✅ Our Approach: Enrich, Flag &amp; Quarantine</button>
+        <button class="btn btn-crimson" type="button" onclick="setRefineryMode('naive')">💥 Naive Cleaning: Drop &amp; Inner Join</button>
+      </div>
+    </div>
+
+    <div class="canvas-stage"><canvas id="refineryCanvas" width="1060" height="290"></canvas></div>
+    <div class="grid-3" style="margin-top:14px;">
+      <div class="mini-card" style="border-left:4px solid var(--emerald);">
+        <span style="font-size:0.8rem; color:var(--ink-muted);">Trusted &amp; Insight-Flagged Business Records Saved</span>
+        <span class="big mono" id="refSavedCount" style="color:var(--emerald);">0</span>
+      </div>
+      <div class="mini-card" style="border-left:4px solid var(--amber);">
+        <span style="font-size:0.8rem; color:var(--ink-muted);">Corrupt Anomalies Safely Quarantined for Audit</span>
+        <span class="big mono" id="refQuarCount" style="color:var(--amber);">0</span>
+      </div>
+      <div class="mini-card" style="border-left:4px solid var(--crimson);">
+        <span style="font-size:0.8rem; color:var(--ink-muted);">Legitimate Contracts / Revenue Silently Destroyed</span>
+        <span class="big mono" id="refLostCount" style="color:var(--crimson);">0</span>
+      </div>
+    </div>
+    <div id="refStatusNote" style="margin-top:12px; font-size:0.88rem; color:var(--ink-soft);"></div>
+  </section>
+
+  <!-- ACT 4: 4-WAVE EXECUTIVE NOTEBOOK TOUR + CHART.JS INSIGHTS -->
+  <section class="act card gsap-act" id="act4" data-act="4">
+    <div class="act-head">
+      <div>
+        <span class="badge b-cobalt">Act 4 · Executive Tour Across the 11 Assets &amp; Automated Orchestrator</span>
+        <h2>How 11 Transformation Notebooks Operate as 4 Dependency-Safe Business Waves</h2>
+        <p>Instead of fragile manual scripts, <span class="mono">NB_Orchestrate_Silver</span> coordinates all 4 waves with parent-first ordering and built-in dry-run safety.</p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a class="btn" href="../../notebooks/silver/README.md" target="_blank" rel="noopener noreferrer">Silver Inventory ↗</a>
+        <a class="btn" href="../../notebooks/silver/incremental/README.md" target="_blank" rel="noopener noreferrer">Incremental Docs ↗</a>
+      </div>
+    </div>
+
+    <div class="wave-btn-row" id="waveBtns">
+      <button type="button" class="wave-btn active" onclick="selectWave(0, this)">
+        <span class="badge b-sky">Wave 1 · Foundations</span>
+        <div style="font-weight:700; margin-top:4px;">Customers + Geo + Translation + MQL</div>
+      </button>
+      <button type="button" class="wave-btn" onclick="selectWave(1, this)">
+        <span class="badge b-sky">Wave 2 · Catalog</span>
+        <div style="font-weight:700; margin-top:4px;">Products (32.9K) + Sellers (3,095)</div>
+      </button>
+      <button type="button" class="wave-btn" onclick="selectWave(2, this)">
+        <span class="badge b-amber">Wave 3 · Operations</span>
+        <div style="font-weight:700; margin-top:4px;">Orders Lifecycle (99.4K) + B2B Deals</div>
+      </button>
+      <button type="button" class="wave-btn" onclick="selectWave(3, this)">
+        <span class="badge b-emerald">Wave 4 · Finance &amp; CX</span>
+        <div style="font-weight:700; margin-top:4px;">Order Items + Payments + Mongo Reviews</div>
+      </button>
+    </div>
+
+    <div id="waveInspector" class="mini-card" style="margin-bottom:18px;"></div>
+
+    <div class="grid-2">
+      <div class="chart-box"><canvas id="chartSignals"></canvas></div>
+      <div class="chart-box"><canvas id="chartAssets"></canvas></div>
+    </div>
+  </section>
+
+  <!-- ACT 5: CLIENT ROI + HANDOFF TO PART 3.2 -->
+  <section class="act card gsap-act" id="act5" data-act="5">
+    <div class="act-head">
+      <div>
+        <span class="badge b-emerald">Act 5 · Quantified Client ROI Summary</span>
+        <h2>What Olist Store Gains Immediately From Our Silver Layer Solution</h2>
+        <p>Concrete business outcomes ready to present to leadership before diving into Part 3.2 (Incremental MERGE &amp; Live Eventstream).</p>
+      </div>
+    </div>
+
+    <div class="grid-4">
+      <div class="mini-card" style="border-top:4px solid var(--emerald);">
+        <span class="badge b-emerald">1. 100% Financial Parity</span>
+        <h3 style="margin:8px 0 4px; font-size:1.02rem;">Zero Penny Drift</h3>
+        <p style="margin:0; font-size:0.84rem; color:var(--ink-soft);">Protects every BRL across <span class="mono">13.59M</span> GMV and <span class="mono">103,886</span> split payments with bank-grade <span class="mono">DECIMAL(12,2)</span> arithmetic.</p>
+      </div>
+      <div class="mini-card" style="border-top:4px solid var(--cobalt);">
+        <span class="badge b-cobalt">2. B2B Activation Radar</span>
+        <h3 style="margin:8px 0 4px; font-size:1.02rem;">462 Dormant Sellers Flagged</h3>
+        <p style="margin:0; font-size:0.84rem; color:var(--ink-soft);">Exposes the 55% of closed seller contracts awaiting first catalog upload so commercial teams can unlock latent GMV.</p>
+      </div>
+      <div class="mini-card" style="border-top:4px solid var(--amber);">
+        <span class="badge b-amber">3. Logistics SLA Accountability</span>
+        <h3 style="margin:8px 0 4px; font-size:1.02rem;">52x Lighter Geo + 7,827 Delays</h3>
+        <p style="margin:0; font-size:0.84rem; color:var(--ink-soft);">Compresses map joins 98.1% while tying late carrier deliveries directly to customer complaint sentiment from MongoDB.</p>
+      </div>
+      <div class="mini-card" style="border-top:4px solid var(--sky);">
+        <span class="badge b-sky">4. Ready for Scale &amp; Streaming</span>
+        <h3 style="margin:8px 0 4px; font-size:1.02rem;">Incremental &amp; Eventstream Ready</h3>
+        <p style="margin:0; font-size:0.84rem; color:var(--ink-soft);">Lineage-tagged Delta assets power both Gold Star Schema and real-time order-lifecycle streaming seamlessly.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div>
+      <span class="badge b-sky">End of Part 3.1 · Silver Business Rescue Story</span>
+      <h3 style="margin:6px 0 4px;">Next Stop (Part 3.2): Incremental Watermark/MERGE Engine &amp; Live Eventstream Simulator</h3>
+      <p style="margin:0; color:#CBD5E1; font-size:0.88rem;">Continue to see incremental execution, real-time streaming chaos routing, and verified platform milestones.</p>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a class="btn btn-top" href="Chapter_02_Azure_Fabric_Bronze_EN.html">&larr; Ch.2 Azure &amp; Bronze</a>
+      <a class="btn btn-emerald" href="Project_Journey_Status_EN.html">Part 3.2: Incremental &amp; Live Stream &rarr;</a>
+      <a class="btn btn-cobalt" href="Business_and_Gold_Blueprint_EN.html">Gold Blueprint &rarr;</a>
+      <a class="btn btn-top" href="index.html">Portal 3D</a>
+    </div>
+  </footer>
+
+</main>
+
+<div class="pres-bar" id="presBar">
+  <button class="btn btn-top" type="button" onclick="jumpAct(-1)">&larr; Prev</button>
+  <span class="mono" id="presLabel">Act 0 / 5</span>
+  <button class="btn btn-top" type="button" onclick="jumpAct(1)">Next &rarr;</button>
+  <button class="btn btn-cobalt" type="button" onclick="togglePresMode()">Exit</button>
+</div>
+
+<script>
+  function setRealityMode(mode, btn) {
+    if (btn) { btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active')); btn.classList.add('active'); }
+    const grid = document.getElementById('illusionGrid');
+    const data = mode === 'raw' ? [
+      { cls: 'var(--crimson)', badge: 'b-crimson', tag: 'Finance Illusion', val: '-4,446', unit: 'Split Payments Lost!', desc: 'Treating order_id as unique wipes out secondary cards & vouchers, making Finance think paid orders are under-collected.' },
+      { cls: 'var(--crimson)', badge: 'b-crimson', tag: 'Loyalty Blindspot', val: '0%', unit: 'Repeat Purchase Rate!', desc: 'Raw customer_id changes on every order — tricking CRM teams into thinking every shopper buys once and churns.' },
+      { cls: 'var(--crimson)', badge: 'b-crimson', tag: 'B2B Blindspot', val: '55%', unit: 'Signed Deals Erased!', desc: 'A naive Inner Join drops 462 signed B2B sellers who have not shipped yet — hiding half of business development success.' },
+      { cls: 'var(--amber)', badge: 'b-amber', tag: 'Map Bloat', val: '1,000,163', unit: 'Duplicate GPS Points', desc: 'Inflates spatial joins 52x and plots deliveries in the Atlantic Ocean & Europe due to 29 corrupt GPS pings.' }
+    ] : [
+      { cls: 'var(--emerald)', badge: 'b-emerald', tag: 'Payment Truth', val: '103,886', unit: '100% Reconciled', desc: 'Composite grain preserves every split tender while flagging 80 sequence gaps and 9 zero-value rows transparently.' },
+      { cls: 'var(--emerald)', badge: 'b-emerald', tag: 'True Human Buyers', val: '96,096', unit: 'Unique Buyers (~3.12% repeat)', desc: 'Separating order keys from human identity unlocks true retention, cohort LTV, and repeat buyer targeting.' },
+      { cls: 'var(--emerald)', badge: 'b-emerald', tag: 'B2B Activation Radar', val: '380 / 462', unit: 'Active vs Onboarding Sellers', desc: 'Leadership gets both active marketplace sellers AND the exact 462 signed prospects needing onboarding nudges.' },
+      { cls: 'var(--sky)', badge: 'b-sky', tag: 'Lean Geo Reference', val: '19,015', unit: '98.1% Lighter + 29 Quarantined', desc: 'Clean Brazilian ZIP centroids accelerate BI maps while corrupt GPS noise stays isolated in Quarantine.' }
+    ];
+    grid.innerHTML = data.map(d => `
+      <div class="mini-card" style="border-top:4px solid ${d.cls};">
+        <span class="badge ${d.badge}">${d.tag}</span>
+        <span class="big mono">${d.val}</span>
+        <div style="font-weight:700; font-size:0.86rem; margin-bottom:6px;">${d.unit}</div>
+        <p style="margin:0; font-size:0.83rem; color:var(--ink-soft);">${d.desc}</p>
+      </div>
+    `).join('');
+  }
+
+  const XRAY_CASES = {
+    geo: {
+      title: '1. Geolocation Chaos: 1,000,163 Duplicate Pings + 29 Out-of-Brazil Coordinates',
+      table: 'dim_geolocation -> silver.geolocation_zip_reference + _quarantine_dim_geolocation',
+      riskPct: 92, savePct: 100,
+      problem: 'Raw geolocation captures repetitive lat/lng observations per 5-digit ZIP prefix — ballooning past 1M rows (52x bloat) while hiding 29 corrupt GPS pings located in the ocean and overseas!',
+      impact: 'Joining sellers or customers directly to raw geolocation triggers massive Cartesian revenue fan-out and renders broken store heatmaps for executives.',
+      solution: 'Normalized 5-digit ZIP prefixes, enforced Brazil geographic bounding-box checks to isolate the 29 outliers into Quarantine, and computed one deterministic centroid per ZIP.',
+      value: '98.1% data reduction (1M -> 19,015 clean ZIP centroids), faster spatial joins, and zero silent drops.'
+    },
+    payments: {
+      title: '2. Payment Mystery: Preventing 4,446 Split-Payment Rows From Vanishing',
+      table: 'order_payments (103,886) -> silver.order_payments',
+      riskPct: 96, savePct: 100,
+      problem: 'Customers split checkouts across credit cards and multiple vouchers, yet naive deduplication collapsed on order_id alone (dropping 4,446 rows!). Also found 80 sequence gaps, 9 zero-value rows, and 2 zero-installment anomalies.',
+      impact: 'Executive finance reports show phantom shortfalls where collected cash fails to match invoiced order totals.',
+      solution: 'Enforced composite business grain (order_id, payment_sequential) preserving all 103,886 tenders, standardized DECIMAL(12,2), and attached explicit anomaly flags.',
+      value: '100% cash reconciliation parity across Finance and BI plus instant drill-down into voucher & installment edge cases.'
+    },
+    funnel: {
+      title: '3. B2B Funnel Blindspot: 462 Signed Sellers With Zero Marketplace Sales (55%!)',
+      table: 'marketing_qualified_leads (8,000) + closed_deals (842) vs sellers (3,095)',
+      riskPct: 88, savePct: 100,
+      problem: 'B2B sales won 842 seller deals (10.53% of 8,000 MQLs), yet 462 signed sellers never published an order! Plus 1,159 leads lack attribution origin and 1 deal has won_date < first_contact_date.',
+      impact: 'Enforcing a strict source FK or Inner Join to active sellers wipes out 55% of B2B sales results and blinds commercial ops to onboarding bottlenecks.',
+      solution: 'Dropped brittle source FKs, retained unknown leads explicitly, and flagged active (380) vs onboarding (462) deals alongside chronological anomalies.',
+      value: 'Turned a broken join into an executive Activation Radar listing 462 warm sellers ready for first-sale enablement.'
+    },
+    products: {
+      title: '4. Silent Catalog Gaps: 610 Null Categories & Unmapped Portuguese Labels',
+      table: 'products (32,951) + product_category_name_translation (71 -> 73 Categories)',
+      riskPct: 76, savePct: 100,
+      problem: 'Catalog holds 610 products without categories, 4 zero-weight (0g) & 2 null-dimension SKUs, historical typos (lenght, home_confort), and 73 store categories vs only 71 English translations.',
+      impact: 'Strict lookup joins drop pc_gamer, kitchen appliances, and 610 SKUs — distorting category GMV share.',
+      solution: 'Replaced missing categories with explicit uncategorized indicators, preserved active catalog revenue, flagged dimensional defects, and reconciled translation gaps.',
+      value: '100% SKU revenue visibility while handing warehouse teams an exact list of items needing weight/dimension audits.'
+    },
+    orders: {
+      title: '5. SLA Crisis: 23 "Time-Travel" Orders & 7,827 Late Deliveries Exposed',
+      table: 'orders (99,441) -> silver.orders',
+      riskPct: 84, savePct: 100,
+      problem: '23 orders record customer delivery timestamp *earlier* than carrier handoff! Furthermore, 7,827 orders missed their promised SLA, and earlier drafts accidentally downgraded timestamps to strings.',
+      impact: 'Dropping 23 orders leaks revenue, while losing timestamp precision makes SLA breach monitoring impossible.',
+      solution: 'Locked all 5 lifecycle columns as true Timestamps, flagged carrier scan anomalies without discarding orders, and computed exact SLA delay flags for all 7,827 late orders.',
+      value: 'Equips logistics leadership to hold carriers accountable and tackle the #1 driver of 1-star customer reviews.'
+    },
+    items: {
+      title: '6. Financial Line Precision: 112,650 Items + 383 Free-Shipping Promos',
+      table: 'order_items (112,650) -> silver.order_items',
+      riskPct: 78, savePct: 100,
+      problem: 'Multi-unit orders serialize sequentially per item, alongside 383 free-shipping promos (0.00 BRL freight) and 4 year-2020 outlier shipping-limit timestamps inside 2016-2018 history.',
+      impact: 'Floating-point drift breaks executive totals across 13.59M GMV + 2.25M freight.',
+      solution: 'Standardized DECIMAL(12,2), centralized line_total_amount arithmetic, and flagged promotional shipping and date outliers cleanly.',
+      value: 'Single version of financial truth across Finance, Operations, and Power BI.'
+    },
+    reviews: {
+      title: '7. MongoDB BSON Reviews: Defusing a +664 Row Revenue Inflation Trap',
+      table: 'MongoDB retail_reviews.order_reviews (99,224 Docs) -> silver.order_reviews',
+      riskPct: 86, savePct: 100,
+      problem: 'Semi-structured MongoDB documents arrive nested (comment, timestamps, source_lineage) and create +664 extra multi-order review links compared to distinct reviewed orders (98,673).',
+      impact: 'Joining reviews naively to revenue facts in BI silently double-counts thousands of BRL in sales! Nested comments also remain unsearchable.',
+      solution: 'Flattened nested BSON cleanly with full lineage, enforced composite (review_id, order_id) identity, and added fan-out safety flags for downstream Gold models.',
+      value: 'Safe correlation between 7,827 SLA delays and review scores with zero revenue double-counting.'
+    },
+    customers: {
+      title: '8. Dual-Identity Illusion: Fixing the Fake "0% Repeat Buyer" Metric',
+      table: 'customers (99,441 Rows -> 96,096 Unique Humans)',
+      riskPct: 80, savePct: 100,
+      problem: 'Olist assigns a fresh customer_id to each checkout order (99,441 rows), hiding the true person key customer_unique_id (96,096 real buyers)!',
+      impact: 'Analysts misread raw customer_id cardinality and report 0% customer retention, derailing CRM loyalty investment.',
+      solution: 'Preserved both grains cleanly (order join integrity + human identity tracking) and standardized all 27 Brazilian state codes.',
+      value: 'Revealed ~3.12% true repeat buyers and laid the clean foundation for Gold SCD Type 2 customer tracking.'
+    }
+  };
+
+  function selectXray(key, btn) {
+    if (btn) { document.querySelectorAll('.xray-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+    const c = XRAY_CASES[key];
+    document.getElementById('xrayInspector').innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <div>
+          <span class="badge b-sky mono">${c.table}</span>
+          <h3 style="margin:6px 0 0; font-size:1.18rem;">${c.title}</h3>
+        </div>
+        <div style="min-width:210px;">
+          <div style="display:flex; justify-content:space-between; font-size:0.74rem; color:var(--ink-muted);"><span>Raw Business Risk</span><span class="mono">${c.riskPct}%</span></div>
+          <div class="meter-track"><div class="meter-fill" style="width:${c.riskPct}%; background:var(--crimson);"></div></div>
+          <div style="display:flex; justify-content:space-between; font-size:0.74rem; color:var(--ink-muted); margin-top:4px;"><span>Value Preserved by Solution</span><span class="mono">${c.savePct}%</span></div>
+          <div class="meter-track"><div class="meter-fill" style="width:${c.savePct}%; background:var(--emerald);"></div></div>
+        </div>
+      </div>
+      <div class="xray-quad">
+        <div class="quad-box" style="border-left:4px solid var(--crimson);">
+          <strong style="color:var(--crimson);">🔴 Raw Data Pathology</strong>
+          <p style="margin:6px 0 0; font-size:0.86rem; color:var(--ink-soft);">${c.problem}</p>
+        </div>
+        <div class="quad-box" style="border-left:4px solid var(--amber);">
+          <strong style="color:var(--amber);">💸 Unchecked Business Cost</strong>
+          <p style="margin:6px 0 0; font-size:0.86rem; color:var(--ink-soft);">${c.impact}</p>
+        </div>
+        <div class="quad-box" style="border-left:4px solid var(--sky);">
+          <strong style="color:var(--sky);">🟢 How Silver Solved It</strong>
+          <p style="margin:6px 0 0; font-size:0.86rem; color:var(--ink-soft);">${c.solution}</p>
+        </div>
+        <div class="quad-box" style="border-left:4px solid var(--emerald);">
+          <strong style="color:var(--emerald);">📈 Business ROI Unlocked</strong>
+          <p style="margin:6px 0 0; font-size:0.86rem; color:var(--ink-soft);">${c.value}</p>
+        </div>
+      </div>
+    `;
+  }
+
+  let refMode = 'smart';
+  let refPackets = [];
+  let cntSaved = 0, cntQuar = 0, cntLost = 0;
+  function setRefineryMode(mode) {
+    refMode = mode;
+    refPackets = [];
+    cntSaved = 0; cntQuar = 0; cntLost = 0;
+    document.getElementById('refSavedCount').textContent = '0';
+    document.getElementById('refQuarCount').textContent = '0';
+    document.getElementById('refLostCount').textContent = '0';
+    document.getElementById('refStatusNote').innerHTML = mode === 'smart'
+      ? '<span class="badge b-emerald">✅ Approved Methodology</span> Valid commercial &amp; financial records flow enriched with transparent quality flags, while only the 29 corrupt ocean GPS pings route cleanly into Quarantine.'
+      : '<span class="badge b-crimson">💥 Naive Cleaning Risk</span> Dropping incomplete rows or using rigid Inner Joins wipes out 462 signed seller contracts and 610 catalog products silently!';
+  }
+  function startRefineryCanvas() {
+    const canvas = document.getElementById('refineryCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const items = [
+      { lbl: 'Split Pay (4,446)', kind: 'business' },
+      { lbl: '462 Signed Sellers', kind: 'business' },
+      { lbl: 'Null Cat Item (610)', kind: 'business' },
+      { lbl: 'Late SLA (7,827)', kind: 'business' },
+      { lbl: 'Ocean GPS (29)', kind: 'corrupt' }
+    ];
+    function spawn() {
+      if (refPackets.length < 24) {
+        const tpl = items[Math.floor(Math.random() * items.length)];
+        refPackets.push({
+          x: 60 + Math.random() * 50,
+          y: 60 + Math.random() * 145,
+          vx: 2.3 + Math.random() * 1.4,
+          vy: (Math.random() - 0.5) * 0.4,
+          lbl: tpl.lbl,
+          kind: tpl.kind,
+          state: 'in',
+          alpha: 1
+        });
+      }
+    }
+    function frame() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = 'rgba(245,158,11,0.16)'; ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 2;
+      ctx.fillRect(20, 35, 165, 215); ctx.strokeRect(20, 35, 165, 215);
+      ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 13px IBM Plex Mono, monospace';
+      ctx.fillText('Raw Bronze', 52, 136);
+      ctx.font = '11px IBM Plex Mono, monospace'; ctx.fillStyle = '#FDE68A';
+      ctx.fillText('11 Sources + Noise', 38, 158);
+
+      ctx.fillStyle = refMode === 'smart' ? 'rgba(20,86,241,0.22)' : 'rgba(244,63,94,0.20)';
+      ctx.strokeStyle = refMode === 'smart' ? '#38BDF8' : '#F43F5E';
+      ctx.fillRect(435, 30, 195, 165); ctx.strokeRect(435, 30, 195, 165);
+      ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 13px IBM Plex Mono, monospace';
+      ctx.fillText(refMode === 'smart' ? 'Silver Smart Refinery' : 'Naive Drop / Inner Join', 450, 110);
+      ctx.font = '11px IBM Plex Mono, monospace'; ctx.fillStyle = '#CBD5E1';
+      ctx.fillText(refMode === 'smart' ? 'Enrich + Flag + Route' : 'Drops Incomplete Rows!', 455, 134);
+
+      ctx.fillStyle = 'rgba(245,158,11,0.14)'; ctx.strokeStyle = '#F59E0B';
+      ctx.fillRect(435, 214, 195, 62); ctx.strokeRect(435, 214, 195, 62);
+      ctx.fillStyle = '#FDE68A'; ctx.font = 'bold 12px IBM Plex Mono, monospace';
+      ctx.fillText('Quarantine Vault (_quar)', 448, 250);
+
+      ctx.fillStyle = 'rgba(16,185,129,0.16)'; ctx.strokeStyle = '#10B981';
+      ctx.fillRect(850, 35, 190, 215); ctx.strokeRect(850, 35, 190, 215);
+      ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 13px IBM Plex Mono, monospace';
+      ctx.fillText('Trusted silver.*', 882, 136);
+      ctx.font = '11px IBM Plex Mono, monospace'; ctx.fillStyle = '#6EE7B7';
+      ctx.fillText('11 Curated Delta Tbls', 868, 158);
+
+      spawn();
+      refPackets.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.state === 'in' && p.x >= 435 && p.x <= 490) {
+          if (refMode === 'smart') {
+            if (p.kind === 'corrupt') {
+              p.state = 'quar'; p.vx = 0.2; p.vy = 2.6;
+              cntQuar += 1;
+              document.getElementById('refQuarCount').textContent = Math.min(29, cntQuar).toLocaleString('en-US');
+            } else {
+              p.state = 'pass';
+            }
+          } else {
+            if (p.lbl.includes('462') || p.lbl.includes('610') || p.kind === 'corrupt') {
+              p.state = 'lost'; p.vx = -1.6; p.vy = (Math.random() - 0.5) * 3.0;
+              cntLost += 48;
+              document.getElementById('refLostCount').textContent = cntLost.toLocaleString('en-US');
+            } else {
+              p.state = 'pass';
+            }
+          }
+        }
+        if (p.state === 'quar' && p.y >= 242) p.alpha -= 0.05;
+        if (p.state === 'lost') p.alpha -= 0.035;
+        if (p.x >= 855) {
+          p.alpha = 0;
+          cntSaved += 120;
+          document.getElementById('refSavedCount').textContent = cntSaved.toLocaleString('en-US');
+        }
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.fillStyle = p.state === 'lost' ? '#F43F5E' : (p.state === 'quar' ? '#F59E0B' : (p.state === 'pass' ? '#10B981' : '#38BDF8'));
+        ctx.beginPath(); ctx.arc(p.x, p.y, 6.5, 0, Math.PI * 2); ctx.fill();
+        ctx.font = '11px IBM Plex Mono, monospace'; ctx.fillStyle = '#E2E8F0';
+        ctx.fillText(p.lbl, p.x + 9, p.y + 4);
+        ctx.restore();
+      });
+      refPackets = refPackets.filter(p => p.alpha > 0.05 && p.x > 15 && p.x < 1045 && p.y < 285);
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  const WAVES = [
+    {
+      badge: 'Wave 1 · Independent Roots (Run in Parallel)',
+      title: 'Establishing Geo Centroids, Dual Customer Identity, Category Translation & MQLs',
+      notebooks: ['NB_Silver_Dim_Geolocation (1M -> 19,015)', 'NB_Silver_Customers (99,441)', 'NB_Silver_Product_Category_Translation (71)', 'NB_Silver_Marketing_Qualified_Leads (8,000)'],
+      summary: 'Builds parent reference foundations: compresses 1M coordinate rows 98.1% while isolating 29 bad GPS points, preserves both order and human buyer IDs, cleans translations, and captures all 8,000 leads including 1,159 unknown origins.'
+    },
+    {
+      badge: 'Wave 2 · Catalog & Sellers (Enriched by Wave 1)',
+      title: 'Standardizing 32,951 Catalog SKUs & 3,095 Sellers Safely',
+      notebooks: ['NB_Silver_Products (32,951)', 'NB_Silver_Sellers (3,095)'],
+      summary: 'Retains all 610 uncategorized products and flags dimensional anomalies without losing SKU sales, while standardizing seller states and linking to clean ZIP centroids.'
+    },
+    {
+      badge: 'Wave 3 · Operations & B2B Deals',
+      title: 'Securing Order SLA Timelines & Uncovering 462 Onboarding Sellers',
+      notebooks: ['NB_Silver_Orders (99,441)', 'NB_Silver_Closed_Deals (842)'],
+      summary: 'Locks 5 lifecycle timestamps, flags 7,827 SLA delays and 23 carrier scan lags, and bridges closed deals across MQLs and Sellers to spotlight the 462 signed-but-inactive sellers.'
+    },
+    {
+      badge: 'Wave 4 · Financials & Customer Voice (MongoDB)',
+      title: 'Guaranteeing Bank-Grade Financial Parity & Fan-Out-Safe Customer Reviews',
+      notebooks: ['NB_Silver_Order_Items (112,650)', 'NB_Silver_Order_Payments (103,886)', 'NB_Silver_Order_Reviews_MongoDB (99,224 Docs)'],
+      summary: 'Enforces DECIMAL(12,2) revenue precision, protects all 4,446 split payments from grain collapse, and flattens nested MongoDB BSON reviews while preventing +664 Gold join fan-out.'
+    }
+  ];
+  function selectWave(idx, btn) {
+    if (btn) { document.querySelectorAll('.wave-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+    const w = WAVES[idx];
+    document.getElementById('waveInspector').innerHTML = `
+      <span class="badge b-cobalt">${w.badge}</span>
+      <h3 style="margin:8px 0 6px; font-size:1.08rem;">${w.title}</h3>
+      <p style="margin:0 0 10px; font-size:0.88rem; color:var(--ink-soft);">${w.summary}</p>
+      <div class="pills">${w.notebooks.map(n => `<span class="badge b-emerald mono">${n}</span>`).join('')}</div>
+      <div style="margin-top:12px; font-size:0.82rem; color:var(--ink-muted);">
+        <strong>Single-Click Orchestration:</strong> <span class="mono">NB_Orchestrate_Silver</span> runs all 4 dependency stages automatically at <span class="mono">CONCURRENCY = 4</span>.
+      </div>
+    `;
+  }
+
+  function syncCh3ThemeCharts() {
+    if (!window._ch3Charts) return;
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    const titleCol = isLight ? '#0B1F5C' : '#93C5FD';
+    const tickX = isLight ? '#1E3A8A' : '#CBD5E1';
+    const tickY = isLight ? '#0B1F5C' : '#E2E8F0';
+    const gridCol = isLight ? 'rgba(11,31,92,0.10)' : 'rgba(148,163,184,0.14)';
+    const donutBorder = isLight ? '#FFFFFF' : '#020B26';
+
+    const sig = window._ch3Charts.signals;
+    if (sig) {
+      sig.options.plugins.title.color = titleCol;
+      sig.options.scales.x.ticks.color = tickX;
+      sig.options.scales.x.grid.color = gridCol;
+      sig.options.scales.y.ticks.color = tickY;
+      sig.update('none');
+    }
+    const ast = window._ch3Charts.assets;
+    if (ast) {
+      ast.options.plugins.title.color = titleCol;
+      ast.options.plugins.legend.labels.color = tickY;
+      ast.data.datasets[0].borderColor = donutBorder;
+      ast.update('none');
+    }
+  }
+
+  function toggleTheme() {
+    const el = document.documentElement;
+    const isDark = el.getAttribute('data-theme') === 'dark';
+    const next = isDark ? 'light' : 'dark';
+    el.setAttribute('data-theme', next);
+    try { localStorage.setItem('olist_portal_theme', next); } catch (e) {}
+    document.getElementById('themeBtn').textContent = isDark ? 'Dark Mode' : 'Light Mode';
+    syncCh3ThemeCharts();
+  }
+
+  let curAct = 0;
+  function jumpAct(delta) {
+    curAct = Math.max(0, Math.min(5, curAct + delta));
+    const t = document.getElementById('act' + curAct);
+    if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('presLabel').textContent = 'Act ' + curAct + ' / 5';
+  }
+  function togglePresMode() {
+    document.body.classList.toggle('pres-mode');
+    document.getElementById('presLabel').textContent = 'Act ' + curAct + ' / 5';
+  }
+  window.addEventListener('keydown', e => {
+    if (!document.body.classList.contains('pres-mode')) return;
+    if (e.key === 'ArrowRight') jumpAct(1);
+    if (e.key === 'ArrowLeft') jumpAct(-1);
+    if (e.key === 'Escape') togglePresMode();
+  });
+
+  let flow3dMode = 'refine';
+  function setRefinery3D(mode) {
+    flow3dMode = mode;
+    const msg = {
+      chaos: '🚨 Raw Chaos Mode: duplicates and corrupt GPS noise hit the refinery entrance before filtering.',
+      refine: '✨ Silver Refinery Active: chaotic source rows pass through the Prism into 11 trusted Delta assets.',
+      quarantine: '🛡️ Quarantine Isolation: 29 bad GPS coordinates divert cleanly into the audit vault.'
+    };
+    document.getElementById('hero3dNote').textContent = msg[mode];
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    try {
+      const savedTheme = localStorage.getItem('olist_portal_theme');
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        document.getElementById('themeBtn').textContent = savedTheme === 'light' ? 'Dark Mode' : 'Light Mode';
+      }
+    } catch (e) {}
+
+    setRealityMode('silver');
+    selectXray('geo');
+    setRefineryMode('smart');
+    startRefineryCanvas();
+    selectWave(0);
+
+    if (typeof Chart !== 'undefined') {
+      const sigChart = new Chart(document.getElementById('chartSignals'), {
+        type: 'bar',
+        data: {
+          labels: ['Late Deliveries (SLA)', 'Split Payments Rescued', 'Unknown Origin Leads', 'Review Fan-Out Shielded', 'Uncategorized SKUs', 'Inactive Signed Sellers', 'Free Shipping Promos', 'Payment Seq Gaps', 'Ocean GPS Quarantined', 'Carrier Scan Lags'],
+          datasets: [{ label: 'Business Signals Surfaced', data: [7827, 4446, 1159, 664, 610, 462, 383, 80, 29, 23], backgroundColor: ['#F59E0B','#10B981','#38BDF8','#1456F1','#0EA5E9','#F59E0B','#10B981','#FB7185','#F43F5E','#FB7185'], borderRadius: 6 }]
+        },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false }, title: { display: true, text: 'Top 10 Business Risks & Signals Resolved by Silver', color: '#93C5FD', font: { size: 13, weight: '700' } } },
+          scales: {
+            x: { type: 'logarithmic', ticks: { color: '#CBD5E1', font: { family: 'IBM Plex Mono', size: 11 } }, grid: { color: 'rgba(148,163,184,0.14)' } },
+            y: { ticks: { color: '#E2E8F0', font: { size: 11, weight: '600' } }, grid: { display: false } }
+          }
+        }
+      });
+
+      const astChart = new Chart(document.getElementById('chartAssets'), {
+        type: 'doughnut',
+        data: {
+          labels: ['7 Incremental Assets (PK Dedup)', '3 Dynamic Full Catalog Assets', '1 Compressed Geo Reference (98.1% + Quar)'],
+          datasets: [{ data: [7, 3, 1], backgroundColor: ['#1456F1', '#0EA5E9', '#10B981'], borderColor: '#020B26', borderWidth: 3 }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { color: '#E2E8F0', font: { size: 11.5, weight: '600' } } },
+            title: { display: true, text: '11-Asset Operating Strategy Inside Silver Refinery', color: '#93C5FD', font: { size: 13, weight: '700' } }
+          }
+        }
+      });
+      window._ch3Charts = { signals: sigChart, assets: astChart };
+      syncCh3ThemeCharts();
+    }
+
+    if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+      gsap.registerPlugin(ScrollTrigger);
+      document.querySelectorAll('.gsap-act').forEach(sec => {
+        gsap.from(sec, { y: 26, opacity: 0, duration: 0.7, ease: 'power3.out', scrollTrigger: { trigger: sec, start: 'top 86%', once: true } });
+      });
+    }
+
+    if (typeof THREE !== 'undefined') {
+      try {
+        const canvas = document.getElementById('ch3Three');
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(46, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
+        camera.position.set(0, 1.3, 10.2);
+
+        scene.add(new THREE.AmbientLight(0x93c5fd, 0.95));
+        const pLight = new THREE.PointLight(0x38bdf8, 2.3, 30); pLight.position.set(3, 5, 6); scene.add(pLight);
+
+        const group = new THREE.Group();
+        scene.add(group);
+
+        const mRaw = new THREE.Mesh(
+          new THREE.DodecahedronGeometry(0.95, 0),
+          new THREE.MeshStandardMaterial({ color: 0xf59e0b, wireframe: false, metalness: 0.3, roughness: 0.35, emissive: 0xb45309, emissiveIntensity: 0.35 })
+        );
+        mRaw.position.set(-3.1, 0.25, 0);
+        group.add(mRaw);
+
+        const mPrism = new THREE.Mesh(
+          new THREE.OctahedronGeometry(1.18, 0),
+          new THREE.MeshStandardMaterial({ color: 0x1456f1, metalness: 0.45, roughness: 0.18, emissive: 0x0ea5e9, emissiveIntensity: 0.42 })
+        );
+        mPrism.position.set(0, 0.35, 0.3);
+        group.add(mPrism);
+
+        const mSilver = new THREE.Group();
+        for (let i = 0; i < 3; i++) {
+          const plate = new THREE.Mesh(
+            new THREE.BoxGeometry(1.35, 0.22, 0.95),
+            new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.5, roughness: 0.2, emissive: 0x0284c7, emissiveIntensity: 0.28 })
+          );
+          plate.position.y = (i - 1) * 0.4;
+          mSilver.add(plate);
+        }
+        mSilver.position.set(3.0, 0.95, 0);
+        group.add(mSilver);
+
+        const mQuar = new THREE.Mesh(
+          new THREE.BoxGeometry(1.05, 0.78, 0.9),
+          new THREE.MeshStandardMaterial({ color: 0xf43f5e, metalness: 0.35, roughness: 0.3, emissive: 0x9f1239, emissiveIntensity: 0.35 })
+        );
+        mQuar.position.set(2.5, -1.35, 0.2);
+        group.add(mQuar);
+
+        const pCount = 48;
+        const pPos = new Float32Array(pCount * 3);
+        const pGeo = new THREE.BufferGeometry();
+        pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+        const points = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0x38bdf8, size: 0.15 }));
+        group.add(points);
+
+        let targetRx = 0.08, targetRy = 0;
+        canvas.addEventListener('pointermove', e => {
+          const rect = canvas.getBoundingClientRect();
+          targetRy = ((e.clientX - rect.left) / rect.width - 0.5) * 0.65;
+          targetRx = ((e.clientY - rect.top) / rect.height - 0.5) * 0.4;
+        });
+
+        const pinsEl = document.getElementById('ch3ThreePins');
+        const labelsEl = document.getElementById('ch3ThreeLabels');
+        const nodes = [
+          { mesh: mRaw, dy: -60, ico: '⚠️', t1: 'Raw Bronze Chaos', t2: 'Duplicates + Ocean GPS', col: '#F59E0B', actId: 'act1' },
+          { mesh: mPrism, dy: -66, ico: '💎', t1: 'Silver Refinery', t2: 'Enrich · Flag · Protect', col: '#1456F1', actId: 'act2' },
+          { mesh: mSilver, dy: -56, ico: '✅', t1: 'Trusted silver.*', t2: '11 Assets · 100% Parity', col: '#10B981', actId: 'act4' },
+          { mesh: mQuar, dy: 54, ico: '🛡️', t1: 'Quarantine Vault', t2: '29 Bad Geo · Audit Trail', col: '#F43F5E', actId: 'act3' }
+        ];
+        if (labelsEl) {
+          labelsEl.innerHTML = '';
+          nodes.forEach(n => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'ch3-3d-chip';
+            btn.style.setProperty('--chip-col', n.col);
+            btn.innerHTML = `<span style="font-size:0.84rem">${n.ico}</span><span><span class="t1">${n.t1}</span><span class="t2">${n.t2}</span></span>`;
+            btn.addEventListener('click', () => {
+              const sec = document.getElementById(n.actId);
+              if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+            labelsEl.appendChild(btn);
+            n.el = btn;
+          });
+        }
+        const projV = new THREE.Vector3();
+
+        function animate(t) {
+          const s = t * 0.001;
+          mRaw.rotation.y = s * (flow3dMode === 'chaos' ? 1.4 : 0.6); mRaw.rotation.x = s * 0.35;
+          mPrism.rotation.y = -s * 0.7; mPrism.rotation.z = Math.sin(s) * 0.15;
+          mSilver.rotation.y = s * 0.4;
+          mQuar.rotation.y = s * 0.5;
+          group.rotation.y += (targetRy - group.rotation.y) * 0.05;
+          group.rotation.x += (targetRx - group.rotation.x) * 0.05;
+
+          const arr = pGeo.attributes.position.array;
+          for (let i = 0; i < pCount; i++) {
+            const prog = ((s * 0.45 + i / pCount) % 1);
+            const toQuar = (flow3dMode === 'quarantine') ? (i % 2 === 0) : (i % 7 === 0);
+            if (prog < 0.5) {
+              const k = prog * 2;
+              arr[i * 3] = -3.1 + k * 3.1;
+              arr[i * 3 + 1] = 0.25 + k * 0.1 + Math.sin(k * Math.PI) * 0.4;
+            } else {
+              const k = (prog - 0.5) * 2;
+              arr[i * 3] = toQuar ? (k * 2.5) : (k * 3.0);
+              arr[i * 3 + 1] = toQuar ? (0.35 - k * 1.7) : (0.35 + k * 0.6);
+            }
+            arr[i * 3 + 2] = Math.sin(prog * Math.PI * 2 + i) * 0.3;
+          }
+          pGeo.attributes.position.needsUpdate = true;
+          group.updateMatrixWorld();
+          renderer.render(scene, camera);
+
+          if (labelsEl) {
+            const w = canvas.clientWidth || 520;
+            const h = canvas.clientHeight || 420;
+            const placed = [];
+            let pinsSvg = '';
+            nodes.forEach(n => {
+              if (!n.el) return;
+              n.mesh.getWorldPosition(projV);
+              projV.project(camera);
+              let lx = Math.max(70, Math.min(w - 70, (projV.x * 0.5 + 0.5) * w));
+              let ly = Math.max(24, Math.min(h - 56, (-projV.y * 0.5 + 0.5) * h + n.dy));
+              placed.push({ n, ax: (projV.x * 0.5 + 0.5) * w, ay: (-projV.y * 0.5 + 0.5) * h, lx, ly });
+            });
+            for (let pass = 0; pass < 2; pass++) {
+              for (let i = 0; i < placed.length; i++) {
+                for (let j = i + 1; j < placed.length; j++) {
+                  const a = placed[i], b = placed[j];
+                  if (Math.abs(a.lx - b.lx) < 118 && Math.abs(a.ly - b.ly) < 34) {
+                    if (a.ly <= b.ly) { a.ly -= 14; b.ly += 14; }
+                    else { a.ly += 14; b.ly -= 14; }
+                  }
+                }
+              }
+            }
+            placed.forEach(p => {
+              p.ly = Math.max(22, Math.min(h - 54, p.ly));
+              p.n.el.style.left = p.lx.toFixed(1) + 'px';
+              p.n.el.style.top = p.ly.toFixed(1) + 'px';
+              pinsSvg += `<line x1="${p.ax.toFixed(1)}" y1="${p.ay.toFixed(1)}" x2="${p.lx.toFixed(1)}" y2="${p.ly.toFixed(1)}" stroke="${p.n.col}" stroke-width="1.3" stroke-dasharray="3 3" stroke-opacity="0.72" />` +
+                         `<circle cx="${p.ax.toFixed(1)}" cy="${p.ay.toFixed(1)}" r="3.2" fill="${p.n.col}" stroke="#020B26" stroke-width="1.2" />`;
+            });
+            if (pinsEl) {
+              pinsEl.setAttribute('viewBox', `0 0 ${w} ${h}`);
+              pinsEl.innerHTML = pinsSvg;
+            }
+          }
+          requestAnimationFrame(animate);
+        }
+        requestAnimationFrame(animate);
+      } catch (err) {}
+    }
+  });
+</script>
+</body>
+</html>
