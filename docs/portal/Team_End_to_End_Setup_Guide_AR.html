@@ -1,0 +1,2181 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>الدليل البصري التفاعلي للتيم — Retail Lakehouse Platform (Olist Edition)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    /* Official Olist Store Brand Palette */
+    --olist-abyss: #020B26;
+    --olist-navy: #071742;
+    --olist-ink: #0B1F5C;
+    --olist-cobalt: #1456F1;
+    --olist-cobalt-glow: rgba(20, 86, 241, 0.22);
+    --olist-sky: #0EA5E9;
+    --olist-cyan: #38BDF8;
+    --olist-emerald: #10B981;
+    --olist-amber: #F59E0B;
+    --olist-crimson: #EF4444;
+
+    --canvas: #F4F7FC;
+    --surface: #FFFFFF;
+    --surface-alt: #EDF2FA;
+    --ink: #0B1F5C;
+    --ink-soft: #334E88;
+    --ink-muted: #5E74A3;
+    --line: #D6E2F6;
+    --line-strong: #B9CBEB;
+    --code-bg: #020B26;
+    --code-ink: #E2E8F0;
+    --shadow: 0 2px 6px rgba(2, 11, 38, 0.04), 0 12px 32px rgba(20, 86, 241, 0.07);
+    --dot-color: rgba(20, 86, 241, 0.09);
+  }
+  [data-theme="dark"] {
+    --canvas: #020B26;
+    --surface: #071742;
+    --surface-alt: #0D2259;
+    --ink: #F1F5F9;
+    --ink-soft: #CBD5E1;
+    --ink-muted: #93A8D1;
+    --line: #1B326B;
+    --line-strong: #2A4994;
+    --code-bg: #010718;
+    --code-ink: #E2E8F0;
+    --shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+    --dot-color: rgba(56, 189, 248, 0.10);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; overflow-x: clip; max-width: 100%; }
+  body {
+    margin: 0; overflow-x: clip; max-width: 100%;
+    background-color: var(--canvas);
+    background-image: radial-gradient(var(--dot-color) 1.15px, transparent 1.15px);
+    background-size: 24px 24px;
+    color: var(--ink);
+    font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+    line-height: 1.75;
+    font-variant-numeric: tabular-nums;
+  }
+  .mono {
+    font-family: "IBM Plex Mono", Consolas, monospace;
+    direction: ltr; unicode-bidi: embed; display: inline-block;
+    max-width: 100%; overflow-wrap: anywhere; word-break: break-word;
+  }
+  svg { direction: ltr; unicode-bidi: isolate; }
+  svg text { direction: ltr; unicode-bidi: embed; }
+
+  /* Sticky Olist Navy Topbar */
+  .topbar {
+    position: sticky; top: 0; z-index: 120;
+    background: linear-gradient(90deg, rgba(2,11,38,0.96) 0%, rgba(7,23,66,0.96) 100%);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+    color: #FFFFFF;
+  }
+  .topbar-inner {
+    max-width: 1480px; margin: 0 auto; padding: 10px 22px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 0.95rem; color: #FFFFFF; }
+  .nav-links { display: flex; gap: 4px; flex-wrap: wrap; }
+  .nav-link {
+    text-decoration: none; color: #CBD5E1; font-size: 0.82rem; font-weight: 600;
+    padding: 5px 11px; border-radius: 999px; transition: all 0.16s ease;
+  }
+  .nav-link:hover { background: rgba(20, 86, 241, 0.28); color: #FFFFFF; }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+    padding: 6px 13px; border-radius: 999px; font: inherit; font-size: 0.81rem; font-weight: 600;
+    cursor: pointer; text-decoration: none; transition: all 0.18s ease;
+  }
+  .btn:hover { border-color: var(--olist-cobalt); transform: translateY(-1px); box-shadow: 0 4px 12px var(--olist-cobalt-glow); }
+  .btn-top { background: rgba(255,255,255,0.08); border-color: rgba(147,197,253,0.3); color: #F8FAFC; }
+  .btn-top:hover { background: var(--olist-cobalt); border-color: var(--olist-cobalt); color: #FFFFFF; }
+  .btn-primary { background: linear-gradient(135deg, #1456F1, #0EA5E9); border-color: transparent; color: #FFFFFF; }
+
+  .page { max-width: 1480px; margin: 0 auto; padding: 26px 22px 72px; min-width: 0; }
+  .sec { margin-top: 38px; min-width: 0; max-width: 100%; }
+  .sec-head { margin-bottom: 18px; display:flex; justify-content:space-between; align-items:flex-end; gap:14px; flex-wrap:wrap; }
+  .sec-head h2 { margin: 0 0 4px; font-size: 1.42rem; color: var(--ink); }
+  .sec-head p { margin: 0; color: var(--ink-muted); font-size: 0.92rem; }
+
+  /* Scroll Reveal Motion */
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.6s cubic-bezier(0.22,1,0.36,1), transform 0.6s cubic-bezier(0.22,1,0.36,1); }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* Olist Cinematic Hero */
+  .olist-hero {
+    position: relative; overflow: hidden;
+    background: radial-gradient(circle at 12% 18%, rgba(20,86,241,0.34), transparent 45%),
+                radial-gradient(circle at 88% 82%, rgba(14,165,233,0.24), transparent 42%),
+                linear-gradient(135deg, #020B26 0%, #071742 55%, #0B1F5C 100%);
+    border-radius: 22px; padding: 32px; color: #FFFFFF;
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    box-shadow: 0 20px 50px rgba(2, 11, 38, 0.28);
+    display: grid; grid-template-columns: 1.25fr 1fr; gap: 26px; align-items: center;
+  }
+  .orb {
+    position: absolute; border-radius: 999px; filter: blur(48px); pointer-events: none; opacity: 0.45;
+    animation: floatOrb 9s ease-in-out infinite alternate;
+  }
+  .orb-1 { width: 240px; height: 240px; background: #1456F1; top: -70px; left: -40px; }
+  .orb-2 { width: 200px; height: 200px; background: #0EA5E9; bottom: -60px; right: 20%; animation-delay: -4s; }
+  @keyframes floatOrb { from { transform: translate(0,0) scale(1); } to { transform: translate(22px, -16px) scale(1.1); } }
+
+  .olist-hero h1 { margin: 10px 0 12px; font-size: clamp(1.55rem, 2.5vw, 2.15rem); line-height: 1.32; color: #FFFFFF; }
+  .olist-hero p.lead { margin: 0; color: #CBD5E1; font-size: 0.95rem; }
+  .hero-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 20px; position: relative; z-index: 2; }
+  .hero-kpi {
+    background: rgba(255, 255, 255, 0.07); backdrop-filter: blur(8px);
+    border: 1px solid rgba(147, 197, 253, 0.22); border-radius: 14px; padding: 12px 14px;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+  .hero-kpi:hover { transform: translateY(-2px); border-color: #38BDF8; }
+  .hero-kpi .val { font-size: 1.26rem; font-weight: 700; display: block; color: #FFFFFF; font-family: "IBM Plex Mono", sans-serif; }
+  .hero-kpi .lbl { font-size: 0.75rem; color: #93C5FD; }
+
+  .poster-card {
+    position: relative; z-index: 2;
+    background: rgba(2, 11, 38, 0.65); border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 16px; padding: 12px; cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .poster-card:hover { transform: translateY(-3px); box-shadow: 0 14px 36px rgba(14,165,233,0.28); }
+  .poster-card img { width: 100%; border-radius: 10px; display: block; border: 1px solid rgba(255,255,255,0.12); }
+  .poster-caption { display:flex; justify-content:space-between; align-items:center; margin-top:10px; font-size:0.8rem; color:#CBD5E1; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+    padding: 24px; box-shadow: var(--shadow); min-width: 0; max-width: 100%;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px;
+    font-size: 0.75rem; font-weight: 700; white-space: nowrap;
+  }
+  .b-cobalt { background: rgba(20,86,241,0.12); color: #1456F1; }
+  [data-theme="dark"] .b-cobalt { background: rgba(56,189,248,0.16); color: #38BDF8; }
+  .b-sky { background: rgba(14,165,233,0.13); color: #0284C7; }
+  [data-theme="dark"] .b-sky { color: #38BDF8; }
+  .b-emerald { background: rgba(16,185,129,0.13); color: #059669; }
+  [data-theme="dark"] .b-emerald { color: #34D399; }
+  .b-amber { background: rgba(245,158,11,0.14); color: #B45309; }
+  [data-theme="dark"] .b-amber { color: #FBBF24; }
+  .b-crimson { background: rgba(239,68,68,0.13); color: #DC2626; }
+  .b-hero { background: rgba(14,165,233,0.22); border: 1px solid rgba(56,189,248,0.45); color: #E0F2FE; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .grid-2 > *, .grid-3 > *, .olist-hero > * { min-width: 0; max-width: 100%; }
+
+  /* Interactive Flow Architecture & Walkthrough */
+  .walk-controls { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .arch-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 18px; align-items: stretch; }
+  .arch-svg-wrap {
+    background: linear-gradient(180deg, #020B26 0%, #071742 100%);
+    border: 1px solid #1E3A8A; border-radius: 16px; padding: 14px;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .arch-node { cursor: pointer; transition: filter 0.2s ease; }
+  .arch-node:hover { filter: brightness(1.12); }
+  .arch-node rect.box { transition: stroke-width 0.2s ease, stroke 0.2s ease; }
+  .arch-node.active rect.box { stroke: #38BDF8 !important; stroke-width: 3.5; filter: drop-shadow(0 0 10px rgba(56,189,248,0.55)); }
+  .dash-flow { stroke-dasharray: 8 6; animation: flowDash 1.2s linear infinite; }
+  @keyframes flowDash { from { stroke-dashoffset: 28; } to { stroke-dashoffset: 0; } }
+  .pulse-ring { animation: ringPulse 2s ease-out infinite; transform-origin: center; }
+  @keyframes ringPulse { 0% { opacity: 0.9; transform: scale(0.95); } 100% { opacity: 0; transform: scale(1.25); } }
+
+  .inspector {
+    background: var(--surface-alt); border: 1px solid var(--line); border-radius: 16px;
+    padding: 20px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .inspector h3 { margin: 0; font-size: 1.1rem; }
+  .inspector p.sub { margin: 0; color: var(--ink-muted); font-size: 0.85rem; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip {
+    font-family: "IBM Plex Mono", Consolas, monospace; font-size: 0.74rem; font-weight: 600;
+    padding: 3px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line-strong);
+  }
+  .inspector ul { margin: 4px 0 0; padding-right: 18px; color: var(--ink-soft); font-size: 0.88rem; }
+  .inspector li { margin-bottom: 6px; }
+
+  /* Circular Ring Checklist */
+  .chk-wrap { display: grid; grid-template-columns: 220px 1fr; gap: 20px; align-items: center; }
+  .ring-box {
+    background: var(--surface-alt); border: 1px solid var(--line); border-radius: 16px; padding: 18px;
+    display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px;
+  }
+  .chk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .chk-item {
+    display: flex; align-items: flex-start; gap: 10px; padding: 10px 13px; border-radius: 12px;
+    background: var(--surface-alt); border: 1px solid var(--line); cursor: pointer; font-size: 0.85rem;
+    transition: all 0.16s ease;
+  }
+  .chk-item:hover { border-color: var(--olist-cobalt); }
+  .chk-item.done { border-color: var(--olist-emerald); background: rgba(16,185,129,0.10); }
+  .chk-item input { margin-top: 4px; accent-color: var(--olist-emerald); width: 16px; height: 16px; flex-shrink: 0; }
+
+  /* Infographics: Bars, Validator Sim, Domains, ZeroCopy */
+  .infographic-box {
+    background: var(--surface-alt); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 16px;
+  }
+  .vol-bars { display: grid; gap: 8px; }
+  .vol-row { display: grid; grid-template-columns: 235px 1fr 90px; align-items: center; gap: 10px; font-size: 0.8rem; }
+  .vol-track { height: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .vol-fill { height: 100%; border-radius: 999px; transition: width 0.9s cubic-bezier(0.22,1,0.36,1); width: 0%; }
+
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .pill {
+    border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink-soft);
+    padding: 6px 13px; border-radius: 999px; font: inherit; font-size: 0.81rem; font-weight: 600; cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .pill:hover { border-color: var(--olist-cobalt); }
+  .pill.active { background: var(--olist-cobalt); border-color: var(--olist-cobalt); color: #FFFFFF; }
+
+  .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  table.data-tbl { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+  table.data-tbl th {
+    background: var(--surface-alt); padding: 10px 13px; text-align: right; border-bottom: 1.5px solid var(--line-strong);
+    font-weight: 700; color: var(--ink);
+  }
+  table.data-tbl td { padding: 9px 13px; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--ink-soft); }
+
+  /* Domain Tiles */
+  .domain-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .domain-tile {
+    background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px; padding: 14px;
+    cursor: pointer; transition: all 0.18s ease; text-align: right;
+  }
+  .domain-tile:hover { transform: translateY(-2px); border-color: var(--olist-cobalt); }
+  .domain-tile.active { border-color: var(--olist-cobalt); box-shadow: 0 8px 22px var(--olist-cobalt-glow); }
+  .domain-tile h4 { margin: 6px 0 4px; font-size: 0.96rem; }
+
+  /* Code Tabs & Copy */
+  .code-viewer { margin-top: 16px; border: 1px solid #1E3A8A; border-radius: 14px; overflow: hidden; background: var(--code-bg); }
+  .code-tabs {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    background: #071742; padding: 9px 14px; border-bottom: 1px solid #1B326B;
+  }
+  .tab-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .code-tab {
+    background: transparent; border: 1px solid #2A4994; color: #CBD5E1; font-family: "IBM Plex Mono", Consolas, monospace;
+    font-size: 0.76rem; padding: 5px 11px; border-radius: 999px; cursor: pointer;
+  }
+  .code-tab.active { background: var(--olist-cobalt); border-color: var(--olist-cobalt); color: #FFFFFF; font-weight: 600; }
+  .copy-btn {
+    background: #0D2259; border: 1px solid #38BDF8; color: #E0F2FE; font: inherit; font-size: 0.78rem; font-weight: 600;
+    padding: 5px 13px; border-radius: 999px; cursor: pointer;
+  }
+  .copy-btn:hover { background: #1456F1; color: #FFFFFF; }
+  .code-pane { display: none; max-height: 440px; overflow: auto; margin: 0; padding: 16px; direction: ltr; text-align: left; }
+  .code-pane.active { display: block; }
+  .code-pane code { font-family: "IBM Plex Mono", Consolas, monospace; font-size: 0.79rem; line-height: 1.55; color: var(--code-ink); white-space: pre; display: block; }
+
+  /* BSON & Connection Cards */
+  .bson-card {
+    background: var(--code-bg); color: var(--code-ink); border: 1px solid #1B326B; border-radius: 14px; padding: 16px;
+    direction: ltr; text-align: left; font-family: "IBM Plex Mono", Consolas, monospace; font-size: 0.79rem; line-height: 1.6;
+    overflow-x: auto; transition: border-color 0.25s ease;
+  }
+  .bson-key { color: #38BDF8; } .bson-str { color: #34D399; } .bson-num { color: #FBBF24; } .bson-err { color: #FB7185; font-weight: 700; text-decoration: wavy underline; }
+
+  .conn-card { background: var(--surface-alt); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .conn-card h4 { margin: 0 0 10px; font-size: 0.98rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .kv-row { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px dashed var(--line); font-size: 0.82rem; }
+  .kv-row:last-child { border-bottom: none; }
+  .kv-k { color: var(--ink-muted); font-weight: 600; }
+  .kv-v { font-family: "IBM Plex Mono", Consolas, monospace; direction: ltr; text-align: left; color: var(--ink); word-break: break-word; }
+
+  /* Troubleshooting Cards */
+  .trouble-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .t-card { background: var(--surface-alt); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 8px; }
+  .t-card h4 { margin: 0; font-size: 0.96rem; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+
+  .callout { border-radius: 14px; padding: 13px 16px; border: 1.5px solid var(--olist-cobalt); background: rgba(20,86,241,0.08); font-size: 0.88rem; }
+  .callout.warn { border-color: var(--olist-amber); background: rgba(245,158,11,0.10); }
+  .callout.ok { border-color: var(--olist-emerald); background: rgba(16,185,129,0.10); }
+
+  /* Lightbox */
+  .lightbox {
+    display: none; position: fixed; inset: 0; z-index: 200; background: rgba(2,11,38,0.9);
+    align-items: center; justify-content: center; padding: 24px;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 95%; max-height: 90vh; border-radius: 14px; border: 1px solid #38BDF8; }
+  .lightbox-close { position: absolute; top: 18px; left: 22px; background: #1456F1; color: #fff; border: none; border-radius: 999px; padding: 8px 16px; font: inherit; font-weight: 700; cursor: pointer; }
+
+  footer {
+    margin-top: 46px; padding-top: 18px; border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; color: var(--ink-muted); font-size: 0.83rem;
+  }
+
+  @media (max-width: 1080px) {
+    .olist-hero, .arch-grid, .grid-2, .grid-3, .chk-wrap, .chk-grid, .domain-grid, .trouble-grid { grid-template-columns: 1fr; }
+    .hero-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .vol-row { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  }
+  @media print {
+    .topbar, .controls, .pills, .copy-btn, .walk-controls { display: none !important; }
+    .code-pane { display: block !important; max-height: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <svg width="68" height="24" viewBox="0 0 110 38" role="img" aria-label="olist logo">
+        <text x="2" y="29" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="30" font-weight="800" letter-spacing="-1">olist</text>
+        <circle cx="80" cy="24" r="6" fill="#1456F1"/>
+        <circle cx="80" cy="24" r="9.5" fill="none" stroke="#38BDF8" stroke-width="1.5" opacity="0.6"/>
+      </svg>
+      <span>دليل إعداد المنصة التفاعلي للتيم</span>
+    </div>
+    <nav class="nav-links" aria-label="أقسام الدليل">
+      <a class="nav-link" href="#arch">رحلة البيانات</a>
+      <a class="nav-link" href="#checklist">خطة التيم</a>
+      <a class="nav-link" href="#sqlserver">SQL Server</a>
+      <a class="nav-link" href="#mongodb">MongoDB + TLS</a>
+      <a class="nav-link" href="#azure">Azure ADLS</a>
+      <a class="nav-link" href="#fabric">Microsoft Fabric</a>
+      <a class="nav-link" href="#trouble">الأخطاء وحلولها</a>
+    </nav>
+    <div class="controls">
+      <a class="btn btn-top" href="index.html">بوابة الوثائق</a>
+      <a class="btn btn-top" href="Project_Journey_Status_AR.html">رحلة المشروع</a>
+      <button class="btn btn-primary" type="button" onclick="toggleTheme()" id="themeBtn">الوضع الداكن</button>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+
+  <!-- OLIST BRANDED HERO -->
+  <section class="olist-hero">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div style="position:relative; z-index:2;">
+      <span class="badge b-hero">Olist Hybrid Lakehouse · دليل المناقشة التعليمية من الصفر حتى Fabric</span>
+      <h1>رحلة بناء وربط منصة البيانات خطوة بخطوة</h1>
+      <p class="lead">
+        تجربة بصرية وتفاعلية بالهوية الكاملة لـ <strong>Olist Store</strong> تشرح للفريق كيف ربطنا <strong>SQL Server</strong> و <strong>MongoDB 8.3 (TLS)</strong> عبر <strong>On-Premises Gateway</strong> إلى مخزن <strong>Azure ADLS Gen2</strong> ثم <strong>Microsoft Fabric</strong> بربط <strong>Zero-Copy Shortcuts</strong> — مع كل السكربتات الكاملة جاهزة للنسخ.
+      </p>
+      <div class="hero-kpis">
+        <div class="hero-kpi"><span class="val count-up" data-target="1659764">0</span><span class="lbl">سجل CSV → SQL Server</span></div>
+        <div class="hero-kpi"><span class="val count-up" data-target="99224">0</span><span class="lbl">وثيقة BSON في MongoDB</span></div>
+        <div class="hero-kpi"><span class="val count-up" data-target="12">0</span><span class="lbl">جدول DDL + Watermark</span></div>
+        <div class="hero-kpi"><span class="val count-up" data-target="6">0</span><span class="lbl">مجالات ADLS Zero-Copy</span></div>
+      </div>
+    </div>
+
+    <div class="poster-card" onclick="openLightbox()" title="اضغط للتكبير">
+      <img src="assets/Retail_Lakehouse_Hybrid_Architecture_Visual.png" alt="مخطط معمارية Retail Lakehouse الهجينة" />
+      <div class="poster-caption">
+        <span>مخطط المعمارية الهجينة المعتمد (Hybrid Blueprint)</span>
+        <span class="badge b-sky">اضغط للتكبير ⤢</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE ANIMATED ARCHITECTURE SIMULATOR -->
+  <section class="sec card reveal" id="arch">
+    <div class="sec-head">
+      <div>
+        <h2>0. محاكي تدفق البيانات الحي (اضغط على أي خطوة أو شغّل العرض التلقائي)</h2>
+        <p>شاهد حركة حزم البيانات عبر الأنابيب من المصادر المحلية حتى Microsoft Fabric وتحكم في جولة الشرح للتيم.</p>
+      </div>
+      <div class="walk-controls">
+        <button class="btn" type="button" onclick="stepArch(-1)">السابق</button>
+        <button class="btn btn-primary" type="button" onclick="toggleAutoPlay()" id="autoBtn">▶ تشغيل العرض التلقائي</button>
+        <button class="btn" type="button" onclick="stepArch(1)">التالي</button>
+      </div>
+    </div>
+
+    <div class="arch-grid">
+      <div class="arch-svg-wrap">
+        <svg viewBox="0 0 780 370" width="100%" role="img" aria-label="Animated Hybrid Lakehouse Flow Diagram">
+          <defs>
+            <linearGradient id="pipeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#1456F1"/><stop offset="100%" stop-color="#38BDF8"/>
+            </linearGradient>
+            <marker id="arrSky" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/>
+            </marker>
+          </defs>
+
+          <!-- Animated Curved Pipes -->
+          <path d="M 215 80 C 265 80, 265 170, 305 170" stroke="url(#pipeGrad)" stroke-width="2.5" class="dash-flow" fill="none" marker-end="url(#arrSky)"/>
+          <path d="M 215 275 C 265 275, 265 190, 305 190" stroke="#10B981" stroke-width="2.5" class="dash-flow" fill="none" marker-end="url(#arrSky)"/>
+          <path d="M 480 180 C 520 180, 520 95, 555 95" stroke="#0EA5E9" stroke-width="2.8" class="dash-flow" fill="none" marker-end="url(#arrSky)"/>
+          <path d="M 660 160 L 660 218" stroke="#10B981" stroke-width="2.5" stroke-dasharray="5 4" fill="none" marker-end="url(#arrSky)"/>
+          <path d="M 660 264 L 660 292" stroke="#38BDF8" stroke-width="2.5" fill="none" marker-end="url(#arrSky)"/>
+
+          <!-- Moving Glowing Data Packets -->
+          <circle r="5" fill="#38BDF8">
+            <animateMotion dur="2.6s" repeatCount="indefinite" path="M 215 80 C 265 80, 265 170, 305 170"/>
+          </circle>
+          <circle r="5" fill="#10B981">
+            <animateMotion dur="2.9s" repeatCount="indefinite" path="M 215 275 C 265 275, 265 190, 305 190"/>
+          </circle>
+          <circle r="5.5" fill="#F59E0B">
+            <animateMotion dur="2.4s" repeatCount="indefinite" path="M 480 180 C 520 180, 520 95, 555 95"/>
+          </circle>
+          <circle r="4.5" fill="#34D399">
+            <animateMotion dur="2.0s" repeatCount="indefinite" path="M 660 160 L 660 292"/>
+          </circle>
+
+          <!-- Node 1: SQL Server -->
+          <g class="arch-node active" id="node-sql" onclick="selectArch(0)">
+            <rect class="box" x="18" y="24" width="197" height="112" rx="14" fill="#0B1F5C" stroke="#1456F1" stroke-width="2"/>
+            <text x="116" y="52" text-anchor="middle" fill="#FFFFFF" font-family="IBM Plex Sans Arabic, sans-serif" font-size="13" font-weight="700">1. SQL Server (Local)</text>
+            <text x="116" y="74" text-anchor="middle" fill="#93C5FD" font-family="IBM Plex Mono, monospace" font-size="10">Cloud_Retail_Data_Lakehouse_v2</text>
+            <text x="116" y="96" text-anchor="middle" fill="#CBD5E1" font-family="IBM Plex Mono, monospace" font-size="10">12 Tables · Watermark SP</text>
+            <text x="116" y="118" text-anchor="middle" fill="#34D399" font-family="IBM Plex Mono, monospace" font-size="10">Port 1433 · retail_fabric_ro</text>
+          </g>
+
+          <!-- Node 2: MongoDB -->
+          <g class="arch-node" id="node-mongo" onclick="selectArch(1)">
+            <rect class="box" x="18" y="218" width="197" height="114" rx="14" fill="#0B1F5C" stroke="#10B981" stroke-width="2"/>
+            <text x="116" y="246" text-anchor="middle" fill="#FFFFFF" font-family="IBM Plex Sans Arabic, sans-serif" font-size="13" font-weight="700">2. MongoDB 8.3 (TLS)</text>
+            <text x="116" y="268" text-anchor="middle" fill="#6EE7B7" font-family="IBM Plex Mono, monospace" font-size="10">retail_reviews.order_reviews</text>
+            <text x="116" y="290" text-anchor="middle" fill="#CBD5E1" font-family="IBM Plex Mono, monospace" font-size="10">99,224 BSON · $jsonSchema</text>
+            <text x="116" y="312" text-anchor="middle" fill="#38BDF8" font-family="IBM Plex Mono, monospace" font-size="10">preferTLS + fabric_reader</text>
+          </g>
+
+          <!-- Node 3: Data Gateway -->
+          <g class="arch-node" id="node-gateway" onclick="selectArch(2)">
+            <rect class="box" x="305" y="118" width="175" height="122" rx="14" fill="#0B1F5C" stroke="#F59E0B" stroke-width="2"/>
+            <circle cx="462" cy="136" r="5" fill="#10B981"/>
+            <circle cx="462" cy="136" r="9" fill="none" stroke="#10B981" stroke-width="1.5" class="pulse-ring"/>
+            <text x="392" y="150" text-anchor="middle" fill="#FFFFFF" font-family="IBM Plex Sans Arabic, sans-serif" font-size="12.5" font-weight="700">3. Data Gateway</text>
+            <text x="392" y="172" text-anchor="middle" fill="#FDE68A" font-family="IBM Plex Mono, monospace" font-size="9.5">Retail-Lakehouse-Gateway-01</text>
+            <text x="392" y="194" text-anchor="middle" fill="#CBD5E1" font-family="IBM Plex Mono, monospace" font-size="10">Standard Mode (Windows)</text>
+            <text x="392" y="216" text-anchor="middle" fill="#38BDF8" font-family="IBM Plex Mono, monospace" font-size="9.5">Trusted Root + Encrypted</text>
+          </g>
+
+          <!-- Node 4: ADLS Gen2 -->
+          <g class="arch-node" id="node-adls" onclick="selectArch(3)">
+            <rect class="box" x="555" y="24" width="208" height="136" rx="14" fill="#0B1F5C" stroke="#0EA5E9" stroke-width="2"/>
+            <text x="659" y="52" text-anchor="middle" fill="#FFFFFF" font-family="IBM Plex Sans Arabic, sans-serif" font-size="13" font-weight="700">4. Azure ADLS Gen2</text>
+            <text x="659" y="74" text-anchor="middle" fill="#7DD3FC" font-family="IBM Plex Mono, monospace" font-size="10.5">stolistlakehouse01</text>
+            <text x="659" y="94" text-anchor="middle" fill="#CBD5E1" font-family="IBM Plex Mono, monospace" font-size="10">Container: retail-lakehouse</text>
+            <text x="659" y="114" text-anchor="middle" fill="#34D399" font-family="IBM Plex Mono, monospace" font-size="10">HNS Enabled · 6 Domains</text>
+            <text x="659" y="136" text-anchor="middle" fill="#FDE68A" font-family="IBM Plex Mono, monospace" font-size="9.5">Allow Gateway Usage: ON</text>
+          </g>
+
+          <!-- Node 5: OneLake Shortcut -->
+          <g class="arch-node" id="node-shortcut" onclick="selectArch(4)">
+            <rect class="box" x="555" y="218" width="208" height="46" rx="10" fill="#064E3B" stroke="#10B981" stroke-width="2"/>
+            <text x="659" y="246" text-anchor="middle" fill="#A7F3D0" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="600">5. OneLake Shortcut (Zero-Copy)</text>
+          </g>
+
+          <!-- Node 6: Fabric Lakehouse -->
+          <g class="arch-node" id="node-fabric" onclick="selectArch(5)">
+            <rect class="box" x="555" y="292" width="208" height="62" rx="14" fill="#1456F1" stroke="#38BDF8" stroke-width="2"/>
+            <text x="659" y="318" text-anchor="middle" fill="#FFFFFF" font-family="IBM Plex Sans Arabic, sans-serif" font-size="12.5" font-weight="700">6. Microsoft Fabric Lakehouse</text>
+            <text x="659" y="338" text-anchor="middle" fill="#DBEAFE" font-family="IBM Plex Mono, monospace" font-size="9.5">Silver -&gt; Gold -&gt; Gov/Ops -&gt; BI</text>
+          </g>
+        </svg>
+      </div>
+      <div class="inspector" id="archInspector"></div>
+    </div>
+  </section>
+
+  <!-- TEAM PROGRESS CHECKLIST WITH CIRCULAR RING -->
+  <section class="sec card reveal" id="checklist">
+    <div class="sec-head">
+      <div>
+        <h2>خطة التعلّم والتنفيذ التفاعلية للتيم (12 خطوة)</h2>
+        <p>تابع نسبة إنجاز الفريق في المناقشة أو أثناء التطبيق العملي خطوة بخطوة (محفوظة تلقائياً).</p>
+      </div>
+      <button class="btn" type="button" onclick="resetChecklist()">إعادة ضبط القائمة</button>
+    </div>
+    <div class="chk-wrap">
+      <div class="ring-box">
+        <svg width="134" height="134" viewBox="0 0 120 120" role="img" aria-label="Team onboarding completion ring">
+          <circle cx="60" cy="60" r="48" fill="none" stroke="#CBD5E1" stroke-width="11" opacity="0.35"/>
+          <circle id="ringArc" cx="60" cy="60" r="48" fill="none" stroke="#1456F1" stroke-width="11" stroke-linecap="round"
+                  stroke-dasharray="301.59" stroke-dashoffset="301.59" transform="rotate(-90 60 60)"
+                  style="transition: stroke-dashoffset 0.55s cubic-bezier(0.22,1,0.36,1), stroke 0.3s ease;"/>
+          <text id="ringPct" x="60" y="58" text-anchor="middle" fill="currentColor" font-family="IBM Plex Mono, sans-serif" font-size="22" font-weight="700">0%</text>
+          <text id="ringSub" x="60" y="78" text-anchor="middle" fill="#64748B" font-family="IBM Plex Sans Arabic, sans-serif" font-size="11">0 / 12 خطوة</text>
+        </svg>
+        <span class="badge b-cobalt">جاهزية الفريق</span>
+      </div>
+      <div class="chk-grid" id="chkContainer"></div>
+    </div>
+  </section>
+
+  <!-- SECTION 1: SQL SERVER VISUAL + SCRIPTS -->
+  <section class="sec card reveal" id="sqlserver">
+    <div class="sec-head">
+      <div>
+        <h2>1. SQL Server — هندسة المصدر، إنفوجرافيك التحميل، وكل السكربتات</h2>
+        <p>كيف حمّلنا 1.66 مليون سجل من 11 ملف CSV متباينة التنسيق إلى 12 جدولاً نظيفاً مع آلية Incremental Watermark.</p>
+      </div>
+      <span class="badge b-cobalt">Cloud_Retail_Data_Lakehouse_v2</span>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:16px;">
+      <!-- Infographic 1: CSV -> Staging Coercion Engine -->
+      <div class="infographic-box" style="margin-bottom:0;">
+        <h3 style="margin:0 0 10px; font-size:0.98rem;">إنفوجرافيك: لماذا استخدمنا جداول <span class="mono">#stg_*</span> في التحميل؟</h3>
+        <svg viewBox="0 0 540 205" width="100%" role="img" aria-label="BULK INSERT staging coercion flow">
+          <path d="M 155 60 L 205 95" stroke="#1456F1" stroke-width="2" class="dash-flow" fill="none"/>
+          <path d="M 155 150 L 205 115" stroke="#F59E0B" stroke-width="2" class="dash-flow" fill="none"/>
+          <path d="M 355 105 L 400 105" stroke="#10B981" stroke-width="2.5" class="dash-flow" fill="none"/>
+          <rect x="10" y="25" width="145" height="65" rx="10" fill="#0B1F5C" stroke="#1456F1"/>
+          <text x="82" y="52" text-anchor="middle" fill="#FFFFFF" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="700">9 CSV Files (LF)</text>
+          <text x="82" y="72" text-anchor="middle" fill="#93C5FD" font-family="IBM Plex Mono, monospace" font-size="9.5">ROWTERMINATOR='0x0a'</text>
+
+          <rect x="10" y="115" width="145" height="65" rx="10" fill="#0B1F5C" stroke="#F59E0B"/>
+          <text x="82" y="142" text-anchor="middle" fill="#FFFFFF" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="700">2 CSV Files (CRLF)</text>
+          <text x="82" y="162" text-anchor="middle" fill="#FDE68A" font-family="IBM Plex Mono, monospace" font-size="9.5">ROWTERMINATOR='
+'</text>
+
+          <rect x="205" y="45" width="150" height="120" rx="12" fill="#1456F1" stroke="#38BDF8"/>
+          <text x="280" y="73" text-anchor="middle" fill="#FFFFFF" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="700">#stg_* Engine</text>
+          <text x="280" y="97" text-anchor="middle" fill="#DBEAFE" font-family="IBM Plex Mono, monospace" font-size="9.5">'True'/'False' -&gt; BIT</text>
+          <text x="280" y="116" text-anchor="middle" fill="#DBEAFE" font-family="IBM Plex Mono, monospace" font-size="9.5">'2000.0' -&gt; INT</text>
+          <text x="280" y="135" text-anchor="middle" fill="#DBEAFE" font-family="IBM Plex Mono, monospace" font-size="9.5">'' -&gt; NULL + TRY_CAST</text>
+          <text x="280" y="153" text-anchor="middle" fill="#A7F3D0" font-family="IBM Plex Mono, monospace" font-size="9">+ SYSUTCDATETIME()</text>
+
+          <rect x="400" y="45" width="130" height="120" rx="12" fill="#064E3B" stroke="#10B981"/>
+          <text x="465" y="78" text-anchor="middle" fill="#FFFFFF" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700">dbo.* Targets</text>
+          <text x="465" y="102" text-anchor="middle" fill="#A7F3D0" font-family="IBM Plex Mono, monospace" font-size="9.5">12 Clean Tables</text>
+          <text x="465" y="122" text-anchor="middle" fill="#A7F3D0" font-family="IBM Plex Mono, monospace" font-size="9.5">PKs + Indexes</text>
+          <text x="465" y="142" text-anchor="middle" fill="#34D399" font-family="IBM Plex Mono, monospace" font-size="9.5">loaded_at Ready</text>
+        </svg>
+      </div>
+
+      <!-- Infographic 2: Dataset Volume Bars -->
+      <div class="infographic-box" style="margin-bottom:0;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+          <h3 style="margin:0; font-size:0.98rem;">توزيع حجم البيانات (أكبر الجداول في SQL Server)</h3>
+          <span class="badge b-emerald">إجمالي 1,659,764 صف</span>
+        </div>
+        <div class="vol-bars" id="volBars"></div>
+      </div>
+    </div>
+
+    <div class="pills">
+      <button class="pill active" onclick="filterSqlTables('all', this)">الكل (12 جدولاً)</button>
+      <button class="pill" onclick="filterSqlTables('inc', this)">Incremental Watermark + التحكم</button>
+      <button class="pill" onclick="filterSqlTables('full', this)">Full Load + المرجعية</button>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-tbl">
+        <thead>
+          <tr><th>#</th><th>الجدول</th><th>المفتاح (PK)</th><th>الصفوف التاريخية</th><th>نمط التحميل</th><th>ملاحظات هندسية</th></tr>
+        </thead>
+        <tbody id="sqlTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="code-viewer" id="viewer-sql">
+      <div class="code-tabs">
+        <div class="tab-group">
+          <button class="code-tab active" onclick="switchTab('viewer-sql', 'sql-ddl', this)">00_create_all_sqlserver_tables_ddl.sql</button>
+          <button class="code-tab" onclick="switchTab('viewer-sql', 'sql-bulk', this)">02_bulk_insert_all_olist_tables.sql</button>
+          <button class="code-tab" onclick="switchTab('viewer-sql', 'sql-wm', this)">etl_bronze_watermark.sql</button>
+        </div>
+        <button class="copy-btn" onclick="copyActiveCode('viewer-sql', this)">نسخ الكود</button>
+      </div>
+      <pre class="code-pane active" id="sql-ddl"><code>/* ============================================================================
+   00_create_all_sqlserver_tables_ddl.sql
+   Complete SQL Server DDL for Cloud_Retail_Data_Lakehouse_v2 (12 Tables + SP)
+
+   Extracted &amp; verified against live SQL Server schema on 2026-12-11:
+     - 8 Olist Store tables (dbo.dim_geolocation, dbo.product_category_name_translation,
+       dbo.products, dbo.sellers, dbo.customers, dbo.orders, dbo.order_items,
+       dbo.order_payments)
+     - 1 Relational backup reviews table (dbo.order_reviews; live pipeline reads
+       order_reviews from MongoDB retail_reviews.order_reviews)
+     - 2 Marketing Funnel tables (dbo.marketing_qualified_leads, dbo.closed_deals)
+     - 1 Metadata Watermark table + Stored Procedure (dbo.etl_bronze_watermark,
+       dbo.usp_update_bronze_watermark)
+     - Least-privilege Fabric reader login/user template (retail_fabric_ro)
+   ============================================================================ */
+
+-- ----------------------------------------------------------------------------
+-- 0) Create Database (if not exists) &amp; Switch Context
+-- ----------------------------------------------------------------------------
+IF DB_ID(N&#x27;Cloud_Retail_Data_Lakehouse_v2&#x27;) IS NULL
+BEGIN
+    CREATE DATABASE [Cloud_Retail_Data_Lakehouse_v2];
+END;
+GO
+
+USE [Cloud_Retail_Data_Lakehouse_v2];
+GO
+
+-- ----------------------------------------------------------------------------
+-- 1) Drop existing tables in FK-safe dependency order (for clean re-runs)
+-- ----------------------------------------------------------------------------
+IF OBJECT_ID(&#x27;dbo.closed_deals&#x27;, &#x27;U&#x27;)                      IS NOT NULL DROP TABLE dbo.closed_deals;
+IF OBJECT_ID(&#x27;dbo.marketing_qualified_leads&#x27;, &#x27;U&#x27;)         IS NOT NULL DROP TABLE dbo.marketing_qualified_leads;
+IF OBJECT_ID(&#x27;dbo.order_reviews&#x27;, &#x27;U&#x27;)                     IS NOT NULL DROP TABLE dbo.order_reviews;
+IF OBJECT_ID(&#x27;dbo.order_payments&#x27;, &#x27;U&#x27;)                    IS NOT NULL DROP TABLE dbo.order_payments;
+IF OBJECT_ID(&#x27;dbo.order_items&#x27;, &#x27;U&#x27;)                       IS NOT NULL DROP TABLE dbo.order_items;
+IF OBJECT_ID(&#x27;dbo.orders&#x27;, &#x27;U&#x27;)                            IS NOT NULL DROP TABLE dbo.orders;
+IF OBJECT_ID(&#x27;dbo.customers&#x27;, &#x27;U&#x27;)                         IS NOT NULL DROP TABLE dbo.customers;
+IF OBJECT_ID(&#x27;dbo.sellers&#x27;, &#x27;U&#x27;)                           IS NOT NULL DROP TABLE dbo.sellers;
+IF OBJECT_ID(&#x27;dbo.products&#x27;, &#x27;U&#x27;)                          IS NOT NULL DROP TABLE dbo.products;
+IF OBJECT_ID(&#x27;dbo.product_category_name_translation&#x27;, &#x27;U&#x27;) IS NOT NULL DROP TABLE dbo.product_category_name_translation;
+IF OBJECT_ID(&#x27;dbo.dim_geolocation&#x27;, &#x27;U&#x27;)                   IS NOT NULL DROP TABLE dbo.dim_geolocation;
+IF OBJECT_ID(&#x27;dbo.etl_bronze_watermark&#x27;, &#x27;U&#x27;)              IS NOT NULL DROP TABLE dbo.etl_bronze_watermark;
+GO
+
+-- ----------------------------------------------------------------------------
+-- 2) Reference &amp; Catalog Tables
+-- ----------------------------------------------------------------------------
+CREATE TABLE dbo.dim_geolocation (
+    geolocation_zip_code_prefix CHAR(5)       NOT NULL,
+    geolocation_lat             FLOAT         NOT NULL,
+    geolocation_lng             FLOAT         NOT NULL,
+    geolocation_city            NVARCHAR(100) NOT NULL,
+    geolocation_state           CHAR(2)       NOT NULL
+);
+GO
+
+CREATE TABLE dbo.product_category_name_translation (
+    product_category_name         VARCHAR(100) NOT NULL,
+    product_category_name_english VARCHAR(100) NULL,
+    CONSTRAINT PK_product_category_name_translation PRIMARY KEY (product_category_name)
+);
+GO
+
+CREATE TABLE dbo.products (
+    product_id                 VARCHAR(100)   NOT NULL,
+    product_category_name      VARCHAR(100)   NULL,
+    product_name_lenght        INT            NULL, -- Preserves original Olist CSV spelling
+    product_description_lenght INT            NULL, -- Preserves original Olist CSV spelling
+    product_photos_qty         INT            NULL,
+    product_weight_g           DECIMAL(12, 2) NULL,
+    product_length_cm          DECIMAL(12, 2) NULL,
+    product_height_cm          DECIMAL(12, 2) NULL,
+    product_width_cm           DECIMAL(12, 2) NULL,
+    CONSTRAINT PK_products PRIMARY KEY (product_id)
+);
+GO
+
+-- Two categories exist in olist_products_dataset.csv (&#x27;pc_gamer&#x27;,
+-- &#x27;portateis_cozinha_e_preparadores_de_alimentos&#x27;) that are absent from
+-- product_category_name_translation.csv, so FK_products_category is WITH NOCHECK.
+ALTER TABLE dbo.products WITH NOCHECK
+    ADD CONSTRAINT FK_products_category FOREIGN KEY (product_category_name)
+        REFERENCES dbo.product_category_name_translation (product_category_name);
+GO
+
+CREATE NONCLUSTERED INDEX IX_products_category
+    ON dbo.products (product_category_name);
+GO
+
+CREATE TABLE dbo.sellers (
+    seller_id              VARCHAR(50)   NOT NULL,
+    seller_zip_code_prefix VARCHAR(5)    NULL,
+    seller_city            NVARCHAR(100) NULL,
+    seller_state           CHAR(2)       NULL,
+    CONSTRAINT PK_sellers PRIMARY KEY (seller_id)
+);
+GO
+
+CREATE NONCLUSTERED INDEX IX_sellers_zip_code
+    ON dbo.sellers (seller_zip_code_prefix);
+GO
+
+-- ----------------------------------------------------------------------------
+-- 3) Customer, Orders &amp; Transactional Tables (with Incremental loaded_at)
+-- ----------------------------------------------------------------------------
+CREATE TABLE dbo.customers (
+    customer_id              VARCHAR(100)  NOT NULL,
+    customer_unique_id       VARCHAR(100)  NOT NULL,
+    customer_zip_code_prefix VARCHAR(5)    NULL,
+    customer_city            NVARCHAR(100) NULL,
+    customer_state           CHAR(2)       NULL,
+    loaded_at                DATETIME2(3)  NOT NULL
+        CONSTRAINT DF_customers_loaded_at DEFAULT (SYSUTCDATETIME()),
+    CONSTRAINT PK_customers PRIMARY KEY (customer_id)
+);
+GO
+
+CREATE NONCLUSTERED INDEX IX_customers_customer_unique_id
+    ON dbo.customers (customer_unique_id);
+GO
+
+CREATE NONCLUSTERED INDEX IX_customers_zip_code
+    ON dbo.customers (customer_zip_code_prefix);
+GO
+
+CREATE TABLE dbo.orders (
+    order_id                      VARCHAR(100) NOT NULL,
+    customer_id                   VARCHAR(100) NOT NULL,
+    order_status                  VARCHAR(30)  NOT NULL,
+    order_purchase_timestamp      DATETIME2(3) NOT NULL,
+    order_approved_at             DATETIME2(3) NULL,
+    order_delivered_carrier_date  DATETIME2(3) NULL,
+    order_delivered_customer_date DATETIME2(3) NULL,
+    order_estimated_delivery_date DATETIME2(3) NOT NULL,
+    loaded_at                     DATETIME2(3) NOT NULL
+        CONSTRAINT DF_orders_loaded_at DEFAULT (SYSUTCDATETIME()),
+    CONSTRAINT PK_orders PRIMARY KEY (order_id)
+);
+GO
+
+ALTER TABLE dbo.orders WITH NOCHECK
+    ADD CONSTRAINT FK_orders_customers FOREIGN KEY (customer_id)
+        REFERENCES dbo.customers (customer_id);
+GO
+
+CREATE NONCLUSTERED INDEX IX_orders_customer_id
+    ON dbo.orders (customer_id);
+GO
+
+CREATE NONCLUSTERED INDEX IX_orders_purchase_timestamp
+    ON dbo.orders (order_purchase_timestamp);
+GO
+
+CREATE TABLE dbo.order_items (
+    order_id            VARCHAR(32)    NOT NULL,
+    order_item_id       INT            NOT NULL,
+    product_id          VARCHAR(32)    NOT NULL,
+    seller_id           VARCHAR(32)    NOT NULL,
+    shipping_limit_date DATETIME2(3)   NOT NULL,
+    price               DECIMAL(12, 2) NOT NULL,
+    freight_value       DECIMAL(12, 2) NOT NULL,
+    loaded_at           DATETIME2(3)   NOT NULL
+        CONSTRAINT DF_order_items_loaded_at DEFAULT (SYSUTCDATETIME()),
+    CONSTRAINT PK_order_items PRIMARY KEY (order_id, order_item_id)
+);
+GO
+
+CREATE NONCLUSTERED INDEX IX_order_items_product_id
+    ON dbo.order_items (product_id);
+GO
+
+CREATE NONCLUSTERED INDEX IX_order_items_seller_id
+    ON dbo.order_items (seller_id);
+GO
+
+CREATE TABLE dbo.order_payments (
+    order_id             VARCHAR(100)   NOT NULL,
+    payment_sequential   INT            NOT NULL,
+    payment_type         VARCHAR(30)    NOT NULL,
+    payment_installments INT            NOT NULL,
+    payment_value        DECIMAL(12, 2) NOT NULL,
+    loaded_at            DATETIME2(3)   NOT NULL
+        CONSTRAINT DF_order_payments_loaded_at DEFAULT (SYSUTCDATETIME()),
+    CONSTRAINT PK_order_payments PRIMARY KEY (order_id, payment_sequential),
+    CONSTRAINT FK_order_payments_orders FOREIGN KEY (order_id)
+        REFERENCES dbo.orders (order_id)
+);
+GO
+
+CREATE NONCLUSTERED INDEX IX_order_payments_order_id
+    ON dbo.order_payments (order_id);
+GO
+
+-- Relational backup table; active lakehouse pipeline ingests reviews from MongoDB
+CREATE TABLE dbo.order_reviews (
+    review_id               VARCHAR(32)   NOT NULL,
+    order_id                VARCHAR(100)  NOT NULL,
+    review_score            TINYINT       NOT NULL,
+    review_comment_title    NVARCHAR(MAX) NULL,
+    review_comment_message  NVARCHAR(MAX) NULL,
+    review_creation_date    DATETIME2(3)  NOT NULL,
+    review_answer_timestamp DATETIME2(3)  NOT NULL,
+    CONSTRAINT PK_order_reviews PRIMARY KEY (review_id, order_id),
+    CONSTRAINT FK_order_reviews_orders FOREIGN KEY (order_id)
+        REFERENCES dbo.orders (order_id)
+);
+GO
+
+-- ----------------------------------------------------------------------------
+-- 4) B2B Marketing Funnel Tables
+--    NOTE: Do NOT enforce a FK from closed_deals.seller_id to dbo.sellers
+--    because 462 of 842 won sellers have zero store orders in dbo.sellers.
+-- ----------------------------------------------------------------------------
+CREATE TABLE dbo.marketing_qualified_leads (
+    mql_id             CHAR(32)     NOT NULL,
+    first_contact_date DATE         NOT NULL,
+    landing_page_id    CHAR(32)     NOT NULL,
+    origin             VARCHAR(30)  NULL,
+    loaded_at          DATETIME2(3) NOT NULL
+        CONSTRAINT DF_mql_loaded_at DEFAULT (SYSUTCDATETIME()),
+    CONSTRAINT PK_marketing_qualified_leads PRIMARY KEY (mql_id)
+);
+GO
+
+CREATE TABLE dbo.closed_deals (
+    mql_id                        CHAR(32)       NOT NULL,
+    seller_id                     CHAR(32)       NOT NULL,
+    sdr_id                        CHAR(32)       NOT NULL,
+    sr_id                         CHAR(32)       NOT NULL,
+    won_date                      DATETIME2(0)   NOT NULL,
+    business_segment              VARCHAR(50)    NULL,
+    lead_type                     VARCHAR(30)    NULL,
+    lead_behaviour_profile        VARCHAR(30)    NULL,
+    has_company                   BIT            NULL,
+    has_gtin                      BIT            NULL,
+    average_stock                 VARCHAR(20)    NULL, -- Range buckets: &#x27;1-5&#x27;, &#x27;5-20&#x27;, &#x27;20-50&#x27;, &#x27;50-200&#x27;, &#x27;200+&#x27;, &#x27;unknown&#x27;
+    business_type                 VARCHAR(30)    NULL,
+    declared_product_catalog_size INT            NULL,
+    declared_monthly_revenue      DECIMAL(14, 2) NOT NULL,
+    loaded_at                     DATETIME2(3)   NOT NULL
+        CONSTRAINT DF_closed_deals_loaded_at DEFAULT (SYSUTCDATETIME()),
+    CONSTRAINT PK_closed_deals PRIMARY KEY (mql_id),
+    CONSTRAINT UQ_closed_deals_seller UNIQUE (seller_id),
+    CONSTRAINT FK_closed_deals_mql FOREIGN KEY (mql_id)
+        REFERENCES dbo.marketing_qualified_leads (mql_id)
+);
+GO
+
+-- ----------------------------------------------------------------------------
+-- 5) Metadata-Driven Watermark Control Table &amp; Stored Procedure
+-- ----------------------------------------------------------------------------
+CREATE TABLE dbo.etl_bronze_watermark (
+    TaskOrder          INT          NOT NULL,
+    SchemaName         SYSNAME      NOT NULL CONSTRAINT DF_etl_bw_schema DEFAULT (&#x27;dbo&#x27;),
+    TableName          SYSNAME      NOT NULL,
+    FolderPath         VARCHAR(200) NOT NULL,
+    LoadMode           VARCHAR(20)  NOT NULL,
+    WatermarkColumn    SYSNAME      NULL,
+    LastWatermarkValue DATETIME2(3) NULL,
+    LastRunAt          DATETIME2(3) NULL,
+    IsActive           BIT          NOT NULL CONSTRAINT DF_etl_bw_active DEFAULT ((1)),
+    CONSTRAINT PK_etl_bronze_watermark PRIMARY KEY (SchemaName, TableName)
+);
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_update_bronze_watermark
+    @SchemaName        SYSNAME,
+    @TableName         SYSNAME,
+    @NewWatermarkValue DATETIME2(3)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE dbo.etl_bronze_watermark
+    SET LastWatermarkValue = CASE
+                                 WHEN LoadMode = &#x27;INCREMENTAL&#x27; THEN @NewWatermarkValue
+                                 ELSE LastWatermarkValue
+                             END,
+        LastRunAt          = SYSUTCDATETIME()
+    WHERE SchemaName = @SchemaName
+      AND TableName  = @TableName;
+END;
+GO
+
+-- ----------------------------------------------------------------------------
+-- 6) Least-Privilege Fabric Gateway Reader Account Template
+--    Uncomment and replace &lt;REPLACE_WITH_STRONG_PASSWORD&gt; before executing.
+-- ----------------------------------------------------------------------------
+/*
+USE [master];
+GO
+IF NOT EXISTS (SELECT 1 FROM sys.server_principals WHERE name = N&#x27;retail_fabric_ro&#x27;)
+BEGIN
+    CREATE LOGIN [retail_fabric_ro]
+        WITH PASSWORD = N&#x27;&lt;REPLACE_WITH_STRONG_PASSWORD&gt;&#x27;,
+             CHECK_POLICY = ON,
+             DEFAULT_DATABASE = [Cloud_Retail_Data_Lakehouse_v2];
+END;
+GO
+
+USE [Cloud_Retail_Data_Lakehouse_v2];
+GO
+IF NOT EXISTS (SELECT 1 FROM sys.database_principals WHERE name = N&#x27;retail_fabric_ro&#x27;)
+BEGIN
+    CREATE USER [retail_fabric_ro] FOR LOGIN [retail_fabric_ro];
+END;
+GO
+
+ALTER ROLE [db_datareader] ADD MEMBER [retail_fabric_ro];
+GRANT EXECUTE ON OBJECT::dbo.usp_update_bronze_watermark TO [retail_fabric_ro];
+GO
+*/
+</code></pre>
+      <pre class="code-pane" id="sql-bulk"><code>/* ============================================================================
+   02_bulk_insert_all_olist_tables.sql
+   Complete Dependency-Ordered BULK INSERT for All 11 Olist CSV Datasets
+
+   Database : Cloud_Retail_Data_Lakehouse_v2
+   Prereq   : Run 00_create_all_sqlserver_tables_ddl.sql first.
+   CSV Path : Replace &#x27;D:\Retail-Lakehouse-Platform\datasets\...&#x27; if running
+              on another workstation.
+
+   Verified CSV Line Endings:
+     - CRLF (\r\n) : product_category_name_translation.csv,
+                     olist_order_reviews_dataset.csv
+     - LF   (0x0a) : All other 9 Olist &amp; Marketing Funnel CSVs
+
+   NOTE on Staging (#stg_*):
+     Tables carrying default `loaded_at` or needing safe type coercion
+     (&#x27;True&#x27;/&#x27;False&#x27; -&gt; BIT, &#x27;2000.0&#x27; -&gt; INT, blank numeric -&gt; NULL) load
+     into temp `#stg_*` tables first, then insert cleanly into the target.
+   ============================================================================ */
+
+USE [Cloud_Retail_Data_Lakehouse_v2];
+GO
+
+SET NOCOUNT ON;
+GO
+
+-- ============================================================================
+-- 1) dbo.dim_geolocation (1,000,163 rows · LF 0x0a · Direct BULK INSERT)
+-- ============================================================================
+TRUNCATE TABLE dbo.dim_geolocation;
+BULK INSERT dbo.dim_geolocation
+FROM &#x27;D:\Retail-Lakehouse-Platform\datasets\Olist-Store\olist_geolocation_dataset.csv&#x27;
+WITH (
+    FORMAT = &#x27;CSV&#x27;,
+    FIRSTROW = 2,
+    FIELDQUOTE = &#x27;&quot;&#x27;,
+    ROWTERMINATOR = &#x27;0x0a&#x27;,
+    CODEPAGE = &#x27;65001&#x27;,
+    TABLOCK
+);
+GO
+
+-- ============================================================================
+-- 2) dbo.product_category_name_translation (71 rows · CRLF \r\n · Direct)
+-- ============================================================================
+DELETE FROM dbo.product_category_name_translation;
+BULK INSERT dbo.product_category_name_translation
+FROM &#x27;D:\Retail-Lakehouse-Platform\datasets\Olist-Store\product_category_name_translation.csv&#x27;
+WITH (
+    FORMAT = &#x27;CSV&#x27;,
+    FIRSTROW = 2,
+    FIELDQUOTE = &#x27;&quot;&#x27;,
+    ROWTERMINATOR = &#x27;\r\n&#x27;,
+    CODEPAGE = &#x27;65001&#x27;,
+    TABLOCK
+);
+GO
+
+-- ============================================================================
+-- 3) dbo.products (32,951 rows · LF 0x0a · #stg_products for blank decimals)
+-- ============================================================================
+IF OBJECT_ID(&#x27;tempdb..#stg_products&#x27;) IS NOT NULL DROP TABLE #stg_products;
+CREATE TABLE #stg_products (
+    product_id                 VARCHAR(100) NULL,
+    product_category_name      VARCHAR(100) NULL,
+    product_name_lenght        VARCHAR(30)  NULL,
+    product_description_lenght VARCHAR(30)  NULL,
+    product_photos_qty         VARCHAR(30)  NULL,
+    product_weight_g           VARCHAR(30)  NULL,
+    product_length_cm          VARCHAR(30)  NULL,
+    product_height_cm          VARCHAR(30)  NULL,
+    product_width_cm           VARCHAR(30)  NULL
+);
+
+BULK INSERT #stg_products
+FROM &#x27;D:\Retail-Lakehouse-Platform\datasets\Olist-Store\olist_products_dataset.csv&#x27;
+WITH (
+    FORMAT = &#x27;CSV&#x27;,
+    FIRSTROW = 2,
+    FIELDQUOTE = &#x27;&quot;&#x27;,
+    ROWTERMINATOR = &#x27;0x0a&#x27;,
+    CODEPAGE = &#x27;65001&#x27;,
+    TABLOCK
+);
+
+DELETE FROM dbo.products;
+INSERT INTO dbo.products (
+    product_id, product_category_name, product_name_lenght,
+    product_description_lenght, product_photos_qty,
+    product_weight_g, product_length_cm, product_height_cm, product_width_cm
+)
+SELECT
+    LTRIM(RTRIM(product_id)),
+    NULLIF(LTRIM(RTRIM(product_category_name)), &#x27;&#x27;),
+    CAST(TRY_CAST(NULLIF(LTRIM(RTRIM(product_name_lenght)), &#x27;&#x27;) AS DECIMAL(10, 1)) AS INT),
+    CAST(TRY_CAST(NULLIF(LTRIM(RTRIM(product_description_lenght)), &#x27;&#x27;) AS DECIMAL(10, 1)) AS INT),
+    CAST(TRY_CAST(NULLIF(LTRIM(RTRIM(product_photos_qty)), &#x27;&#x27;) AS DECIMAL(10, 1)) AS INT),
+    TRY_CAST(NULLIF(LTRIM(RTRIM(product_weight_g)), &#x27;&#x27;) AS DECIMAL(12, 2)),
+    TRY_CAST(NULLIF(LTRIM(RTRIM(product_length_cm)), &#x27;&#x27;) AS DECIMAL(12, 2)),
+    TRY_CAST(NULLIF(LTRIM(RTRIM(product_height_cm)), &#x27;&#x27;) AS DECIMAL(12, 2)),
+    TRY_CAST(NULLIF(LTRIM(RTRIM(product_width_cm)), &#x27;&#x27;) AS DECIMAL(12, 2))
+FROM #stg_products;
+DROP TABLE #stg_products;
+GO
+
+-- ============================================================================
+-- 4) dbo.sellers (3,095 rows · LF 0x0a · Direct BULK INSERT)
+-- ============================================================================
+DELETE FROM dbo.sellers;
+BULK INSERT dbo.sellers
+FROM &#x27;D:\Retail-Lakehouse-Platform\datasets\Olist-Store\olist_sellers_dataset.csv&#x27;
+WITH (
+    FORMAT = &#x27;CSV&#x27;,
+    FIRSTROW = 2,
+    FIELDQUOTE = &#x27;&quot;&#x27;,
+    ROWTERMINATOR = &#x27;0x0a&#x27;,
+    CODEPAGE = &#x27;65001&#x27;,
+    TABLOCK
+);
+GO
+
+-- ============================================================================
+-- 5) dbo.customers (99,441 rows · LF 0x0a · #stg_customers + loaded_at)
+-- ============================================================================
+IF OBJECT_ID(&#x27;tempdb..#stg_customers&#x27;) IS NOT NULL DROP TABLE #stg_customers;
+CREATE TABLE #stg_customers (
+    customer_id              VARCHAR(100)  NULL,
+    customer_unique_id       VARCHAR(100)  NULL,
+    customer_zip_code_prefix VARCHAR(10)   NULL,
+    customer_city            NVARCHAR(100) NULL,
+    customer_state           CHAR(2)       NULL
+);
+
+BULK INSERT #stg_customers
+FROM &#x27;D:\Retail-Lakehouse-Platform\datasets\Olist-Store\olist_customers_dataset.csv&#x27;
+WITH (
+    FORMAT = &#x27;CSV&#x27;,
+    FIRSTROW = 2,
+    FIELDQUOTE = &#x27;&quot;&#x27;,
+    ROWTERMINATOR = &#x27;0x0a&#x27;,
+    CODEPAGE = &#x27;65001&#x27;,
+    TABLOCK
+);
+
+DELETE FROM dbo.order_reviews;
+DELETE FROM dbo.order_payments;
+DELETE FROM dbo.order_items;
+DELETE FROM dbo.orders;
+DELETE FROM dbo.customers;
+
+INSERT INTO dbo.customers (
+    customer_id, customer_unique_id, customer_zip_code_prefix, customer_city, customer_state
+)
+SELECT
+    LTRIM(RTRIM(customer_id)),
+    LTRIM(RTRIM(customer_unique_id)),
+    NULLIF(LTRIM(RTRIM(customer_zip_code_prefix)), &#x27;&#x27;),
+    NULLIF(LTRIM(RTRIM(customer_city)), &#x27;&#x27;),
+    NULLIF(LTRIM(RTRIM(customer_state)), &#x27;&#x27;)
+FROM #stg_customers;
+DROP TABLE #stg_customers;
+GO
+
+-- ============================================================================
+-- 6) dbo.orders (99,441 rows · LF 0x0a · #stg_orders for nullable timestamps)
+-- ============================================================================
+IF OBJECT_ID(&#x27;tempdb..#stg_orders&#x27;) IS NOT NULL DROP TABLE #stg_orders;
+CREATE TABLE #stg_orders (
+    order_id                      VARCHAR(100) NULL,
+    customer_id                   VARCHAR(100) NULL,
+    order_status                  VARCHAR(30)  NULL,
+    order_purchase_timestamp      VARCHAR(40)  NULL,
+    order_approved_at             VARCHAR(40)  NULL,
+    order_delivered_carrier_date  VARCHAR(40)  NULL,
+    order_delivered_customer_date VARCHAR(40)  NULL,
+    order_estimated_delivery_date VARCHAR(40)  NULL
+);
+
+BULK INSERT #stg_orders
+FROM &#x27;D:\Retail-Lakehouse-Platform\datasets\Olist-Store\olist_orders_dataset.csv&#x27;
+WITH (
+    FORMAT = &#x27;CSV&#x27;,
+    FIRSTROW = 2,
+    FIELDQUOTE = &#x27;&quot;&#x27;,
+    ROWTERMINATOR = &#x27;0x0a&#x27;,
+    CODEPAGE = &#x27;65001&#x27;,
+    TABLOCK
+);
+
+INSERT INTO dbo.orders (
+    order_id, customer_id, order_status, order_purchase_timestamp,
+    order_approved_at, order_delivered_carrier_date,
+    order_delivered_customer_date, order_estimated_delivery_date
+)
+SELECT
+    LTRIM(RTRIM(order_id)),
+    LTRIM(RTRIM(customer_id)),
+    LTRIM(RTRIM(order_status)),
+    CAST(order_purchase_timestamp AS DATETIME2(3)),
+    TRY_CAST(NULLIF(LTRIM(RTRIM(order_approved_at)), &#x27;&#x27;) AS DATETIME2(3)),
+    TRY_CAST(NULLIF(LTRIM(RTRIM(order_delivered_carrier_date)), &#x27;&#x27;) AS DATETIME2(3)),
+    TRY_CAST(NULLIF(LTRIM(RTRIM(order_delivered_customer_date)), &#x27;&#x27;) AS DATETIME2(3)),
+    CAST(order_estimated_delivery_date AS DATETIME2(3))
+FROM #stg_orders;
+DROP TABLE #stg_orders;
+GO
+
+-- ============================================================================
+-- 7) dbo.order_items (112,650 rows · LF 0x0a · #stg_order_items + loaded_at)
+-- ============================================================================
+IF OBJECT_ID(&#x27;tempdb..#stg_order_items&#x27;) IS NOT NULL DROP TABLE #stg_order_items;
+CREATE TABLE #stg_order_items (
+    order_id            VARCHAR(32)    NULL,
+    order_item_id       INT            NULL,
+    product_id          VARCHAR(32)    NULL,
+    seller_id           VARCHAR(32)    NULL,
+    shipping_limit_date DATETIME2(3)   NULL,
+    price               DECIMAL(12, 2) NULL,
+    freight_value       DECIMAL(12, 2) NULL
+);
+
+BULK INSERT #stg_order_items
+FROM &#x27;D:\Retail-Lakehouse-Platform\datasets\Olist-Store\olist_order_items_dataset.csv&#x27;
+WITH (
+    FORMAT = &#x27;CSV&#x27;,
+    FIRSTROW = 2,
+    FIELDQUOTE = &#x27;&quot;&#x27;,
+    ROWTERMINATOR = &#x27;0x0a&#x27;,
+    CODEPAGE = &#x27;65001&#x27;,
+    TABLOCK
+);
+
+INSERT INTO dbo.order_items (
+    order_id, order_item_id, product_id, seller_id,
+    shipping_limit_date, price, freight_value
+)
+SELECT
+    LTRIM(RTRIM(order_id)),
+    order_item_id,
+    LTRIM(RTRIM(product_id)),
+    LTRIM(RTRIM(seller_id)),
+    shipping_limit_date,
+    price,
+    freight_value
+FROM #stg_order_items;
+DROP TABLE #stg_order_items;
+GO
+
+-- ============================================================================
+-- 8) dbo.order_payments (103,886 rows · LF 0x0a · #stg_order_payments + loaded_at)
+-- ============================================================================
+IF OBJECT_ID(&#x27;tempdb..#stg_order_payments&#x27;) IS NOT NULL DROP TABLE #stg_order_payments;
+CREATE TABLE #stg_order_payments (
+    order_id             VARCHAR(100)   NULL,
+    payment_sequential   INT            NULL,
+    payment_type         VARCHAR(30)    NULL,
+    payment_installments INT            NULL,
+    payment_value        DECIMAL(12, 2) NULL
+);
+
+BULK INSERT #stg_order_payments
+FROM &#x27;D:\Retail-Lakehouse-Platform\datasets\Olist-Store\olist_order_payments_dataset.csv&#x27;
+WITH (
+    FORMAT = &#x27;CSV&#x27;,
+    FIRSTROW = 2,
+    FIELDQUOTE = &#x27;&quot;&#x27;,
+    ROWTERMINATOR = &#x27;0x0a&#x27;,
+    CODEPAGE = &#x27;65001&#x27;,
+    TABLOCK
+);
+
+INSERT INTO dbo.order_payments (
+    order_id, payment_sequential, payment_type, payment_installments, payment_value
+)
+SELECT
+    LTRIM(RTRIM(order_id)),
+    payment_sequential,
+    LTRIM(RTRIM(payment_type)),
+    payment_installments,
+    payment_value
+FROM #stg_order_payments;
+DROP TABLE #stg_order_payments;
+GO
+
+-- ============================================================================
+-- 9) dbo.order_reviews (99,224 rows · CRLF \r\n · Direct BULK INSERT)
+-- ============================================================================
+BULK INSERT dbo.order_reviews
+FROM &#x27;D:\Retail-Lakehouse-Platform\datasets\Olist-Store\olist_order_reviews_dataset.csv&#x27;
+WITH (
+    FORMAT = &#x27;CSV&#x27;,
+    FIRSTROW = 2,
+    FIELDQUOTE = &#x27;&quot;&#x27;,
+    ROWTERMINATOR = &#x27;\r\n&#x27;,
+    CODEPAGE = &#x27;65001&#x27;,
+    TABLOCK
+);
+GO
+
+-- ============================================================================
+-- 10) dbo.marketing_qualified_leads (8,000 rows · LF 0x0a · #stg_mql + loaded_at)
+-- ============================================================================
+IF OBJECT_ID(&#x27;tempdb..#stg_mql&#x27;) IS NOT NULL DROP TABLE #stg_mql;
+CREATE TABLE #stg_mql (
+    mql_id             CHAR(32)    NULL,
+    first_contact_date DATE        NULL,
+    landing_page_id    CHAR(32)    NULL,
+    origin             VARCHAR(30) NULL
+);
+
+BULK INSERT #stg_mql
+FROM &#x27;D:\Retail-Lakehouse-Platform\datasets\Olist_Marketing_funnel\olist_marketing_qualified_leads_dataset.csv&#x27;
+WITH (
+    FORMAT = &#x27;CSV&#x27;,
+    FIRSTROW = 2,
+    FIELDQUOTE = &#x27;&quot;&#x27;,
+    ROWTERMINATOR = &#x27;0x0a&#x27;,
+    CODEPAGE = &#x27;65001&#x27;,
+    TABLOCK
+);
+
+DELETE FROM dbo.closed_deals;
+DELETE FROM dbo.marketing_qualified_leads;
+
+INSERT INTO dbo.marketing_qualified_leads (
+    mql_id, first_contact_date, landing_page_id, origin
+)
+SELECT
+    LTRIM(RTRIM(mql_id)),
+    first_contact_date,
+    LTRIM(RTRIM(landing_page_id)),
+    NULLIF(LTRIM(RTRIM(origin)), &#x27;&#x27;)
+FROM #stg_mql;
+DROP TABLE #stg_mql;
+GO
+
+-- ============================================================================
+-- 11) dbo.closed_deals (842 rows · LF 0x0a · #stg_closed_deals coercion)
+-- ============================================================================
+IF OBJECT_ID(&#x27;tempdb..#stg_closed_deals&#x27;) IS NOT NULL DROP TABLE #stg_closed_deals;
+CREATE TABLE #stg_closed_deals (
+    mql_id                        VARCHAR(32) NULL,
+    seller_id                     VARCHAR(32) NULL,
+    sdr_id                        VARCHAR(32) NULL,
+    sr_id                         VARCHAR(32) NULL,
+    won_date                      VARCHAR(30) NULL,
+    business_segment              VARCHAR(50) NULL,
+    lead_type                     VARCHAR(30) NULL,
+    lead_behaviour_profile        VARCHAR(30) NULL,
+    has_company                   VARCHAR(10) NULL,
+    has_gtin                      VARCHAR(10) NULL,
+    average_stock                 VARCHAR(20) NULL,
+    business_type                 VARCHAR(30) NULL,
+    declared_product_catalog_size VARCHAR(20) NULL,
+    declared_monthly_revenue      VARCHAR(30) NULL
+);
+
+BULK INSERT #stg_closed_deals
+FROM &#x27;D:\Retail-Lakehouse-Platform\datasets\Olist_Marketing_funnel\olist_closed_deals_dataset.csv&#x27;
+WITH (
+    FORMAT = &#x27;CSV&#x27;,
+    FIRSTROW = 2,
+    FIELDQUOTE = &#x27;&quot;&#x27;,
+    ROWTERMINATOR = &#x27;0x0a&#x27;,
+    CODEPAGE = &#x27;65001&#x27;,
+    TABLOCK
+);
+
+INSERT INTO dbo.closed_deals (
+    mql_id, seller_id, sdr_id, sr_id, won_date,
+    business_segment, lead_type, lead_behaviour_profile,
+    has_company, has_gtin, average_stock, business_type,
+    declared_product_catalog_size, declared_monthly_revenue
+)
+SELECT
+    LTRIM(RTRIM(mql_id)),
+    LTRIM(RTRIM(seller_id)),
+    LTRIM(RTRIM(sdr_id)),
+    LTRIM(RTRIM(sr_id)),
+    CAST(won_date AS DATETIME2(0)),
+    NULLIF(LTRIM(RTRIM(business_segment)), &#x27;&#x27;),
+    NULLIF(LTRIM(RTRIM(lead_type)), &#x27;&#x27;),
+    NULLIF(LTRIM(RTRIM(lead_behaviour_profile)), &#x27;&#x27;),
+    CASE
+        WHEN LOWER(LTRIM(RTRIM(has_company))) = &#x27;true&#x27;  THEN CAST(1 AS BIT)
+        WHEN LOWER(LTRIM(RTRIM(has_company))) = &#x27;false&#x27; THEN CAST(0 AS BIT)
+        ELSE NULL
+    END,
+    CASE
+        WHEN LOWER(LTRIM(RTRIM(has_gtin))) = &#x27;true&#x27;  THEN CAST(1 AS BIT)
+        WHEN LOWER(LTRIM(RTRIM(has_gtin))) = &#x27;false&#x27; THEN CAST(0 AS BIT)
+        ELSE NULL
+    END,
+    NULLIF(LTRIM(RTRIM(average_stock)), &#x27;&#x27;),
+    NULLIF(LTRIM(RTRIM(business_type)), &#x27;&#x27;),
+    CAST(TRY_CAST(NULLIF(LTRIM(RTRIM(declared_product_catalog_size)), &#x27;&#x27;) AS DECIMAL(10, 1)) AS INT),
+    CAST(declared_monthly_revenue AS DECIMAL(14, 2))
+FROM #stg_closed_deals;
+DROP TABLE #stg_closed_deals;
+GO
+
+-- ============================================================================
+-- 12) Full Row Count Parity Verification
+-- ============================================================================
+SELECT &#x27;dbo.dim_geolocation&#x27;                   AS table_name, COUNT(*) AS actual_rows, 1000163 AS expected_historical_rows FROM dbo.dim_geolocation
+UNION ALL SELECT &#x27;dbo.product_category_name_translation&#x27;, COUNT(*),      71 FROM dbo.product_category_name_translation
+UNION ALL SELECT &#x27;dbo.products&#x27;,                          COUNT(*),   32951 FROM dbo.products
+UNION ALL SELECT &#x27;dbo.sellers&#x27;,                           COUNT(*),    3095 FROM dbo.sellers
+UNION ALL SELECT &#x27;dbo.customers&#x27;,                         COUNT(*),   99441 FROM dbo.customers
+UNION ALL SELECT &#x27;dbo.orders&#x27;,                            COUNT(*),   99441 FROM dbo.orders
+UNION ALL SELECT &#x27;dbo.order_items&#x27;,                       COUNT(*),  112650 FROM dbo.order_items
+UNION ALL SELECT &#x27;dbo.order_payments&#x27;,                    COUNT(*),  103886 FROM dbo.order_payments
+UNION ALL SELECT &#x27;dbo.order_reviews&#x27;,                     COUNT(*),   99224 FROM dbo.order_reviews
+UNION ALL SELECT &#x27;dbo.marketing_qualified_leads&#x27;,         COUNT(*),    8000 FROM dbo.marketing_qualified_leads
+UNION ALL SELECT &#x27;dbo.closed_deals&#x27;,                      COUNT(*),     842 FROM dbo.closed_deals;
+GO
+</code></pre>
+      <pre class="code-pane" id="sql-wm"><code>USE Cloud_Retail_Data_Lakehouse_v2;
+GO
+
+BEGIN TRY
+    BEGIN TRANSACTION;
+
+    DECLARE @BaselineWatermark DATETIME2(3) = DATEADD(SECOND, 1, SYSUTCDATETIME());
+
+    MERGE dbo.etl_bronze_watermark AS tgt
+    USING (VALUES
+        -- 6 جداول INCREMENTAL
+        (1,  &#x27;dbo&#x27;, &#x27;customers&#x27;,                         &#x27;crm/customers&#x27;,                            &#x27;INCREMENTAL&#x27;, &#x27;loaded_at&#x27;, @BaselineWatermark, 1),
+        (2,  &#x27;dbo&#x27;, &#x27;orders&#x27;,                            &#x27;sales/orders&#x27;,                             &#x27;INCREMENTAL&#x27;, &#x27;loaded_at&#x27;, @BaselineWatermark, 1),
+        (3,  &#x27;dbo&#x27;, &#x27;order_items&#x27;,                       &#x27;sales/order_items&#x27;,                        &#x27;INCREMENTAL&#x27;, &#x27;loaded_at&#x27;, @BaselineWatermark, 1),
+        (4,  &#x27;dbo&#x27;, &#x27;order_payments&#x27;,                    &#x27;sales/order_payments&#x27;,                     &#x27;INCREMENTAL&#x27;, &#x27;loaded_at&#x27;, @BaselineWatermark, 1),
+        (9,  &#x27;dbo&#x27;, &#x27;marketing_qualified_leads&#x27;,         &#x27;marketing/marketing_qualified_leads&#x27;,      &#x27;INCREMENTAL&#x27;, &#x27;loaded_at&#x27;, @BaselineWatermark, 1),
+        (10, &#x27;dbo&#x27;, &#x27;closed_deals&#x27;,                      &#x27;marketing/closed_deals&#x27;,                   &#x27;INCREMENTAL&#x27;, &#x27;loaded_at&#x27;, @BaselineWatermark, 1),
+
+        -- 3 جداول FULL نشطة
+        (5,  &#x27;dbo&#x27;, &#x27;products&#x27;,                          &#x27;catalog/products&#x27;,                         &#x27;FULL&#x27;,        NULL,        NULL,               1),
+        (6,  &#x27;dbo&#x27;, &#x27;sellers&#x27;,                           &#x27;catalog/sellers&#x27;,                          &#x27;FULL&#x27;,        NULL,        NULL,               1),
+        (7,  &#x27;dbo&#x27;, &#x27;product_category_name_translation&#x27;, &#x27;catalog/product_category_name_translation&#x27;, &#x27;FULL&#x27;,       NULL,        NULL,               1),
+
+        -- جدول مرجعي ثابت (غير نشط يومياً لتوفير الموارد)
+        (8,  &#x27;dbo&#x27;, &#x27;dim_geolocation&#x27;,                   &#x27;reference/dim_geolocation&#x27;,                &#x27;FULL&#x27;,        NULL,        NULL,               0)
+    ) AS src (TaskOrder, SchemaName, TableName, FolderPath, LoadMode, WatermarkColumn, LastWatermarkValue, IsActive)
+    ON tgt.SchemaName = src.SchemaName AND tgt.TableName = src.TableName
+    WHEN MATCHED THEN
+        UPDATE SET
+            tgt.TaskOrder          = src.TaskOrder,
+            tgt.FolderPath         = src.FolderPath,
+            tgt.LoadMode           = src.LoadMode,
+            tgt.WatermarkColumn    = src.WatermarkColumn,
+            tgt.LastWatermarkValue = COALESCE(tgt.LastWatermarkValue, src.LastWatermarkValue),
+            tgt.IsActive           = src.IsActive
+    WHEN NOT MATCHED THEN
+        INSERT (TaskOrder, SchemaName, TableName, FolderPath, LoadMode, WatermarkColumn, LastWatermarkValue, IsActive)
+        VALUES (src.TaskOrder, src.SchemaName, src.TableName, src.FolderPath, src.LoadMode, src.WatermarkColumn, src.LastWatermarkValue, src.IsActive);
+
+    COMMIT TRANSACTION;
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT &gt; 0 ROLLBACK TRANSACTION;
+    THROW;
+END CATCH;
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_update_bronze_watermark
+    @SchemaName        SYSNAME,
+    @TableName         SYSNAME,
+    @NewWatermarkValue DATETIME2(3)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE dbo.etl_bronze_watermark
+    SET LastWatermarkValue = CASE
+                                 WHEN LoadMode = &#x27;INCREMENTAL&#x27; THEN @NewWatermarkValue
+                                 ELSE LastWatermarkValue
+                             END,
+        LastRunAt          = SYSUTCDATETIME()
+    WHERE SchemaName = @SchemaName
+      AND TableName  = @TableName;
+END;
+GO
+
+-- Post-check
+SELECT TaskOrder, TableName, LoadMode, WatermarkColumn, LastWatermarkValue, LastRunAt, IsActive
+FROM dbo.etl_bronze_watermark
+ORDER BY TaskOrder;
+
+
+USE Cloud_Retail_Data_Lakehouse_v2;
+GO
+SELECT name, type_desc
+FROM sys.database_principals
+WHERE type IN (&#x27;S&#x27;, &#x27;U&#x27;, &#x27;G&#x27;)
+  AND name NOT IN (&#x27;dbo&#x27;, &#x27;guest&#x27;, &#x27;INFORMATION_SCHEMA&#x27;, &#x27;sys&#x27;);
+
+
+  USE Cloud_Retail_Data_Lakehouse_v2;
+GO
+GRANT EXECUTE ON OBJECT::dbo.usp_update_bronze_watermark TO [retail_fabric_ro];
+GO</code></pre>
+    </div>
+  </section>
+
+  <!-- SECTION 2: MONGODB 8.3 & TLS -->
+  <section class="sec card reveal" id="mongodb">
+    <div class="sec-head">
+      <div>
+        <h2>2. MongoDB 8.3 + TLS — محاكي التحقق من BSON وإعداد الأمان للـ Gateway</h2>
+        <p>جرّب بنفسك كيف يقبل <span class="mono">$jsonSchema (strict)</span> الوثائق المتداخلة الصحيحة ويرفض الوثائق المكسورة مع حل عطل MongoDB 8.3.</p>
+      </div>
+      <span class="badge b-emerald">retail_reviews.order_reviews · 99,224 Docs</span>
+    </div>
+
+    <div class="grid-2">
+      <!-- Interactive Schema Validator Simulator -->
+      <div class="infographic-box" style="margin-bottom:0;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <h3 style="margin:0; font-size:0.98rem;">محاكي التحقق الصارم (<span class="mono">$jsonSchema</span>)</h3>
+          <div class="pills" style="margin:0;">
+            <button class="pill active" onclick="setBsonMode('valid', this)">✅ وثيقة صالحة</button>
+            <button class="pill" onclick="setBsonMode('invalid', this)">❌ وثيقة مرفوضة</button>
+          </div>
+        </div>
+        <div class="bson-card" id="bsonViewer"></div>
+        <div class="callout ok" id="bsonVerdict" style="margin-top:10px;"></div>
+      </div>
+
+      <!-- Visual TLS Handshake Diagram -->
+      <div class="infographic-box" style="margin-bottom:0; display:flex; flex-direction:column; justify-content:space-between;">
+        <h3 style="margin:0 0 10px; font-size:0.98rem;">إنفوجرافيك: مصافحة TLS وحل عطل <span class="mono">SERVER-72839</span></h3>
+        <svg viewBox="0 0 540 220" width="100%" role="img" aria-label="MongoDB 8.3 TLS Handshake with Fabric Gateway">
+          <path d="M 165 75 L 355 75" stroke="#1456F1" stroke-width="2.5" class="dash-flow" fill="none"/>
+          <path d="M 355 95 L 165 95" stroke="#10B981" stroke-width="2.5" class="dash-flow" fill="none"/>
+          <path d="M 260 145 L 260 105" stroke="#F59E0B" stroke-width="2" stroke-dasharray="4 3" fill="none"/>
+          <circle r="4.5" fill="#38BDF8"><animateMotion dur="2.2s" repeatCount="indefinite" path="M 165 75 L 355 75"/></circle>
+          <circle r="4.5" fill="#34D399"><animateMotion dur="2.2s" repeatCount="indefinite" path="M 355 95 L 165 95"/></circle>
+
+          <rect x="12" y="38" width="153" height="90" rx="12" fill="#0B1F5C" stroke="#1456F1"/>
+          <text x="88" y="66" text-anchor="middle" fill="#FFFFFF" font-family="IBM Plex Sans Arabic, sans-serif" font-size="11.5" font-weight="700">Fabric Gateway</text>
+          <text x="88" y="88" text-anchor="middle" fill="#93C5FD" font-family="IBM Plex Mono, monospace" font-size="9.5">fabric_reader</text>
+          <text x="88" y="108" text-anchor="middle" fill="#CBD5E1" font-family="IBM Plex Mono, monospace" font-size="9">Alphanumeric SCRAM</text>
+
+          <rect x="175" y="145" width="170" height="58" rx="10" fill="#78350F" stroke="#F59E0B"/>
+          <text x="260" y="169" text-anchor="middle" fill="#FEF3C7" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="700">Windows Trusted Root</text>
+          <text x="260" y="188" text-anchor="middle" fill="#FDE68A" font-family="IBM Plex Mono, monospace" font-size="9">Cert:\LocalMachine\Root</text>
+
+          <rect x="355" y="32" width="173" height="104" rx="12" fill="#064E3B" stroke="#10B981"/>
+          <text x="441" y="58" text-anchor="middle" fill="#FFFFFF" font-family="IBM Plex Sans Arabic, sans-serif" font-size="11.5" font-weight="700">MongoDB 8.3 TLS</text>
+          <text x="441" y="79" text-anchor="middle" fill="#A7F3D0" font-family="IBM Plex Mono, monospace" font-size="9">mode: preferTLS</text>
+          <text x="441" y="97" text-anchor="middle" fill="#A7F3D0" font-family="IBM Plex Mono, monospace" font-size="9">+ CAFile: mongodb.crt</text>
+          <text x="441" y="115" text-anchor="middle" fill="#34D399" font-family="IBM Plex Mono, monospace" font-size="8.5">allowConnWithoutCerts: true</text>
+        </svg>
+        <div class="callout warn" style="margin-top:8px;">
+          <strong>تذكير للفريق:</strong> أنشئ <span class="mono">fabric_reader</span> في قاعدتي <span class="mono">admin</span> و <span class="mono">retail_reviews</span> معاً بدون رموز <span class="mono">@</span> أو <span class="mono">$</span> في كلمة المرور.
+        </div>
+      </div>
+    </div>
+
+    <div class="code-viewer" id="viewer-mongo">
+      <div class="code-tabs">
+        <div class="tab-group">
+          <button class="code-tab active" onclick="switchTab('viewer-mongo', 'm-ddl', this)">01_create_order_reviews_collection.mongosh.js</button>
+          <button class="code-tab" onclick="switchTab('viewer-mongo', 'm-load', this)">mongodb_reviews_loader.py</button>
+          <button class="code-tab" onclick="switchTab('viewer-mongo', 'm-user', this)">02_create_fabric_reader_user.mongosh.js</button>
+          <button class="code-tab" onclick="switchTab('viewer-mongo', 'm-tls', this)">setup_mongodb_tls.ps1</button>
+          <button class="code-tab" onclick="switchTab('viewer-mongo', 'm-cfg', this)">mongod.cfg</button>
+          <button class="code-tab" onclick="switchTab('viewer-mongo', 'm-exp', this)">00_export_live_ddl.mongosh.js</button>
+        </div>
+        <button class="copy-btn" onclick="copyActiveCode('viewer-mongo', this)">نسخ الكود</button>
+      </div>
+      <pre class="code-pane active" id="m-ddl"><code>// =============================================================================
+// 01_create_order_reviews_collection.mongosh.js
+// -----------------------------------------------------------------------------
+// DDL for MongoDB `retail_reviews.order_reviews` (Olist order reviews, nested BSON).
+//
+// Source of truth: exported READ-ONLY from the live local MongoDB 8.3.11 instance
+// on 2026-12-10 via listCollections + listIndexes (see 00_export_live_ddl.mongosh.js).
+// This script reproduces that exact validator, validation level/action and indexes.
+//
+// Idempotent:
+//   - If the collection does not exist -&gt; createCollection(validator, strict, error)
+//   - If it exists                     -&gt; collMod to re-apply the same validator
+//   - createIndex() is a no-op when an identical index already exists
+//
+// Run (PowerShell):
+//   mongosh &quot;mongodb://127.0.0.1:27017&quot; --file .\scripts\mongodb\01_create_order_reviews_collection.mongosh.js
+// or paste into MongoDB Compass &gt; _MONGOSH.
+// Requires a user with dbAdmin/readWrite on retail_reviews (or auth disabled locally).
+// =============================================================================
+
+const DB_NAME = &quot;retail_reviews&quot;;
+const COLLECTION_NAME = &quot;order_reviews&quot;;
+
+const orderReviewsValidator = {
+  $jsonSchema: {
+    bsonType: &quot;object&quot;,
+    required: [
+      &quot;_id&quot;,
+      &quot;review_id&quot;,
+      &quot;order_id&quot;,
+      &quot;review_score&quot;,
+      &quot;comment&quot;,
+      &quot;timestamps&quot;,
+      &quot;source_lineage&quot;
+    ],
+    properties: {
+      _id: { bsonType: &quot;string&quot; },          // &quot;{review_id}::{order_id}&quot;
+      review_id: { bsonType: &quot;string&quot; },
+      order_id: { bsonType: &quot;string&quot; },
+      review_score: { bsonType: &quot;int&quot;, minimum: 1, maximum: 5 },
+      comment: {
+        bsonType: &quot;object&quot;,
+        required: [&quot;title&quot;, &quot;message&quot;],
+        properties: {
+          title: { bsonType: [&quot;string&quot;, &quot;null&quot;] },
+          message: { bsonType: [&quot;string&quot;, &quot;null&quot;] }
+        }
+      },
+      timestamps: {
+        bsonType: &quot;object&quot;,
+        required: [
+          &quot;review_creation_date_raw&quot;,
+          &quot;review_answer_timestamp_raw&quot;,
+          &quot;source_timezone_note&quot;
+        ],
+        properties: {
+          review_creation_date_raw: { bsonType: &quot;string&quot; },
+          review_answer_timestamp_raw: { bsonType: &quot;string&quot; },
+          source_timezone_note: { bsonType: &quot;string&quot; }
+        }
+      },
+      source_lineage: {
+        bsonType: &quot;object&quot;,
+        required: [
+          &quot;source_system&quot;,
+          &quot;source_file&quot;,
+          &quot;source_file_sha256&quot;,
+          &quot;source_row_number&quot;,
+          &quot;ingestion_run_id&quot;,
+          &quot;ingested_at_utc&quot;,
+          &quot;schema_version&quot;
+        ],
+        properties: {
+          source_system: { bsonType: &quot;string&quot; },
+          source_file: { bsonType: &quot;string&quot; },
+          source_file_sha256: { bsonType: &quot;string&quot; },
+          source_row_number: { bsonType: &quot;int&quot; },
+          ingestion_run_id: { bsonType: &quot;string&quot; },
+          ingested_at_utc: { bsonType: &quot;date&quot; },
+          schema_version: { bsonType: &quot;string&quot; }
+        }
+      }
+    }
+  }
+};
+
+const targetDb = db.getSiblingDB(DB_NAME);
+const exists = targetDb.getCollectionNames().includes(COLLECTION_NAME);
+
+if (!exists) {
+  targetDb.createCollection(COLLECTION_NAME, {
+    validator: orderReviewsValidator,
+    validationLevel: &quot;strict&quot;,
+    validationAction: &quot;error&quot;
+  });
+  print(`Created ${DB_NAME}.${COLLECTION_NAME} with $jsonSchema validator (strict / error).`);
+} else {
+  targetDb.runCommand({
+    collMod: COLLECTION_NAME,
+    validator: orderReviewsValidator,
+    validationLevel: &quot;strict&quot;,
+    validationAction: &quot;error&quot;
+  });
+  print(`${DB_NAME}.${COLLECTION_NAME} already exists -&gt; validator re-applied via collMod.`);
+}
+
+// Secondary indexes (names match the live instance: review_id_1, order_id_1).
+// The unique key is the composite _id &quot;{review_id}::{order_id}&quot;, so these are NOT unique.
+targetDb[COLLECTION_NAME].createIndex({ review_id: 1 }, { name: &quot;review_id_1&quot; });
+targetDb[COLLECTION_NAME].createIndex({ order_id: 1 }, { name: &quot;order_id_1&quot; });
+
+printjson(targetDb[COLLECTION_NAME].getIndexes().map(i =&gt; i.name));
+print(`Documents currently in collection: ${targetDb[COLLECTION_NAME].estimatedDocumentCount()}`);
+</code></pre>
+      <pre class="code-pane" id="m-load"><code># 1) اختبار جاف بدون كتابة (Dry Run) للتأكد من بنية الوثائق:
+python .\src\ingestion\mongodb_reviews_loader.py `
+  --csv-path .\datasets\Olist-Store\olist_order_reviews_dataset.csv `
+  --dry-run
+
+# 2) التحميل الفعلي إلى MongoDB (99,224 وثيقة BSON متداخلة):
+python .\src\ingestion\mongodb_reviews_loader.py `
+  --csv-path .\datasets\Olist-Store\olist_order_reviews_dataset.csv `
+  --mongo-uri &quot;mongodb://127.0.0.1:27017&quot; `
+  --database retail_reviews `
+  --collection order_reviews</code></pre>
+      <pre class="code-pane" id="m-user"><code>// =============================================================================
+// 02_create_fabric_reader_user.mongosh.js
+// -----------------------------------------------------------------------------
+// Creates (or updates the password of) the read-only `fabric_reader` user that the
+// Microsoft Fabric MongoDB connection uses through the On-Premises Data Gateway.
+//
+// Live state observed 2026-12-10 (usersInfo, read-only):
+//   fabric_reader @ admin          roles: read on retail_reviews   SCRAM-SHA-1, SCRAM-SHA-256
+//   fabric_reader @ retail_reviews roles: read on retail_reviews   SCRAM-SHA-1, SCRAM-SHA-256
+// Both copies exist because the Fabric connector authenticated against different
+// authSource values during troubleshooting; keep their passwords identical.
+//
+// Password is read interactively via passwordPrompt() — never hard-code it here.
+// Use LETTERS AND DIGITS ONLY: &#x27;@&#x27; or &#x27;$&#x27; broke SCRAM auth in the Fabric connector.
+//
+// Run (PowerShell; mongosh must be on PATH, otherwise use Compass &gt; _MONGOSH):
+//   mongosh &quot;mongodb://127.0.0.1:27017&quot; --file .\scripts\mongodb\02_create_fabric_reader_user.mongosh.js
+// If authorization is enabled, connect as an admin user (userAdminAnyDatabase / root).
+// =============================================================================
+
+const USER_NAME = &quot;fabric_reader&quot;;
+const ROLES = [{ role: &quot;read&quot;, db: &quot;retail_reviews&quot; }];
+const AUTH_DBS = [&quot;admin&quot;, &quot;retail_reviews&quot;];
+
+const pwd = passwordPrompt();
+if (!/^[A-Za-z0-9]{12,}$/.test(pwd)) {
+  throw new Error(&quot;Password must be alphanumeric only and at least 12 characters.&quot;);
+}
+
+AUTH_DBS.forEach(authDb =&gt; {
+  const d = db.getSiblingDB(authDb);
+  if (d.getUser(USER_NAME)) {
+    d.updateUser(USER_NAME, { pwd: pwd, roles: ROLES });
+    print(`Updated ${USER_NAME}@${authDb}`);
+  } else {
+    d.createUser({ user: USER_NAME, pwd: pwd, roles: ROLES, mechanisms: [&quot;SCRAM-SHA-256&quot;, &quot;SCRAM-SHA-1&quot;] });
+    print(`Created ${USER_NAME}@${authDb}`);
+  }
+});
+
+// Optional admin login for yourself (Compass) BEFORE enabling authorization.
+// NOTE: not present on the live instance as of 2026-12-10. Uncomment to create.
+// db.getSiblingDB(&quot;admin&quot;).createUser({ user: &quot;mongo_admin&quot;, pwd: passwordPrompt(), roles: [&quot;root&quot;] });
+</code></pre>
+      <pre class="code-pane" id="m-tls"><code>&lt;#
+.SYNOPSIS
+    Configures self-signed TLS on a local Windows MongoDB 8.x instance so Microsoft Fabric
+    On-Premises Data Gateway can connect over TLS (preferTLS).
+
+.DESCRIPTION
+    1. Generates a self-signed X.509 certificate for localhost and 127.0.0.1 using OpenSSL.
+    2. Installs the certificate into Cert:\LocalMachine\Root (Windows Trusted Root CA).
+    3. Backs up mongod.cfg and enables net.tls (mode: preferTLS).
+    4. Restarts the MongoDB Windows service.
+
+    Run in an elevated PowerShell (Administrator) session.
+
+.EXAMPLE
+    .\scripts\setup_mongodb_tls.ps1
+    .\scripts\setup_mongodb_tls.ps1 -MongoBinDir &quot;C:\Program Files\MongoDB\Server\8.3\bin&quot;
+#&gt;
+[CmdletBinding()]
+param(
+    [string]$MongoBinDir = &quot;C:\Program Files\MongoDB\Server\8.3\bin&quot;,
+    [string]$OpenSslPath = &quot;C:\Program Files\Git\usr\bin\openssl.exe&quot;,
+    [string]$ServiceName = &quot;MongoDB&quot;
+)
+
+$ErrorActionPreference = &quot;Stop&quot;
+
+$cfg = Join-Path $MongoBinDir &quot;mongod.cfg&quot;
+if (-not (Test-Path $OpenSslPath)) { throw &quot;OpenSSL not found at $OpenSslPath&quot; }
+if (-not (Test-Path $cfg))         { throw &quot;mongod.cfg not found at $cfg&quot; }
+
+$cnfPath = Join-Path $env:TEMP &quot;mongo_ssl.cnf&quot;
+@&quot;
+[req]
+distinguished_name = req_distinguished_name
+x509_extensions = v3_req
+prompt = no
+
+[req_distinguished_name]
+CN = localhost
+
+[v3_req]
+basicConstraints = CA:TRUE
+keyUsage = critical, digitalSignature, keyCertSign, keyEncipherment
+extendedKeyUsage = serverAuth
+subjectAltName = @alt_names
+
+[alt_names]
+DNS.1 = localhost
+IP.1 = 127.0.0.1
+&quot;@ | Set-Content $cnfPath -Encoding ascii
+
+$keyPath = Join-Path $MongoBinDir &quot;mongodb.key&quot;
+$crtPath = Join-Path $MongoBinDir &quot;mongodb.crt&quot;
+$pemPath = Join-Path $MongoBinDir &quot;mongodb.pem&quot;
+
+Write-Host &quot;1) Generating self-signed TLS certificate for localhost &amp; 127.0.0.1...&quot;
+&amp; $OpenSslPath req -x509 -nodes -days 825 -newkey rsa:2048 -keyout $keyPath -out $crtPath -config $cnfPath
+
+Get-Content $crtPath, $keyPath | Set-Content $pemPath -Encoding ascii
+
+Write-Host &quot;2) Installing certificate into Windows LocalMachine Trusted Root...&quot;
+Import-Certificate -FilePath $crtPath -CertStoreLocation &quot;Cert:\LocalMachine\Root&quot; | Out-Null
+
+Write-Host &quot;3) Updating mongod.cfg with net.tls (mode: preferTLS)...&quot;
+Copy-Item $cfg &quot;$cfg.pre_tls.bak&quot; -Force
+$raw = Get-Content $cfg -Raw
+if ($raw -notmatch &#x27;certificateKeyFile:&#x27;) {
+    $raw = $raw -replace &#x27;bindIp:\s*127\.0\.0\.1&#x27;, &quot;bindIp: 127.0.0.1`r`n  tls:`r`n    mode: preferTLS`r`n    certificateKeyFile: $pemPath&quot;
+    $raw | Set-Content $cfg -Encoding ascii
+}
+
+Write-Host &quot;4) Restarting $ServiceName service...&quot;
+Restart-Service $ServiceName
+Get-Service $ServiceName
+Write-Host &quot;DONE! Now test the MongoDB connection in Microsoft Fabric (Server: localhost:27017 or 127.0.0.1:27017).&quot;
+</code></pre>
+      <pre class="code-pane" id="m-cfg"><code>net:
+  port: 27017
+  bindIp: 127.0.0.1
+  tls:
+    mode: preferTLS
+    certificateKeyFile: C:\Program Files\MongoDB\Server\8.3\bin\mongodb.pem
+    CAFile: C:\Program Files\MongoDB\Server\8.3\bin\mongodb.crt
+    allowConnectionsWithoutCertificates: true</code></pre>
+      <pre class="code-pane" id="m-exp"><code>// =============================================================================
+// 00_export_live_ddl.mongosh.js  (READ-ONLY)
+// -----------------------------------------------------------------------------
+// Prints the live validator, validation options, indexes, document count and
+// user/role names (never passwords) for retail_reviews.order_reviews.
+// Performs no writes.
+//
+// Run (PowerShell):
+//   mongosh &quot;mongodb://127.0.0.1:27017&quot; --quiet --file .\scripts\mongodb\00_export_live_ddl.mongosh.js
+// or paste into MongoDB Compass &gt; _MONGOSH.
+// =============================================================================
+
+const DB_NAME = &quot;retail_reviews&quot;;
+const COLLECTION_NAME = &quot;order_reviews&quot;;
+const targetDb = db.getSiblingDB(DB_NAME);
+
+print(&quot;=== Server version ===&quot;);
+print(db.version());
+
+print(&quot;\n=== Collection options (validator / validationLevel / validationAction) ===&quot;);
+const infos = targetDb.getCollectionInfos({ name: COLLECTION_NAME });
+printjson(infos.length ? infos[0].options : &quot;COLLECTION_NOT_FOUND&quot;);
+
+print(&quot;\n=== Indexes ===&quot;);
+printjson(targetDb[COLLECTION_NAME].getIndexes());
+
+print(&quot;\n=== Estimated document count ===&quot;);
+print(targetDb[COLLECTION_NAME].estimatedDocumentCount());
+
+print(&quot;\n=== Users (names, roles, mechanisms only) ===&quot;);
+try {
+  const users = db.getSiblingDB(&quot;admin&quot;).runCommand({ usersInfo: 1, forAllDBs: true }).users || [];
+  users.forEach(u =&gt; printjson({ user: u.user, db: u.db, roles: u.roles, mechanisms: u.mechanisms }));
+} catch (e) {
+  print(`usersInfo not permitted for current login: ${e.message}`);
+}
+</code></pre>
+    </div>
+  </section>
+
+  <!-- SECTION 3: AZURE ADLS GEN2 -->
+  <section class="sec card reveal" id="azure">
+    <div class="sec-head">
+      <div>
+        <h2>3. Azure ADLS Gen2 — لماذا Hierarchical Namespace وكيف نظّمنا المجالات الستة؟</h2>
+        <p>المخزن الفيزيائي المعتمد (<span class="mono">stolistlakehouse01</span>) المفصول عن الحوسبة والمجهز لصلاحيات RBAC.</p>
+      </div>
+      <span class="badge b-sky">Canonical Physical Store · dfs.core.windows.net</span>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:16px;">
+      <div class="callout warn" style="margin-top:0;">
+        <strong>❌ Blob Storage العادي (بدون HNS):</strong><br/>
+        لا توجد مجلدات حقيقية (مجرد أسماء ملفات طويلة)، وإعادة تسمية مجلد Parquet تنفذ نسخاً + حذفاً مكلفاً وبطيئاً.
+      </div>
+      <div class="callout ok" style="margin-top:0;">
+        <strong>✅ ADLS Gen2 (تفعيل Hierarchical Namespace):</strong><br/>
+        مجلدات ذرية سريعة، عمليات إعادة التسمية والحذف فورية لـ Delta/Parquet، وصلاحيات <span class="mono">Storage Blob Data Contributor</span> محكمة. <strong>(يُفعّل وقت الإنشاء فقط!)</strong>
+      </div>
+    </div>
+
+    <h3 style="margin:0 0 10px; font-size:1rem;">خريطة المجالات الـ 6 التفاعلية داخل <span class="mono">retail-lakehouse/bronze/</span> (اضغط على أي مجال)</h3>
+    <div class="domain-grid" id="domainGrid"></div>
+    <div class="callout" id="domainDetail" style="margin-top:12px;"></div>
+
+    <div class="code-viewer" id="viewer-az">
+      <div class="code-tabs">
+        <div class="tab-group">
+          <button class="code-tab active" onclick="switchTab('viewer-az', 'az-cli', this)">Azure CLI (PowerShell) — إنشاء ADLS Gen2 + المجلدات الـ 6</button>
+        </div>
+        <button class="copy-btn" onclick="copyActiveCode('viewer-az', this)">نسخ الكود</button>
+      </div>
+      <pre class="code-pane active" id="az-cli"><code># 1) تسجيل الدخول وتحديد المتغيرات
+az login
+$RG  = &quot;rg-retail-lakehouse-dev&quot;
+$LOC = &quot;southafricanorth&quot;
+$STG = &quot;stolistlakehouse01&quot;
+
+# 2) إنشاء Storage Account مع تفعيل Hierarchical Namespace (ADLS Gen2)
+az storage account create `
+  --name $STG `
+  --resource-group $RG `
+  --location $LOC `
+  --sku Standard_LRS `
+  --kind StorageV2 `
+  --enable-hierarchical-namespace true
+
+# 3) إنشاء الحاوية والمجلدات الستة عبر AAD Auth
+az storage fs create -n retail-lakehouse --account-name $STG --auth-mode login
+foreach ($dir in @(
+  &quot;bronze/crm/customers&quot;,
+  &quot;bronze/sales/orders&quot;, &quot;bronze/sales/order_items&quot;, &quot;bronze/sales/order_payments&quot;,
+  &quot;bronze/catalog/products&quot;, &quot;bronze/catalog/sellers&quot;, &quot;bronze/catalog/product_category_name_translation&quot;,
+  &quot;bronze/reference/dim_geolocation&quot;,
+  &quot;bronze/marketing/marketing_qualified_leads&quot;, &quot;bronze/marketing/closed_deals&quot;,
+  &quot;bronze/reviews/order_reviews&quot;
+)) {
+  az storage fs directory create -n $dir -f retail-lakehouse --account-name $STG --auth-mode login
+}</code></pre>
+    </div>
+  </section>
+
+  <!-- SECTION 4: MICROSOFT FABRIC -->
+  <section class="sec card reveal" id="fabric">
+    <div class="sec-head">
+      <div>
+        <h2>4. Microsoft Fabric — Zero-Copy Shortcuts ومواصفات الـ 3 اتصالات والبايب لاين</h2>
+        <p>كيف نربط السحابة بالأجهزة المحلية عبر Gateway، ونقرأ ADLS بدون نسخ عبر Shortcuts، ونشغّل خط الأنابيب الموحد.</p>
+      </div>
+      <span class="badge b-cobalt">Schema-Enabled Lakehouse · Zero-Copy</span>
+    </div>
+
+    <!-- Animated Zero-Copy Visual -->
+    <div class="infographic-box">
+      <h3 style="margin:0 0 10px; font-size:0.98rem;">إنفوجرافيك: النقل التقليدي (تخزين مضاعف ❌) مقابل OneLake Shortcut (Zero-Copy ✅)</h3>
+      <svg viewBox="0 0 740 155" width="100%" role="img" aria-label="Zero-Copy OneLake Shortcut Comparison">
+        <rect x="12" y="15" width="335" height="125" rx="12" fill="#450A0A" stroke="#EF4444" opacity="0.92"/>
+        <text x="179" y="39" text-anchor="middle" fill="#FCA5A5" font-family="IBM Plex Sans Arabic, sans-serif" font-size="11.5" font-weight="700">الطريقة التقليدية (Copy / Mirroring)</text>
+        <rect x="28" y="56" width="110" height="44" rx="8" fill="#7F1D1D" stroke="#F87171"/>
+        <text x="83" y="83" text-anchor="middle" fill="#FFFFFF" font-family="IBM Plex Mono, monospace" font-size="10">ADLS Bronze</text>
+        <path d="M 142 78 L 210 78" stroke="#F87171" stroke-width="2.5" class="dash-flow" fill="none"/>
+        <rect x="215" y="56" width="116" height="44" rx="8" fill="#7F1D1D" stroke="#F87171"/>
+        <text x="273" y="83" text-anchor="middle" fill="#FFFFFF" font-family="IBM Plex Mono, monospace" font-size="10">2x Cost &amp; Drift</text>
+        <text x="179" y="122" text-anchor="middle" fill="#FECACA" font-family="IBM Plex Sans Arabic, sans-serif" font-size="10">تكرار ملفات، تكلفة مضاعفة، ونسختان غير متطابقتين</text>
+
+        <rect x="385" y="15" width="343" height="125" rx="12" fill="#064E3B" stroke="#10B981"/>
+        <text x="556" y="39" text-anchor="middle" fill="#A7F3D0" font-family="IBM Plex Sans Arabic, sans-serif" font-size="11.5" font-weight="700">المعمارية المعتمدة (OneLake Shortcut ✅)</text>
+        <rect x="402" y="56" width="110" height="44" rx="8" fill="#065F46" stroke="#34D399"/>
+        <text x="457" y="83" text-anchor="middle" fill="#FFFFFF" font-family="IBM Plex Mono, monospace" font-size="10">ADLS Bronze</text>
+        <path d="M 516 78 L 584 78" stroke="#34D399" stroke-width="2.5" stroke-dasharray="4 4" fill="none"/>
+        <circle r="4" fill="#38BDF8"><animateMotion dur="1.8s" repeatCount="indefinite" path="M 516 78 L 584 78"/></circle>
+        <rect x="588" y="56" width="124" height="44" rx="8" fill="#065F46" stroke="#34D399"/>
+        <text x="650" y="83" text-anchor="middle" fill="#FFFFFF" font-family="IBM Plex Mono, monospace" font-size="10">Files/bronze/*</text>
+        <text x="556" y="122" text-anchor="middle" fill="#D1FAE5" font-family="IBM Plex Sans Arabic, sans-serif" font-size="10">0 بايت نسخ إضافي + مسارات Spark محمولة ونظيفة</text>
+      </svg>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:16px;">
+      <div class="conn-card">
+        <h4><span>1. SQL Server المحلي</span><span class="badge b-cobalt">On-Premises Gateway</span></h4>
+        <div class="kv-row"><span class="kv-k">Connection name</span><span class="kv-v">SQL-Retail-Source-01</span></div>
+        <div class="kv-row"><span class="kv-k">Gateway cluster</span><span class="kv-v">Retail-Lakehouse-Gateway-01</span></div>
+        <div class="kv-row"><span class="kv-k">Server / DB</span><span class="kv-v">localhost,1433 / Cloud_Retail_Data_Lakehouse_v2</span></div>
+        <div class="kv-row"><span class="kv-k">Auth</span><span class="kv-v">Basic (retail_fabric_ro)</span></div>
+      </div>
+
+      <div class="conn-card">
+        <h4><span>2. MongoDB 8.3 المحلي</span><span class="badge b-emerald">On-Premises + TLS</span></h4>
+        <div class="kv-row"><span class="kv-k">Connection name</span><span class="kv-v">MongoDB_Local_Retail_Reviews</span></div>
+        <div class="kv-row"><span class="kv-k">Connector</span><span class="kv-v">MongoDB (Version 1.1)</span></div>
+        <div class="kv-row"><span class="kv-k">Server / DB</span><span class="kv-v">localhost:27017 / retail_reviews</span></div>
+        <div class="kv-row"><span class="kv-k">Auth / TLS</span><span class="kv-v">Basic (fabric_reader) · SSL/TLS ON</span></div>
+      </div>
+
+      <div class="conn-card" style="border:2px solid var(--olist-amber);">
+        <h4><span>3. Azure ADLS Gen2 (الوجهة)</span><span class="badge b-amber">Cloud + Gateway Flag</span></h4>
+        <div class="kv-row"><span class="kv-k">Connection name</span><span class="kv-v">ADLS-Retail-Lakehouse-Gateway</span></div>
+        <div class="kv-row"><span class="kv-k">URL</span><span class="kv-v">https://stolistlakehouse01.dfs.core.windows.net/retail-lakehouse</span></div>
+        <div class="kv-row"><span class="kv-k">Auth</span><span class="kv-v">OAuth 2.0 (RBAC Contributor)</span></div>
+        <div class="kv-row"><span class="kv-k">شرط إلزامي ⚠️</span><span class="kv-v">Allow on-premises / VNet gateways = ON</span></div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>تدفق البايب لاين الموحد (<span class="mono">PL_SQLServer_To_ADLS_Bronze_Metadata_Load</span>):</strong>
+      <span class="mono">Lookup_Bronze_Table_List</span> &rarr; <span class="mono">FE_Load_Bronze_Tables (Parquet)</span> &rarr; <span class="mono">Copy_MongoDB_Reviews (JSON)</span> &rarr; <span class="mono">Run_Silver_Orchestrator</span> &rarr; <span class="mono">Run_Gold_Orchestrator</span>
+    </div>
+  </section>
+
+  <!-- SECTION 5: TROUBLESHOOTING CARDS -->
+  <section class="sec card reveal" id="trouble">
+    <div class="sec-head">
+      <div>
+        <h2>5. بطاقات الأخطاء الحقيقية وحلولها (خبرة عملية للتيم)</h2>
+        <p>فلتر التحديات حسب المكون وتعرّف على السبب الجذري والحل المعتمد لكل مشكلة واجهناها.</p>
+      </div>
+    </div>
+    <div class="pills">
+      <button class="pill active" onclick="filterTrouble('all', this)">الكل (7 حالات)</button>
+      <button class="pill" onclick="filterTrouble('sql', this)">SQL Server</button>
+      <button class="pill" onclick="filterTrouble('mongo', this)">MongoDB &amp; TLS</button>
+      <button class="pill" onclick="filterTrouble('fabric', this)">Fabric Gateway</button>
+      <button class="pill" onclick="filterTrouble('spark', this)">Spark Incremental</button>
+    </div>
+    <div class="trouble-grid" id="troubleGrid"></div>
+  </section>
+
+  <footer>
+    <span>Retail Lakehouse Platform (Olist Brand Edition) — الدليل التفاعلي الشامل للتيم</span>
+    <span><a href="index.html" style="color:var(--olist-cobalt); text-decoration:none; font-weight:700;">العودة لبوابة الوثائق</a></span>
+  </footer>
+
+</main>
+
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <button class="lightbox-close" type="button" onclick="closeLightbox()">إغلاق &times;</button>
+  <img src="assets/Retail_Lakehouse_Hybrid_Architecture_Visual.png" alt="مخطط المعمارية الهجينة بالحجم الكامل" />
+</div>
+
+<script>
+  const ARCH_STAGES = [{"key": "sql", "step": "1 / 6", "badge": "المصدر العلائقي", "title": "SQL Server — Cloud_Retail_Data_Lakehouse_v2", "subtitle": "12 جدولاً + usp_update_bronze_watermark + مستخدم القراءة retail_fabric_ro", "metrics": ["1,659,764 صفاً تاريخياً", "6 Incremental + 3 Full", "Port 1433 TCP/IP"], "points": ["تنشئ 00_create_all_sqlserver_tables_ddl.sql القاعدة وكل الـ 12 جدولاً والفهارس والـ FKs.", "تعالج 02_bulk_insert_all_olist_tables.sql فروق نهايات السطور LF (0x0a) و CRLF (\\r\\n) وجداول #stg_*.", "يتتبع dbo.etl_bronze_watermark عمود loaded_at عبر SP بصلاحيات db_datareader + EXECUTE فقط."]}, {"key": "mongo", "step": "2 / 6", "badge": "المصدر شبه المهيكل", "title": "MongoDB 8.3.11 — retail_reviews.order_reviews", "subtitle": "99,224 وثيقة BSON متداخلة محمية بـ $jsonSchema و TLS preferTLS", "metrics": ["99,224 وثيقة BSON", "_id = review_id::order_id", "SCRAM-SHA-256"], "points": ["تفرض 01_create_order_reviews_collection.mongosh.js قواعد $jsonSchema (strict/error) و3 فهارس.", "يحوّل mongodb_reviews_loader.py ملف التقييمات إلى nested objects: comment و timestamps و source_lineage.", "ينشئ 02_create_fabric_reader_user.mongosh.js المستخدم في admin و retail_reviews بحروف وأرقام فقط."]}, {"key": "gateway", "step": "3 / 6", "badge": "جسر الأمان المحلي", "title": "On-Premises Data Gateway — Retail-Lakehouse-Gateway-01", "subtitle": "Standard Mode على Windows لربط localhost بالسحابة بأمان مشفر", "metrics": ["SQL Server + MongoDB", "Windows Trusted Root CA", "Encrypted Vault"], "points": ["يمكّن سحابة Fabric من قراءة قواعد البيانات المحلية دون فتح أي بورتات عامة على الإنترنت.", "يتطلب تثبيت شهادة mongodb.crt داخل Cert:\\LocalMachine\\Root كي ينجح اتصال TLS.", "يحفظ بيانات اعتماد retail_fabric_ro و fabric_reader مشفرة داخل بوابة Fabric."]}, {"key": "adls", "step": "4 / 6", "badge": "المخزن الفيزيائي المعتمد", "title": "Azure ADLS Gen2 — stolistlakehouse01", "subtitle": "Hierarchical Namespace مفعّل + حاوية retail-lakehouse + 6 مجالات في bronze/", "metrics": ["HNS Enabled (DFS)", "6 Business Domains", "Storage Blob Data Contributor"], "points": ["المخزن الفيزيائي المعتمد (Canonical Physical Store) الذي تفصل فيه البيانات عن الحوسبة.", "يقسم المجلدات إلى 6 مجالات: crm و sales و catalog و reference و marketing و reviews.", "يتطلب منح حساب التشغيل دور Storage Blob Data Contributor عبر Azure RBAC."]}, {"key": "shortcut", "step": "5 / 6", "badge": "ربط بدون نسخ", "title": "OneLake Shortcuts — Files/bronze/* -> ADLS Gen2", "subtitle": "قراءة فورية بسرعات Spark داخل Fabric دون تكرار بايت واحد من البيانات", "metrics": ["Zero-Copy Link", "0 Byte Duplication", "Files/bronze/... Paths"], "points": ["يربط Retail_Analytics_Lakehouse مباشرة بمجلد bronze داخل stolistlakehouse01.", "كل نوتبوكات Silver تقرأ بمسارات نسبية محمولة دون الحاجة لنسخ Parquet أو كتابة GUIDs ثابتة.", "يبقي ADLS Gen2 مفتوحاً للقراءة المباشرة لاحقاً من محركات مثل ClickHouse Cloud."]}, {"key": "fabric", "step": "6 / 6", "badge": "المعالجة والحوكمة والـ BI", "title": "Microsoft Fabric — Pipeline, Lakehouse & Dashboards", "subtitle": "Schema-Enabled Lakehouse + PL_SQLServer_To_ADLS_Bronze_Metadata_Load + 6-Page BI", "metrics": ["Schemas: silver/gold/gov/ops", "Allow Gateway Usage: ON", "100% Parity & BI"], "points": ["تفعيل مربع Allow this connection to be utilized with on-premises gateways في اتصال ADLS شرط إلزامي.", "ينفذ البايب لاين نسخ SQL كـ Parquet و MongoDB كـ JSON ثم NB_Orchestrate_Silver ثم NB_Orchestrate_Gold.", "يغذي جدول gold.fact_live_orders وجداول ops/gov لوحة Power BI ذات الـ 6 صفحات."]}];
+  const SQL_TABLES = [{"order": 1, "name": "dbo.dim_geolocation", "pk": "بدون PK (مكرر)", "rows": 1000163, "rows_lbl": "1,000,163", "mode": "FULL (مرجعي)", "kind": "full", "note": "إحداثيات البرازيل الخام؛ تنظف في Silver إلى 19,015 ZIP فريد"}, {"order": 2, "name": "dbo.order_items", "pk": "(order_id, order_item_id)", "rows": 112650, "rows_lbl": "112,650+", "mode": "INCREMENTAL (loaded_at)", "kind": "inc", "note": "مفتاح مركب؛ #stg_order_items + loaded_at"}, {"order": 3, "name": "dbo.order_payments", "pk": "(order_id, payment_sequential)", "rows": 103886, "rows_lbl": "103,886+", "mode": "INCREMENTAL (loaded_at)", "kind": "inc", "note": "دفع مقسم حتى 29 وسيلة للطلب + loaded_at"}, {"order": 4, "name": "dbo.orders", "pk": "order_id", "rows": 99441, "rows_lbl": "99,441+", "mode": "INCREMENTAL (loaded_at)", "kind": "inc", "note": "FK_orders_customers WITH NOCHECK + #stg_orders للتواريخ الفارغة"}, {"order": 5, "name": "dbo.customers", "pk": "customer_id", "rows": 99441, "rows_lbl": "99,441+", "mode": "INCREMENTAL (loaded_at)", "kind": "inc", "note": "يحمل عبر #stg_customers مع loaded_at تلقائي"}, {"order": 6, "name": "dbo.order_reviews", "pk": "(review_id, order_id)", "rows": 99224, "rows_lbl": "99,224", "mode": "مرجع علائقي (CRLF)", "kind": "full", "note": "ملف CSV بترميز CRLF؛ البايب لاين الفعلي يقرأ التقييمات من MongoDB"}, {"order": 7, "name": "dbo.products", "pk": "product_id", "rows": 32951, "rows_lbl": "32,951", "mode": "FULL", "kind": "full", "note": "FK_products_category WITH NOCHECK + #stg_products للأرقام الفارغة"}, {"order": 8, "name": "dbo.marketing_qualified_leads", "pk": "mql_id", "rows": 8000, "rows_lbl": "8,000", "mode": "INCREMENTAL (loaded_at)", "kind": "inc", "note": "بداية قمع استحواذ البائعين B2B + loaded_at"}, {"order": 9, "name": "dbo.sellers", "pk": "seller_id", "rows": 3095, "rows_lbl": "3,095", "mode": "FULL", "kind": "full", "note": "التجار النشطون في المتجر"}, {"order": 10, "name": "dbo.closed_deals", "pk": "mql_id / UQ(seller_id)", "rows": 842, "rows_lbl": "842", "mode": "INCREMENTAL (loaded_at)", "kind": "inc", "note": "بدون FK لـ sellers (462 بلا مبيعات)؛ #stg_closed_deals لـ BIT و INT"}, {"order": 11, "name": "dbo.product_category_name_translation", "pk": "product_category_name", "rows": 71, "rows_lbl": "71", "mode": "FULL (CRLF)", "kind": "full", "note": "ملف CSV بترميز CRLF؛ ترجمة 71 فئة للإنجليزية"}, {"order": 12, "name": "dbo.etl_bronze_watermark", "pk": "(SchemaName, TableName)", "rows": 10, "rows_lbl": "10", "mode": "جدول التحكم", "kind": "inc", "note": "يتتبع TaskOrder و LoadMode و LastWatermarkValue + SP"}];
+  const DOMAINS = [{"id": "crm", "title": "CRM & Buyers", "ar": "العملاء", "color": "#1456F1", "format": "VertiParquet", "path": "bronze/crm/customers/", "tables": ["dbo.customers (99,441+)"], "note": "يحفظ customer_id و customer_unique_id لبناء SCD Type 2 في Gold."}, {"id": "sales", "title": "Sales & Payments", "ar": "المبيعات والمدفوعات", "color": "#0EA5E9", "format": "VertiParquet", "path": "bronze/sales/{orders, order_items, order_payments}/", "tables": ["dbo.orders", "dbo.order_items", "dbo.order_payments"], "note": "العمود الفقري المالي (GMV + الشحن + الأقساط) بتحميل Incremental Watermark."}, {"id": "catalog", "title": "Products & Sellers", "ar": "المنتجات والتجار", "color": "#10B981", "format": "VertiParquet", "path": "bronze/catalog/{products, sellers, product_category_name_translation}/", "tables": ["dbo.products", "dbo.sellers", "dbo.product_category_name_translation"], "note": "تحمل بنمط FULL النشط لربط الكتالوج والترجمة والأبعاد المادية."}, {"id": "ref", "title": "Geo Reference", "ar": "الجغرافيا البرازيلية", "color": "#6366F1", "format": "VertiParquet", "path": "bronze/reference/dim_geolocation/", "tables": ["dbo.dim_geolocation (1,000,163)"], "note": "جدول مرجعي ثابت (IsActive = 0 يومياً) لتوفير موارد النقل."}, {"id": "mkt", "title": "B2B Funnel", "ar": "قمع التسويق B2B", "color": "#F59E0B", "format": "VertiParquet", "path": "bronze/marketing/{marketing_qualified_leads, closed_deals}/", "tables": ["dbo.marketing_qualified_leads", "dbo.closed_deals"], "note": "يربط جذب التجار الجدد (8,000 MQL -> 842 صفقة) بنموذج النجمة."}, {"id": "rev", "title": "MongoDB Reviews", "ar": "تقييمات العملاء", "color": "#06B6D4", "format": "JSON (setOfObjects)", "path": "bronze/reviews/order_reviews/", "tables": ["retail_reviews.order_reviews (99,224+)"], "note": "يُنسخ بصيغة JSON ليحافظ على التعليقات متعددة الأسطر والكائنات المتداخلة."}];
+  const CHECKLIST_ITEMS = [["sql_ddl", "1. تشغيل 00_create_all_sqlserver_tables_ddl.sql لإنشاء القاعدة والـ 12 جدولاً + usp_update_bronze_watermark."], ["sql_bulk", "2. ضبط مسار CSV وتشغيل 02_bulk_insert_all_olist_tables.sql وتأكيد مطابقة 1,659,764 صفاً."], ["sql_wm", "3. تشغيل etl_bronze_watermark.sql وتأكيد retail_fabric_ro (db_datareader + EXECUTE) وبورت 1433."], ["mdb_ddl", "4. تشغيل 01_create_order_reviews_collection.mongosh.js لإنشاء retail_reviews.order_reviews بـ $jsonSchema."], ["mdb_load", "5. تشغيل mongodb_reviews_loader.py (Dry Run ثم Live) لتحميل 99,224 وثيقة BSON متداخلة."], ["mdb_user", "6. تشغيل 02_create_fabric_reader_user.mongosh.js في admin و retail_reviews (حروف وأرقام فقط)."], ["mdb_tls", "7. تشغيل setup_mongodb_tls.ps1 كمسؤول وتأكيد CAFile + allowConnectionsWithoutCertificates: true."], ["az_adls", "8. إنشاء Storage Account (stolistlakehouse01) مع تفعيل Hierarchical Namespace + حاوية retail-lakehouse."], ["az_rbac", "9. منح حساب Fabric دور Storage Blob Data Contributor عبر Azure IAM RBAC."], ["fab_lh", "10. إنشاء Retail_Analytics_Lakehouse (Schema-Enabled) وربط Files/bronze عبر OneLake Shortcuts."], ["fab_gw", "11. تثبيت On-Premises Gateway وإنشاء الـ 3 اتصالات (وتفعيل Allow Gateway Usage على ADLS)."], ["fab_run", "12. استيراد قالب البايب لاين وربط Connection GUIDs وتشغيل PL_SQLServer_To_ADLS_Bronze_Metadata_Load."]];
+  const TROUBLESHOOTING = [{"cat": "sql", "tag": "SQL Server", "title": "فشل BULK INSERT بسبب نهايات السطور LF vs CRLF وتنسيق القيم", "problem": "توقف التحميل في Marketing Funnel ومعظم ملفات Olist مع أخطاء تحويل True/False و '2000.0'.", "cause": "9 ملفات CSV تستخدم Unix LF (0x0a) بينما ملفان فقط يستخدمان CRLF (\\r\\n)، كما يرفض SQL Server تحويل 'True' لـ BIT مباشرة.", "fix": "تخصيص ROWTERMINATOR = '0x0a' للـ 9 ملفات و '\\r\\n' للملفين، واستخدام جداول #stg_* للتحويل الآمن مع TRY_CAST."}, {"cat": "sql", "tag": "SQL Server", "title": "فشل FK_products_category عند تحميل كتالوج المنتجات", "problem": "رفض إدراج منتجات تحمل فئتين غير موجودتين في جدول الترجمة.", "cause": "الفئتان pc_gamer و portateis_cozinha_e_preparadores_de_alimentos موجودتان في products دون مقابل في translation.", "fix": "إنشاء FK_products_category بصيغة WITH NOCHECK في المصدر وإكمال تغطية 73/73 في Silver و dim_product."}, {"cat": "sql", "tag": "SQL Server", "title": "رفض ربط closed_deals.seller_id بجدول dbo.sellers", "problem": "فشل إضافة Foreign Key من closed_deals إلى sellers.", "cause": "462 من أصل 842 تاجراً موقعاً للعقد لم يبيعوا أي طلب على المنصة بعد (380 فقط في sellers).", "fix": "ترك العلاقة مفتوحة في المصدر واستحداث علم is_active_seller_in_store في Silver و fact_marketing_funnel."}, {"cat": "mongo", "tag": "MongoDB", "title": "تعطل خدمة MongoDB 8.3 بعد تفعيل TLS (عطل SERVER-72839)", "problem": "توقف الخدمة عند التشغيل فور إضافة preferTLS و certificateKeyFile.", "cause": "في MongoDB 8.3 على Windows يلزم تعريف CAFile والسماح للعملاء بدون شهادة عميل صراحة.", "fix": "إضافة CAFile و allowConnectionsWithoutCertificates: true في mongod.cfg وتثبيت الشهادة في Cert:\\LocalMachine\\Root."}, {"cat": "mongo", "tag": "MongoDB", "title": "فشل مصادقة SCRAM-SHA-256 من موصل Fabric MongoDB", "problem": "رفض الاتصال عبر الـ Gateway رغم صحة كلمة المرور في Compass.", "cause": "وجود رموز خاصة (@ أو $) يكسر URI الموصل، أو اختلاف authSource بين admin و retail_reviews.", "fix": "إنشاء fabric_reader في القاعدتين معاً (admin و retail_reviews) بكلمة مرور حروف وأرقام فقط ≥ 12."}, {"cat": "fabric", "tag": "Fabric & Gateway", "title": "رفض Fabric حفظ Copy Activity من مصدر محلي إلى ADLS Gen2", "problem": "خطأ التحقق بأن اتصال ADLS السحابي غير متاح لمصادر الـ On-Premises Gateway.", "cause": "الجمع بين مصدر Gateway ووجهة Cloud يتطلب تفعيلاً صريحاً في إعدادات الوجهة.", "fix": "تفعيل مربع: Allow this connection to be utilized with either on-premises data gateways or VNet data gateways."}, {"cat": "spark", "tag": "Spark & Pipeline", "title": "فشل NB_Silver_Order_Items بعد دخول طلبات الـ Simulator الجديدة", "problem": "AssertionError عند مقارنة إجمالي السعر التاريخي (13,591,643.70 != 13,592,150.30).", "cause": "وجود assert ثابت بـ == من مرحلة Batch الأولى مع قفل WRITE_ENABLED = False.", "fix": "ترقية الكتابة إلى True Incremental Delta MERGE INTO على (order_id, order_item_id) والتحقق عبر >= و price + freight = total."}];
+
+  let curStage = 0;
+  let autoTimer = null;
+
+  function toggleTheme() {
+    const htmlEl = document.documentElement;
+    const isDark = htmlEl.getAttribute('data-theme') === 'dark';
+    htmlEl.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    document.getElementById('themeBtn').textContent = isDark ? 'الوضع الداكن' : 'الوضع الفاتح';
+  }
+
+  function openLightbox() { document.getElementById('lightbox').classList.add('open'); }
+  function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); }
+
+  function selectArch(idx) {
+    curStage = (idx + ARCH_STAGES.length) % ARCH_STAGES.length;
+    const info = ARCH_STAGES[curStage];
+    document.querySelectorAll('.arch-node').forEach(el => el.classList.remove('active'));
+    const node = document.getElementById('node-' + info.key);
+    if (node) node.classList.add('active');
+    document.getElementById('archInspector').innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <span class="badge b-cobalt">${info.badge}</span>
+        <span class="badge b-sky">الخطوة ${info.step}</span>
+      </div>
+      <h3>${info.title}</h3>
+      <p class="sub">${info.subtitle}</p>
+      <div class="chip-row">${info.metrics.map(m => `<span class="chip">${m}</span>`).join('')}</div>
+      <ul>${info.points.map(p => `<li>${p}</li>`).join('')}</ul>
+    `;
+  }
+
+  function stepArch(delta) { selectArch(curStage + delta); }
+
+  function toggleAutoPlay() {
+    const btn = document.getElementById('autoBtn');
+    if (autoTimer) {
+      clearInterval(autoTimer);
+      autoTimer = null;
+      btn.textContent = '▶ تشغيل العرض التلقائي';
+    } else {
+      stepArch(1);
+      autoTimer = setInterval(() => stepArch(1), 3500);
+      btn.textContent = '⏸ إيقاف العرض التلقائي';
+    }
+  }
+
+  function renderVolBars() {
+    const top = SQL_TABLES.slice(0, 7);
+    const maxRows = 1000163;
+    const box = document.getElementById('volBars');
+    box.innerHTML = top.map(t => {
+      const pct = Math.max(4, Math.round((t.rows / maxRows) * 100));
+      const color = t.kind === 'inc' ? '#1456F1' : '#10B981';
+      return `
+        <div class="vol-row">
+          <span class="mono" style="font-size:0.78rem;">${t.name}</span>
+          <div class="vol-track"><div class="vol-fill" data-w="${pct}%" style="background:${color};"></div></div>
+          <span class="mono" style="text-align:left; font-weight:600;">${t.rows_lbl}</span>
+        </div>
+      `;
+    }).join('');
+    setTimeout(() => {
+      document.querySelectorAll('.vol-fill').forEach(el => { el.style.width = el.getAttribute('data-w'); });
+    }, 200);
+  }
+
+  function renderSqlTables(filter) {
+    const tbody = document.getElementById('sqlTableBody');
+    const rows = SQL_TABLES.filter(r => filter === 'all' || r.kind === filter);
+    tbody.innerHTML = rows.map(r => `
+      <tr>
+        <td class="mono">${r.order}</td>
+        <td class="mono"><strong>${r.name}</strong></td>
+        <td class="mono">${r.pk}</td>
+        <td class="mono">${r.rows_lbl}</td>
+        <td><span class="badge ${r.kind === 'inc' ? 'b-cobalt' : 'b-emerald'}">${r.mode}</span></td>
+        <td>${r.note}</td>
+      </tr>
+    `).join('');
+  }
+
+  function filterSqlTables(kind, btn) {
+    btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    renderSqlTables(kind);
+  }
+
+  function setBsonMode(mode, btn) {
+    btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    const viewer = document.getElementById('bsonViewer');
+    const verdict = document.getElementById('bsonVerdict');
+    if (mode === 'valid') {
+      viewer.style.borderColor = '#10B981';
+      viewer.innerHTML = `{<br/>
+&nbsp;&nbsp;<span class="bson-key">"_id"</span>: <span class="bson-str">"7bc24061::73fc7af8"</span>,<br/>
+&nbsp;&nbsp;<span class="bson-key">"review_id"</span>: <span class="bson-str">"7bc24061..."</span>, <span class="bson-key">"order_id"</span>: <span class="bson-str">"73fc7af8..."</span>,<br/>
+&nbsp;&nbsp;<span class="bson-key">"review_score"</span>: <span class="bson-num">4</span>, <span class="bson-cmt">// int (1..5) OK</span><br/>
+&nbsp;&nbsp;<span class="bson-key">"comment"</span>: { <span class="bson-key">"title"</span>: <span class="bson-str">"منتج ممتاز"</span>, <span class="bson-key">"message"</span>: <span class="bson-str">"وصل سريعاً"</span> },<br/>
+&nbsp;&nbsp;<span class="bson-key">"timestamps"</span>: { <span class="bson-key">"review_creation_date_raw"</span>: <span class="bson-str">"2018-01-18 00:00:00"</span>, <span class="bson-key">"review_answer_timestamp_raw"</span>: <span class="bson-str">"2018-01-18 21:46:59"</span>, <span class="bson-key">"source_timezone_note"</span>: <span class="bson-str">"olist_sao_paulo_local"</span> },<br/>
+&nbsp;&nbsp;<span class="bson-key">"source_lineage"</span>: { <span class="bson-key">"source_system"</span>: <span class="bson-str">"olist_csv"</span>, <span class="bson-key">"schema_version"</span>: <span class="bson-str">"1.0"</span>, <span class="bson-key">"ingested_at_utc"</span>: <span class="bson-num">ISODate</span> }<br/>
+}`;
+      verdict.className = 'callout ok';
+      verdict.innerHTML = '<strong>✅ مقبولة في MongoDB ($jsonSchema passed):</strong> جميع الحقول المطلوبة موجودة بالأنواع الصحيحة (`int` للتقييم، `date` للوقت، وكائنات متداخلة كاملة).';
+    } else {
+      viewer.style.borderColor = '#EF4444';
+      viewer.innerHTML = `{<br/>
+&nbsp;&nbsp;<span class="bson-key">"_id"</span>: <span class="bson-str">"bad_doc_01"</span>,<br/>
+&nbsp;&nbsp;<span class="bson-key">"review_score"</span>: <span class="bson-err">9</span>, <span class="bson-cmt">// ❌ خارج النطاق (maximum: 5)</span><br/>
+&nbsp;&nbsp;<span class="bson-key">"comment"</span>: { <span class="bson-key">"title"</span>: <span class="bson-str">null</span>, <span class="bson-key">"message"</span>: <span class="bson-str">"..."</span> },<br/>
+&nbsp;&nbsp;<span class="bson-err">// ❌ حقل source_lineage.schema_version مفقود!</span><br/>
+&nbsp;&nbsp;<span class="bson-err">// ❌ source_lineage.ingested_at_utc نوعه string بدل date!</span><br/>
+}`;
+      verdict.className = 'callout warn';
+      verdict.innerHTML = '<strong>❌ مرفوضة فورياً (validationAction: error):</strong> يرفض MongoDB إدخال الوثيقة، ويحوّلها <span class="mono">mongodb_reviews_loader.py</span> تلقائياً إلى ملف Quarantine JSONL بدون كسر الـ Pipeline.';
+    }
+  }
+
+  function renderDomains(activeId) {
+    const grid = document.getElementById('domainGrid');
+    grid.innerHTML = DOMAINS.map(d => `
+      <div class="domain-tile ${d.id === activeId ? 'active' : ''}" onclick="renderDomains('${d.id}')">
+        <span class="badge" style="background:${d.color}20; color:${d.color};">${d.format}</span>
+        <h4>${d.ar} <span class="mono" style="font-size:0.78rem; color:var(--ink-muted);">(${d.title})</span></h4>
+        <div class="mono" style="font-size:0.74rem; color:var(--ink-soft);">${d.path}</div>
+      </div>
+    `).join('');
+    const sel = DOMAINS.find(d => d.id === activeId) || DOMAINS[0];
+    document.getElementById('domainDetail').innerHTML = `
+      <strong>تفاصيل مجال (${sel.ar}):</strong> المسار <span class="mono">${sel.path}</span> &middot; الصيغة <span class="mono">${sel.format}</span> &middot; الجداول: <span class="mono">${sel.tables.join(', ')}</span><br/>
+      <span style="color:var(--ink-soft);">${sel.note}</span>
+    `;
+  }
+
+  function switchTab(viewerId, paneId, btn) {
+    const wrap = document.getElementById(viewerId);
+    wrap.querySelectorAll('.code-tab').forEach(b => b.classList.remove('active'));
+    wrap.querySelectorAll('.code-pane').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(paneId).classList.add('active');
+  }
+
+  async function copyActiveCode(viewerId, btn) {
+    const wrap = document.getElementById(viewerId);
+    const activeCode = wrap.querySelector('.code-pane.active code');
+    if (!activeCode) return;
+    try {
+      await navigator.clipboard.writeText(activeCode.textContent);
+      const orig = btn.textContent;
+      btn.textContent = 'تم النسخ ✓';
+      setTimeout(() => { btn.textContent = orig; }, 1500);
+    } catch (e) {
+      btn.textContent = 'انسخ بـ Ctrl+C';
+      setTimeout(() => { btn.textContent = 'نسخ الكود'; }, 1800);
+    }
+  }
+
+  const CHK_STORAGE_KEY = 'rlp_team_setup_chk_v1';
+  function loadChecklistState() {
+    try { return JSON.parse(localStorage.getItem(CHK_STORAGE_KEY) || '{}'); } catch { return {}; }
+  }
+  function renderChecklist() {
+    const state = loadChecklistState();
+    const box = document.getElementById('chkContainer');
+    box.innerHTML = CHECKLIST_ITEMS.map(([id, label]) => {
+      const checked = !!state[id];
+      return `
+        <label class="chk-item ${checked ? 'done' : ''}">
+          <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleChecklist('${id}', this.checked)" />
+          <span>${label}</span>
+        </label>
+      `;
+    }).join('');
+    const done = CHECKLIST_ITEMS.filter(([id]) => !!state[id]).length;
+    const total = CHECKLIST_ITEMS.length;
+    const pct = Math.round((done / total) * 100);
+    const circ = 301.59;
+    const arc = document.getElementById('ringArc');
+    arc.style.strokeDashoffset = (circ - (circ * pct) / 100).toFixed(2);
+    arc.style.stroke = pct === 100 ? '#10B981' : '#1456F1';
+    document.getElementById('ringPct').textContent = `${pct}%`;
+    document.getElementById('ringSub').textContent = `${done} / ${total} خطوة`;
+  }
+  function toggleChecklist(id, val) {
+    const state = loadChecklistState();
+    state[id] = val;
+    localStorage.setItem(CHK_STORAGE_KEY, JSON.stringify(state));
+    renderChecklist();
+  }
+  function resetChecklist() {
+    localStorage.removeItem(CHK_STORAGE_KEY);
+    renderChecklist();
+  }
+
+  function renderTrouble(cat) {
+    const box = document.getElementById('troubleGrid');
+    const items = TROUBLESHOOTING.filter(t => cat === 'all' || t.cat === cat);
+    box.innerHTML = items.map((t, i) => `
+      <div class="t-card">
+        <h4><span>${i + 1}. ${t.title}</span><span class="badge b-sky">${t.tag}</span></h4>
+        <div><span class="badge b-crimson">المشكلة</span> ${t.problem}</div>
+        <div><span class="badge b-amber">السبب</span> ${t.cause}</div>
+        <div><span class="badge b-emerald">الحل المعتمد</span> ${t.fix}</div>
+      </div>
+    `).join('');
+  }
+  function filterTrouble(cat, btn) {
+    btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    renderTrouble(cat);
+  }
+
+  function animateCounters() {
+    document.querySelectorAll('.count-up').forEach(el => {
+      const target = Number(el.getAttribute('data-target'));
+      const dur = 900;
+      const start = performance.now();
+      function tick(now) {
+        const p = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(target * eased).toLocaleString('en-US');
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    });
+  }
+
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(en => { if (en.isIntersecting) en.target.classList.add('visible'); });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+  animateCounters();
+  selectArch(0);
+  renderVolBars();
+  renderSqlTables('all');
+  setBsonMode('valid', document.querySelector('#mongodb .pill.active'));
+  renderDomains('crm');
+  renderChecklist();
+  renderTrouble('all');
+</script>
+</body>
+</html>

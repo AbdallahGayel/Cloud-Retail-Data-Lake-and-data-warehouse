@@ -168,7 +168,7 @@ def validate_project(project_dir: Path) -> None:
     total_visuals = 0
     total_field_refs = 0
     sections = report["sections"]
-    assert len(sections) == 5, f"Expected 5 pages, found {len(sections)}"
+    assert len(sections) == 6, f"Expected 6 pages, found {len(sections)}"
     page_ids = {p["name"] for p in sections}
 
     for page in sections:

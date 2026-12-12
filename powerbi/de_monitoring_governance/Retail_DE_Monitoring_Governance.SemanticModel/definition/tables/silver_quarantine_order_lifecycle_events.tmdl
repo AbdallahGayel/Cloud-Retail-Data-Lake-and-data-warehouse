@@ -1,0 +1,93 @@
+table silver_quarantine_order_lifecycle_events
+	lineageTag: 45f843d9-32c4-5877-864e-d7bdc9bd9dde
+
+	column event_id
+		dataType: string
+		lineageTag: e2c4a5f4-ceaa-5a94-bce1-2604978bc966
+		summarizeBy: none
+		sourceColumn: event_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column event_type
+		dataType: string
+		lineageTag: 5cf76e05-c4b7-5222-b538-6baaa30d1e0d
+		summarizeBy: none
+		sourceColumn: event_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column event_timestamp
+		dataType: string
+		lineageTag: ebe8542e-a822-5b9e-b026-a39a9b9c6fae
+		summarizeBy: none
+		sourceColumn: event_timestamp
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_id
+		dataType: string
+		lineageTag: 036d295b-7c21-5c16-9380-e752c8b2fadc
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column sim_tag
+		dataType: string
+		lineageTag: 355074e7-b840-5a85-84a1-73f23ce23e73
+		summarizeBy: none
+		sourceColumn: sim_tag
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_state
+		dataType: string
+		lineageTag: 4bec973f-b014-5c03-b07e-1cc4d7a28df5
+		summarizeBy: none
+		sourceColumn: customer_state
+
+		annotation SummarizationSetBy = Automatic
+
+	column unit_price
+		dataType: double
+		lineageTag: 7a957651-7d3a-50fd-9402-7acc2b54f080
+		summarizeBy: none
+		sourceColumn: unit_price
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_chaos_injected
+		dataType: boolean
+		lineageTag: 8f60941e-e86b-592b-bd33-e86683d73016
+		summarizeBy: none
+		sourceColumn: is_chaos_injected
+
+		annotation SummarizationSetBy = Automatic
+
+	column dq_rejection_reason
+		dataType: string
+		lineageTag: 2be69c5c-3aa4-5766-a82f-9c7c05559f41
+		summarizeBy: none
+		sourceColumn: dq_rejection_reason
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarantined_at
+		dataType: dateTime
+		lineageTag: ad033a93-1e4c-5697-94c5-13aa00d5bdc5
+		summarizeBy: none
+		sourceColumn: quarantined_at
+
+		annotation SummarizationSetBy = Automatic
+
+	partition silver_quarantine_order_lifecycle_events = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlEndpointServer, LakehouseDatabase),
+				    TargetTable = Source{[Schema="silver",Item="_quarantine_order_lifecycle_events"]}[Data]
+				in
+				    TargetTable
+
+	annotation PBI_ResultType = Table

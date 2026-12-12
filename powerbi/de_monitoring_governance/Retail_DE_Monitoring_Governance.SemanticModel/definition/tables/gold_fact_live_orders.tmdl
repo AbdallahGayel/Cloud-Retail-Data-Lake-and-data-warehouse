@@ -1,0 +1,221 @@
+table gold_fact_live_orders
+	lineageTag: 0e8d92e6-2cd8-54f6-b64e-124147345450
+
+	column order_id
+		dataType: string
+		lineageTag: b131466e-5921-5203-8b41-370da3c132bb
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column sim_tag
+		dataType: string
+		lineageTag: 4161f6e8-a0d1-599e-b6b9-75265229271f
+		summarizeBy: none
+		sourceColumn: sim_tag
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_sk
+		dataType: string
+		lineageTag: 07420de7-fc7a-5a3e-a8b2-c4335867d46c
+		summarizeBy: none
+		sourceColumn: product_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column seller_sk
+		dataType: string
+		lineageTag: 1e7e7e25-f686-5489-a2d9-bd41b7169dc6
+		summarizeBy: none
+		sourceColumn: seller_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column event_date_key
+		dataType: int64
+		lineageTag: cf9f1b2e-bb6c-575a-87f7-7ce3c012b85a
+		summarizeBy: none
+		sourceColumn: event_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column current_event_status
+		dataType: string
+		lineageTag: a9561aca-8cf6-5ab9-8d4d-fa2e4a75cf54
+		summarizeBy: none
+		sourceColumn: current_event_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column lifecycle_events_count
+		dataType: int64
+		lineageTag: 7e75b838-9d50-5dfe-8b5e-605e9f73f501
+		summarizeBy: sum
+		sourceColumn: lifecycle_events_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column first_event_utc
+		dataType: dateTime
+		lineageTag: 666ab0fc-60ed-5da2-beb1-07a8dade8dc0
+		summarizeBy: none
+		sourceColumn: first_event_utc
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_event_utc
+		dataType: dateTime
+		lineageTag: 50799ab5-a420-57ac-af27-a95418249a4b
+		summarizeBy: none
+		sourceColumn: last_event_utc
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_id
+		dataType: string
+		lineageTag: f95e7c74-984e-5820-abaf-19b07b82cd61
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_state
+		dataType: string
+		lineageTag: 5bc813a2-03f7-57a5-9379-2c8faa199fbe
+		summarizeBy: none
+		sourceColumn: customer_state
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_city
+		dataType: string
+		lineageTag: 2a6b2af8-a8fe-53c1-86cb-80fc9c1a5eb1
+		summarizeBy: none
+		sourceColumn: customer_city
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: string
+		lineageTag: d79280ae-1e71-599b-8d1f-1fa29f944ab7
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_category_name_english
+		dataType: string
+		lineageTag: 1bff8927-db04-513e-b293-4655efee98d4
+		summarizeBy: none
+		sourceColumn: product_category_name_english
+
+		annotation SummarizationSetBy = Automatic
+
+	column seller_id
+		dataType: string
+		lineageTag: 57f27d9c-ead0-5833-a89c-4a3284f88b04
+		summarizeBy: none
+		sourceColumn: seller_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column seller_state
+		dataType: string
+		lineageTag: ca0f5315-e4f8-5078-a6dc-6a497d707f7e
+		summarizeBy: none
+		sourceColumn: seller_state
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_qty
+		dataType: int64
+		lineageTag: 10b2913f-613b-587b-acf5-f5bd5252f440
+		summarizeBy: sum
+		sourceColumn: item_qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column unit_price
+		dataType: double
+		lineageTag: 59fbbbdf-1578-5e49-a6ae-8d15ac5c6fd0
+		summarizeBy: sum
+		sourceColumn: unit_price
+
+		annotation SummarizationSetBy = Automatic
+
+	column freight_value
+		dataType: double
+		lineageTag: 4d8ad3bf-d020-5ec1-b2c5-7fe67a1c7fcf
+		summarizeBy: sum
+		sourceColumn: freight_value
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_amount
+		dataType: double
+		lineageTag: 95dd80ba-4bd2-558c-a5c4-8716a2d1a666
+		summarizeBy: sum
+		sourceColumn: total_amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_type
+		dataType: string
+		lineageTag: 63f60f64-4790-5d58-aeb8-ecc272ca95f7
+		summarizeBy: none
+		sourceColumn: payment_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_installments
+		dataType: int64
+		lineageTag: 400647e5-3ae8-55db-9127-ce43f83a0579
+		summarizeBy: none
+		sourceColumn: payment_installments
+
+		annotation SummarizationSetBy = Automatic
+
+	column cancel_reason
+		dataType: string
+		lineageTag: 9dab2d00-dd93-5163-bae6-df616c0a8615
+		summarizeBy: none
+		sourceColumn: cancel_reason
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_canceled
+		dataType: boolean
+		lineageTag: de9ed159-8940-595b-9505-bd34c6ea20cd
+		summarizeBy: none
+		sourceColumn: is_canceled
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_delivered
+		dataType: boolean
+		lineageTag: fe83333a-af51-526a-9f4c-f349958be27f
+		summarizeBy: none
+		sourceColumn: is_delivered
+
+		annotation SummarizationSetBy = Automatic
+
+	column gold_updated_at
+		dataType: dateTime
+		lineageTag: f7bd4db0-9b0b-589a-97fc-d99ed39520a0
+		summarizeBy: none
+		sourceColumn: gold_updated_at
+
+		annotation SummarizationSetBy = Automatic
+
+	partition gold_fact_live_orders = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlEndpointServer, LakehouseDatabase),
+				    TargetTable = Source{[Schema="gold",Item="fact_live_orders"]}[Data]
+				in
+				    TargetTable
+
+	annotation PBI_ResultType = Table

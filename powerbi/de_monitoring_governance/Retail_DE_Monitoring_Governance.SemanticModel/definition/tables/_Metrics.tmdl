@@ -329,6 +329,51 @@ table _Metrics
 		displayFolder: 05 Governance & Glossary
 		lineageTag: a0d77695-b918-5df7-972a-d0d47d89044b
 
+	measure 'Live Orders Count' = COUNTROWS(gold_fact_live_orders)
+		formatString: #,0
+		displayFolder: 06 Live Streaming Monitor
+		lineageTag: c1a0bb42-cb56-5e0d-a2e5-8454d54c40ae
+
+	measure 'Live Events Processed' = SUM(gold_fact_live_orders[lifecycle_events_count])
+		formatString: #,0
+		displayFolder: 06 Live Streaming Monitor
+		lineageTag: a3a81f68-9f0c-50b8-a15a-ada92592a4ae
+
+	measure 'Live Gross Revenue (BRL)' = SUM(gold_fact_live_orders[total_amount])
+		formatString: #,0.00
+		displayFolder: 06 Live Streaming Monitor
+		lineageTag: 9efaf1e1-8f19-5ffa-af5b-f2a72c947dea
+
+	measure 'Live Delivered Orders' = CALCULATE(COUNTROWS(gold_fact_live_orders), KEEPFILTERS(gold_fact_live_orders[is_delivered] = TRUE()))
+		formatString: #,0
+		displayFolder: 06 Live Streaming Monitor
+		lineageTag: 8d52a25f-3b94-5f46-8710-01c8d5d1f929
+
+	measure 'Live Canceled Orders' = CALCULATE(COUNTROWS(gold_fact_live_orders), KEEPFILTERS(gold_fact_live_orders[is_canceled] = TRUE()))
+		formatString: #,0
+		displayFolder: 06 Live Streaming Monitor
+		lineageTag: 85fbb487-19c5-5cf5-9e0f-6db26519f594
+
+	measure 'Live Delivery Rate %' = DIVIDE([Live Delivered Orders], [Live Orders Count], 0)
+		formatString: 0.0%
+		displayFolder: 06 Live Streaming Monitor
+		lineageTag: bdcc4ade-2c1f-5a26-8616-dcaf63a9d515
+
+	measure 'Live Cancel Rate %' = DIVIDE([Live Canceled Orders], [Live Orders Count], 0)
+		formatString: 0.0%
+		displayFolder: 06 Live Streaming Monitor
+		lineageTag: 08c5972a-212f-5130-a3da-bba85d2c3845
+
+	measure 'Stream Quarantined Events' = COUNTROWS(silver_quarantine_order_lifecycle_events)
+		formatString: #,0
+		displayFolder: 06 Live Streaming Monitor
+		lineageTag: e4225e0f-37ca-51e6-9f40-44394d337be8
+
+	measure 'Stream DQ Pass Rate %' = DIVIDE([Live Events Processed], [Live Events Processed] + [Stream Quarantined Events], 1)
+		formatString: 0.0%
+		displayFolder: 06 Live Streaming Monitor
+		lineageTag: 06959ea1-c99c-52be-986f-006d9dd605aa
+
 	column _Placeholder
 		dataType: string
 		isHidden

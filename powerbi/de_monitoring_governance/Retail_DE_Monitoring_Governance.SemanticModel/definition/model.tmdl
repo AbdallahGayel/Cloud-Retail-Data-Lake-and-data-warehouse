@@ -17,6 +17,8 @@ ref table gov_dim_data_asset
 ref table gov_dim_business_glossary
 ref table gov_bridge_glossary_column_lineage
 ref table gov_dim_column_catalog
+ref table gold_fact_live_orders
+ref table silver_quarantine_order_lifecycle_events
 
 ref expression SqlEndpointServer
 ref expression LakehouseDatabase

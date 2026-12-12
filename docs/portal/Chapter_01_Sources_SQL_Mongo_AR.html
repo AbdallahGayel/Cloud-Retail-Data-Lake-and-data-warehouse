@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>الفصل 1: البيزنس والمصادر (SQL Server + MongoDB TLS) — Retail Lakehouse Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+<style>
+  :root {
+    --bg: #020B26;
+    --bg-elev: #071742;
+    --bg-card: #0B1F5C;
+    --bg-glass: rgba(7, 23, 66, 0.72);
+    --ink: #F8FAFC;
+    --ink-soft: #CBD5E1;
+    --ink-muted: #93A8D1;
+    --line: rgba(56, 189, 248, 0.22);
+    --line-strong: rgba(56, 189, 248, 0.45);
+    --cobalt: #1456F1;
+    --sky: #0EA5E9;
+    --cyan: #38BDF8;
+    --emerald: #10B981;
+    --amber: #F59E0B;
+    --crimson: #F43F5E;
+    --code-bg: #010617;
+    --shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
+  }
+  [data-theme="light"] {
+    --bg: #F4F7FC;
+    --bg-elev: #FFFFFF;
+    --bg-card: #EDF2FA;
+    --bg-glass: rgba(255, 255, 255, 0.88);
+    --ink: #0B1F5C;
+    --ink-soft: #334E88;
+    --ink-muted: #5E74A3;
+    --line: #D6E2F6;
+    --line-strong: #93B4EC;
+    --code-bg: #020B26;
+    --shadow: 0 10px 30px rgba(11, 31, 92, 0.08);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; overflow-x: clip; max-width: 100%; }
+  body {
+    margin: 0; overflow-x: clip; max-width: 100%;
+    background: var(--bg);
+    background-image: radial-gradient(rgba(56,189,248,0.08) 1px, transparent 1px);
+    background-size: 26px 26px;
+    color: var(--ink);
+    font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+    line-height: 1.75;
+    font-variant-numeric: tabular-nums;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+  .mono { font-family: "IBM Plex Mono", Consolas, monospace; direction: ltr; unicode-bidi: embed; display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+  svg { direction: ltr; unicode-bidi: isolate; }
+  svg text { direction: ltr; unicode-bidi: embed; }
+
+  /* Sticky Top Series Bar */
+  .series-bar {
+    position: sticky; top: 0; z-index: 150;
+    background: rgba(2, 11, 38, 0.92); backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.25); color: #F8FAFC;
+  }
+  .series-inner {
+    max-width: 1480px; margin: 0 auto; padding: 10px 22px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 0.95rem; }
+  .chapter-pills { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .ch-pill {
+    padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 600;
+    border: 1px solid rgba(147,197,253,0.22); color: #94A3B8; text-decoration: none;
+  }
+  .ch-pill.active { background: linear-gradient(135deg, #1456F1, #0EA5E9); color: #FFFFFF; border-color: transparent; box-shadow: 0 0 18px rgba(20,86,241,0.5); }
+  .ch-pill.soon { opacity: 0.65; cursor: default; }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; border-radius: 999px;
+    border: 1px solid var(--line-strong); background: var(--bg-elev); color: var(--ink);
+    font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; text-decoration: none; transition: all 0.16s ease;
+  }
+  .btn:hover { transform: translateY(-1px); border-color: var(--cyan); }
+  .btn-top { background: rgba(255,255,255,0.08); border-color: rgba(147,197,253,0.3); color: #F8FAFC; }
+  .btn-cobalt { background: linear-gradient(135deg, #1456F1, #0EA5E9); border-color: transparent; color: #FFFFFF; }
+  .btn-emerald { background: #059669; border-color: #10B981; color: #FFFFFF; }
+  .btn-crimson { background: #BE123C; border-color: #F43F5E; color: #FFFFFF; }
+
+  .page { max-width: 1480px; margin: 0 auto; padding: 24px 22px 84px; }
+  .act { margin-top: 38px; }
+  .card {
+    background: var(--bg-glass); backdrop-filter: blur(10px);
+    border: 1px solid var(--line); border-radius: 20px; padding: 26px; box-shadow: var(--shadow);
+    min-width: 0; max-width: 100%;
+  }
+  .act-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+  .act-head h2 { margin: 4px 0 4px; font-size: 1.48rem; }
+  .act-head p { margin: 0; color: var(--ink-muted); font-size: 0.92rem; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px; padding: 3px 11px; border-radius: 999px;
+    font-size: 0.74rem; font-weight: 700; white-space: nowrap;
+  }
+  .b-cobalt { background: rgba(20,86,241,0.20); color: #60A5FA; border: 1px solid rgba(59,130,246,0.4); }
+  .b-sky { background: rgba(14,165,233,0.18); color: #38BDF8; border: 1px solid rgba(56,189,248,0.35); }
+  .b-emerald { background: rgba(16,185,129,0.18); color: #34D399; border: 1px solid rgba(16,185,129,0.35); }
+  .b-amber { background: rgba(245,158,11,0.18); color: #FBBF24; border: 1px solid rgba(245,158,11,0.35); }
+  .b-crimson { background: rgba(244,63,94,0.18); color: #FB7185; border: 1px solid rgba(244,63,94,0.35); }
+  [data-theme="light"] .b-cobalt { color: #1456F1; } [data-theme="light"] .b-sky { color: #0284C7; }
+  [data-theme="light"] .b-emerald { color: #059669; } [data-theme="light"] .b-amber { color: #B45309; } [data-theme="light"] .b-crimson { color: #BE123C; }
+
+  /* Hero + 3D Three.js Stage */
+  .hero-stage {
+    position: relative; overflow: hidden; border-radius: 24px;
+    border: 1px solid rgba(56,189,248,0.35);
+    background: linear-gradient(135deg, #020B26 0%, #071742 52%, #0B1F5C 100%);
+    padding: 30px; display: grid; grid-template-columns: 1.05fr 1fr; gap: 24px; align-items: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); color: #FFFFFF;
+  }
+  .hero-stage h1 { margin: 10px 0 12px; font-size: clamp(1.6rem, 2.7vw, 2.3rem); line-height: 1.3; }
+  .hero-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 20px; }
+  .hkpi {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(56,189,248,0.25); border-radius: 14px; padding: 11px 13px;
+  }
+  .hkpi .v { font-family: "IBM Plex Mono", monospace; font-size: 1.24rem; font-weight: 700; display: block; color: #FFFFFF; }
+  .hkpi .l { font-size: 0.74rem; color: #93C5FD; }
+
+  .three-wrap {
+    position: relative; height: 370px; border-radius: 18px; overflow: hidden;
+    background: radial-gradient(circle at center, rgba(20,86,241,0.22), rgba(2,11,38,0.92));
+    border: 1px solid rgba(56,189,248,0.32);
+  }
+  #threeHero { width: 100%; height: 100%; display: block; cursor: grab; }
+  .three-legend {
+    position: absolute; bottom: 10px; right: 12px; left: 12px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    font-size: 0.74rem; color: #CBD5E1; pointer-events: none;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .grid-2 > *, .grid-3 > *, .grid-4 > *, .hero-stage > * { min-width: 0; max-width: 100%; }
+
+  .mini-card {
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 16px; padding: 16px;
+  }
+  .mini-card .big { font-family: "IBM Plex Mono", monospace; font-size: 1.55rem; font-weight: 700; display: block; margin: 4px 0; }
+
+  /* ERD Interactive Lab */
+  .erd-layout { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; align-items: stretch; }
+  .erd-canvas {
+    background: #020B26; border: 1px solid rgba(56,189,248,0.3); border-radius: 16px; padding: 14px;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .erd-node { cursor: pointer; transition: filter 0.16s ease; }
+  .erd-node:hover { filter: brightness(1.18); }
+  .erd-node.active rect { stroke: #38BDF8 !important; stroke-width: 3; filter: drop-shadow(0 0 10px rgba(56,189,248,0.65)); }
+  .erd-lab {
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 16px; padding: 18px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .tbl-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--code-bg); }
+  table.sample-tbl { width: 100%; border-collapse: collapse; font-family: "IBM Plex Mono", monospace; font-size: 0.72rem; direction: ltr; text-align: left; color: #E2E8F0; }
+  table.sample-tbl th { background: #0B1F5C; padding: 7px 9px; border-bottom: 1px solid #1E3A8A; color: #7DD3FC; white-space: nowrap; }
+  table.sample-tbl td { padding: 6px 9px; border-bottom: 1px solid rgba(30,58,138,0.45); white-space: nowrap; }
+
+  .code-box {
+    background: var(--code-bg); color: #E2E8F0; border: 1px solid rgba(56,189,248,0.28);
+    border-radius: 12px; padding: 12px 14px; direction: ltr; text-align: left;
+    font-family: "IBM Plex Mono", monospace; font-size: 0.76rem; line-height: 1.55; overflow-x: auto; white-space: pre;
+  }
+
+  /* Tier Stepper */
+  .tier-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .tier-btn {
+    text-align: right; background: var(--bg-card); border: 1.5px solid var(--line); border-radius: 14px;
+    padding: 12px; cursor: pointer; font: inherit; color: var(--ink); transition: all 0.16s ease;
+  }
+  .tier-btn.active { border-color: var(--cyan); background: rgba(20,86,241,0.18); box-shadow: 0 0 20px rgba(20,86,241,0.22); }
+
+  /* Canvas 2D Bulk Insert Simulator */
+  .sim-canvas-wrap {
+    position: relative; border-radius: 16px; overflow: hidden; border: 1px solid rgba(56,189,248,0.35);
+    background: linear-gradient(180deg, #010617 0%, #071742 100%);
+  }
+  #bulkCanvas { width: 100%; height: 290px; display: block; }
+  .sim-hud {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    padding: 12px 16px; background: rgba(2,11,38,0.88); border-top: 1px solid rgba(56,189,248,0.22);
+    font-size: 0.84rem;
+  }
+
+  /* Presentation Jump Bar */
+  .pres-bar {
+    display: none; position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 200;
+    background: rgba(2,11,38,0.95); border: 1px solid #38BDF8; border-radius: 999px; padding: 8px 16px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.6); align-items: center; gap: 12px; color: #FFFFFF;
+  }
+  body.pres-mode .pres-bar { display: flex; }
+  body.pres-mode .series-bar { display: none; }
+
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    border: 1px solid var(--line-strong); background: var(--bg-card); color: var(--ink-soft);
+    padding: 5px 12px; border-radius: 999px; font: inherit; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+  }
+  .pill.active { background: var(--cobalt); border-color: var(--cobalt); color: #FFFFFF; }
+
+  footer {
+    margin-top: 44px; padding: 24px; border-radius: 20px;
+    background: linear-gradient(135deg, #071742, #0B1F5C); border: 1px solid rgba(56,189,248,0.3);
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; color: #FFFFFF;
+  }
+
+  @media (max-width: 1080px) {
+    .hero-stage, .erd-layout, .grid-2, .grid-3, .grid-4, .tier-row { grid-template-columns: 1fr; }
+    .hero-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+
+<header class="series-bar">
+  <div class="series-inner">
+    <div class="brand">
+      <svg width="64" height="22" viewBox="0 0 110 38" role="img" aria-label="olist logo">
+        <text x="2" y="29" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="30" font-weight="800" letter-spacing="-1">olist</text>
+        <circle cx="80" cy="24" r="6" fill="#1456F1"/>
+        <circle cx="80" cy="24" r="9.5" fill="none" stroke="#38BDF8" stroke-width="1.5" opacity="0.65"/>
+      </svg>
+      <span>سلسلة بناء المنصة للتيم</span>
+    </div>
+    <nav class="chapter-pills" aria-label="فصول السلسلة">
+      <a class="ch-pill active" href="#act0">1. البيزنس والمصادر SQL+Mongo</a>
+      <span class="ch-pill soon" title="قريباً">2. Azure &amp; Fabric Bronze</span>
+      <span class="ch-pill soon" title="قريباً">3. Silver Delta</span>
+      <span class="ch-pill soon" title="قريباً">4. Gold SCD2</span>
+      <span class="ch-pill soon" title="قريباً">5. Streaming Simulator</span>
+      <span class="ch-pill soon" title="قريباً">6. Gov &amp; Power BI</span>
+    </nav>
+    <div class="controls">
+      <a class="btn btn-top" href="index.html">البوابة</a>
+      <a class="btn btn-top" href="Team_End_to_End_Setup_Guide_AR.html">السكربتات الكاملة</a>
+      <button class="btn btn-top" type="button" onclick="togglePresMode()">وضع العرض 🎬</button>
+      <button class="btn btn-cobalt" type="button" onclick="toggleTheme()" id="themeBtn">الوضع الفاتح</button>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+
+  <!-- HERO + THREE.JS 3D HUB -->
+  <section class="hero-stage" id="act0" data-act="0">
+    <div>
+      <span class="badge b-sky">الفصل الأول (Interactive 3D Storytelling) · من Kaggle حتى SQL &amp; MongoDB TLS</span>
+      <h1>القصة الكاملة: من اختيار داتا Olist حتى بناء المصادر المتعددة</h1>
+      <p style="color:#CBD5E1; margin:0; font-size:0.95rem;">
+        قبل أي Pipeline في السحابة، تبدأ هندسة البيانات بفهم <strong>البيزنس والعلاقات</strong>، ثم اختيار المحرك المناسب لكل نوع بيانات (<strong>SQL Server</strong> للطلبات العلائقية + <strong>MongoDB 8.3</strong> لتقييمات BSON شبه المهيكلة + <strong>Python Simulator</strong> للبث الحي)، ومعالجة تحديات الـ DDL، الـ Bulk Insert، وشهادة TLS.
+      </p>
+      <div class="hero-kpis">
+        <div class="hkpi"><span class="v count-up" data-target="1659764">0</span><span class="l">صف تاريخي (11 CSV)</span></div>
+        <div class="hkpi"><span class="v count-up" data-target="10">0</span><span class="l">جداول SQL + 2 تحكم</span></div>
+        <div class="hkpi"><span class="v count-up" data-target="99224">0</span><span class="l">وثيقة BSON (MongoDB)</span></div>
+        <div class="hkpi"><span class="v count-up" data-target="3">0</span><span class="l">محركات Polyglot</span></div>
+      </div>
+      <div style="margin-top:18px; display:flex; gap:10px; flex-wrap:wrap;">
+        <a class="btn btn-cobalt" href="#act1">ابدأ القصة التفاعلية ↓</a>
+        <a class="btn btn-top" href="#act2">استكشف الـ ERD وعينات الداتا</a>
+      </div>
+    </div>
+
+    <div class="three-wrap">
+      <canvas id="threeHero"></canvas>
+      <div class="three-legend">
+        <span><span class="badge b-cobalt">SQL Server (OLTP)</span> <span class="badge b-emerald">MongoDB (BSON)</span> <span class="badge b-sky">Python Stream</span></span>
+        <span class="mono" style="font-size:0.7rem; color:#93C5FD;">Drag / Hover 3D Scene</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT 1: KAGGLE BUSINESS & CHART.JS -->
+  <section class="act card gsap-act" id="act1" data-act="1">
+    <div class="act-head">
+      <div>
+        <span class="badge b-sky">المشهد 1 · اكتشاف البيزنس والداتا</span>
+        <h2>لماذا اخترنا دومين التجزئة وبيانات Olist Store من Kaggle؟</h2>
+        <p>دمجنا حزمتين من Kaggle: متجر <strong>Olist E-Commerce</strong> (9 ملفات B2C) + قمع التسويق <strong>Marketing Funnel</strong> (ملفان B2B) لنحاكي شركة تجارة إلكترونية متكاملة.</p>
+      </div>
+      <span class="badge b-cobalt">Chart.js Footprint</span>
+    </div>
+
+    <div class="grid-4" style="margin-bottom:18px;">
+      <div class="mini-card"><span class="badge b-cobalt">حجم الطلبات</span><span class="big">99,441</span><span style="font-size:0.82rem; color:var(--ink-muted);">طلب حقيقي في البرازيل (2016–2018)</span></div>
+      <div class="mini-card"><span class="badge b-emerald">العملاء الفعليون</span><span class="big">96,096</span><span style="font-size:0.82rem; color:var(--ink-muted);">فقط 3.12% مكررو الشراء (فرصة Retention!)</span></div>
+      <div class="mini-card"><span class="badge b-sky">سلوك الدفع</span><span class="big">78.34%</span><span style="font-size:0.82rem; color:var(--ink-muted);">Credit Card بالأقساط + Boleto (17.9%)</span></div>
+      <div class="mini-card"><span class="badge b-amber">قمع B2B</span><span class="big">10.53%</span><span style="font-size:0.82rem; color:var(--ink-muted);">8,000 MQL ← 842 صفقة (380 باعوا فعلياً)</span></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="mini-card" style="height:310px;"><canvas id="chartVolume"></canvas></div>
+      <div class="mini-card" style="height:310px;"><canvas id="chartDomain"></canvas></div>
+    </div>
+  </section>
+
+  <!-- ACT 2: INTERACTIVE ERD + REAL 3-ROW OLIST SAMPLES -->
+  <section class="act card gsap-act" id="act2" data-act="2">
+    <div class="act-head">
+      <div>
+        <span class="badge b-cobalt">المشهد 2 · خريطة العلاقات ERD وعينات الداتا الحقيقية</span>
+        <h2>اضغط على أي جدول في الـ ERD لرؤية علاقاته + 3 صفوف حقيقية من Olist</h2>
+        <p>قبل كتابة سطر DDL واحد، رسمنا حدود المفاتيح والـ Grain واكتشفنا أين نضع Foreign Keys وأين نمتنع عنها عمداً.</p>
+      </div>
+      <span class="badge b-amber">11 كياناً · 4 مناطق</span>
+    </div>
+
+    <div class="erd-layout">
+      <div class="erd-canvas">
+        <svg viewBox="0 0 700 410" width="100%" role="img" aria-label="Interactive Olist ERD">
+          <defs>
+            <marker id="fkSolid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#38BDF8"/></marker>
+            <marker id="fkWarn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#F59E0B"/></marker>
+          </defs>
+          <!-- Zone Backgrounds -->
+          <rect x="8" y="8" width="420" height="235" rx="12" fill="rgba(20,86,241,0.08)" stroke="rgba(56,189,248,0.28)"/>
+          <text x="20" y="26" fill="#93C5FD" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="700">B2C E-COMMERCE CORE (SQL SERVER)</text>
+
+          <rect x="442" y="8" width="250" height="235" rx="12" fill="rgba(14,165,233,0.08)" stroke="rgba(56,189,248,0.28)"/>
+          <text x="454" y="26" fill="#7DD3FC" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="700">CATALOG &amp; GEO REFERENCE</text>
+
+          <rect x="8" y="255" width="420" height="145" rx="12" fill="rgba(245,158,11,0.08)" stroke="rgba(245,158,11,0.32)"/>
+          <text x="20" y="274" fill="#FDE68A" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="700">B2B SELLER FUNNEL (SQL SERVER)</text>
+
+          <rect x="442" y="255" width="250" height="145" rx="12" fill="rgba(16,185,129,0.10)" stroke="rgba(16,185,129,0.4)"/>
+          <text x="454" y="274" fill="#6EE7B7" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="700">SEMI-STRUCTURED (MONGODB 8.3)</text>
+
+          <!-- Relationships -->
+          <path d="M 150 75 L 220 75" stroke="#F59E0B" stroke-width="2" stroke-dasharray="4 3" fill="none" marker-end="url(#fkWarn)"/>
+          <path d="M 290 104 L 290 142" stroke="#38BDF8" stroke-width="2" fill="none" marker-end="url(#fkSolid)"/>
+          <path d="M 220 88 L 125 142" stroke="#38BDF8" stroke-width="2" fill="none" marker-end="url(#fkSolid)"/>
+          <path d="M 465 82 L 365 82" stroke="#38BDF8" stroke-width="1.8" stroke-dasharray="3 3" fill="none"/>
+          <path d="M 565 104 L 565 142" stroke="#F59E0B" stroke-width="2" stroke-dasharray="4 3" fill="none" marker-end="url(#fkWarn)"/>
+          <path d="M 185 335 L 235 335" stroke="#38BDF8" stroke-width="2" fill="none" marker-end="url(#fkSolid)"/>
+          <path d="M 385 335 L 485 225" stroke="#F43F5E" stroke-width="1.8" stroke-dasharray="5 4" fill="none"/>
+          <text x="415" y="290" fill="#FB7185" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="700">NO FK (462 inactive)</text>
+          <path d="M 365 92 C 420 140, 420 330, 468 330" stroke="#10B981" stroke-width="2" stroke-dasharray="4 3" fill="none"/>
+
+          <!-- ERD Nodes -->
+          <g class="erd-node" id="erd-customers" onclick="selectEntity('customers')">
+            <rect x="22" y="46" width="128" height="58" rx="9" fill="#0B1F5C" stroke="#1456F1" stroke-width="2"/>
+            <text x="86" y="70" text-anchor="middle" fill="#FFF" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700">customers</text>
+            <text x="86" y="89" text-anchor="middle" fill="#93C5FD" font-family="IBM Plex Mono, monospace" font-size="9.5">99,441 rows</text>
+          </g>
+          <g class="erd-node active" id="erd-orders" onclick="selectEntity('orders')">
+            <rect x="220" y="46" width="145" height="58" rx="9" fill="#0B1F5C" stroke="#38BDF8" stroke-width="2"/>
+            <text x="292" y="70" text-anchor="middle" fill="#FFF" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700">orders</text>
+            <text x="292" y="89" text-anchor="middle" fill="#7DD3FC" font-family="IBM Plex Mono, monospace" font-size="9.5">99,441 · PK order_id</text>
+          </g>
+          <g class="erd-node" id="erd-order_payments" onclick="selectEntity('order_payments')">
+            <rect x="22" y="142" width="150" height="58" rx="9" fill="#0B1F5C" stroke="#1456F1" stroke-width="2"/>
+            <text x="97" y="166" text-anchor="middle" fill="#FFF" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700">order_payments</text>
+            <text x="97" y="185" text-anchor="middle" fill="#93C5FD" font-family="IBM Plex Mono, monospace" font-size="9.5">103,886 (split pay)</text>
+          </g>
+          <g class="erd-node" id="erd-order_items" onclick="selectEntity('order_items')">
+            <rect x="220" y="142" width="145" height="58" rx="9" fill="#0B1F5C" stroke="#1456F1" stroke-width="2"/>
+            <text x="292" y="166" text-anchor="middle" fill="#FFF" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700">order_items</text>
+            <text x="292" y="185" text-anchor="middle" fill="#93C5FD" font-family="IBM Plex Mono, monospace" font-size="9.5">112,650 (Composite)</text>
+          </g>
+
+          <g class="erd-node" id="erd-products" onclick="selectEntity('products')">
+            <rect x="465" y="46" width="210" height="58" rx="9" fill="#0B1F5C" stroke="#0EA5E9" stroke-width="2"/>
+            <text x="570" y="70" text-anchor="middle" fill="#FFF" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700">products (32,951)</text>
+            <text x="570" y="89" text-anchor="middle" fill="#FBBF24" font-family="IBM Plex Mono, monospace" font-size="9">FK WITH NOCHECK</text>
+          </g>
+          <g class="erd-node" id="erd-translation" onclick="selectEntity('translation')">
+            <rect x="465" y="142" width="110" height="54" rx="9" fill="#0B1F5C" stroke="#0EA5E9" stroke-width="2"/>
+            <text x="520" y="166" text-anchor="middle" fill="#FFF" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="700">translation</text>
+            <text x="520" y="183" text-anchor="middle" fill="#7DD3FC" font-family="IBM Plex Mono, monospace" font-size="9">71 (CRLF)</text>
+          </g>
+          <g class="erd-node" id="erd-sellers" onclick="selectEntity('sellers')">
+            <rect x="585" y="142" width="98" height="54" rx="9" fill="#0B1F5C" stroke="#0EA5E9" stroke-width="2"/>
+            <text x="634" y="166" text-anchor="middle" fill="#FFF" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="700">sellers</text>
+            <text x="634" y="183" text-anchor="middle" fill="#7DD3FC" font-family="IBM Plex Mono, monospace" font-size="9">3,095 rows</text>
+          </g>
+          <g class="erd-node" id="erd-geolocation" onclick="selectEntity('geolocation')">
+            <rect x="465" y="204" width="218" height="32" rx="7" fill="#0B1F5C" stroke="#6366F1" stroke-width="1.5"/>
+            <text x="574" y="224" text-anchor="middle" fill="#C7D2FE" font-family="IBM Plex Mono, monospace" font-size="9.5">dim_geolocation (1,000,163 raw)</text>
+          </g>
+
+          <g class="erd-node" id="erd-mql" onclick="selectEntity('mql')">
+            <rect x="22" y="302" width="163" height="68" rx="9" fill="#0B1F5C" stroke="#F59E0B" stroke-width="2"/>
+            <text x="103" y="330" text-anchor="middle" fill="#FFF" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="700">marketing_leads</text>
+            <text x="103" y="350" text-anchor="middle" fill="#FDE68A" font-family="IBM Plex Mono, monospace" font-size="9.5">8,000 MQLs</text>
+          </g>
+          <g class="erd-node" id="erd-closed_deals" onclick="selectEntity('closed_deals')">
+            <rect x="235" y="302" width="160" height="68" rx="9" fill="#0B1F5C" stroke="#F59E0B" stroke-width="2"/>
+            <text x="315" y="330" text-anchor="middle" fill="#FFF" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="700">closed_deals</text>
+            <text x="315" y="350" text-anchor="middle" fill="#FDE68A" font-family="IBM Plex Mono, monospace" font-size="9.5">842 deals (Staging)</text>
+          </g>
+
+          <g class="erd-node" id="erd-order_reviews" onclick="selectEntity('order_reviews')">
+            <rect x="468" y="298" width="208" height="76" rx="11" fill="#064E3B" stroke="#10B981" stroke-width="2"/>
+            <text x="572" y="328" text-anchor="middle" fill="#FFF" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700">order_reviews (BSON)</text>
+            <text x="572" y="348" text-anchor="middle" fill="#A7F3D0" font-family="IBM Plex Mono, monospace" font-size="9.5">99,224 Docs · MongoDB 8.3</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="erd-lab" id="erdLab"></div>
+    </div>
+  </section>
+
+  <!-- ACT 3: POLYGLOT DECISION -->
+  <section class="act card gsap-act" id="act3" data-act="3">
+    <div class="act-head">
+      <div>
+        <span class="badge b-emerald">المشهد 3 · معمارية تعدد المصادر (Polyglot Persistence)</span>
+        <h2>لماذا وزّعنا الداتا على 3 محركات بدل وضع كل شيء في مكان واحد؟</h2>
+        <p>لتعكس المنصة بيئة الشركات الحقيقية: بيانات معاملات علائقية، وثائق نصوص متداخلة، وتدفق أحداث حي.</p>
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="mini-card" style="border-top:4px solid #1456F1;">
+        <span class="badge b-cobalt">Structured OLTP · 10 Tables</span>
+        <h3 style="margin:8px 0 6px;">Microsoft SQL Server</h3>
+        <p style="font-size:0.87rem; color:var(--ink-soft); margin:0;">أفضل بيئة لفرض المفاتيح المركبة <span class="mono">(order_id, order_item_id)</span>، القيود العلائقية، وأعمدة <span class="mono">DECIMAL(12,2)</span> المالية مع <span class="mono">loaded_at</span> للـ Watermark.</p>
+      </div>
+      <div class="mini-card" style="border-top:4px solid #10B981;">
+        <span class="badge b-emerald">Semi-Structured BSON · 99,224 Docs</span>
+        <h3 style="margin:8px 0 6px;">MongoDB 8.3 (TLS)</h3>
+        <p style="font-size:0.87rem; color:var(--ink-soft); margin:0;">تقييمات العملاء تحتوي تعليقات نصية متعددة الأسطر وبيانات متداخلة (<span class="mono">comment, timestamps, lineage</span>) — فحولناها لـ Nested BSON محمي بـ <span class="mono">$jsonSchema</span>.</p>
+      </div>
+      <div class="mini-card" style="border-top:4px solid #0EA5E9;">
+        <span class="badge b-sky">Real-Time Dual-Path · Python</span>
+        <h3 style="margin:8px 0 6px;">Python Event Simulator</h3>
+        <p style="font-size:0.87rem; color:var(--ink-soft); margin:0;">يحاكي طلبات حية متزامنة: يدفع الأحداث لحظياً إلى Eventstream، ويكتب نفس الطلبات في SQL Server + MongoDB لاختبار المسارين Batch و Streaming معاً.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT 4: SQL DDL & DEPENDENCY ORDER -->
+  <section class="act card gsap-act" id="act4" data-act="4">
+    <div class="act-head">
+      <div>
+        <span class="badge b-cobalt">المشهد 4 · هندسة الـ DDL وترتيب الإنشاء</span>
+        <h2>لماذا ترتيب الـ <span class="mono">CREATE TABLE</span> حرج؟ وكيف حللنا تحديات الـ Types والـ FKs؟</h2>
+        <p>اختر أي مستوى من التدرج الهرمي للإنشاء (Tier 1 &rarr; Tier 4) أو اختبر ماذا يحدث لو أنشأنا جدولاً قبل أبيه.</p>
+      </div>
+      <div class="pills" style="margin:0;">
+        <button class="pill active" onclick="toggleOrderSim('good', this)">✅ الترتيب الصحيح</button>
+        <button class="pill" onclick="toggleOrderSim('bad', this)">💥 الترتيب الخاطئ</button>
+      </div>
+    </div>
+
+    <div class="tier-row" id="tierButtons"></div>
+    <div class="grid-2">
+      <div class="mini-card" id="tierDetail"></div>
+      <div class="code-box" id="tierCode"></div>
+    </div>
+  </section>
+
+  <!-- ACT 5: HTML5 CANVAS 2D BULK INSERT SIMULATOR -->
+  <section class="act card gsap-act" id="act5" data-act="5">
+    <div class="act-head">
+      <div>
+        <span class="badge b-amber">المشهد 5 · محاكي الـ Bulk Insert الحي (Canvas 2D Engine)</span>
+        <h2>جرّب الفرق بين التحميل المباشر المصطدم ❌ ومحرك <span class="mono">#stg_* + 0x0a</span> ✅</h2>
+        <p>شاهد حركة الصفوف من ملفات CSV وهي تدخل بوابة SQL Server (اضغط بين الوضعين وشاهد السجل الحي).</p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-crimson" type="button" onclick="setBulkMode('fail')">💥 وضع بدون #stg_* (LF &amp; BIT)</button>
+        <button class="btn btn-emerald" type="button" onclick="setBulkMode('pass')">✅ وضع الحل (0x0a + #stg_*)</button>
+      </div>
+    </div>
+
+    <div class="sim-canvas-wrap">
+      <canvas id="bulkCanvas" width="1100" height="290"></canvas>
+      <div class="sim-hud">
+        <div id="bulkStatusText"></div>
+        <div class="mono" style="color:#38BDF8;">Inserted: <strong id="bulkCounter">0</strong> | Rejected: <strong id="bulkReject" style="color:#FB7185;">0</strong></div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:16px; align-items:center;">
+      <div class="code-box" style="margin:0;">-- الحل الإنتاجي: معالجة نهايات LF (0x0a) و #stg_closed_deals لتحويل BIT و INT
+BULK INSERT #stg_closed_deals
+FROM &#x27;D:\Retail-Lakehouse-Platform\datasets\Olist_Marketing_funnel\olist_closed_deals_dataset.csv&#x27;
+WITH (FORMAT = &#x27;CSV&#x27;, FIRSTROW = 2, FIELDQUOTE = &#x27;&quot;&#x27;, ROWTERMINATOR = &#x27;0x0a&#x27;, CODEPAGE = &#x27;65001&#x27;, TABLOCK);
+
+INSERT INTO dbo.closed_deals (..., has_company, declared_product_catalog_size, declared_monthly_revenue)
+SELECT ...,
+  CASE WHEN LOWER(LTRIM(RTRIM(has_company))) = &#x27;true&#x27; THEN CAST(1 AS BIT)
+       WHEN LOWER(LTRIM(RTRIM(has_company))) = &#x27;false&#x27; THEN CAST(0 AS BIT) END,
+  CAST(TRY_CAST(NULLIF(LTRIM(RTRIM(declared_product_catalog_size)), &#x27;&#x27;) AS DECIMAL(10,1)) AS INT),
+  CAST(declared_monthly_revenue AS DECIMAL(14, 2))
+FROM #stg_closed_deals;</div>
+      <div class="mini-card" style="display:grid; gap:10px;">
+        <h3 style="margin:0; font-size:1rem;">أهم 3 دروس في مرحلة الـ Bulk Insert</h3>
+        <div><span class="badge b-sky">1. LF vs CRLF</span> 9 ملفات Olist تنتهي بـ <span class="mono">0x0a</span>، وملفا <span class="mono">translation</span> و <span class="mono">order_reviews</span> بـ <span class="mono">
+</span>.</div>
+        <div><span class="badge b-amber">2. Staging #stg_*</span> يحل أخطاء <span class="mono">'True' &rarr; BIT</span> و <span class="mono">'2000.0' &rarr; INT</span> ويمرر <span class="mono">loaded_at</span> تلقائياً.</div>
+        <div><a class="btn btn-cobalt" href="../../sql/ingestion/02_bulk_insert_all_olist_tables.sql">فتح سكربت BULK INSERT الكامل (11 جدول)</a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT 6: MONGODB BSON + TLS -->
+  <section class="act card gsap-act" id="act6" data-act="6">
+    <div class="act-head">
+      <div>
+        <span class="badge b-emerald">المشهد 6 · MongoDB 8.3: التحويل لـ Nested BSON + $jsonSchema + TLS</span>
+        <h2>من صف CSV مسطح إلى وثيقة BSON متداخلة، ومصافحة TLS عبر بوابة Fabric</h2>
+        <p>بدّل بين تجربة الوثيقة السليمة والمكسورة وشاهد خطوات تأمين الاتصال (<span class="mono">fabric_reader</span> + <span class="mono">SERVER-72839</span>).</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="mini-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <strong>محاكي <span class="mono">$jsonSchema (strict / error)</span></strong>
+          <div class="pills">
+            <button class="pill active" onclick="setMongoSim('valid', this)">✅ وثيقة صالحة</button>
+            <button class="pill" onclick="setMongoSim('bad', this)">❌ وثيقة مكسورة</button>
+          </div>
+        </div>
+        <div class="code-box" id="mongoSimCode" style="margin-bottom:10px;"></div>
+        <div id="mongoSimStatus" style="font-size:0.86rem;"></div>
+      </div>
+
+      <div class="mini-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <strong>مقتطفات التنفيذ المركّزة (اضغط للتبديل)</strong>
+          <div class="pills">
+            <button class="pill active" onclick="showMongoTab('schema', this)">$jsonSchema</button>
+            <button class="pill" onclick="showMongoTab('loader', this)">Loader CLI</button>
+            <button class="pill" onclick="showMongoTab('user', this)">fabric_reader</button>
+            <button class="pill" onclick="showMongoTab('tls', this)">TLS 8.3</button>
+          </div>
+        </div>
+        <div class="code-box" id="mongoCodeBox" style="max-height:245px; overflow:auto;"></div>
+        <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+          <a class="btn" href="../../scripts/mongodb/01_create_order_reviews_collection.mongosh.js">DDL Script</a>
+          <a class="btn" href="../../scripts/mongodb/02_create_fabric_reader_user.mongosh.js">User Script</a>
+          <a class="btn" href="../../scripts/setup_mongodb_tls.ps1">TLS PowerShell</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER NEXT CHAPTER -->
+  <footer>
+    <div>
+      <span class="badge b-sky">نهاية الفصل 1 · المصادر أصبحت جاهزة 100%</span>
+      <h3 style="margin:6px 0 4px;">المحطة القادمة (الفصل 2): Azure ADLS Gen2 + Gateway + Microsoft Fabric Bronze</h3>
+      <p style="margin:0; color:#CBD5E1; font-size:0.88rem;">في الفصل القادم نتابع رحلة البيانات من SQL و MongoDB عبر البوابة إلى حاوية ADLS و OneLake Shortcuts.</p>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a class="btn btn-cobalt" href="Team_End_to_End_Setup_Guide_AR.html">المرجع الكامل للسكربتات (E2E)</a>
+      <a class="btn btn-top" href="index.html">العودة لبوابة الوثائق</a>
+    </div>
+  </footer>
+
+</main>
+
+<div class="pres-bar" id="presBar">
+  <button class="btn btn-top" type="button" onclick="jumpAct(-1)">→ السابق</button>
+  <span class="mono" id="presLabel">Act 0 / 6</span>
+  <button class="btn btn-top" type="button" onclick="jumpAct(1)">التالي ←</button>
+  <button class="btn btn-cobalt" type="button" onclick="togglePresMode()">خروج</button>
+</div>
+
+<script>
+  const ENTITIES = {"customers": {"name": "dbo.customers", "zone": "B2C Store Core", "engine": "SQL Server", "rows": "99,441", "pk": "customer_id", "fk": "بدون FK — يربط بـ orders", "grain": "سجل عميل لكل طلب (Order-Level Customer Key)", "role": "يميز بين customer_id (يتغير مع كل طلب) و customer_unique_id (الشخص الحقيقي: 96,096 عميلاً منهم 3.12% متكررين).", "ddl": "CREATE TABLE dbo.customers (\n    customer_id              VARCHAR(100)  NOT NULL,\n    customer_unique_id       VARCHAR(100)  NOT NULL,\n    customer_zip_code_prefix VARCHAR(5)    NULL,\n    customer_city            NVARCHAR(100) NULL,\n    customer_state           CHAR(2)       NULL,\n    loaded_at                DATETIME2(3)  NOT NULL DEFAULT SYSUTCDATETIME(),\n    CONSTRAINT PK_customers PRIMARY KEY (customer_id)\n);", "script": "../../sql/ingestion/00_create_all_sqlserver_tables_ddl.sql", "sample": {"cols": ["customer_id", "customer_unique_id", "customer_zip_code_prefix", "customer_city", "customer_state"], "rows": [["06b8999e2fba1a1fbc8...", "861eff4711a542e4b93...", "14409", "franca", "SP"], ["18955e83d337fd6b2de...", "290c77bc529b7ac935b...", "09790", "sao bernardo do campo", "SP"], ["4e7b3e00288586ebd08...", "060e732b5b29e8181a1...", "01151", "sao paulo", "SP"]]}}, "orders": {"name": "dbo.orders", "zone": "B2C Store Core", "engine": "SQL Server", "rows": "99,441", "pk": "order_id", "fk": "FK_orders_customers (WITH NOCHECK)", "grain": "طلب واحد لكل صف (Order Header)", "role": "العمود الفقري لدورة حياة الطلب: الشراء، الموافقة، تسليم الشاحن، التسليم الفعلي، والموعد المتوقع (5 طوابع زمنية).", "ddl": "CREATE TABLE dbo.orders (\n    order_id                      VARCHAR(100) NOT NULL,\n    customer_id                   VARCHAR(100) NOT NULL,\n    order_status                  VARCHAR(30)  NOT NULL,\n    order_purchase_timestamp      DATETIME2(3) NOT NULL,\n    order_approved_at             DATETIME2(3) NULL,\n    loaded_at                     DATETIME2(3) NOT NULL DEFAULT SYSUTCDATETIME(),\n    CONSTRAINT PK_orders PRIMARY KEY (order_id)\n);", "script": "../../sql/ingestion/00_create_all_sqlserver_tables_ddl.sql", "sample": {"cols": ["order_id", "customer_id", "order_status", "order_purchase_timestamp", "order_approved_at", "order_delivered_carrier_date", "order_delivered_customer_date", "order_estimated_delivery_date"], "rows": [["e481f51cbdc54678b7c...", "9ef432eb6251297304e...", "delivered", "2017-10-02 10:56:33", "2017-10-02 11:07:15", "2017-10-04 19:55:00", "2017-10-10 21:25:13", "2017-10-18 00:00:00"], ["53cdb2fc8bc7dce0b67...", "b0830fb4747a6c6d20d...", "delivered", "2018-07-24 20:41:37", "2018-07-26 03:24:27", "2018-07-26 14:31:00", "2018-08-07 15:27:45", "2018-08-13 00:00:00"], ["47770eb9100c2d0c449...", "41ce2a54c0b03bf3443...", "delivered", "2018-08-08 08:38:49", "2018-08-08 08:55:23", "2018-08-08 13:50:00", "2018-08-17 18:06:29", "2018-09-04 00:00:00"]]}}, "order_items": {"name": "dbo.order_items", "zone": "B2C Store Core", "engine": "SQL Server", "rows": "112,650", "pk": "(order_id, order_item_id)", "fk": "يربط الطلب بالمنتج والبائع", "grain": "بند/منتج واحد داخل الطلب (Line Item)", "role": "مصدر الإيراد المالي الأساسي (GMV 13.59M + شحن 2.25M BRL). المفتاح المركب ضروري لأن الكميات تُسجل كسطور متتالية.", "ddl": "CREATE TABLE dbo.order_items (\n    order_id            VARCHAR(32)    NOT NULL,\n    order_item_id       INT            NOT NULL,\n    product_id          VARCHAR(32)    NOT NULL,\n    seller_id           VARCHAR(32)    NOT NULL,\n    price               DECIMAL(12, 2) NOT NULL,\n    freight_value       DECIMAL(12, 2) NOT NULL,\n    CONSTRAINT PK_order_items PRIMARY KEY (order_id, order_item_id)\n);", "script": "../../sql/ingestion/00_create_all_sqlserver_tables_ddl.sql", "sample": {"cols": ["order_id", "order_item_id", "product_id", "seller_id", "shipping_limit_date", "price", "freight_value"], "rows": [["00010242fe8c5a6d1ba...", "1", "4244733e06e7ecb4970...", "48436dade18ac8b2bce...", "2017-09-19 09:45:35", "58.90", "13.29"], ["00018f77f2f0320c557...", "1", "e5f2d52b802189ee658...", "dd7ddc04e1b6c2c6143...", "2017-05-03 11:05:13", "239.90", "19.93"], ["000229ec398224ef6ca...", "1", "c777355d18b72b67abb...", "5b51032eddd242adc84...", "2018-01-18 14:48:30", "199.00", "17.87"]]}}, "order_payments": {"name": "dbo.order_payments", "zone": "B2C Store Core", "engine": "SQL Server", "rows": "103,886", "pk": "(order_id, payment_sequential)", "fk": "FK_order_payments_orders -> dbo.orders", "grain": "وسيلة/محاولة دفع واحدة للطلب", "role": "يعكس الدفع المقسّم في البرازيل: بطاقات الائتمان (78.34%) بالأقساط، قسائم Boleto (17.92%)، وحتى 29 دفعة لطلب واحد.", "ddl": "CREATE TABLE dbo.order_payments (\n    order_id             VARCHAR(100)   NOT NULL,\n    payment_sequential   INT            NOT NULL,\n    payment_type         VARCHAR(30)    NOT NULL,\n    payment_installments INT            NOT NULL,\n    payment_value        DECIMAL(12, 2) NOT NULL,\n    CONSTRAINT PK_order_payments PRIMARY KEY (order_id, payment_sequential)\n);", "script": "../../sql/ingestion/00_create_all_sqlserver_tables_ddl.sql", "sample": {"cols": ["order_id", "payment_sequential", "payment_type", "payment_installments", "payment_value"], "rows": [["b81ef226f3fe1789b1e...", "1", "credit_card", "8", "99.33"], ["a9810da82917af2d9ae...", "1", "credit_card", "1", "24.39"], ["25e8ea4e93396b6fa0d...", "1", "credit_card", "1", "65.71"]]}}, "products": {"name": "dbo.products", "zone": "Catalog & Geo", "engine": "SQL Server", "rows": "32,951", "pk": "product_id", "fk": "FK_products_category (WITH NOCHECK)", "grain": "منتج واحد (SKU) لكل صف", "role": "يحمل الوزن والأبعاد والتصنيف (73 فئة). أبقينا spelling المصدر (lenght) وأنشأنا FK بـ WITH NOCHECK لوجود فئتين غير مترجمتين.", "ddl": "CREATE TABLE dbo.products (\n    product_id                 VARCHAR(100)   NOT NULL,\n    product_category_name      VARCHAR(100)   NULL,\n    product_name_lenght        INT            NULL,\n    product_weight_g           DECIMAL(12, 2) NULL,\n    CONSTRAINT PK_products PRIMARY KEY (product_id)\n);\nALTER TABLE dbo.products WITH NOCHECK ADD CONSTRAINT FK_products_category ...", "script": "../../sql/ingestion/00_create_all_sqlserver_tables_ddl.sql", "sample": {"cols": ["product_id", "product_category_name", "product_name_lenght", "product_description_lenght", "product_photos_qty", "product_weight_g", "product_length_cm", "product_height_cm", "product_width_cm"], "rows": [["1e9e8ef04dbcff4541e...", "perfumaria", "40", "287", "1", "225", "16", "10", "14"], ["3aa071139cb16b67ca9...", "artes", "44", "276", "1", "1000", "30", "18", "20"], ["96bd76ec8810374ed1b...", "esporte_lazer", "46", "250", "1", "154", "18", "9", "15"]]}}, "translation": {"name": "dbo.product_category_name_translation", "zone": "Catalog & Geo", "engine": "SQL Server", "rows": "71", "pk": "product_category_name", "fk": "جدول مرجعي لترجمة الفئات", "grain": "فئة برتغالية واحدة مقابل اسمها الإنجليزي", "role": "يترجم الفئات الـ 71 للإنجليزية. ملف CSV الخاص به ينتهي بـ CRLF (\\r\\n) بعكس باقي ملفات Olist (LF).", "ddl": "BULK INSERT dbo.product_category_name_translation\nFROM '...\\product_category_name_translation.csv'\nWITH (\n    FORMAT = 'CSV', FIRSTROW = 2,\n    ROWTERMINATOR = '\\r\\n', CODEPAGE = '65001'\n);", "script": "../../sql/ingestion/02_bulk_insert_all_olist_tables.sql", "sample": {"cols": ["product_category_name", "product_category_name_english"], "rows": [["beleza_saude", "health_beauty"], ["informatica_acessorios", "computers_accessories"], ["automotivo", "auto"]]}}, "sellers": {"name": "dbo.sellers", "zone": "Catalog & Geo", "engine": "SQL Server", "rows": "3,095", "pk": "seller_id", "fk": "مرجع التجار النشطين", "grain": "تاجر واحد لكل صف", "role": "يمثل الـ 3,095 تاجراً الذين نفذوا طلبات فعلية في المتجر (59.7% في ولاية ساو باولو SP).", "ddl": "CREATE TABLE dbo.sellers (\n    seller_id              VARCHAR(50)   NOT NULL,\n    seller_zip_code_prefix VARCHAR(5)    NULL,\n    seller_city            NVARCHAR(100) NULL,\n    seller_state           CHAR(2)       NULL,\n    CONSTRAINT PK_sellers PRIMARY KEY (seller_id)\n);", "script": "../../sql/ingestion/00_create_all_sqlserver_tables_ddl.sql", "sample": {"cols": ["seller_id", "seller_zip_code_prefix", "seller_city", "seller_state"], "rows": [["3442f8959a84dea7ee1...", "13023", "campinas", "SP"], ["d1b65fc7debc3361ea8...", "13844", "mogi guacu", "SP"], ["ce3ad9de960102d0677...", "20031", "rio de janeiro", "RJ"]]}}, "geolocation": {"name": "dbo.dim_geolocation", "zone": "Catalog & Geo", "engine": "SQL Server", "rows": "1,000,163", "pk": "بدون PK (1M+ صف خام مكرر)", "fk": "ربط بـ ZIP Prefix (5 أرقام)", "grain": "إحداثيات خام (تتكرر للرمز البريدي الواحد)", "role": "أضخم جدول في المصدر (مليون صف!). يُحفظ خاماً دون PK لمنع فشل التحميل، ثم يُجمع في Silver إلى 19,015 centroid فريد.", "ddl": "CREATE TABLE dbo.dim_geolocation (\n    geolocation_zip_code_prefix CHAR(5)       NOT NULL,\n    geolocation_lat             FLOAT         NOT NULL,\n    geolocation_lng             FLOAT         NOT NULL,\n    geolocation_city            NVARCHAR(100) NOT NULL,\n    geolocation_state           CHAR(2)       NOT NULL\n);", "script": "../../sql/ingestion/00_create_all_sqlserver_tables_ddl.sql", "sample": {"cols": ["geolocation_zip_code_prefix", "geolocation_lat", "geolocation_lng", "geolocation_city", "geolocation_state"], "rows": [["01037", "-23.54562128115268", "-46.63929204800168", "sao paulo", "SP"], ["01046", "-23.546081127035535", "-46.64482029837157", "sao paulo", "SP"], ["01046", "-23.54612896641469", "-46.64295148361138", "sao paulo", "SP"]]}}, "mql": {"name": "dbo.marketing_qualified_leads", "zone": "B2B Acquisition Funnel", "engine": "SQL Server", "rows": "8,000", "pk": "mql_id", "fk": "قمة قمع الاستحواذ B2B", "grain": "عميل تجاري محتمل (Lead) واحد", "role": "يسجل كل تاجر قدّم طلباً للبيع على Olist، صفحة الهبوط، وقناة الاستحواذ (organic / paid_search / social).", "ddl": "CREATE TABLE dbo.marketing_qualified_leads (\n    mql_id             CHAR(32)     NOT NULL,\n    first_contact_date DATE         NOT NULL,\n    landing_page_id    CHAR(32)     NOT NULL,\n    origin             VARCHAR(30)  NULL,\n    CONSTRAINT PK_marketing_qualified_leads PRIMARY KEY (mql_id)\n);", "script": "../../sql/ingestion/01_create_and_load_marketing_funnel.sql", "sample": {"cols": ["mql_id", "first_contact_date", "landing_page_id", "origin"], "rows": [["dac32acd4db4c29c230...", "2018-02-01", "88740e65d5d6b056e0c...", "social"], ["8c18d1de7f67e60dbd6...", "2017-10-20", "007f9098284a86ee80d...", "paid_search"], ["b4bc852d233dfefc513...", "2018-03-22", "a7982125ff7aa3b2054...", "organic_search"]]}}, "closed_deals": {"name": "dbo.closed_deals", "zone": "B2B Acquisition Funnel", "engine": "SQL Server", "rows": "842", "pk": "mql_id (UNIQUE seller_id)", "fk": "FK -> mql | عمداً بدون FK لـ sellers", "grain": "صفقة تعاقد ناجحة واحدة", "role": "نهاية قمع B2B (تحويل 10.53%). لم نربط seller_id بمفتاح أجنبي لـ dbo.sellers لأن 462 بائعاً متعاقداً لم يبيعوا بعد!", "ddl": "-- نحمّل عبر #stg_closed_deals لتحويل 'True'->BIT و '2000.0'->INT\nhas_company = CASE WHEN LOWER(has_company)='true' THEN 1 WHEN ... END,\ndeclared_product_catalog_size = CAST(TRY_CAST(val AS DECIMAL(10,1)) AS INT)", "script": "../../sql/ingestion/01_create_and_load_marketing_funnel.sql", "sample": {"cols": ["mql_id", "seller_id", "sdr_id", "sr_id", "won_date", "business_segment", "lead_type", "lead_behaviour_profile", "has_company", "has_gtin", "average_stock", "business_type", "declared_product_catalog_size", "declared_monthly_revenue"], "rows": [["5420aad7fec3549a858...", "2c43fb513632d29b3b5...", "a8387c01a09e99ce014...", "4ef15afb4b2723d8f3d...", "2018-02-26 19:58:54", "pet", "online_medium", "cat", "NULL", "NULL", "NULL", "reseller", "NULL", "0.0"], ["a555fb36b9368110ede...", "bbb7d7893a450660432...", "09285259593c61296ee...", "d3d1e91a157ea7f9054...", "2018-05-08 20:17:59", "car_accessories", "industry", "eagle", "NULL", "NULL", "NULL", "reseller", "NULL", "0.0"], ["327174d3648a2d047e8...", "612170e34b97004b3ba...", "b90f87164b5f8c2cfa5...", "6565aa9ce3178a5caf6...", "2018-06-05 17:27:23", "home_appliances", "online_big", "cat", "NULL", "NULL", "NULL", "reseller", "NULL", "0.0"]]}}, "order_reviews": {"name": "retail_reviews.order_reviews", "zone": "Semi-Structured NoSQL", "engine": "MongoDB 8.3 (TLS)", "rows": "99,224 Docs", "pk": "_id = review_id::order_id", "fk": "ربط منطقي بالطلب (order_id)", "grain": "وثيقة BSON متداخلة لكل تقييم طلب", "role": "يعيش في MongoDB لمحاكاة المصادر شبه المهيكلة: تعليقات نصية متعددة الأسطر مع Nested Objects و $jsonSchema strict.", "ddl": "{\n  _id: \"<review_id>::<order_id>\",\n  review_score: 4,\n  comment: { title: \"...\", message: \"...\" },\n  timestamps: { review_creation_date_raw: \"...\", ... },\n  source_lineage: { schema_version: \"1.0\", ingested_at_utc: ISODate }\n}", "script": "../../scripts/mongodb/01_create_order_reviews_collection.mongosh.js", "sample": {"cols": ["review_id", "order_id", "review_score", "review_comment_title", "review_comment_message", "review_creation_date", "review_answer_timestamp"], "rows": [["7bc2406110b926393aa...", "73fc7af87114b39712e...", "4", "NULL", "NULL", "2018-01-18 00:00:00", "2018-01-18 21:46:59"], ["80e641a11e56f04c1ad...", "a548910a1c6147796b9...", "5", "NULL", "NULL", "2018-03-10 00:00:00", "2018-03-11 03:05:13"], ["228ce5500dc1d8e020d...", "f9e4b658b201a9f2ecd...", "5", "NULL", "NULL", "2018-02-17 00:00:00", "2018-02-18 14:36:24"]]}}};
+  const DDL_TIERS = [{"tier": "Tier 1 — المرجعية المستقلة (بدون FKs)", "tables": ["dbo.dim_geolocation", "dbo.product_category_name_translation", "dbo.sellers"], "why": "جداول أساسية لا تعتمد على أي جدول آخر — يجب إنشاؤها أولاً قبل أي جدول يشير إليها.", "code": "-- تُنشأ أولاً لأنها لا تحتوي على أي Foreign Keys:\nCREATE TABLE dbo.dim_geolocation (...);\nCREATE TABLE dbo.product_category_name_translation ( ... PRIMARY KEY (product_category_name) );\nCREATE TABLE dbo.sellers ( ... PRIMARY KEY (seller_id) );"}, {"tier": "Tier 2 — الكيانات الرئيسية (Master Entities)", "tables": ["dbo.products (WITH NOCHECK -> translation)", "dbo.customers (loaded_at)"], "why": "جدول products يربط بـ translation مع WITH NOCHECK لأن فئتين غير مترجمتين؛ و customers يجهز loaded_at.", "code": "ALTER TABLE dbo.products WITH NOCHECK\n  ADD CONSTRAINT FK_products_category FOREIGN KEY (product_category_name)\n  REFERENCES dbo.product_category_name_translation (product_category_name);"}, {"tier": "Tier 3 — جداول المعاملات والطلبات", "tables": ["dbo.orders (-> customers)", "dbo.order_items (Composite PK)", "dbo.order_payments (-> orders)"], "why": "orders يعتمد على customers، و payments يعتمد على orders، و items يستخدم مفتاحاً مركباً (order_id, order_item_id).", "code": "CONSTRAINT PK_order_items PRIMARY KEY (order_id, order_item_id),\nCONSTRAINT FK_order_payments_orders FOREIGN KEY (order_id) REFERENCES dbo.orders (order_id)"}, {"tier": "Tier 4 — قمع B2B والتحكم بالـ Watermark", "tables": ["dbo.marketing_qualified_leads", "dbo.closed_deals (-> MQL فقط)", "dbo.etl_bronze_watermark"], "why": "closed_deals يرتبط بـ MQL فقط (عمداً بدون FK لـ sellers)، و etl_bronze_watermark يدير التحميل التزايدي.", "code": "CONSTRAINT FK_closed_deals_mql FOREIGN KEY (mql_id)\n  REFERENCES dbo.marketing_qualified_leads (mql_id);\n-- ملاحظة: لا يوجد FK على seller_id لأن 462 تاجراً لم يبيعوا بعد!"}];
+  const MONGO_SNIPPETS = {"schema": "db.getSiblingDB(&quot;retail_reviews&quot;).createCollection(&quot;order_reviews&quot;, {\n  validator: { $jsonSchema: {\n    bsonType: &quot;object&quot;,\n    required: [&quot;_id&quot;,&quot;review_id&quot;,&quot;order_id&quot;,&quot;review_score&quot;,&quot;comment&quot;,&quot;timestamps&quot;,&quot;source_lineage&quot;],\n    properties: {\n      _id:          { bsonType: &quot;string&quot; }, // &quot;{review_id}::{order_id}&quot;\n      review_score: { bsonType: &quot;int&quot;, minimum: 1, maximum: 5 },\n      comment:      { bsonType: &quot;object&quot;, required: [&quot;title&quot;,&quot;message&quot;] },\n      timestamps:   { bsonType: &quot;object&quot;, required: [&quot;review_creation_date_raw&quot;, ...] },\n      source_lineage: { bsonType: &quot;object&quot;, required: [&quot;source_system&quot;, ..., &quot;schema_version&quot;] }\n    }\n  }},\n  validationLevel: &quot;strict&quot;,\n  validationAction: &quot;error&quot;\n});", "loader": "# تحويل CSV -&gt; Nested BSON وإدخال 99,224 وثيقة (Idempotent InsertOne + Quarantine JSONL)\npython .\\src\\ingestion\\mongodb_reviews_loader.py `\n  --csv-path .\\datasets\\Olist-Store\\olist_order_reviews_dataset.csv `\n  --mongo-uri &quot;mongodb://127.0.0.1:27017&quot; `\n  --database retail_reviews --collection order_reviews", "user": "// يجب إنشاء المستخدم في القاعدتين (admin و retail_reviews) بنفس كلمة المرور\n// كلمة المرور: حروف وأرقام فقط (&gt;=12) لأن رموز @ و $ كسرت SCRAM في موصل Fabric\n[&quot;admin&quot;, &quot;retail_reviews&quot;].forEach(authDb =&gt; {\n  db.getSiblingDB(authDb).createUser({\n    user: &quot;fabric_reader&quot;,\n    pwd: passwordPrompt(),\n    roles: [{ role: &quot;read&quot;, db: &quot;retail_reviews&quot; }],\n    mechanisms: [&quot;SCRAM-SHA-256&quot;, &quot;SCRAM-SHA-1&quot;]\n  });\n});", "tls": "# إعدادات mongod.cfg بعد تشغيل scripts/setup_mongodb_tls.ps1\n# تتضمن حل عطل MongoDB 8.3 (SERVER-72839) عبر CAFile + allowConnectionsWithoutCertificates\nnet:\n  port: 27017\n  bindIp: 127.0.0.1\n  tls:\n    mode: preferTLS\n    certificateKeyFile: C:\\Program Files\\MongoDB\\Server\\8.3\\bin\\mongodb.pem\n    CAFile: C:\\Program Files\\MongoDB\\Server\\8.3\\bin\\mongodb.crt\n    allowConnectionsWithoutCertificates: true"};
+
+  function escHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function toggleTheme() {
+    const el = document.documentElement;
+    const isDark = el.getAttribute('data-theme') === 'dark';
+    el.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    document.getElementById('themeBtn').textContent = isDark ? 'الوضع الداكن' : 'الوضع الفاتح';
+  }
+
+  /* Presentation Mode & Keyboard Navigation */
+  let curAct = 0;
+  function jumpAct(delta) {
+    curAct = Math.max(0, Math.min(6, curAct + delta));
+    const target = document.getElementById('act' + curAct);
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('presLabel').textContent = 'Act ' + curAct + ' / 6';
+  }
+  function togglePresMode() {
+    document.body.classList.toggle('pres-mode');
+    document.getElementById('presLabel').textContent = 'Act ' + curAct + ' / 6';
+  }
+  window.addEventListener('keydown', e => {
+    if (!document.body.classList.contains('pres-mode')) return;
+    if (e.key === 'ArrowLeft') jumpAct(1);
+    if (e.key === 'ArrowRight') jumpAct(-1);
+  });
+
+  /* Count-up Hero KPIs */
+  document.querySelectorAll('.count-up').forEach(el => {
+    const target = Number(el.getAttribute('data-target'));
+    const t0 = performance.now();
+    function step(now) {
+      const p = Math.min(1, (now - t0) / 1000);
+      el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))).toLocaleString('en-US');
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
+
+  /* Interactive ERD */
+  function selectEntity(key) {
+    const ent = ENTITIES[key];
+    if (!ent) return;
+    document.querySelectorAll('.erd-node').forEach(n => n.classList.remove('active'));
+    const node = document.getElementById('erd-' + key);
+    if (node) node.classList.add('active');
+    const hdrs = ent.sample.cols.map(c => `<th>${escHtml(c)}</th>`).join('');
+    const rows = ent.sample.rows.map(r => `<tr>${r.map(v => `<td>${escHtml(v)}</td>`).join('')}</tr>`).join('');
+    document.getElementById('erdLab').innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+        <span class="badge b-sky">${ent.zone}</span>
+        <span class="badge b-emerald">${ent.engine} &middot; ${ent.rows}</span>
+      </div>
+      <h3 class="mono" style="margin:0; font-size:1.05rem;">${ent.name}</h3>
+      <div style="font-size:0.83rem; color:var(--ink-soft);">
+        <strong>PK:</strong> <span class="mono">${ent.pk}</span> &middot; <strong>FK:</strong> <span class="mono">${ent.fk}</span><br/>
+        <strong>الـ Grain:</strong> ${ent.grain}<br/>
+        ${ent.role}
+      </div>
+      <div>
+        <div style="font-size:0.78rem; font-weight:700; color:var(--ink-muted); margin-bottom:4px;">عينة حقيقية من ملف CSV (أول 3 صفوف):</div>
+        <div class="tbl-scroll"><table class="sample-tbl"><thead><tr>${hdrs}</tr></thead><tbody>${rows}</tbody></table></div>
+      </div>
+      <div class="code-box" style="margin:0;">${escHtml(ent.ddl)}</div>
+      <div><a class="btn btn-cobalt" href="${ent.script}">فتح السكربت الكامل في الريبو</a></div>
+    `;
+  }
+
+  /* Act 4: DDL Dependency Tier Stepper */
+  let curTier = 0;
+  function renderTierButtons() {
+    document.getElementById('tierButtons').innerHTML = DDL_TIERS.map((t, idx) => `
+      <button class="tier-btn ${idx === curTier ? 'active' : ''}" onclick="selectTier(${idx})">
+        <div style="font-weight:700; font-size:0.86rem;">${t.tier}</div>
+        <div class="mono" style="font-size:0.72rem; color:var(--ink-muted); margin-top:4px;">${t.tables.join(' · ')}</div>
+      </button>
+    `).join('');
+  }
+  function selectTier(idx) {
+    curTier = idx;
+    renderTierButtons();
+    const t = DDL_TIERS[idx];
+    document.getElementById('tierDetail').innerHTML = `
+      <span class="badge b-cobalt">${t.tier}</span>
+      <h3 style="margin:8px 0 6px; font-size:1.02rem;">الاعتماديات والسبب الهندسي</h3>
+      <p style="margin:0; font-size:0.88rem; color:var(--ink-soft);">${t.why}</p>
+      <div style="margin-top:10px;"><a class="btn" href="../../sql/ingestion/00_create_all_sqlserver_tables_ddl.sql">عرض DDL الكامل (12 جدول)</a></div>
+    `;
+    document.getElementById('tierCode').textContent = t.code;
+  }
+  function toggleOrderSim(mode, btn) {
+    btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    if (mode === 'bad') {
+      document.getElementById('tierDetail').innerHTML = `
+        <span class="badge b-crimson">💥 خطأ SQL Server 1767 (FK Ordering Error)</span>
+        <h3 style="margin:8px 0 6px; font-size:1.02rem;">ماذا يحدث لو أنشأنا <span class="mono">order_payments</span> قبل <span class="mono">orders</span>؟</h3>
+        <p style="margin:0; font-size:0.88rem; color:var(--ink-soft);">يرفض SQL Server التنفيذ فورًا لأن الجدول المرجعي لم يُنشأ بعد. في سكربتنا نُجري DROP عكسيًا (الأبناء أولًا) ثم CREATE تصاعديًا (Tier 1 &rarr; Tier 4).</p>
+      `;
+      document.getElementById('tierCode').textContent = "Msg 1767, Level 16: Foreign key 'FK_order_payments_orders' references invalid table 'dbo.orders'.\n-- الحل: DROP الأبناء أولاً ثم CREATE الآباء (Tier 1 -> Tier 4)";
+    } else {
+      selectTier(curTier);
+    }
+  }
+
+  /* Act 5: HTML5 Canvas 2D Bulk Insert Particle Engine */
+  let bulkMode = 'pass';
+  let bulkParticles = [];
+  let insertedCount = 0;
+  let rejectedCount = 0;
+  function setBulkMode(mode) {
+    bulkMode = mode;
+    insertedCount = 0;
+    rejectedCount = 0;
+    bulkParticles = [];
+    document.getElementById('bulkStatusText').innerHTML = mode === 'pass'
+      ? '<span class="badge b-emerald">✅ ROWTERMINATOR=0x0a + #stg_*</span> تمر الحزم بسلاسة وتُحوّل إلى BIT و INT مع loaded_at.'
+      : '<span class="badge b-crimson">💥 بدون #stg_* أو 0x0a</span> تصطدم قيم True و 2000.0 ونهايات LF بجدار SQL Server الصارم!';
+  }
+  function startBulkCanvas() {
+    const canvas = document.getElementById('bulkCanvas');
+    const ctx = canvas.getContext('2d');
+    const labels = ["'True'->BIT", "'2000.0'->INT", "LF 0x0a", "CRLF \r\n", "''->NULL", "UTF-8"];
+    function spawn() {
+      if (bulkParticles.length < 36) {
+        bulkParticles.push({
+          x: 60 + Math.random() * 60,
+          y: 55 + Math.random() * 180,
+          vx: 2.2 + Math.random() * 1.6,
+          vy: (Math.random() - 0.5) * 0.6,
+          lbl: labels[Math.floor(Math.random() * labels.length)],
+          state: 'moving',
+          alpha: 1,
+        });
+      }
+    }
+    function frame() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      // Draw Source Box (left), #stg_* Gate (center), Target SQL (right)
+      ctx.fillStyle = 'rgba(20,86,241,0.18)'; ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2;
+      ctx.fillRect(20, 40, 145, 210); ctx.strokeRect(20, 40, 145, 210);
+      ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 14px IBM Plex Mono, monospace'; ctx.fillText('11 CSV Files', 42, 140);
+
+      const gateColor = bulkMode === 'pass' ? '#10B981' : '#F43F5E';
+      ctx.fillStyle = bulkMode === 'pass' ? 'rgba(16,185,129,0.16)' : 'rgba(244,63,94,0.18)';
+      ctx.strokeStyle = gateColor;
+      ctx.fillRect(465, 35, 175, 220); ctx.strokeRect(465, 35, 175, 220);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText(bulkMode === 'pass' ? '#stg_* Coercion' : 'Strict Direct Gate', 485, 140);
+      ctx.font = '12px IBM Plex Mono, monospace'; ctx.fillStyle = '#CBD5E1';
+      ctx.fillText(bulkMode === 'pass' ? '0x0a + TRY_CAST' : 'Fails LF / BIT!', 495, 165);
+
+      ctx.fillStyle = 'rgba(14,165,233,0.18)'; ctx.strokeStyle = '#0EA5E9';
+      ctx.fillRect(920, 40, 160, 210); ctx.strokeRect(920, 40, 160, 210);
+      ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 14px IBM Plex Mono, monospace'; ctx.fillText('dbo.* (12 Tbls)', 935, 140);
+
+      spawn();
+      bulkParticles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.state === 'moving' && p.x >= 465 && p.x <= 510) {
+          if (bulkMode === 'fail' && (p.lbl.includes('True') || p.lbl.includes('2000') || p.lbl.includes('LF'))) {
+            p.state = 'rejected'; p.vx = -1.6; p.vy = (Math.random() - 0.5) * 3.5;
+            rejectedCount += 14;
+            document.getElementById('bulkReject').textContent = rejectedCount.toLocaleString('en-US');
+          } else if (bulkMode === 'pass') {
+            p.state = 'coerced';
+          }
+        }
+        if (p.state === 'rejected') p.alpha -= 0.03;
+        if (p.x >= 920) {
+          p.alpha = 0;
+          insertedCount += 1250;
+          document.getElementById('bulkCounter').textContent = Math.min(1659764, insertedCount).toLocaleString('en-US');
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.fillStyle = p.state === 'rejected' ? '#F43F5E' : (p.state === 'coerced' ? '#10B981' : '#38BDF8');
+        ctx.beginPath(); ctx.arc(p.x, p.y, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.font = '11px IBM Plex Mono, monospace'; ctx.fillStyle = '#E2E8F0';
+        ctx.fillText(p.lbl, p.x + 10, p.y + 4);
+        ctx.restore();
+      });
+      bulkParticles = bulkParticles.filter(p => p.alpha > 0.05 && p.x > 10 && p.x < 1080);
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* Act 6: MongoDB Simulator & Snippets */
+  function setMongoSim(mode, btn) {
+    if (btn) { btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active')); btn.classList.add('active'); }
+    const box = document.getElementById('mongoSimCode');
+    const st = document.getElementById('mongoSimStatus');
+    if (mode === 'valid') {
+      box.style.borderColor = '#10B981';
+      box.textContent = '{\n  "_id": "7bc24061::73fc7af8",\n  "review_score": 4, // int 1..5\n  "comment": { "title": "ممتاز", "message": "تغليف جيد" },\n  "timestamps": { "review_creation_date_raw": "2018-01-18 00:00:00", ... },\n  "source_lineage": { "schema_version": "1.0", "ingested_at_utc": ISODate(...) }\n}';
+      st.innerHTML = '<span class="badge b-emerald">✅ مقبولة ($jsonSchema passed)</span> تُحفظ فوراً داخل MongoDB وتُقرأ لاحقاً عبر الـ Gateway إلى ADLS Bronze.';
+    } else {
+      box.style.borderColor = '#F43F5E';
+      box.textContent = '{\n  "_id": "bad_doc",\n  "review_score": 9, // ❌ خارج النطاق (1..5)\n  "source_lineage": { /* ❌ schema_version مفقود */ }\n}';
+      st.innerHTML = '<span class="badge b-crimson">❌ مرفوضة (validationAction: error)</span> يلتقطها mongodb_reviews_loader.py ويعزلها في Quarantine JSONL.';
+    }
+  }
+  function showMongoTab(key, btn) {
+    if (btn) { btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active')); btn.classList.add('active'); }
+    document.getElementById('mongoCodeBox').innerHTML = MONGO_SNIPPETS[key];
+  }
+
+  /* Chart.js Init + Three.js 3D Scene + GSAP ScrollTrigger */
+  window.addEventListener('DOMContentLoaded', () => {
+    selectEntity('orders');
+    selectTier(0);
+    setBulkMode('pass');
+    startBulkCanvas();
+    setMongoSim('valid');
+    showMongoTab('schema');
+
+    if (typeof Chart !== 'undefined') {
+      const ctxVol = document.getElementById('chartVolume');
+      new Chart(ctxVol, {
+        type: 'bar',
+        data: {
+          labels: ['geolocation', 'order_items', 'order_payments', 'orders', 'customers', 'order_reviews', 'products', 'MQLs', 'sellers', 'closed_deals', 'translation'],
+          datasets: [{ label: 'عدد الصفوف (Log-friendly visual)', data: [1000163, 112650, 103886, 99441, 99441, 99224, 32951, 8000, 3095, 842, 71], backgroundColor: ['#6366F1','#1456F1','#1456F1','#1456F1','#1456F1','#10B981','#0EA5E9','#F59E0B','#0EA5E9','#F59E0B','#0EA5E9'], borderRadius: 6 }]
+        },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false }, title: { display: true, text: 'حجم البيانات عبر الـ 11 ملف Olist + Funnel', color: '#93C5FD' } },
+          scales: { x: { type: 'logarithmic', ticks: { color: '#CBD5E1' }, grid: { color: 'rgba(148,163,184,0.12)' } }, y: { ticks: { color: '#E2E8F0', font: { family: 'IBM Plex Mono' } }, grid: { display: false } } }
+        }
+      });
+
+      const ctxDom = document.getElementById('chartDomain');
+      new Chart(ctxDom, {
+        type: 'doughnut',
+        data: {
+          labels: ['SQL Server B2C Core (8 Tables)', 'MongoDB Reviews BSON (99.2K)', 'SQL Server B2B Funnel (8.8K)'],
+          datasets: [{ data: [1551698, 99224, 8842], backgroundColor: ['#1456F1', '#10B981', '#F59E0B'], borderColor: '#020B26', borderWidth: 3 }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { color: '#E2E8F0' } }, title: { display: true, text: 'توزيع السجلات على المحركات (1.66M إجمالي)', color: '#93C5FD' } }
+        }
+      });
+    }
+
+    if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+      gsap.registerPlugin(ScrollTrigger);
+      document.querySelectorAll('.gsap-act').forEach(sec => {
+        gsap.from(sec, {
+          y: 26, opacity: 0, duration: 0.7, ease: 'power3.out',
+          scrollTrigger: { trigger: sec, start: 'top 86%', once: true }
+        });
+      });
+    }
+
+    if (typeof THREE !== 'undefined') {
+      try {
+        const canvas = document.getElementById('threeHero');
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(46, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
+        camera.position.set(0, 1.4, 8.2);
+
+        scene.add(new THREE.AmbientLight(0x93c5fd, 0.9));
+        const pLight = new THREE.PointLight(0x38bdf8, 2.2, 30); pLight.position.set(4, 5, 6); scene.add(pLight);
+
+        const group = new THREE.Group();
+        scene.add(group);
+
+        // Kaggle CSV Cube (Left)
+        const csvMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(1.15, 1.15, 1.15),
+          new THREE.MeshStandardMaterial({ color: 0x0ea5e9, metalness: 0.35, roughness: 0.25, emissive: 0x0369a1, emissiveIntensity: 0.35 })
+        );
+        csvMesh.position.set(-2.9, 0.2, 0);
+        group.add(csvMesh);
+
+        // SQL Server Cylinder Stack (Top Right)
+        const sqlGroup = new THREE.Group();
+        for (let i = 0; i < 3; i++) {
+          const disc = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.78, 0.78, 0.34, 28),
+            new THREE.MeshStandardMaterial({ color: 0x1456f1, metalness: 0.45, roughness: 0.2, emissive: 0x1d4ed8, emissiveIntensity: 0.3 })
+          );
+          disc.position.y = (i - 1) * 0.45;
+          sqlGroup.add(disc);
+        }
+        sqlGroup.position.set(2.5, 1.15, 0);
+        group.add(sqlGroup);
+
+        // MongoDB Emerald Icosahedron (Bottom Right)
+        const mongoMesh = new THREE.Mesh(
+          new THREE.IcosahedronGeometry(0.88, 0),
+          new THREE.MeshStandardMaterial({ color: 0x10b981, wireframe: false, metalness: 0.3, roughness: 0.25, emissive: 0x047857, emissiveIntensity: 0.4 })
+        );
+        mongoMesh.position.set(2.5, -1.15, 0);
+        group.add(mongoMesh);
+
+        // Orbiting Python Stream Torus
+        const pyRing = new THREE.Mesh(
+          new THREE.TorusGeometry(0.65, 0.14, 14, 40),
+          new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xb45309, emissiveIntensity: 0.45 })
+        );
+        pyRing.position.set(0, -1.35, 0.8);
+        group.add(pyRing);
+
+        // 40 Animated Glowing Particles along paths CSV -> SQL & Mongo
+        const pCount = 44;
+        const pPos = new Float32Array(pCount * 3);
+        const pGeo = new THREE.BufferGeometry();
+        pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+        const pMat = new THREE.PointsMaterial({ color: 0x38bdf8, size: 0.14 });
+        const points = new THREE.Points(pGeo, pMat);
+        group.add(points);
+
+        let targetRx = 0.08, targetRy = 0;
+        canvas.addEventListener('pointermove', e => {
+          const rect = canvas.getBoundingClientRect();
+          targetRy = ((e.clientX - rect.left) / rect.width - 0.5) * 0.7;
+          targetRx = ((e.clientY - rect.top) / rect.height - 0.5) * 0.4;
+        });
+
+        function animate3D(t) {
+          const s = t * 0.001;
+          csvMesh.rotation.y = s * 0.7; csvMesh.rotation.x = s * 0.3;
+          mongoMesh.rotation.y = -s * 0.8; mongoMesh.rotation.z = s * 0.4;
+          sqlGroup.rotation.y = s * 0.4;
+          pyRing.rotation.x = s * 1.1; pyRing.rotation.y = s * 0.6;
+          group.rotation.y += (targetRy - group.rotation.y) * 0.05;
+          group.rotation.x += (targetRx - group.rotation.x) * 0.05;
+
+          const arr = pGeo.attributes.position.array;
+          for (let i = 0; i < pCount; i++) {
+            const prog = ((s * 0.45 + i / pCount) % 1);
+            const toSql = i % 2 === 0;
+            arr[i * 3] = -2.7 + prog * 5.2;
+            arr[i * 3 + 1] = 0.2 + prog * (toSql ? 0.95 : -1.35) + Math.sin(prog * Math.PI) * (toSql ? 0.45 : -0.45);
+            arr[i * 3 + 2] = Math.sin(prog * Math.PI * 2 + i) * 0.35;
+          }
+          pGeo.attributes.position.needsUpdate = true;
+          renderer.render(scene, camera);
+          requestAnimationFrame(animate3D);
+        }
+        requestAnimationFrame(animate3D);
+      } catch (err) {}
+    }
+  });
+</script>
+</body>
+</html>

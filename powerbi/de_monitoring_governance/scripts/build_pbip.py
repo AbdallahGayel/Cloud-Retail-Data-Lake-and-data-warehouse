@@ -281,6 +281,58 @@ SOURCE_TABLES: list[dict[str, Any]] = [
             ("catalog_updated_at", "dateTime", "none"),
         ],
     },
+    {
+        "model_name": "gold_fact_live_orders",
+        "schema": "gold",
+        "item": "fact_live_orders",
+        "description": "Real-time Eventstream live orders state materialized in Gold Delta for SQL Analytics Endpoint and Power BI.",
+        "columns": [
+            ("order_id", "string", "none"),
+            ("sim_tag", "string", "none"),
+            ("product_sk", "string", "none"),
+            ("seller_sk", "string", "none"),
+            ("event_date_key", "int64", "none"),
+            ("current_event_status", "string", "none"),
+            ("lifecycle_events_count", "int64", "sum"),
+            ("first_event_utc", "dateTime", "none"),
+            ("last_event_utc", "dateTime", "none"),
+            ("customer_id", "string", "none"),
+            ("customer_state", "string", "none"),
+            ("customer_city", "string", "none"),
+            ("product_id", "string", "none"),
+            ("product_category_name_english", "string", "none"),
+            ("seller_id", "string", "none"),
+            ("seller_state", "string", "none"),
+            ("item_qty", "int64", "sum"),
+            ("unit_price", "double", "sum"),
+            ("freight_value", "double", "sum"),
+            ("total_amount", "double", "sum"),
+            ("payment_type", "string", "none"),
+            ("payment_installments", "int64", "none"),
+            ("cancel_reason", "string", "none"),
+            ("is_canceled", "boolean", "none"),
+            ("is_delivered", "boolean", "none"),
+            ("gold_updated_at", "dateTime", "none"),
+        ],
+    },
+    {
+        "model_name": "silver_quarantine_order_lifecycle_events",
+        "schema": "silver",
+        "item": "_quarantine_order_lifecycle_events",
+        "description": "Streaming DQ quarantine isolating chaos-injected or contract-violating Eventstream events.",
+        "columns": [
+            ("event_id", "string", "none"),
+            ("event_type", "string", "none"),
+            ("event_timestamp", "string", "none"),
+            ("order_id", "string", "none"),
+            ("sim_tag", "string", "none"),
+            ("customer_state", "string", "none"),
+            ("unit_price", "double", "none"),
+            ("is_chaos_injected", "boolean", "none"),
+            ("dq_rejection_reason", "string", "none"),
+            ("quarantined_at", "dateTime", "none"),
+        ],
+    },
 ]
 
 # Acyclic star/constellation relationships (zero circular or ambiguous paths)
@@ -697,6 +749,60 @@ METRICS: list[dict[str, str]] = [
         "folder": "05 Governance & Glossary",
         "format": "#,0",
         "expr": "COUNTROWS(gov_dim_column_catalog)",
+    },
+    {
+        "name": "Live Orders Count",
+        "folder": "06 Live Streaming Monitor",
+        "format": "#,0",
+        "expr": "COUNTROWS(gold_fact_live_orders)",
+    },
+    {
+        "name": "Live Events Processed",
+        "folder": "06 Live Streaming Monitor",
+        "format": "#,0",
+        "expr": "SUM(gold_fact_live_orders[lifecycle_events_count])",
+    },
+    {
+        "name": "Live Gross Revenue (BRL)",
+        "folder": "06 Live Streaming Monitor",
+        "format": "#,0.00",
+        "expr": "SUM(gold_fact_live_orders[total_amount])",
+    },
+    {
+        "name": "Live Delivered Orders",
+        "folder": "06 Live Streaming Monitor",
+        "format": "#,0",
+        "expr": "CALCULATE(COUNTROWS(gold_fact_live_orders), KEEPFILTERS(gold_fact_live_orders[is_delivered] = TRUE()))",
+    },
+    {
+        "name": "Live Canceled Orders",
+        "folder": "06 Live Streaming Monitor",
+        "format": "#,0",
+        "expr": "CALCULATE(COUNTROWS(gold_fact_live_orders), KEEPFILTERS(gold_fact_live_orders[is_canceled] = TRUE()))",
+    },
+    {
+        "name": "Live Delivery Rate %",
+        "folder": "06 Live Streaming Monitor",
+        "format": "0.0%",
+        "expr": "DIVIDE([Live Delivered Orders], [Live Orders Count], 0)",
+    },
+    {
+        "name": "Live Cancel Rate %",
+        "folder": "06 Live Streaming Monitor",
+        "format": "0.0%",
+        "expr": "DIVIDE([Live Canceled Orders], [Live Orders Count], 0)",
+    },
+    {
+        "name": "Stream Quarantined Events",
+        "folder": "06 Live Streaming Monitor",
+        "format": "#,0",
+        "expr": "COUNTROWS(silver_quarantine_order_lifecycle_events)",
+    },
+    {
+        "name": "Stream DQ Pass Rate %",
+        "folder": "06 Live Streaming Monitor",
+        "format": "0.0%",
+        "expr": "DIVIDE([Live Events Processed], [Live Events Processed] + [Stream Quarantined Events], 1)",
     },
 ]
 
@@ -1222,7 +1328,7 @@ def build_landing_svg_background() -> str:
       <text x="16" y="78" fill="#B8D0FA" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">· Schema &amp; Bronze SLA</text>
       <text x="16" y="98" fill="#B8D0FA" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">· Delta Commit Trace</text>
       <rect x="16" y="112" width="146" height="22" rx="11" fill="#1456F1" fill-opacity="0.75"/>
-      <text x="89" y="127" text-anchor="middle" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="600">4 Live Dashboards</text>
+      <text x="89" y="127" text-anchor="middle" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="600">5 Live Dashboards</text>
     </g>
   </g>
 </svg>
@@ -1239,47 +1345,47 @@ def build_portal_card_svg(
     tint: str,
     icon_paths: str,
 ) -> str:
-    """Generate a clickable 371x276 Dashboard Portal Card SVG for the Landing Page."""
+    """Generate a clickable 296x276 Dashboard Portal Card SVG for the Landing Page."""
     def _esc(s: str) -> str:
         return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 371 276" width="371" height="276">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 296 276" width="296" height="276">
   <defs>
     <filter id="cardDrop" x="-5%" y="-5%" width="110%" height="115%">
       <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#020B26" flood-opacity="0.08"/>
     </filter>
     <clipPath id="cardClip">
-      <rect x="2" y="2" width="367" height="272" rx="16"/>
+      <rect x="2" y="2" width="292" height="272" rx="16"/>
     </clipPath>
   </defs>
-  <rect x="2" y="2" width="367" height="272" rx="16" fill="#FFFFFF" stroke="#D6E2F6" stroke-width="1.5" filter="url(#cardDrop)"/>
+  <rect x="2" y="2" width="292" height="272" rx="16" fill="#FFFFFF" stroke="#D6E2F6" stroke-width="1.5" filter="url(#cardDrop)"/>
   <g clip-path="url(#cardClip)">
-    <rect x="2" y="2" width="367" height="6" fill="{accent}"/>
+    <rect x="2" y="2" width="292" height="6" fill="{accent}"/>
   </g>
 
   <!-- Tinted Vector Icon Badge -->
-  <rect x="24" y="28" width="48" height="48" rx="13" fill="{tint}" stroke="{accent}" stroke-opacity="0.25" stroke-width="1.2"/>
-  <g transform="translate(26, 30)" stroke="{accent}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="20" y="24" width="44" height="44" rx="12" fill="{tint}" stroke="{accent}" stroke-opacity="0.25" stroke-width="1.2"/>
+  <g transform="translate(20, 24)" stroke="{accent}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
     {icon_paths}
   </g>
 
   <!-- Dashboard Tag Pill -->
-  <rect x="218" y="38" width="129" height="26" rx="13" fill="{tint}"/>
-  <text x="282.5" y="55" text-anchor="middle" fill="{accent}" font-family="Segoe UI Semibold, Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.5">{_esc(badge_text)}</text>
+  <rect x="164" y="34" width="112" height="24" rx="12" fill="{tint}"/>
+  <text x="220" y="50" text-anchor="middle" fill="{accent}" font-family="Segoe UI Semibold, Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" letter-spacing="0.4">{_esc(badge_text)}</text>
 
   <!-- Card Title & Description -->
-  <text x="24" y="108" fill="#0B1F5C" font-family="Segoe UI Semibold, Segoe UI, Arial, sans-serif" font-size="18.5" font-weight="700">{_esc(title)}</text>
-  <text x="24" y="136" fill="#334E88" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">{_esc(desc1)}</text>
-  <text x="24" y="156" fill="#334E88" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">{_esc(desc2)}</text>
+  <text x="20" y="100" fill="#0B1F5C" font-family="Segoe UI Semibold, Segoe UI, Arial, sans-serif" font-size="16.5" font-weight="700">{_esc(title)}</text>
+  <text x="20" y="128" fill="#334E88" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">{_esc(desc1)}</text>
+  <text x="20" y="148" fill="#334E88" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">{_esc(desc2)}</text>
 
   <!-- Divider & Metadata Pill -->
-  <line x1="24" y1="180" x2="347" y2="180" stroke="#E8EFFA" stroke-width="1.2"/>
-  <text x="24" y="203" fill="#475569" font-family="Segoe UI Semibold, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600">{_esc(meta_tag)}</text>
+  <line x1="20" y1="174" x2="276" y2="174" stroke="#E8EFFA" stroke-width="1.2"/>
+  <text x="20" y="198" fill="#475569" font-family="Segoe UI Semibold, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">{_esc(meta_tag)}</text>
 
   <!-- Action CTA Pill -->
-  <rect x="24" y="220" width="323" height="36" rx="18" fill="#1456F1"/>
-  <text x="172" y="243" text-anchor="middle" fill="#FFFFFF" font-family="Segoe UI Semibold, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">Open Dashboard</text>
-  <path d="M238 238 H252 M247 233 L252 238 L247 243" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="20" y="218" width="256" height="36" rx="18" fill="#1456F1"/>
+  <text x="138" y="241" text-anchor="middle" fill="#FFFFFF" font-family="Segoe UI Semibold, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700">Open Dashboard</text>
+  <path d="M202 236 H216 M211 231 L216 236 L211 241" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
 """
 
@@ -1497,6 +1603,10 @@ CARD_ICON_SPECS: dict[str, tuple[str, str, str]] = {
     "icon_lineage.svg": ("#EEF2FF", "#6366F1", '<rect x="10" y="12" width="7" height="7" rx="2" fill="none"/><rect x="27" y="12" width="7" height="7" rx="2" fill="none"/><rect x="18.5" y="26" width="7" height="7" rx="2" fill="none"/><path d="M17 15.5 H27 M22 15.5 V26" fill="none"/>'),
     "icon_docs.svg": ("#ECFDF5", "#10B981", '<path d="M14 10 H25 L31 16 V34 H14 Z" fill="none"/><polyline points="18,24 21,27 27,20" fill="none"/>'),
     "icon_pii_lock.svg": ("#FEF3C7", "#D97706", '<rect x="13" y="20" width="18" height="13" rx="3" fill="none"/><path d="M17 20 V15 A5 5 0 0 1 27 15 V20" fill="none"/><circle cx="22" cy="26.5" r="1.5" fill="#D97706"/>'),
+    "icon_stream_orders.svg": ("#E8F0FE", "#1456F1", '<polygon points="24,9 14,24 22,24 20,35 30,20 22,20" fill="none"/>'),
+    "icon_stream_events.svg": ("#ECFEFF", "#0EA5E9", '<polyline points="9,24 15,24 18,15 22,31 26,18 29,24 35,24" fill="none"/>'),
+    "icon_stream_gmv.svg": ("#ECFDF5", "#10B981", '<circle cx="22" cy="22" r="11" fill="none"/><path d="M22 14 V30 M26 17.5 C26 15.8 18 15.8 18 18.8 C18 21.8 26 21.5 26 24.8 C26 27.8 18 27.8 18 25.8" fill="none"/>'),
+    "icon_stream_dq.svg": ("#ECFDF5", "#10B981", '<path d="M22 9 L32 13 V21 C32 27.5 27.5 32 22 35 C16.5 32 12 27.5 12 21 V13 Z" fill="none"/><polyline points="17,22 20.5,25.5 27.5,18.5" fill="none"/>'),
 }
 
 
@@ -1862,6 +1972,12 @@ PAGE_SVGS: list[tuple[str, str, str, str]] = [
         "Business Domains, OneLake Security Read Roles, Data Owners, PII Candidates & 25 Approved KPIs",
         "GOVERNANCE & PII",
     ),
+    (
+        "olist_bg_p5.svg",
+        "Live Streaming Monitor & Real-Time Chaos Quarantine",
+        "Fabric Eventstream throughput, live order lifecycle states, revenue by payment & DQ quarantine isolation",
+        "LIVE STREAMING",
+    ),
 ]
 
 
@@ -1906,12 +2022,12 @@ DASHBOARD_NAV_SPECS: list[tuple[str, str, str, int, int, str, str, str, str, str
         "p1",
         "Executive Health & Layers",
         "Executive Health",
-        248,
-        196,
+        242,
+        186,
         "olist_portal_p1.svg",
         "DASHBOARD 01",
-        "Platform health score, financial parity",
-        "gate, SCD2 integrity & layer breakdown.",
+        "Platform health score, financial",
+        "parity, SCD2 & layer breakdown.",
         "9 KPIs · 3 Charts · Layer Table",
         "#1456F1",
         "#E8F0FE",
@@ -1921,12 +2037,12 @@ DASHBOARD_NAV_SPECS: list[tuple[str, str, str, int, int, str, str, str, str, str
         "p2",
         "Inventory, Schema & Bronze",
         "Inventory & Bronze",
-        456,
-        206,
+        440,
+        196,
         "olist_portal_p2.svg",
         "DASHBOARD 02",
-        "Lakehouse tables, Freshness SLA, ADLS",
-        "Bronze shortcuts & Spark column types.",
+        "Lakehouse tables, Freshness SLA,",
+        "ADLS Bronze & Spark types.",
         "4 KPIs · 2 Tables · Schema Chart",
         "#0EA5E9",
         "#ECFEFF",
@@ -1936,12 +2052,12 @@ DASHBOARD_NAV_SPECS: list[tuple[str, str, str, int, int, str, str, str, str, str
         "p3",
         "Delta Tracing & Logs",
         "Delta Tracing",
-        674,
-        176,
+        648,
+        164,
         "olist_portal_p3.svg",
         "DASHBOARD 03",
-        "Delta DESCRIBE HISTORY commits, MERGE",
-        "row deltas, MB written & audit runs.",
+        "Delta DESCRIBE HISTORY commits,",
+        "MERGE deltas, MB & audit runs.",
         "5 KPIs · 2 Charts · 2 Audit Logs",
         "#10B981",
         "#ECFDF5",
@@ -1951,16 +2067,31 @@ DASHBOARD_NAV_SPECS: list[tuple[str, str, str, int, int, str, str, str, str, str
         "p4",
         "Governance & Glossary",
         "Governance & KPIs",
-        862,
-        204,
+        824,
+        192,
         "olist_portal_p4.svg",
         "DASHBOARD 04",
-        "OneLake security domains, PII guard,",
-        "25 bilingual KPIs & column lineage.",
+        "OneLake security, PII guard,",
+        "25 bilingual KPIs & lineage.",
         "5 KPIs · 3 Governance Tables",
         "#6366F1",
         "#EEF2FF",
         '<circle cx="22" cy="13" r="3" fill="none"/><circle cx="13" cy="29" r="3" fill="none"/><circle cx="31" cy="29" r="3" fill="none"/><line x1="20.5" y1="15.8" x2="14.5" y2="26.2"/><line x1="23.5" y1="15.8" x2="29.5" y2="26.2"/><line x1="16" y1="29" x2="28" y2="29"/>',
+    ),
+    (
+        "p5",
+        "Live Streaming Monitor",
+        "Live Streaming",
+        1028,
+        178,
+        "olist_portal_p5.svg",
+        "DASHBOARD 05",
+        "Eventstream live orders, real-time",
+        "revenue & chaos DQ quarantine.",
+        "5 KPIs · 2 Charts · 2 Live Tables",
+        "#0891B2",
+        "#ECFEFF",
+        '<polygon points="24,9 14,24 22,24 20,35 30,20 22,20" fill="none"/>',
     ),
 ]
 
@@ -2079,10 +2210,10 @@ def build_pages() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
         make_card_icon_badge(det_hex("land_k4_ico"), 1201, 452, 371, "icon_glossary.svg"),
     ]
     for idx, (pkey, _dname, _nlbl, _nx, _nw, portal_svg, *_rest) in enumerate(DASHBOARD_NAV_SPECS):
-        px = 28 + idx * 391
+        px = 28 + idx * 312
         landing_visuals.append(
             make_svg_nav_button(
-                det_hex(f"land_portal_{pkey}"), px, 588, 371, 276, 10 + idx,
+                det_hex(f"land_portal_{pkey}"), px, 588, 296, 276, 10 + idx,
                 portal_svg, "PageNavigation", target_page_id=page_ids[pkey],
             )
         )
@@ -2297,6 +2428,65 @@ def build_pages() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
         ("gov_dim_business_glossary", "category", "Glossary Category"),
     ]
 
+    # --------------------------------------------------------------------------
+    # PAGE 5: Live Streaming Monitor (Eventstream + gold.fact_live_orders + DQ)
+    # --------------------------------------------------------------------------
+    p5_main = [
+        make_card(det_hex("p5_c1"), 28, 136, 296, 110, 1, "Live Orders Count", "Live Orders (Gold)", accent_color="#1456F1", font_size="28D"),
+        make_card_icon_badge(det_hex("p5_c1_ico"), 28, 136, 296, "icon_stream_orders.svg"),
+        make_card(det_hex("p5_c2"), 340, 136, 296, 110, 2, "Live Events Processed", "Valid Stream Events", accent_color="#0EA5E9", font_size="28D"),
+        make_card_icon_badge(det_hex("p5_c2_ico"), 340, 136, 296, "icon_stream_events.svg"),
+        make_card(det_hex("p5_c3"), 652, 136, 296, 110, 3, "Live Gross Revenue (BRL)", "Live Revenue (BRL)", accent_color="#10B981", font_size="26D"),
+        make_card_icon_badge(det_hex("p5_c3_ico"), 652, 136, 296, "icon_stream_gmv.svg"),
+        make_card(det_hex("p5_c4"), 964, 136, 296, 110, 4, "Stream DQ Pass Rate %", "Stream DQ Pass Rate", accent_color="#10B981", font_size="28D"),
+        make_card_icon_badge(det_hex("p5_c4_ico"), 964, 136, 296, "icon_stream_dq.svg"),
+        make_card(det_hex("p5_c5"), 1276, 136, 296, 110, 5, "Stream Quarantined Events", "Quarantined Chaos", accent_color="#D97706", font_size="28D"),
+        make_card_icon_badge(det_hex("p5_c5_ico"), 1276, 136, 296, "icon_quarantine.svg"),
+        make_chart(
+            det_hex("p5_ch1"), "clusteredBarChart", 28, 266, 762, 274, 6,
+            "Live Orders by Customer State",
+            "gold_fact_live_orders", "customer_state", ["Live Orders Count"],
+        ),
+        make_chart(
+            det_hex("p5_ch2"), "clusteredColumnChart", 810, 266, 762, 274, 7,
+            "Live Revenue (BRL) by Payment Type",
+            "gold_fact_live_orders", "payment_type", ["Live Gross Revenue (BRL)"],
+        ),
+        make_table(
+            det_hex("p5_tbl1"), 28, 560, 960, 318, 8,
+            "Recent Live Orders (gold.fact_live_orders)",
+            [
+                ("gold_fact_live_orders", "order_id"),
+                ("gold_fact_live_orders", "sim_tag"),
+                ("gold_fact_live_orders", "current_event_status"),
+                ("gold_fact_live_orders", "customer_state"),
+                ("gold_fact_live_orders", "product_category_name_english"),
+                ("gold_fact_live_orders", "payment_type"),
+                ("gold_fact_live_orders", "total_amount"),
+                ("gold_fact_live_orders", "last_event_utc"),
+            ],
+            None,
+        ),
+        make_table(
+            det_hex("p5_tbl2"), 1008, 560, 564, 318, 9,
+            "Quarantined Stream Events (Chaos DQ)",
+            [
+                ("silver_quarantine_order_lifecycle_events", "dq_rejection_reason"),
+                ("silver_quarantine_order_lifecycle_events", "event_type"),
+                ("silver_quarantine_order_lifecycle_events", "order_id"),
+                ("silver_quarantine_order_lifecycle_events", "unit_price"),
+                ("silver_quarantine_order_lifecycle_events", "quarantined_at"),
+            ],
+            None,
+        ),
+    ]
+    p5_slicers = [
+        ("gold_fact_live_orders", "current_event_status", "Order Lifecycle State"),
+        ("gold_fact_live_orders", "customer_state", "Customer State"),
+        ("gold_fact_live_orders", "payment_type", "Payment Type"),
+        ("gold_fact_live_orders", "product_category_name_english", "Product Category"),
+    ]
+
     sections: list[dict[str, Any]] = [
         {
             "config": _page_bg_config(LANDING_BG_SVG),
@@ -2316,6 +2506,7 @@ def build_pages() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
         ("p2", "Inventory, Schema & Bronze", PAGE_SVGS[1][0], p2_main, p2_slicers),
         ("p3", "Delta Tracing & Logs", PAGE_SVGS[2][0], p3_main, p3_slicers),
         ("p4", "Governance & Glossary", PAGE_SVGS[3][0], p4_main, p4_slicers),
+        ("p5", "Live Streaming Monitor", PAGE_SVGS[4][0], p5_main, p5_slicers),
     ]
 
     all_bookmarks: list[dict[str, Any]] = []
@@ -2550,10 +2741,10 @@ def main() -> None:
 
     generate_project(args.out_dir, args.server, args.database)
     print(f"Generated {PROJECT_NAME}.pbip cleanly at: {args.out_dir}")
-    print(f"  - SemanticModel tables : {len(SOURCE_TABLES) + 1} (10 ops/gov + _Metrics)")
+    print(f"  - SemanticModel tables : {len(SOURCE_TABLES) + 1} (12 Lakehouse + _Metrics)")
     print(f"  - DAX measures         : {len(METRICS)}")
     print(f"  - Relationships        : {len(RELATIONSHIPS)} (acyclic)")
-    print(f"  - Report pages         : 5 (1600x900 PBIR-Legacy)")
+    print(f"  - Report pages         : 6 (1600x900 PBIR-Legacy)")
 
 
 if __name__ == "__main__":
