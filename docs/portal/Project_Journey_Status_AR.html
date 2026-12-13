@@ -1019,7 +1019,7 @@
         <p>تم تشغيل <code>01_NB_Gold_Dimensions.ipynb</code> و<code>02_NB_Gold_Facts_Scenario2.ipynb</code> و<code>03_NB_Gold_Validation_and_Smoke_Tests.ipynb</code> في Fabric وحذف الجداول القديمة.</p>
         <ul class="road-list">
           <li>حلّ تضاعف <code>gold.fact_orders</code> وإضافة <code>customer_sk</code> و<code>purchase_date_key</code> في <code>fact_order_items</code> (بتطابق مالي 100%).</li>
-          <li>استبدال الجدول القديم بـ <code>gold.dim_customer</code> (SCD Type 0/2 · <span class="mono">96,355</span> صف في الأساس التاريخي / <span class="mono">99,788</span> صف مع المحاكي).</li>
+          <li>استبدال الجدول القديم بـ <code>gold.dim_customer</code> (SCD Type 0/2 · <span class="mono">96,355</span> صف في الأساس التاريخي / <span class="mono">100,360</span> صف مع المحاكي).</li>
           <li>التحقق الكامل من <code>gold.dim_date</code> (<span class="mono">5,479</span>) و<code>gold.fact_marketing_funnel</code> (<span class="mono">8,000</span> MQLs / <span class="mono">842</span> صفقات / <span class="mono">380</span> نشط) والـ 3 Views.</li>
         </ul>
       </div>

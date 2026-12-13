@@ -244,16 +244,16 @@
     <div>
       <span class="badge b-violet">Gold Layer · Scenario 2 (3 Facts + 4 Dims · Adopted MVP)</span>
       <div style="margin:6px 0 8px;font-size:0.78rem;color:var(--ink-muted);">
-        <strong>Dataset Scope:</strong> Olist Baseline (<span class="mono">2016–2018</span>): <span class="mono">96,355</span> SCD2 rows (<span class="mono">96,096</span> active + <span class="mono">259</span> closed) &nbsp;|&nbsp; Combined Live + Simulator (<span class="mono">2016–2026</span>): <span class="mono">99,788</span> SCD2 rows (<span class="mono">99,529</span> active + <span class="mono">259</span> closed).
+        <strong>Dataset Scope:</strong> Olist Baseline (<span class="mono">2016–2018</span>): <span class="mono">96,355</span> SCD2 rows (<span class="mono">96,096</span> active + <span class="mono">259</span> closed) &nbsp;|&nbsp; Combined Live + Simulator (<span class="mono">2016–2026</span>): <span class="mono">100,360</span> SCD2 rows (<span class="mono">99,529</span> active + <span class="mono">831</span> closed).
       </div>
       <h1>Why Hybrid SCD Type 0 + Type 2 Exclusively on <span class="mono">gold.dim_customer</span>?</h1>
       <p class="hero-lead">
         Across Olist (2016–2018) and our 2019–2026 backfill, customers move between Brazilian states and cities. Applying SCD2 only to <span class="mono">dim_customer</span> preserves exact <strong>Point-in-Time ("As-Was")</strong> attribution across all historical orders without causing duplicate row fan-out in any of the 3 Fact tables (<span class="mono">fact_orders</span>, <span class="mono">fact_order_items</span>, <span class="mono">fact_marketing_funnel</span>).
       </p>
       <div class="kpi-strip">
-        <div class="kpi-box"><span class="kpi-val">99,788</span><span class="kpi-lbl">Total <span class="mono">dim_customer</span> Rows</span></div>
+        <div class="kpi-box"><span class="kpi-val">100,360</span><span class="kpi-lbl">Total <span class="mono">dim_customer</span> Rows</span></div>
         <div class="kpi-box"><span class="kpi-val">99,529</span><span class="kpi-lbl">Active (<span class="mono">is_current = true</span>)</span></div>
-        <div class="kpi-box"><span class="kpi-val">259</span><span class="kpi-lbl">Closed Historical Versions</span></div>
+        <div class="kpi-box"><span class="kpi-val">831</span><span class="kpi-lbl">Closed Historical Versions</span></div>
       </div>
     </div>
     <div>
@@ -505,7 +505,7 @@
             { oid: "ord_2022_715", dt: "2022-08-15", sk: 589, city: "brasilia (DF)", amt: "R$ 520.00" },
             { oid: "ord_2025_033", dt: "2025-01-12", sk: 589, city: "brasilia (DF)", amt: "R$ 195.00" }
           ],
-          note: "3 orders -> only 2 dimension versions. That is why across 103,446 orders we only have 259 closed historical SCD2 rows!"
+          note: "3 orders -> only 2 dimension versions. Across all 103,446 combined orders (2016–2026), we track 831 closed historical SCD2 versions (259 Baseline + 572 Simulator)!"
         }
       ]
     },
@@ -581,7 +581,7 @@
   }
 
   const CANDIDATES = [
-    { tbl: "gold.dim_customer", type: "scd2", strategy: "Hybrid SCD Type 0 + Type 2", tracked: "zip_prefix, city, state (Type 2) · first_order_at (Type 0)", rows: "99,788 Combined (2016–2026: 99,529 active + 259 closed) · 96,355 Baseline (2016–2018)", reason: "Customers relocate across states over 2016–2026; Point-in-Time SKs preserve historic state revenue." },
+    { tbl: "gold.dim_customer", type: "scd2", strategy: "Hybrid SCD Type 0 + Type 2", tracked: "zip_prefix, city, state (Type 2) · first_order_at (Type 0)", rows: "100,360 Combined (2016–2026: 99,529 active + 831 closed) · 96,355 Baseline (2016–2018)", reason: "Customers relocate across states over 2016–2026; Point-in-Time SKs preserve historic state revenue." },
     { tbl: "gold.dim_product", type: "scd1", strategy: "SCD Type 1", tracked: "product_id (Natural SK)", rows: "32,951", reason: "Category names/weights rarely mutate meaningfully; SCD1 prevents artificial catalog fragmentation." },
     { tbl: "gold.dim_seller", type: "scd1", strategy: "SCD Type 1", tracked: "seller_id (Natural SK)", rows: "3,095", reason: "Lean Type 1 lookup keeps joins fast across both order items and B2B marketing funnel." },
     { tbl: "gold.dim_date", type: "scd1", strategy: "SCD Type 0 (Static)", tracked: "date_key (YYYYMMDD)", rows: "5,479 (2016–2030)", reason: "Static calendar dimension; dates never change." }

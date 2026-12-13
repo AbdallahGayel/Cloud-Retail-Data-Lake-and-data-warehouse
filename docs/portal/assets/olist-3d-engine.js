@@ -309,7 +309,7 @@
         kpis: [
           { v: "103,446", l: "gold.fact_orders" },
           { v: "117,386", l: "gold.fact_order_items" },
-          { v: "99,788", l: "gold.dim_customer (SCD2)" },
+          { v: "100,360", l: "gold.dim_customer (SCD2)" },
           { v: "14,184,501", l: "R$ GMV متطابق 100%" }
         ],
         hudLeft: "اضغط على أي جدول (Order / Customer / Product...) •",
@@ -324,7 +324,7 @@
         kpis: [
           { v: "103,446", l: "gold.fact_orders" },
           { v: "117,386", l: "gold.fact_order_items" },
-          { v: "99,788", l: "gold.dim_customer (SCD2)" },
+          { v: "100,360", l: "gold.dim_customer (SCD2)" },
           { v: "14,184,501", l: "R$ Exact GMV Parity" }
         ],
         hudLeft: "Click any 3D table node or FK orbit •",
@@ -367,13 +367,13 @@
     "scd2-timeline": {
       ar: {
         badge1: "SCD Type 2 Time-Travel 3D",
-        badge2: "259 نسخة تاريخية · محاكاة تفاعلية",
+        badge2: "831 نسخة تاريخية · محاكاة تفاعلية",
         title: "محاكي السفر عبر الزمن SCD Type 2 في 3D",
         desc: "كل كرة خضراء/رمادية تمثل نسخة للعميل (<span class='mono'>v1: SP → v2: RJ → v3: MG</span>) ومربوطة تحتها بصندوق الطلب التاريخي (<span class='mono'>fact_orders</span>) عبر <span class='mono'>customer_sk</span>!",
         kpis: [
-          { v: "99,788", l: "صفوف dim_customer (مجمّع 2016–2026 · 96,355 أساسي)" },
+          { v: "100,360", l: "صفوف dim_customer (مجمّع 2016–2026 · 96,355 أساسي)" },
           { v: "99,529", l: "النسخ النشطة is_current=1" },
-          { v: "259", l: "نسخ تاريخية مغلقة" },
+          { v: "831", l: "نسخ تاريخية مغلقة" },
           { v: "PASSED", l: "اختبار عدم تداخل الفترات" }
         ],
         hudLeft: "اضغط على أي نسخة عميل أو طلب بالأسفل •",
@@ -382,13 +382,13 @@
       },
       en: {
         badge1: "SCD Type 2 Time-Travel 3D",
-        badge2: "259 Historical Versions · Interactive Simulation",
+        badge2: "831 Historical Versions · Interactive Simulation",
         title: "3D SCD Type 2 Time-Travel Simulator",
         desc: "Top spheres represent versioned customer rows (<span class='mono'>v1: SP → v2: RJ → v3: MG</span>); bottom amber cubes are historical orders pinned to their exact <span class='mono'>customer_sk</span>.",
         kpis: [
-          { v: "99,788", l: "dim_customer Combined (2016–2026 · 96,355 Baseline)" },
+          { v: "100,360", l: "dim_customer Combined (2016–2026 · 96,355 Baseline)" },
           { v: "99,529", l: "Active (is_current=1)" },
-          { v: "259", l: "Closed Historical Rows" },
+          { v: "831", l: "Closed Historical Rows" },
           { v: "PASSED", l: "Zero Overlap Integrity" }
         ],
         hudLeft: "Click any customer version or order cube •",
@@ -566,10 +566,10 @@
           },
           {
             id: "dim_customer", pos: [-3.5, 1.45, -0.65], labelDy: -54, type: "sphere", r: 0.46, color: 0x38bdf8, hex: "#38BDF8",
-            icon: "👤", title: "dim_customer", sub: "99,788 · SCD2", rotY: -0.9,
+            icon: "👤", title: "dim_customer", sub: "100,360 · SCD2", rotY: -0.9,
             hints: ["dim_customer", "Customer", "العملاء", "SCD"],
-            descAr: "<strong>gold.dim_customer (SCD Type 2 — 99,788 صف):</strong> يحتفظ بـ 259 نسخة تاريخية لعناوين العملاء بحيث يرتبط كل طلب بمدينة العميل وقت الشراء عبر <span class='mono'>customer_sk</span>.",
-            descEn: "<strong>gold.dim_customer (99,788 rows · SCD2):</strong> Tracks 259 historical address versions so each order pins to the exact <span class='mono'>customer_sk</span> at purchase time."
+            descAr: "<strong>gold.dim_customer (SCD Type 2 — 100,360 صف):</strong> يحتفظ بـ 831 نسخة تاريخية لعناوين العملاء بحيث يرتبط كل طلب بمدينة العميل وقت الشراء عبر <span class='mono'>customer_sk</span>.",
+            descEn: "<strong>gold.dim_customer (100,360 rows · SCD2):</strong> Tracks 831 historical address versions so each order pins to the exact <span class='mono'>customer_sk</span> at purchase time."
           },
           {
             id: "dim_product", pos: [3.5, 1.45, -0.65], labelDy: -54, type: "sphere", r: 0.43, color: 0x0ea5e9, hex: "#0EA5E9",

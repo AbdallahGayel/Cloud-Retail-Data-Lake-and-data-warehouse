@@ -1017,7 +1017,7 @@
         <p>Executed <code>01_NB_Gold_Dimensions.ipynb</code>, <code>02_NB_Gold_Facts_Scenario2.ipynb</code> &amp; <code>03_NB_Gold_Validation_and_Smoke_Tests.ipynb</code> in Fabric; dropped legacy draft tables.</p>
         <ul class="road-list">
           <li>Resolved <code>gold.fact_orders</code> fan-out &amp; added <code>customer_sk</code> + <code>purchase_date_key</code> to <code>fact_order_items</code> (100% financial parity).</li>
-          <li>Replaced legacy customer table with Hybrid SCD Type 0/2 <code>gold.dim_customer</code> (<span class="mono">96,355</span> Baseline / <span class="mono">99,788</span> Combined w/ Simulator).</li>
+          <li>Replaced legacy customer table with Hybrid SCD Type 0/2 <code>gold.dim_customer</code> (<span class="mono">96,355</span> Baseline / <span class="mono">100,360</span> Combined w/ Simulator).</li>
           <li>Verified <code>gold.dim_date</code> (<span class="mono">5,479</span>), <code>gold.fact_marketing_funnel</code> (<span class="mono">8,000</span> MQLs / <span class="mono">842</span> won / <span class="mono">380</span> active) &amp; 3 Gold views.</li>
         </ul>
       </div>

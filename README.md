@@ -59,7 +59,7 @@ Metrics across docs and portals belong to one of two explicitly bounded scopes (
 | Dataset Scope | Period | Orders | Order Line Items | Product GMV | Gold `dim_customer` (SCD2) |
 |---|---|---:|---:|---:|---:|
 | **Olist Historical Baseline** | `2016–2018` | `99,441` | `112,650` | `R$ 13.59M` | `96,355` (`259` historical versions) |
-| **Combined Live + Simulator Backfill** | `2016–2026` | `103,446` | `117,386` | `R$ 14.18M` | `99,788` (`259` historical versions) |
+| **Combined Live + Simulator Backfill** | `2016–2026` | `103,446` | `117,386` | `R$ 14.18M` | `100,360` (`831` historical versions) |
 
 ---
 
