@@ -576,20 +576,20 @@
     </div>
 
     <div class="decision-banner" style="margin-bottom:18px;">
-      <strong>قرارات التنفيذ المعتمدة لنسخة v1:</strong>
-      تُخزّن جداول Gold بصيغة <strong>Delta Lake</strong> داخل <strong>Microsoft Fabric Lakehouse</strong> (لربط سلس ومباشر مع Power BI)، وتُبنى باستخدام <strong>SQL صافي عبر خلايا <span class="mono">%%sql</span></strong>، بينما يتولّى <strong><span class="mono">dbt-clickhouse</span></strong> بناء الـ Marts والاختبارات في <strong>ClickHouse Cloud</strong>.
+      <strong>قرارات التنفيذ المعتمدة (<a href="../decisions/ADR-005-phased-delta-execution-and-iceberg-poc.md">ADR-005</a> ونطاق البيانات):</strong>
+      ينفذ MVP المرحلة الأولى طبقات Silver وGold و<span class="mono">gov.*</span> و<span class="mono">ops.*</span> كجداول <strong>Fabric Managed Delta</strong> فوق <strong>ADLS Gen2 Bronze (<span class="mono">Parquet/JSON</span>)</strong>، بينما يبقى <strong>Apache Iceberg v2 + ClickHouse Cloud</strong> بوابة تقديم المرحلة الثانية. الأرقام التجارية أعلاه تمثل <strong>نطاق Olist الأساسي (2016–2018: <span class="mono">99,441</span> طلب · <span class="mono">R$ 13.59M</span>)</strong>؛ والنطاق المجمّع مع المحاكي (2016–2026) يصل إلى <span class="mono">103,446</span> طلب · <span class="mono">R$ 14.18M</span>.
     </div>
 
     <div class="star-mode-bar" id="starModeBar" role="tablist" aria-label="اختر تصميم Gold Star Schema">
-      <button class="star-mode-btn active" data-mode="5" onclick="setStarMode('5')">
-        <span class="badge b-teal" style="margin-bottom:2px;">الموصى به · Kimball القياسي</span>
-        <strong>التصميم 1: 5 Fact Tables (الأدق 100%)</strong>
-        <span style="font-size:0.78rem;color:var(--ink-muted);">فصل كامل لكل Grain — صفر تضاعف أو فقدان تفاصيل</span>
+      <button class="star-mode-btn" data-mode="5" onclick="setStarMode('5')">
+        <span class="badge b-teal" style="margin-bottom:2px;">مرجعي · Kimball الكامل (5 Facts)</span>
+        <strong>التصميم 1: 5 Fact Tables (مرجعي)</strong>
+        <span style="font-size:0.78rem;color:var(--ink-muted);">فصل كامل لكل Grain — للمقارنة المعمارية</span>
       </button>
-      <button class="star-mode-btn" data-mode="3" onclick="setStarMode('3')">
-        <span class="badge b-cobalt" style="margin-bottom:2px;">حل وسط متوازن</span>
-        <strong>التصميم 2: 3 Fact Tables (بسيط وآمن)</strong>
-        <span style="font-size:0.78rem;color:var(--ink-muted);">order_items + orders (مدمج دفع/تقييم) + marketing</span>
+      <button class="star-mode-btn active" data-mode="3" onclick="setStarMode('3')">
+        <span class="badge b-emerald" style="margin-bottom:2px;">&#x2705; التصميم المعتمد حاليًا (Adopted MVP)</span>
+        <strong>التصميم 2: 3 Fact Tables (4 أبعاد + 3 حقائق)</strong>
+        <span style="font-size:0.78rem;color:var(--ink-muted);">fact_order_items + fact_orders + fact_marketing_funnel + 3 Views</span>
       </button>
       <button class="star-mode-btn" data-mode="2" onclick="setStarMode('2')">
         <span class="badge b-amber" style="margin-bottom:2px;">الحد الأدنى الممكن</span>
@@ -1293,7 +1293,7 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     renderDictList();
-    setStarMode("5");
+    setStarMode("3");
   });
 </script>
 </body>

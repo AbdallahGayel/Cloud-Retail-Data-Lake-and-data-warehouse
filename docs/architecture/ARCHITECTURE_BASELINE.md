@@ -1,8 +1,10 @@
 # Retail Lakehouse Platform — Hybrid Architecture Baseline
 
-**Version:** 1.0  
-**Status:** User-approved target direction; implementation and compatibility gates remain subject to discovery and proof-of-concept validation.  
-**Baseline date:** 18 November 2026
+**Version:** 1.1  
+**Status:** Target cross-platform baseline (`18 Nov 2026`); operational MVP uses **ADLS Bronze + Fabric Managed Delta Silver/Gold** per **ADR-005** (`13 Dec 2026`), with Iceberg v2 & ClickHouse Cloud preserved as Phase 2 compatibility gates.  
+**Baseline date:** 18 November 2026 (Updated boundary reference: 13 December 2026)
+
+> **Phase Alignment Note (`ADR-005`, 13 Dec 2026):** In the active MVP workspace (`Retail_Analytics_Lakehouse`), **Bronze** physically resides in ADLS Gen2 (`retail-lakehouse/bronze/`, Parquet/JSON) via OneLake Zero-Copy Shortcut (`Files/bronze/`), while **Silver (`11/11`)**, **Gold (`Scenario 2`)**, **Streaming**, **Governance (`gov.*`)**, and **Observability (`ops.*`)** run as **Fabric Managed Delta Lake** tables. Apache Iceberg v2 on ADLS Gen2 Silver/Gold and ClickHouse Cloud direct-read benchmarking remain deferred to Phase 2 (`ADR-005`).
 
 ## 1. Architecture thesis
 

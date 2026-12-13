@@ -304,11 +304,18 @@
       <p style="color:#CBD5E1; margin:0; font-size:0.95rem;">
         Before writing a single cloud pipeline, data engineering starts with <strong>business semantics and entity grain</strong>, choosing the right persistence engine per workload (<strong>SQL Server</strong> for relational OLTP + <strong>MongoDB 8.3</strong> for semi-structured BSON reviews + <strong>Python Simulator</strong> for live streaming &amp; 2019–2026 backfill), and solving real-world DDL, Bulk Insert, and TLS challenges.
       </p>
+    <div class="act-head">
+      <div>
+        <span class="badge b-sky">Chapter 1 · Olist Baseline Scope (2016–2018)</span>
+        <span class="badge b-emerald" style="margin-left:6px;">Combined Live + Simulator (2016–2026): 103,446 Orders · 117,386 Items</span>
+        <p style="margin:6px 0 0;font-size:0.8rem;color:var(--muted);">Baseline historical counts below reflect the initial Kaggle Olist export (<span class="mono">2016–2018</span>) loaded into SQL Server &amp; MongoDB before 2019–2026 synthetic streaming events.</p>
+      </div>
+    </div>
       <div class="hero-kpis">
-        <div class="hkpi"><span class="v count-up" data-target="1659764">0</span><span class="l">Historical Rows (11 CSVs)</span></div>
-        <div class="hkpi"><span class="v count-up" data-target="10">0</span><span class="l">SQL Tables + 2 Control</span></div>
-        <div class="hkpi"><span class="v count-up" data-target="99224">0</span><span class="l">Baseline BSON Docs</span></div>
-        <div class="hkpi"><span class="v count-up" data-target="3">0</span><span class="l">Polyglot Engines</span></div>
+        <div class="hkpi"><span class="v count-up" data-target="1659764">1,659,764</span><span class="l">Historical Rows (11 CSVs)</span></div>
+        <div class="hkpi"><span class="v count-up" data-target="10">10</span><span class="l">SQL Tables + 2 Control</span></div>
+        <div class="hkpi"><span class="v count-up" data-target="99224">99,224</span><span class="l">Baseline BSON Docs</span></div>
+        <div class="hkpi"><span class="v count-up" data-target="3">3</span><span class="l">Polyglot Engines</span></div>
       </div>
       <div style="margin-top:18px; display:flex; gap:10px; flex-wrap:wrap;">
         <a class="btn btn-cobalt" href="#act1">Start Interactive Story ↓</a>
@@ -527,7 +534,7 @@
   <section class="act card gsap-act" id="act5" data-act="5">
     <div class="act-head">
       <div>
-        <span class="badge b-amber">Act 5 · Live Bulk Insert Simulator (Canvas 2D Engine)</span>
+        <span class="badge b-amber">Act 5 · Live Bulk Insert Simulator (Canvas 2D Engine)</span> <span class="badge b-sky" style="margin-left:6px;">Interactive Simulation</span>
         <h2>Compare Naive Direct Load ❌ vs. <span class="mono">#stg_* + 0x0a</span> Staging Engine ✅</h2>
         <p>Watch CSV rows stream into SQL Server—switch between raw failure mode and production staging coercion.</p>
       </div>

@@ -348,8 +348,8 @@
           <span class="kpi-lbl">عميل غير الرمز البريدي / غير الولاية</span>
         </div>
         <div class="kpi-box">
-          <span class="kpi-val mono" style="color:var(--teal);">96,355</span>
-          <span class="kpi-lbl">حجم <span class="mono">dim_customer</span> مع SCD2 (+259 نسخة)</span>
+          <span class="kpi-val mono" style="color:var(--teal);">99,788</span>
+          <span class="kpi-lbl">حجم <span class="mono">dim_customer</span> مع المحاكي (2016–2026) · <span class="mono">96,355</span> أساسي (2016–2018)</span>
         </div>
       </div>
     </div>
@@ -1580,7 +1580,7 @@ JOIN gold.dim_customer AS c
         جدول <span class="mono">dbo.customers</span> أصلاً <strong>مفهوش أي عمود <span class="mono">IDENTITY</span></strong> (<span class="mono">is_identity = 0</span> لكل الـ 6 أعمدة). الـ Surrogate Key الخاص بالـ SCD2 (<span class="mono">customer_sk</span>) بيتولد <strong>أوتوماتيك في طبقة Gold فقط</strong> عشان ما نكسرش العلاقات في OLTP (<span class="mono">FK_orders_customers</span>) ولا نخلط مفاتيح التحليلات بالمصدر.
       </div>
 
-      <h4 style="margin:0 0 10px;font-size:0.98rem;">1) نتائج الفحص الفعلي لجدول <span class="mono">dbo.customers</span> على SQL Server (<span class="mono">DESKTOP-TKUJVIC</span> · <span class="mono">99,441</span> صف)</h4>
+      <h4 style="margin:0 0 10px;font-size:0.98rem;">1) نتائج الفحص الفعلي لجدول <span class="mono">dbo.customers</span> على SQL Server (<span class="mono">&lt;LOCAL_SQL_SERVER&gt;</span> · <span class="mono">99,441</span> صف)</h4>
       <div class="table-wrap" style="margin-bottom:16px;">
         <table class="cmp-tbl">
           <thead>

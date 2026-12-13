@@ -567,23 +567,23 @@
     </div>
 
     <div class="decision-banner" style="margin-bottom:18px;">
-      <strong>Approved v1 Implementation Decisions:</strong>
-      Gold tables are stored as <strong>Delta Lake</strong> inside <strong>Microsoft Fabric Lakehouse</strong> (for seamless Power BI integration), authored in <strong>pure Spark SQL (<span class="mono">%%sql</span>)</strong>, while <strong><span class="mono">dbt-clickhouse</span></strong> manages analytics marts and tests inside <strong>ClickHouse Cloud</strong>.
+      <strong>Approved MVP Execution Decisions (<a href="../decisions/ADR-005-phased-delta-execution-and-iceberg-poc.md">ADR-005</a> &amp; Dataset Scope):</strong>
+      Active Phase 1 MVP executes Silver, Gold, <span class="mono">gov.*</span> &amp; <span class="mono">ops.*</span> as <strong>Fabric Managed Delta Tables</strong> over <strong>ADLS Gen2 Bronze (<span class="mono">Parquet/JSON</span>)</strong>, while <strong>Apache Iceberg v2 + ClickHouse Cloud</strong> remain the approved Deferred Phase 2 Serving Gate. Business KPIs above show the <strong>Olist Baseline (2016–2018: <span class="mono">99,441</span> orders · <span class="mono">R$ 13.59M</span>)</strong>; Combined Live + Simulator scope (<span class="mono">2016–2026</span>) reaches <span class="mono">103,446</span> orders · <span class="mono">R$ 14.18M</span>.
     </div>
 
     <div class="star-mode-bar" id="starModeBar" role="tablist" aria-label="Choose Gold Star Schema Design">
-      <button class="star-mode-btn active" data-mode="5" onclick="setStarMode('5')">
-        <span class="badge b-teal" style="margin-bottom:2px;">Recommended · Standard Kimball</span>
-        <strong>Option 1: 5 Fact Tables (100% Exact)</strong>
-        <span style="font-size:0.78rem;color:var(--ink-muted);">Full grain isolation — zero double-counting or detail loss</span>
+      <button class="star-mode-btn" data-mode="5" onclick="setStarMode('5')">
+        <span class="badge b-teal" style="margin-bottom:2px;">Reference · Full 5-Fact Kimball</span>
+        <strong>Option 1: 5 Fact Tables (Max Isolation)</strong>
+        <span style="font-size:0.78rem;color:var(--ink-muted);">Full grain isolation — reference comparison layout</span>
       </button>
-      <button class="star-mode-btn" data-mode="3" onclick="setStarMode('3')">
-        <span class="badge b-cobalt" style="margin-bottom:2px;">Balanced Consolidation</span>
-        <strong>Option 2: 3 Fact Tables (Simple &amp; Safe)</strong>
-        <span style="font-size:0.78rem;color:var(--ink-muted);">order_items + orders (with pay/review) + marketing</span>
+      <button class="star-mode-btn active" data-mode="3" onclick="setStarMode('3')">
+        <span class="badge b-emerald" style="margin-bottom:2px;">&#x2705; Adopted MVP Architecture</span>
+        <strong>Option 2: 3 Fact Tables (4 Dims + 3 Facts)</strong>
+        <span style="font-size:0.78rem;color:var(--ink-muted);">fact_order_items + fact_orders + fact_marketing_funnel + 3 views</span>
       </button>
       <button class="star-mode-btn" data-mode="2" onclick="setStarMode('2')">
-        <span class="badge b-amber" style="margin-bottom:2px;">Minimum Possible</span>
+        <span class="badge b-amber" style="margin-bottom:2px;">Minimal Alternate</span>
         <strong>Option 3: 2 Fact Tables (B2C + B2B)</strong>
         <span style="font-size:0.78rem;color:var(--ink-muted);">fact_sales + fact_marketing_funnel (with DAX caveats)</span>
       </button>
@@ -1271,7 +1271,7 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     renderDictList();
-    setStarMode("5");
+    setStarMode("3");
   });
 </script>
 </body>

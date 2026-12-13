@@ -1,8 +1,10 @@
 # ADR-001 — Canonical Storage Ownership: ADLS Gen2 and OneLake
 
-- **Status:** Accepted
+- **Status:** Accepted (Target cross-platform ownership; operational MVP execution format refined by [`ADR-005`](ADR-005-phased-delta-execution-and-iceberg-poc.md) on 13 December 2026)
 - **Decision date:** 18 November 2026
 - **Owners:** Project owner / platform team
+
+> **MVP Execution Refinement (`ADR-005`):** Bronze files physically live on ADLS Gen2 (`retail-lakehouse/bronze/`) and are accessed read-only through a OneLake Files Shortcut (`Files/bronze/`). During Phase 1 MVP, Silver and Gold execute on **Fabric Managed Delta Lake**; canonical ADLS Iceberg v2 promotion for Silver/Gold is deferred to the Phase 2 Iceberg/ClickHouse POC gate per `ADR-005`.
 
 ## Context
 The earlier diagram represented OneLake as unified physical Bronze/Silver/Gold storage, while the Hybrid Blueprint v2 described ADLS Gen2 as the physical Iceberg store. Ambiguous ownership could cause duplicate data copies or unsafe write paths.

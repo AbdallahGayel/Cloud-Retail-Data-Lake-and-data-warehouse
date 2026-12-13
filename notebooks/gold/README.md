@@ -15,6 +15,7 @@ This directory contains the Fabric-ready **100% Pure Spark SQL (`%%sql`)** Silve
 | **1** | [`01_NB_Gold_Dimensions.ipynb`](01_NB_Gold_Dimensions.ipynb) | Pure Spark SQL (`%%sql`) | `gold.dim_date`, `gold.dim_product`, `gold.dim_seller`, `gold.dim_customer` (**SCD Type 2**) | **Method 1:** `CREATE OR REPLACE TABLE ... USING DELTA AS ...` (CTAS)<br>**Method 2:** `CREATE TABLE IF NOT EXISTS (...) USING DELTA` + `TEMP VIEW` + `MERGE INTO` |
 | **2** | [`02_NB_Gold_Facts_Scenario2.ipynb`](02_NB_Gold_Facts_Scenario2.ipynb) | Pure Spark SQL (`%%sql`) | `gold.fact_orders`, `gold.fact_order_items`, `gold.fact_marketing_funnel` + Views (`vw_order_payments_drilldown`, `vw_order_reviews_drilldown`) | **Method 1:** `CREATE OR REPLACE TABLE ... USING DELTA AS ...` (CTAS)<br>**Method 2:** `CREATE TABLE IF NOT EXISTS (...) USING DELTA` + `TEMP VIEW` + `MERGE INTO` |
 | **3** | [`03_NB_Gold_Validation_and_Smoke_Tests.ipynb`](03_NB_Gold_Validation_and_Smoke_Tests.ipynb) | Pure Spark SQL (`%%sql`) | Row counts, duplicate PK/SK checks, SCD2 non-overlap check, orphan FK checks, financial parity, and 5 BI queries | Read-only SQL checks & smoke tests |
+| **4** | [`04_NB_E2E_Reconciliation_Gate.ipynb`](04_NB_E2E_Reconciliation_Gate.ipynb) | PySpark + Spark SQL | End-to-End Acceptance Gate: Silver PK (`11/11`), Silver->Gold grain & financial parity, SCD2 overlaps/orphans, Dataset Scope (`2016–2018` Baseline vs `2019–2026` Simulator), Streaming & Quarantine summary | Read-only E2E acceptance suite |
 
 ---
 

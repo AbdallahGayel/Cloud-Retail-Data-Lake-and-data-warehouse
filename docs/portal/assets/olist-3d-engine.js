@@ -335,7 +335,7 @@
     "medallion-pipeline": {
       ar: {
         badge1: "Medallion + Speed 3D",
-        badge2: "Batch + Eventstream + DQ",
+        badge2: "Batch + Eventstream + DQ · محاكاة تفاعلية",
         title: "محاكي المعمارية الحية 3D — من المصادر إلى Power BI",
         desc: "تظهر كل طبقة باسمها ووظيفتها (<span class='mono'>Sources → Bronze → Silver → Gold → Power BI</span> + <span class='mono'>Quarantine</span>). اضغط على أي طبقة أو جرّب محاكاة التدفق.",
         kpis: [
@@ -350,7 +350,7 @@
       },
       en: {
         badge1: "Medallion + Speed 3D",
-        badge2: "Batch + Eventstream + DQ",
+        badge2: "Batch + Eventstream + DQ · Interactive Simulation",
         title: "Live 3D Medallion Simulator — Batch, Stream & Quarantine",
         desc: "Each 3D plate represents an active layer (<span class='mono'>Sources → Bronze → Silver → Gold → Power BI</span> + <span class='mono'>Quarantine</span>). Click a layer or launch a pulse.",
         kpis: [
@@ -367,11 +367,11 @@
     "scd2-timeline": {
       ar: {
         badge1: "SCD Type 2 Time-Travel 3D",
-        badge2: "259 نسخة تاريخية نشطة",
+        badge2: "259 نسخة تاريخية · محاكاة تفاعلية",
         title: "محاكي السفر عبر الزمن SCD Type 2 في 3D",
         desc: "كل كرة خضراء/رمادية تمثل نسخة للعميل (<span class='mono'>v1: SP → v2: RJ → v3: MG</span>) ومربوطة تحتها بصندوق الطلب التاريخي (<span class='mono'>fact_orders</span>) عبر <span class='mono'>customer_sk</span>!",
         kpis: [
-          { v: "99,788", l: "إجمالي صفوف dim_customer" },
+          { v: "99,788", l: "صفوف dim_customer (مجمّع 2016–2026 · 96,355 أساسي)" },
           { v: "99,529", l: "النسخ النشطة is_current=1" },
           { v: "259", l: "نسخ تاريخية مغلقة" },
           { v: "PASSED", l: "اختبار عدم تداخل الفترات" }
@@ -382,11 +382,11 @@
       },
       en: {
         badge1: "SCD Type 2 Time-Travel 3D",
-        badge2: "259 Historical Versions",
+        badge2: "259 Historical Versions · Interactive Simulation",
         title: "3D SCD Type 2 Time-Travel Simulator",
         desc: "Top spheres represent versioned customer rows (<span class='mono'>v1: SP → v2: RJ → v3: MG</span>); bottom amber cubes are historical orders pinned to their exact <span class='mono'>customer_sk</span>.",
         kpis: [
-          { v: "99,788", l: "Total dim_customer Rows" },
+          { v: "99,788", l: "dim_customer Combined (2016–2026 · 96,355 Baseline)" },
           { v: "99,529", l: "Active (is_current=1)" },
           { v: "259", l: "Closed Historical Rows" },
           { v: "PASSED", l: "Zero Overlap Integrity" }
