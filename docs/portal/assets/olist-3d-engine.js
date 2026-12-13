@@ -15,6 +15,7 @@
     { hrefEn: "Chapter_01_Sources_SQL_Mongo_EN.html", hrefAr: "Chapter_01_Sources_SQL_Mongo_AR.html", en: "Ch.1 Sources", ar: "الفصل 1: المصادر" },
     { hrefEn: "Chapter_02_Azure_Fabric_Bronze_EN.html", hrefAr: "Chapter_02_Azure_Fabric_Bronze_AR.html", en: "Ch.2 Azure & Bronze", ar: "الفصل 2: Azure وBronze" },
     { hrefEn: "Chapter_03_Silver_Solution_Story_EN.html", hrefAr: "Chapter_03_Silver_Solution_Story_AR.html", en: "Ch.3 Silver Story", ar: "الفصل 3: قصة Silver" },
+    { hrefEn: "Chapter_04_Streaming_Simulator_EN.html", hrefAr: "Chapter_04_Streaming_Simulator_AR.html", en: "Ch.4 Streaming & Sim", ar: "الفصل 4: الـ Simulator والبث" },
     { hrefEn: "Business_and_Gold_Blueprint_EN.html", hrefAr: "Business_and_Gold_Blueprint_AR.html", en: "Blueprint", ar: "مخطط Gold" },
     { hrefEn: "Project_Journey_Status_EN.html", hrefAr: "Project_Journey_Status_AR.html", en: "Journey", ar: "رحلة المشروع" },
     { hrefEn: "Gold_SCD2_Master_Guide_EN.html", hrefAr: "Gold_SCD2_Master_Guide_AR.html", en: "SCD2 Guide", ar: "دليل SCD2" },

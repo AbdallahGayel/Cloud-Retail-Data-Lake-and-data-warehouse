@@ -264,8 +264,8 @@ Downstream: [`NB_Silver_Order_Reviews_MongoDB.ipynb`](../../notebooks/silver/NB_
 > [!WARNING]
 > **Authorization is currently `disabled`.** Anyone on the machine can read/write MongoDB without credentials (it is bound to `127.0.0.1` only, which limits exposure). Create `mongo_admin` first, then re-enable `authorization: enabled` (§6.2) and re-test the Fabric connection.
 
-> [!WARNING]
-> **Simulator reviews will be rejected by the validator.** [`retail_event_producer.py`](../../src/simulator/retail_event_producer.py#L494-L516) (`--with-reviews`) writes a `source_lineage` with only `source_system`, `sim_tag`, `ingested_at_utc`, `schema_version` — missing the required `source_file`, `source_file_sha256`, `source_row_number`, `ingestion_run_id`. Under `strict` / `error`, `insert_one` will raise `DocumentValidationFailure`. Fix needs a decision: extend the simulator document, or relax the validator. Not changed here.
+> [!NOTE]
+> **Resolved — Simulator review `source_lineage` compliance:** `build_mongo_review_doc()` in [`retail_event_producer.py`](../../src/simulator/retail_event_producer.py#L675-L733) now populates all required `source_lineage` fields (`source_system`, `source_file`, `source_file_sha256`, `source_row_number`, `ingestion_run_id`, `sim_tag`, `ingested_at_utc`, `schema_version`) plus `timestamps.loaded_at`, satisfying the `strict` / `error` `$jsonSchema` validator (verified by `test_mongo_review_lineage_matches_json_schema` and `test_build_mongo_review_doc_schema_and_late_score_correlation` in [`tests/test_retail_event_producer.py`](../../tests/test_retail_event_producer.py)).
 
 > [!NOTE]
 > **Incremental watermark field.** The incremental guides use `timestamps.loaded_at` as the MongoDB watermark. The simulator adds this field, but the original 99,224 CSV-loaded documents do not have it (the loader uses `source_lineage.ingested_at_utc`). Confirm the watermark expression handles missing `loaded_at`.
