@@ -359,7 +359,7 @@
       <a class="btn btn-top" href="Team_End_to_End_Setup_Guide_EN.html">🌐 English</a>
       <a class="btn btn-top" href="index_AR.html">بوابة الوثائق</a>
       <a class="btn btn-top" href="Project_Journey_Status_AR.html">رحلة المشروع</a>
-      <button class="btn btn-primary" type="button" onclick="toggleTheme()" id="themeBtn">الوضع الداكن</button>
+      <button class="btn btn-primary" type="button" onclick="toggleTheme()" id="themeBtn">Dark Mode</button>
     </div>
   </div>
 </header>
@@ -373,23 +373,23 @@
     <div class="orb orb-1"></div>
     <div class="orb orb-2"></div>
     <div style="position:relative; z-index:2;">
-      <span class="badge b-hero">Olist Hybrid Lakehouse · دليل المناقشة التعليمية من الصفر حتى Fabric</span>
-      <h1>رحلة بناء وربط منصة البيانات خطوة بخطوة</h1>
+      <span class="badge b-hero">Olist Hybrid Lakehouse · دليل المناقشة التعليمية من الصفر لحد Fabric</span>
+      <h1>رحلة بناء وربط منصة الداتا خطوة بخطوة</h1>
       <p class="lead">
-        تجربة بصرية وتفاعلية بالهوية الكاملة لـ <strong>Olist Store</strong> تشرح للفريق كيف ربطنا <strong>SQL Server</strong> و <strong>MongoDB 8.3 (TLS)</strong> عبر <strong>On-Premises Gateway</strong> إلى مخزن <strong>Azure ADLS Gen2</strong> ثم <strong>Microsoft Fabric</strong> بربط <strong>Zero-Copy Shortcuts</strong> — مع كل السكربتات الكاملة جاهزة للنسخ.
+        تجربة بصرية وتفاعلية بالبراند الكامل بتاع <strong>Olist Store</strong> بتشرح للتيم إزاي ربطنا <strong>SQL Server</strong> و <strong>MongoDB 8.3 (TLS)</strong> عبر <strong>On-Premises Gateway</strong> بـ <strong>Azure ADLS Gen2</strong> وبعدين <strong>Microsoft Fabric</strong> عن طريق <strong>Zero-Copy Shortcuts</strong> — مع كل السكربتات الكاملة جاهزة للنسخ.
       </p>
       <div class="hero-kpis">
-        <div class="hero-kpi"><span class="val count-up" data-target="1659764">1,659,764</span><span class="lbl">سجل CSV → SQL Server (الأساس 2016–2018)</span></div>
-        <div class="hero-kpi"><span class="val count-up" data-target="99224">99,224</span><span class="lbl">وثيقة BSON في MongoDB (الأساس)</span></div>
+        <div class="hero-kpi"><span class="val count-up" data-target="1659764">1,659,764</span><span class="lbl">CSV Row → SQL Server (Olist Baseline 2016–2018)</span></div>
+        <div class="hero-kpi"><span class="val count-up" data-target="99224">99,224</span><span class="lbl">BSON Document في MongoDB (Olist Baseline)</span></div>
         <div class="hero-kpi"><span class="val count-up" data-target="12">12</span><span class="lbl">جدول DDL + Watermark</span></div>
-        <div class="hero-kpi"><span class="val count-up" data-target="6">6</span><span class="lbl">مجالات ADLS Zero-Copy</span></div>
+        <div class="hero-kpi"><span class="val count-up" data-target="6">6</span><span class="lbl">Domains في ADLS Zero-Copy</span></div>
       </div>
     </div>
 
     <div class="poster-card" onclick="openLightbox()" title="اضغط للتكبير">
-      <img src="assets/Retail_Lakehouse_Hybrid_Architecture_Visual.png" alt="مخطط معمارية Retail Lakehouse الهجينة" />
+      <img src="assets/Retail_Lakehouse_Hybrid_Architecture_Visual.png" alt="Hybrid Architecture Blueprint بتاع Retail Lakehouse" />
       <div class="poster-caption">
-        <span>مخطط المعمارية الهجينة المعتمد (Hybrid Blueprint)</span>
+        <span>الـ Hybrid Architecture Blueprint المعتمد</span>
         <span class="badge b-sky">اضغط للتكبير ⤢</span>
       </div>
     </div>
@@ -399,8 +399,8 @@
   <section class="sec card reveal" id="arch">
     <div class="sec-head">
       <div>
-        <h2>0. محاكي تدفق البيانات الحي (اضغط على أي خطوة أو شغّل العرض التلقائي)</h2>
-        <p>شاهد حركة حزم البيانات عبر الأنابيب من المصادر المحلية حتى Microsoft Fabric وتحكم في جولة الشرح للتيم.</p>
+        <h2>0. Live Data Flow Simulator (اضغط على أي خطوة أو شغّل العرض التلقائي)</h2>
+        <p>شوف حركة حزم الداتا في الـ Pipelines من المصادر المحلية لحد Microsoft Fabric وتحكم في جولة الشرح للتيم.</p>
       </div>
       <div class="walk-controls">
         <button class="btn" type="button" onclick="stepArch(-1)">السابق</button>
@@ -503,10 +503,10 @@
   <section class="sec card reveal" id="checklist">
     <div class="sec-head">
       <div>
-        <h2>خطة التعلّم والتنفيذ التفاعلية للتيم (12 خطوة)</h2>
-        <p>تابع نسبة إنجاز الفريق في المناقشة أو أثناء التطبيق العملي خطوة بخطوة (محفوظة تلقائياً).</p>
+        <h2>الـ Roadmap التفاعلية للتيم (12 Step)</h2>
+        <p>تابع نسبة إنجاز الفريق في المناقشة أو وقت التطبيق العملي خطوة بخطوة (بتتحفظ أوتوماتيك).</p>
       </div>
-      <button class="btn" type="button" onclick="resetChecklist()">إعادة ضبط القائمة</button>
+      <button class="btn" type="button" onclick="resetChecklist()">صفّر القائمة</button>
     </div>
     <div class="chk-wrap">
       <div class="ring-box">
@@ -516,9 +516,9 @@
                   stroke-dasharray="301.59" stroke-dashoffset="301.59" transform="rotate(-90 60 60)"
                   style="transition: stroke-dashoffset 0.55s cubic-bezier(0.22,1,0.36,1), stroke 0.3s ease;"/>
           <text id="ringPct" x="60" y="58" text-anchor="middle" fill="currentColor" font-family="IBM Plex Mono, sans-serif" font-size="22" font-weight="700">0%</text>
-          <text id="ringSub" x="60" y="78" text-anchor="middle" fill="#64748B" font-family="IBM Plex Sans Arabic, sans-serif" font-size="11">0 / 12 خطوة</text>
+          <text id="ringSub" x="60" y="78" text-anchor="middle" fill="#64748B" font-family="IBM Plex Sans Arabic, sans-serif" font-size="11">0 / 12 Step</text>
         </svg>
-        <span class="badge b-cobalt">جاهزية الفريق</span>
+        <span class="badge b-cobalt">Team Readiness</span>
       </div>
       <div class="chk-grid" id="chkContainer"></div>
     </div>
@@ -529,7 +529,7 @@
     <div class="sec-head">
       <div>
         <h2>1. SQL Server — هندسة المصدر، إنفوجرافيك التحميل، وكل السكربتات</h2>
-        <p>كيف حمّلنا 1.66 مليون سجل من 11 ملف CSV متباينة التنسيق إلى 12 جدولاً نظيفاً مع آلية Incremental Watermark.</p>
+        <p>إزاي حمّلنا 1.66 مليون صف من 11 ملف CSV بفورمات مختلفة لـ 12 جدول نظيف مع آلية Incremental Watermark.</p>
       </div>
       <span class="badge b-cobalt">Cloud_Retail_Data_Lakehouse_v2</span>
     </div>
@@ -537,7 +537,7 @@
     <div class="grid-2" style="margin-bottom:16px;">
       <!-- Infographic 1: CSV -> Staging Coercion Engine -->
       <div class="infographic-box" style="margin-bottom:0;">
-        <h3 style="margin:0 0 10px; font-size:0.98rem;">إنفوجرافيك: لماذا استخدمنا جداول <span class="mono">#stg_*</span> في التحميل؟</h3>
+        <h3 style="margin:0 0 10px; font-size:0.98rem;">إنفوجرافيك: ليه استخدمنا جداول <span class="mono">#stg_*</span> في الـ Bulk Load؟</h3>
         <svg viewBox="0 0 540 205" width="100%" role="img" aria-label="BULK INSERT staging coercion flow">
           <path d="M 155 60 L 205 95" stroke="#1456F1" stroke-width="2" class="dash-flow" fill="none"/>
           <path d="M 155 150 L 205 115" stroke="#F59E0B" stroke-width="2" class="dash-flow" fill="none"/>
@@ -569,7 +569,7 @@
       <!-- Infographic 2: Dataset Volume Bars -->
       <div class="infographic-box" style="margin-bottom:0;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
-          <h3 style="margin:0; font-size:0.98rem;">توزيع حجم البيانات (أكبر الجداول في SQL Server)</h3>
+          <h3 style="margin:0; font-size:0.98rem;">توزيع حجم الداتا (أكبر الجداول في SQL Server)</h3>
           <span class="badge b-emerald">إجمالي 1,659,764 صف</span>
         </div>
         <div class="vol-bars" id="volBars"></div>
@@ -577,7 +577,7 @@
     </div>
 
     <div class="pills">
-      <button class="pill active" onclick="filterSqlTables('all', this)">الكل (12 جدولاً)</button>
+      <button class="pill active" onclick="filterSqlTables('all', this)">الكل (12 جدول)</button>
       <button class="pill" onclick="filterSqlTables('inc', this)">Incremental Watermark + التحكم</button>
       <button class="pill" onclick="filterSqlTables('full', this)">Full Load + المرجعية</button>
     </div>
@@ -585,7 +585,7 @@
     <div class="table-wrap">
       <table class="data-tbl">
         <thead>
-          <tr><th>#</th><th>الجدول</th><th>المفتاح (PK)</th><th>الصفوف التاريخية</th><th>نمط التحميل</th><th>ملاحظات هندسية</th></tr>
+          <tr><th>#</th><th>الجدول</th><th>الـ Primary Key</th><th>الصفوف التاريخية</th><th>وضع التحميل</th><th>ملاحظات هندسية</th></tr>
         </thead>
         <tbody id="sqlTableBody"></tbody>
       </table>
@@ -1423,7 +1423,7 @@ GO</code></pre>
     <div class="sec-head">
       <div>
         <h2>2. MongoDB 8.3 + TLS — محاكي التحقق من BSON وإعداد الأمان للـ Gateway</h2>
-        <p>جرّب بنفسك كيف يقبل <span class="mono">$jsonSchema (strict)</span> الوثائق المتداخلة الصحيحة ويرفض الوثائق المكسورة مع حل عطل MongoDB 8.3.</p>
+        <p>جرّب بنفسك إزاي <span class="mono">$jsonSchema (strict)</span> بيقبل الـ Nested Documents السليمة وبيرفض البايظة مع حل Bug بتاعة MongoDB 8.3.</p>
       </div>
       <span class="badge b-emerald">retail_reviews.order_reviews · 99,224 Docs</span>
     </div>
@@ -1434,8 +1434,8 @@ GO</code></pre>
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
           <h3 style="margin:0; font-size:0.98rem;">محاكي التحقق الصارم (<span class="mono">$jsonSchema</span>)</h3>
           <div class="pills" style="margin:0;">
-            <button class="pill active" onclick="setBsonMode('valid', this)">✅ وثيقة صالحة</button>
-            <button class="pill" onclick="setBsonMode('invalid', this)">❌ وثيقة مرفوضة</button>
+            <button class="pill active" onclick="setBsonMode('valid', this)">✅ Document سليمة</button>
+            <button class="pill" onclick="setBsonMode('invalid', this)">❌ Document مرفوضة</button>
           </div>
         </div>
         <div class="bson-card" id="bsonViewer"></div>
@@ -1444,7 +1444,7 @@ GO</code></pre>
 
       <!-- Visual TLS Handshake Diagram -->
       <div class="infographic-box" style="margin-bottom:0; display:flex; flex-direction:column; justify-content:space-between;">
-        <h3 style="margin:0 0 10px; font-size:0.98rem;">إنفوجرافيك: مصافحة TLS وحل عطل <span class="mono">SERVER-72839</span></h3>
+        <h3 style="margin:0 0 10px; font-size:0.98rem;">إنفوجرافيك: الـ TLS Handshake وحل Bug <span class="mono">SERVER-72839</span></h3>
         <svg viewBox="0 0 540 220" width="100%" role="img" aria-label="MongoDB 8.3 TLS Handshake with Fabric Gateway">
           <path d="M 165 75 L 355 75" stroke="#1456F1" stroke-width="2.5" class="dash-flow" fill="none"/>
           <path d="M 355 95 L 165 95" stroke="#10B981" stroke-width="2.5" class="dash-flow" fill="none"/>
@@ -1468,7 +1468,7 @@ GO</code></pre>
           <text x="441" y="115" text-anchor="middle" fill="#34D399" font-family="IBM Plex Mono, monospace" font-size="8.5">allowConnWithoutCerts: true</text>
         </svg>
         <div class="callout warn" style="margin-top:8px;">
-          <strong>تذكير للفريق:</strong> أنشئ <span class="mono">fabric_reader</span> في قاعدتي <span class="mono">admin</span> و <span class="mono">retail_reviews</span> معاً بدون رموز <span class="mono">@</span> أو <span class="mono">$</span> في كلمة المرور.
+          <strong>ملحوظة مهمة للتيم:</strong> اعمل user <span class="mono">fabric_reader</span> في قاعدتي <span class="mono">admin</span> و <span class="mono">retail_reviews</span> سوا من غير رموز <span class="mono">@</span> أو <span class="mono">$</span> في الباسورد.
         </div>
       </div>
     </div>
@@ -1782,24 +1782,24 @@ try {
   <section class="sec card reveal" id="azure">
     <div class="sec-head">
       <div>
-        <h2>3. Azure ADLS Gen2 — لماذا Hierarchical Namespace وكيف نظّمنا المجالات الستة؟</h2>
-        <p>المخزن الفيزيائي المعتمد (<span class="mono">stolistlakehouse01</span>) المفصول عن الحوسبة والمجهز لصلاحيات RBAC.</p>
+        <h2>3. Azure ADLS Gen2 — ليه Hierarchical Namespace وإزاي نظّمنا الـ 6 Domains؟</h2>
+        <p>الـ Canonical Physical Store (<span class="mono">stolistlakehouse01</span>) المفصول عن الـ Compute والمجهّز لصلاحيات RBAC.</p>
       </div>
       <span class="badge b-sky">Canonical Physical Store · dfs.core.windows.net</span>
     </div>
 
     <div class="grid-2" style="margin-bottom:16px;">
       <div class="callout warn" style="margin-top:0;">
-        <strong>❌ Blob Storage العادي (بدون HNS):</strong><br/>
-        لا توجد مجلدات حقيقية (مجرد أسماء ملفات طويلة)، وإعادة تسمية مجلد Parquet تنفذ نسخاً + حذفاً مكلفاً وبطيئاً.
+        <strong>❌ Blob Storage العادي (من غير HNS):</strong><br/>
+        مفيش فولدرات حقيقية (مجرد أسامي ملفات طويلة)، وإعادة تسمية فولدر Parquet بتعمل copy + delete بطيء ومكلف.
       </div>
       <div class="callout ok" style="margin-top:0;">
         <strong>✅ ADLS Gen2 (تفعيل Hierarchical Namespace):</strong><br/>
-        مجلدات ذرية سريعة، عمليات إعادة التسمية والحذف فورية لـ Delta/Parquet، وصلاحيات <span class="mono">Storage Blob Data Contributor</span> محكمة. <strong>(يُفعّل وقت الإنشاء فقط!)</strong>
+        فولدرات حقيقية سريعة (Atomic Directories)، إعادة التسمية والمسح فوريين لـ Delta/Parquet، وصلاحيات <span class="mono">Storage Blob Data Contributor</span> محكمة. <strong>(بيتفعّل وقت الإنشاء بس!)</strong>
       </div>
     </div>
 
-    <h3 style="margin:0 0 10px; font-size:1rem;">خريطة المجالات الـ 6 التفاعلية داخل <span class="mono">retail-lakehouse/bronze/</span> (اضغط على أي مجال)</h3>
+    <h3 style="margin:0 0 10px; font-size:1rem;">خريطة الـ 6 Domains التفاعلية جوه <span class="mono">retail-lakehouse/bronze/</span> (اضغط على أي Domain)</h3>
     <div class="domain-grid" id="domainGrid"></div>
     <div class="callout" id="domainDetail" style="margin-top:12px;"></div>
 
@@ -1844,15 +1844,15 @@ foreach ($dir in @(
   <section class="sec card reveal" id="fabric">
     <div class="sec-head">
       <div>
-        <h2>4. Microsoft Fabric — Zero-Copy Shortcuts ومواصفات الـ 3 اتصالات والبايب لاين</h2>
-        <p>كيف نربط السحابة بالأجهزة المحلية عبر Gateway، ونقرأ ADLS بدون نسخ عبر Shortcuts، ونشغّل خط الأنابيب الموحد.</p>
+        <h2>4. Microsoft Fabric — Zero-Copy Shortcuts ومواصفات الـ 3 Connections والـ Pipeline</h2>
+        <p>إزاي بنربط الكلاود بالأجهزة المحلية عبر Gateway، ونقرأ ADLS من غير نسخ بـ Shortcuts، ونشغّل الـ Pipeline الموحد.</p>
       </div>
       <span class="badge b-cobalt">Schema-Enabled Lakehouse · Zero-Copy</span>
     </div>
 
     <!-- Animated Zero-Copy Visual -->
     <div class="infographic-box">
-      <h3 style="margin:0 0 10px; font-size:0.98rem;">إنفوجرافيك: النقل التقليدي (تخزين مضاعف ❌) مقابل OneLake Shortcut (Zero-Copy ✅)</h3>
+      <h3 style="margin:0 0 10px; font-size:0.98rem;">إنفوجرافيك: النقل التقليدي (تخزين دبل ❌) مقابل OneLake Shortcut (Zero-Copy ✅)</h3>
       <svg viewBox="0 0 740 155" width="100%" role="img" aria-label="Zero-Copy OneLake Shortcut Comparison">
         <rect x="12" y="15" width="335" height="125" rx="12" fill="#450A0A" stroke="#EF4444" opacity="0.92"/>
         <text x="179" y="39" text-anchor="middle" fill="#FCA5A5" font-family="IBM Plex Sans Arabic, sans-serif" font-size="11.5" font-weight="700">الطريقة التقليدية (Copy / Mirroring)</text>
@@ -1861,7 +1861,7 @@ foreach ($dir in @(
         <path d="M 142 78 L 210 78" stroke="#F87171" stroke-width="2.5" class="dash-flow" fill="none"/>
         <rect x="215" y="56" width="116" height="44" rx="8" fill="#7F1D1D" stroke="#F87171"/>
         <text x="273" y="83" text-anchor="middle" fill="#FFFFFF" font-family="IBM Plex Mono, monospace" font-size="10">2x Cost &amp; Drift</text>
-        <text x="179" y="122" text-anchor="middle" fill="#FECACA" font-family="IBM Plex Sans Arabic, sans-serif" font-size="10">تكرار ملفات، تكلفة مضاعفة، ونسختان غير متطابقتين</text>
+        <text x="179" y="122" text-anchor="middle" fill="#FECACA" font-family="IBM Plex Sans Arabic, sans-serif" font-size="10">تكرار ملفات، تكلفة الضعف، ونسختين مش متطابقين</text>
 
         <rect x="385" y="15" width="343" height="125" rx="12" fill="#064E3B" stroke="#10B981"/>
         <text x="556" y="39" text-anchor="middle" fill="#A7F3D0" font-family="IBM Plex Sans Arabic, sans-serif" font-size="11.5" font-weight="700">المعمارية المعتمدة (OneLake Shortcut ✅)</text>
@@ -1871,7 +1871,7 @@ foreach ($dir in @(
         <circle r="4" fill="#38BDF8"><animateMotion dur="1.8s" repeatCount="indefinite" path="M 516 78 L 584 78"/></circle>
         <rect x="588" y="56" width="124" height="44" rx="8" fill="#065F46" stroke="#34D399"/>
         <text x="650" y="83" text-anchor="middle" fill="#FFFFFF" font-family="IBM Plex Mono, monospace" font-size="10">Files/bronze/*</text>
-        <text x="556" y="122" text-anchor="middle" fill="#D1FAE5" font-family="IBM Plex Sans Arabic, sans-serif" font-size="10">0 بايت نسخ إضافي + مسارات Spark محمولة ونظيفة</text>
+        <text x="556" y="122" text-anchor="middle" fill="#D1FAE5" font-family="IBM Plex Sans Arabic, sans-serif" font-size="10">0 بايت نسخ زيادة + مسارات Spark نظيفة و Portable</text>
       </svg>
     </div>
 
@@ -1902,7 +1902,7 @@ foreach ($dir in @(
     </div>
 
     <div class="callout">
-      <strong>تدفق البايب لاين الموحد (<span class="mono">PL_SQLServer_To_ADLS_Bronze_Metadata_Load</span>):</strong>
+      <strong>تدفق الـ Pipeline الموحد (<span class="mono">PL_SQLServer_To_ADLS_Bronze_Metadata_Load</span>):</strong>
       <span class="mono">Lookup_Bronze_Table_List</span> &rarr; <span class="mono">FE_Load_Bronze_Tables (Parquet)</span> &rarr; <span class="mono">Copy_MongoDB_Reviews (JSON)</span> &rarr; <span class="mono">Run_Silver_Orchestrator</span> &rarr; <span class="mono">Run_Gold_Orchestrator</span>
     </div>
   </section>
@@ -1911,8 +1911,8 @@ foreach ($dir in @(
   <section class="sec card reveal" id="trouble">
     <div class="sec-head">
       <div>
-        <h2>5. بطاقات الأخطاء الحقيقية وحلولها (خبرة عملية للتيم)</h2>
-        <p>فلتر التحديات حسب المكون وتعرّف على السبب الجذري والحل المعتمد لكل مشكلة واجهناها.</p>
+        <h2>5. كروت الأخطاء الحقيقية وحلولها (خبرة عملية للتيم)</h2>
+        <p>فلتر التحديات حسب المكوّن وشوف السبب الجذري والحل المعتمد لكل مشكلة قابلتنا.</p>
       </div>
     </div>
     <div class="pills">
@@ -1927,7 +1927,7 @@ foreach ($dir in @(
 
   <footer>
     <span>Retail Lakehouse Platform (Olist Brand Edition) — الدليل التفاعلي الشامل للتيم</span>
-    <span><a href="index_AR.html" style="color:var(--olist-cobalt); text-decoration:none; font-weight:700;">العودة لبوابة الوثائق</a></span>
+    <span><a href="index_AR.html" style="color:var(--olist-cobalt); text-decoration:none; font-weight:700;">رجوع لبوابة الوثائق</a></span>
   </footer>
 
 </main>
@@ -1938,11 +1938,11 @@ foreach ($dir in @(
 </div>
 
 <script>
-  const ARCH_STAGES = [{"key": "sql", "step": "1 / 6", "badge": "المصدر العلائقي", "title": "SQL Server — Cloud_Retail_Data_Lakehouse_v2", "subtitle": "12 جدولاً + usp_update_bronze_watermark + مستخدم القراءة retail_fabric_ro", "metrics": ["1,659,764 صفاً تاريخياً", "6 Incremental + 3 Full", "Port 1433 TCP/IP"], "points": ["تنشئ 00_create_all_sqlserver_tables_ddl.sql القاعدة وكل الـ 12 جدولاً والفهارس والـ FKs.", "تعالج 02_bulk_insert_all_olist_tables.sql فروق نهايات السطور LF (0x0a) و CRLF (\\r\\n) وجداول #stg_*.", "يتتبع dbo.etl_bronze_watermark عمود loaded_at عبر SP بصلاحيات db_datareader + EXECUTE فقط."]}, {"key": "mongo", "step": "2 / 6", "badge": "المصدر شبه المهيكل", "title": "MongoDB 8.3.11 — retail_reviews.order_reviews", "subtitle": "99,224 وثيقة BSON متداخلة محمية بـ $jsonSchema و TLS preferTLS", "metrics": ["99,224 وثيقة BSON", "_id = review_id::order_id", "SCRAM-SHA-256"], "points": ["تفرض 01_create_order_reviews_collection.mongosh.js قواعد $jsonSchema (strict/error) و3 فهارس.", "يحوّل mongodb_reviews_loader.py ملف التقييمات إلى nested objects: comment و timestamps و source_lineage.", "ينشئ 02_create_fabric_reader_user.mongosh.js المستخدم في admin و retail_reviews بحروف وأرقام فقط."]}, {"key": "gateway", "step": "3 / 6", "badge": "جسر الأمان المحلي", "title": "On-Premises Data Gateway — Retail-Lakehouse-Gateway-01", "subtitle": "Standard Mode على Windows لربط localhost بالسحابة بأمان مشفر", "metrics": ["SQL Server + MongoDB", "Windows Trusted Root CA", "Encrypted Vault"], "points": ["يمكّن سحابة Fabric من قراءة قواعد البيانات المحلية دون فتح أي بورتات عامة على الإنترنت.", "يتطلب تثبيت شهادة mongodb.crt داخل Cert:\\LocalMachine\\Root كي ينجح اتصال TLS.", "يحفظ بيانات اعتماد retail_fabric_ro و fabric_reader مشفرة داخل بوابة Fabric."]}, {"key": "adls", "step": "4 / 6", "badge": "المخزن الفيزيائي المعتمد", "title": "Azure ADLS Gen2 — stolistlakehouse01", "subtitle": "Hierarchical Namespace مفعّل + حاوية retail-lakehouse + 6 مجالات في bronze/", "metrics": ["HNS Enabled (DFS)", "6 Business Domains", "Storage Blob Data Contributor"], "points": ["المخزن الفيزيائي المعتمد (Canonical Physical Store) الذي تفصل فيه البيانات عن الحوسبة.", "يقسم المجلدات إلى 6 مجالات: crm و sales و catalog و reference و marketing و reviews.", "يتطلب منح حساب التشغيل دور Storage Blob Data Contributor عبر Azure RBAC."]}, {"key": "shortcut", "step": "5 / 6", "badge": "ربط بدون نسخ", "title": "OneLake Shortcuts — Files/bronze/* -> ADLS Gen2", "subtitle": "قراءة فورية بسرعات Spark داخل Fabric دون تكرار بايت واحد من البيانات", "metrics": ["Zero-Copy Link", "0 Byte Duplication", "Files/bronze/... Paths"], "points": ["يربط Retail_Analytics_Lakehouse مباشرة بمجلد bronze داخل stolistlakehouse01.", "كل نوتبوكات Silver تقرأ بمسارات نسبية محمولة دون الحاجة لنسخ Parquet أو كتابة GUIDs ثابتة.", "يبقي ADLS Gen2 مفتوحاً للقراءة المباشرة لاحقاً من محركات مثل ClickHouse Cloud."]}, {"key": "fabric", "step": "6 / 6", "badge": "المعالجة والحوكمة والـ BI", "title": "Microsoft Fabric — Pipeline, Lakehouse & Dashboards", "subtitle": "Schema-Enabled Lakehouse + PL_SQLServer_To_ADLS_Bronze_Metadata_Load + 6-Page BI", "metrics": ["Schemas: silver/gold/gov/ops", "Allow Gateway Usage: ON", "100% Parity & BI"], "points": ["تفعيل مربع Allow this connection to be utilized with on-premises gateways في اتصال ADLS شرط إلزامي.", "ينفذ البايب لاين نسخ SQL كـ Parquet و MongoDB كـ JSON ثم NB_Orchestrate_Silver ثم NB_Orchestrate_Gold.", "يغذي جدول gold.fact_live_orders وجداول ops/gov لوحة Power BI ذات الـ 6 صفحات."]}];
-  const SQL_TABLES = [{"order": 1, "name": "dbo.dim_geolocation", "pk": "بدون PK (مكرر)", "rows": 1000163, "rows_lbl": "1,000,163", "mode": "FULL (مرجعي)", "kind": "full", "note": "إحداثيات البرازيل الخام؛ تنظف في Silver إلى 19,015 ZIP فريد"}, {"order": 2, "name": "dbo.order_items", "pk": "(order_id, order_item_id)", "rows": 112650, "rows_lbl": "112,650+", "mode": "INCREMENTAL (loaded_at)", "kind": "inc", "note": "مفتاح مركب؛ #stg_order_items + loaded_at"}, {"order": 3, "name": "dbo.order_payments", "pk": "(order_id, payment_sequential)", "rows": 103886, "rows_lbl": "103,886+", "mode": "INCREMENTAL (loaded_at)", "kind": "inc", "note": "دفع مقسم حتى 29 وسيلة للطلب + loaded_at"}, {"order": 4, "name": "dbo.orders", "pk": "order_id", "rows": 99441, "rows_lbl": "99,441+", "mode": "INCREMENTAL (loaded_at)", "kind": "inc", "note": "FK_orders_customers WITH NOCHECK + #stg_orders للتواريخ الفارغة"}, {"order": 5, "name": "dbo.customers", "pk": "customer_id", "rows": 99441, "rows_lbl": "99,441+", "mode": "INCREMENTAL (loaded_at)", "kind": "inc", "note": "يحمل عبر #stg_customers مع loaded_at تلقائي"}, {"order": 6, "name": "dbo.order_reviews", "pk": "(review_id, order_id)", "rows": 99224, "rows_lbl": "99,224", "mode": "مرجع علائقي (CRLF)", "kind": "full", "note": "ملف CSV بترميز CRLF؛ البايب لاين الفعلي يقرأ التقييمات من MongoDB"}, {"order": 7, "name": "dbo.products", "pk": "product_id", "rows": 32951, "rows_lbl": "32,951", "mode": "FULL", "kind": "full", "note": "FK_products_category WITH NOCHECK + #stg_products للأرقام الفارغة"}, {"order": 8, "name": "dbo.marketing_qualified_leads", "pk": "mql_id", "rows": 8000, "rows_lbl": "8,000", "mode": "INCREMENTAL (loaded_at)", "kind": "inc", "note": "بداية قمع استحواذ البائعين B2B + loaded_at"}, {"order": 9, "name": "dbo.sellers", "pk": "seller_id", "rows": 3095, "rows_lbl": "3,095", "mode": "FULL", "kind": "full", "note": "التجار النشطون في المتجر"}, {"order": 10, "name": "dbo.closed_deals", "pk": "mql_id / UQ(seller_id)", "rows": 842, "rows_lbl": "842", "mode": "INCREMENTAL (loaded_at)", "kind": "inc", "note": "بدون FK لـ sellers (462 بلا مبيعات)؛ #stg_closed_deals لـ BIT و INT"}, {"order": 11, "name": "dbo.product_category_name_translation", "pk": "product_category_name", "rows": 71, "rows_lbl": "71", "mode": "FULL (CRLF)", "kind": "full", "note": "ملف CSV بترميز CRLF؛ ترجمة 71 فئة للإنجليزية"}, {"order": 12, "name": "dbo.etl_bronze_watermark", "pk": "(SchemaName, TableName)", "rows": 10, "rows_lbl": "10", "mode": "جدول التحكم", "kind": "inc", "note": "يتتبع TaskOrder و LoadMode و LastWatermarkValue + SP"}];
-  const DOMAINS = [{"id": "crm", "title": "CRM & Buyers", "ar": "العملاء", "color": "#1456F1", "format": "VertiParquet", "path": "bronze/crm/customers/", "tables": ["dbo.customers (99,441+)"], "note": "يحفظ customer_id و customer_unique_id لبناء SCD Type 2 في Gold."}, {"id": "sales", "title": "Sales & Payments", "ar": "المبيعات والمدفوعات", "color": "#0EA5E9", "format": "VertiParquet", "path": "bronze/sales/{orders, order_items, order_payments}/", "tables": ["dbo.orders", "dbo.order_items", "dbo.order_payments"], "note": "العمود الفقري المالي (GMV + الشحن + الأقساط) بتحميل Incremental Watermark."}, {"id": "catalog", "title": "Products & Sellers", "ar": "المنتجات والتجار", "color": "#10B981", "format": "VertiParquet", "path": "bronze/catalog/{products, sellers, product_category_name_translation}/", "tables": ["dbo.products", "dbo.sellers", "dbo.product_category_name_translation"], "note": "تحمل بنمط FULL النشط لربط الكتالوج والترجمة والأبعاد المادية."}, {"id": "ref", "title": "Geo Reference", "ar": "الجغرافيا البرازيلية", "color": "#6366F1", "format": "VertiParquet", "path": "bronze/reference/dim_geolocation/", "tables": ["dbo.dim_geolocation (1,000,163)"], "note": "جدول مرجعي ثابت (IsActive = 0 يومياً) لتوفير موارد النقل."}, {"id": "mkt", "title": "B2B Funnel", "ar": "قمع التسويق B2B", "color": "#F59E0B", "format": "VertiParquet", "path": "bronze/marketing/{marketing_qualified_leads, closed_deals}/", "tables": ["dbo.marketing_qualified_leads", "dbo.closed_deals"], "note": "يربط جذب التجار الجدد (8,000 MQL -> 842 صفقة) بنموذج النجمة."}, {"id": "rev", "title": "MongoDB Reviews", "ar": "تقييمات العملاء", "color": "#06B6D4", "format": "JSON (setOfObjects)", "path": "bronze/reviews/order_reviews/", "tables": ["retail_reviews.order_reviews (99,224+)"], "note": "يُنسخ بصيغة JSON ليحافظ على التعليقات متعددة الأسطر والكائنات المتداخلة."}];
-  const CHECKLIST_ITEMS = [["sql_ddl", "1. تشغيل 00_create_all_sqlserver_tables_ddl.sql لإنشاء القاعدة والـ 12 جدولاً + usp_update_bronze_watermark."], ["sql_bulk", "2. ضبط مسار CSV وتشغيل 02_bulk_insert_all_olist_tables.sql وتأكيد مطابقة 1,659,764 صفاً."], ["sql_wm", "3. تشغيل etl_bronze_watermark.sql وتأكيد retail_fabric_ro (db_datareader + EXECUTE) وبورت 1433."], ["mdb_ddl", "4. تشغيل 01_create_order_reviews_collection.mongosh.js لإنشاء retail_reviews.order_reviews بـ $jsonSchema."], ["mdb_load", "5. تشغيل mongodb_reviews_loader.py (Dry Run ثم Live) لتحميل 99,224 وثيقة BSON متداخلة."], ["mdb_user", "6. تشغيل 02_create_fabric_reader_user.mongosh.js في admin و retail_reviews (حروف وأرقام فقط)."], ["mdb_tls", "7. تشغيل setup_mongodb_tls.ps1 كمسؤول وتأكيد CAFile + allowConnectionsWithoutCertificates: true."], ["az_adls", "8. إنشاء Storage Account (stolistlakehouse01) مع تفعيل Hierarchical Namespace + حاوية retail-lakehouse."], ["az_rbac", "9. منح حساب Fabric دور Storage Blob Data Contributor عبر Azure IAM RBAC."], ["fab_lh", "10. إنشاء Retail_Analytics_Lakehouse (Schema-Enabled) وربط Files/bronze عبر OneLake Shortcuts."], ["fab_gw", "11. تثبيت On-Premises Gateway وإنشاء الـ 3 اتصالات (وتفعيل Allow Gateway Usage على ADLS)."], ["fab_run", "12. استيراد قالب البايب لاين وربط Connection GUIDs وتشغيل PL_SQLServer_To_ADLS_Bronze_Metadata_Load."]];
-  const TROUBLESHOOTING = [{"cat": "sql", "tag": "SQL Server", "title": "فشل BULK INSERT بسبب نهايات السطور LF vs CRLF وتنسيق القيم", "problem": "توقف التحميل في Marketing Funnel ومعظم ملفات Olist مع أخطاء تحويل True/False و '2000.0'.", "cause": "9 ملفات CSV تستخدم Unix LF (0x0a) بينما ملفان فقط يستخدمان CRLF (\\r\\n)، كما يرفض SQL Server تحويل 'True' لـ BIT مباشرة.", "fix": "تخصيص ROWTERMINATOR = '0x0a' للـ 9 ملفات و '\\r\\n' للملفين، واستخدام جداول #stg_* للتحويل الآمن مع TRY_CAST."}, {"cat": "sql", "tag": "SQL Server", "title": "فشل FK_products_category عند تحميل كتالوج المنتجات", "problem": "رفض إدراج منتجات تحمل فئتين غير موجودتين في جدول الترجمة.", "cause": "الفئتان pc_gamer و portateis_cozinha_e_preparadores_de_alimentos موجودتان في products دون مقابل في translation.", "fix": "إنشاء FK_products_category بصيغة WITH NOCHECK في المصدر وإكمال تغطية 73/73 في Silver و dim_product."}, {"cat": "sql", "tag": "SQL Server", "title": "رفض ربط closed_deals.seller_id بجدول dbo.sellers", "problem": "فشل إضافة Foreign Key من closed_deals إلى sellers.", "cause": "462 من أصل 842 تاجراً موقعاً للعقد لم يبيعوا أي طلب على المنصة بعد (380 فقط في sellers).", "fix": "ترك العلاقة مفتوحة في المصدر واستحداث علم is_active_seller_in_store في Silver و fact_marketing_funnel."}, {"cat": "mongo", "tag": "MongoDB", "title": "تعطل خدمة MongoDB 8.3 بعد تفعيل TLS (عطل SERVER-72839)", "problem": "توقف الخدمة عند التشغيل فور إضافة preferTLS و certificateKeyFile.", "cause": "في MongoDB 8.3 على Windows يلزم تعريف CAFile والسماح للعملاء بدون شهادة عميل صراحة.", "fix": "إضافة CAFile و allowConnectionsWithoutCertificates: true في mongod.cfg وتثبيت الشهادة في Cert:\\LocalMachine\\Root."}, {"cat": "mongo", "tag": "MongoDB", "title": "فشل مصادقة SCRAM-SHA-256 من موصل Fabric MongoDB", "problem": "رفض الاتصال عبر الـ Gateway رغم صحة كلمة المرور في Compass.", "cause": "وجود رموز خاصة (@ أو $) يكسر URI الموصل، أو اختلاف authSource بين admin و retail_reviews.", "fix": "إنشاء fabric_reader في القاعدتين معاً (admin و retail_reviews) بكلمة مرور حروف وأرقام فقط ≥ 12."}, {"cat": "fabric", "tag": "Fabric & Gateway", "title": "رفض Fabric حفظ Copy Activity من مصدر محلي إلى ADLS Gen2", "problem": "خطأ التحقق بأن اتصال ADLS السحابي غير متاح لمصادر الـ On-Premises Gateway.", "cause": "الجمع بين مصدر Gateway ووجهة Cloud يتطلب تفعيلاً صريحاً في إعدادات الوجهة.", "fix": "تفعيل مربع: Allow this connection to be utilized with either on-premises data gateways or VNet data gateways."}, {"cat": "spark", "tag": "Spark & Pipeline", "title": "فشل NB_Silver_Order_Items بعد دخول طلبات الـ Simulator الجديدة", "problem": "AssertionError عند مقارنة إجمالي السعر التاريخي (13,591,643.70 != 13,592,150.30).", "cause": "وجود assert ثابت بـ == من مرحلة Batch الأولى مع قفل WRITE_ENABLED = False.", "fix": "ترقية الكتابة إلى True Incremental Delta MERGE INTO على (order_id, order_item_id) والتحقق عبر >= و price + freight = total."}];
+  const ARCH_STAGES = [{"key": "sql", "step": "1 / 6", "badge": "Relational Source", "title": "SQL Server — Cloud_Retail_Data_Lakehouse_v2", "subtitle": "12 جدولاً + usp_update_bronze_watermark + مستخدم القراءة retail_fabric_ro", "metrics": ["1,659,764 Historical Rows", "6 Incremental + 3 Full", "Port 1433 TCP/IP"], "points": ["سكريبت 00_create_all_sqlserver_tables_ddl.sql بيكريت القاعدة وكل الـ 12 جدول والـ Indexes والـ Foreign Keys.", "سكريبت 02_bulk_insert_all_olist_tables.sql بيعالج فروق نهايات السطور LF (0x0a) و CRLF (\\r\\n) وجداول #stg_*.", "جدول dbo.etl_bronze_watermark بيتتبع عمود loaded_at عبر SP بصلاحيات db_datareader + EXECUTE بس."]}, {"key": "mongo", "step": "2 / 6", "badge": "Semi-Structured Source", "title": "MongoDB 8.3.11 — retail_reviews.order_reviews", "subtitle": "99,224 Nested BSON Document محمية بـ $jsonSchema و TLS preferTLS", "metrics": ["99,224 BSON Docs", "_id = review_id::order_id", "SCRAM-SHA-256"], "points": ["سكريبت 01_create_order_reviews_collection.mongosh.js بيفرض قواعد $jsonSchema (strict/error) و 3 Indexes.", "سكريبت mongodb_reviews_loader.py بيحوّل ملف التقييمات لـ Nested Objects: comment و timestamps و source_lineage.", "سكريبت 02_create_fabric_reader_user.mongosh.js بيكريت الـ User في admin و retail_reviews بحروف وأرقام بس."]}, {"key": "gateway", "step": "3 / 6", "badge": "Local Security Bridge", "title": "On-Premises Data Gateway — Retail-Lakehouse-Gateway-01", "subtitle": "Standard Mode على Windows لربط localhost بالكلاود بأمان مشفّر", "metrics": ["SQL Server + MongoDB", "Windows Trusted Root CA", "Encrypted Vault"], "points": ["بيمكّن سحابة Fabric إنها تقرا قواعد الداتا المحلية من غير ما تفتح أي بورتات عامة على الإنترنت.", "بيحتاج تثبيت شهادة mongodb.crt جوه Cert:\\LocalMachine\\Root عشان اتصال TLS ينجح.", "بيحفظ بيانات دخول retail_fabric_ro و fabric_reader مشفرة جوه Fabric Gateway."]}, {"key": "adls", "step": "4 / 6", "badge": "Canonical Physical Store", "title": "Azure ADLS Gen2 — stolistlakehouse01", "subtitle": "Hierarchical Namespace مفعّل + Container اسمه retail-lakehouse + 6 Domains في bronze/", "metrics": ["HNS Enabled (DFS)", "6 Business Domains", "Storage Blob Data Contributor"], "points": ["الـ Canonical Physical Store اللي الداتا بتتفصل فيه عن الـ Compute.", "بيقسّم الفولدرات لـ 6 Domains: crm و sales و catalog و reference و marketing و reviews.", "بيحتاج ندي حساب التشغيل Role اسمه Storage Blob Data Contributor عن طريق Azure RBAC."]}, {"key": "shortcut", "step": "5 / 6", "badge": "Zero-Copy Link", "title": "OneLake Shortcuts — Files/bronze/* -> ADLS Gen2", "subtitle": "قراءة فورية بسرعات Spark جوه Fabric من غير ما ننسخ بايت واحد من الداتا", "metrics": ["Zero-Copy Link", "0 Byte Duplication", "Files/bronze/... Paths"], "points": ["بيربط Retail_Analytics_Lakehouse مباشرة بفولدر bronze جوه stolistlakehouse01.", "كل Silver Notebooks بتقرا بـ Relative Paths محمولة من غير ما تنسخ Parquet أو تكتب GUIDs ثابتة.", "بيخلي ADLS Gen2 مفتوح للقراءة المباشرة بعدين من محركات زي ClickHouse Cloud."]}, {"key": "fabric", "step": "6 / 6", "badge": "Processing, Governance & BI", "title": "Microsoft Fabric — Pipeline, Lakehouse & Dashboards", "subtitle": "Schema-Enabled Lakehouse + PL_SQLServer_To_ADLS_Bronze_Metadata_Load + 6-Page BI", "metrics": ["Schemas: silver/gold/gov/ops", "Allow Gateway Usage: ON", "100% Parity & BI"], "points": ["تفعيل علامة Allow this connection to be utilized with on-premises gateways في اتصال ADLS شرط إجباري.", "الـ Pipeline بينفّذ نسخ SQL كـ Parquet و MongoDB كـ JSON وبعدها NB_Orchestrate_Silver ثم NB_Orchestrate_Gold.", "بيغذي جدول gold.fact_live_orders وجداول ops/gov داشبورد Power BI أم 6 صفحات."]}];
+  const SQL_TABLES = [{"order": 1, "name": "dbo.dim_geolocation", "pk": "من غير PK (مكرر)", "rows": 1000163, "rows_lbl": "1,000,163", "mode": "FULL (مرجعي)", "kind": "full", "note": "إحداثيات البرازيل الخام؛ بتتنضّف في Silver لـ 19,015 ZIP فريد"}, {"order": 2, "name": "dbo.order_items", "pk": "(order_id, order_item_id)", "rows": 112650, "rows_lbl": "112,650+", "mode": "INCREMENTAL (loaded_at)", "kind": "inc", "note": "Composite PK؛ #stg_order_items + loaded_at"}, {"order": 3, "name": "dbo.order_payments", "pk": "(order_id, payment_sequential)", "rows": 103886, "rows_lbl": "103,886+", "mode": "INCREMENTAL (loaded_at)", "kind": "inc", "note": "Split Payments لحد 29 وسيلة للطلب + loaded_at"}, {"order": 4, "name": "dbo.orders", "pk": "order_id", "rows": 99441, "rows_lbl": "99,441+", "mode": "INCREMENTAL (loaded_at)", "kind": "inc", "note": "FK_orders_customers WITH NOCHECK + #stg_orders للتواريخ الفاضية"}, {"order": 5, "name": "dbo.customers", "pk": "customer_id", "rows": 99441, "rows_lbl": "99,441+", "mode": "INCREMENTAL (loaded_at)", "kind": "inc", "note": "بيتحمّل عن طريق #stg_customers مع loaded_at أوتوماتيك"}, {"order": 6, "name": "dbo.order_reviews", "pk": "(review_id, order_id)", "rows": 99224, "rows_lbl": "99,224", "mode": "مرجع علائقي (CRLF)", "kind": "full", "note": "ملف CSV بنهاية سطر CRLF؛ الـ Live Pipeline بيقرا التقييمات من MongoDB"}, {"order": 7, "name": "dbo.products", "pk": "product_id", "rows": 32951, "rows_lbl": "32,951", "mode": "FULL", "kind": "full", "note": "FK_products_category WITH NOCHECK + #stg_products للأرقام الفاضية"}, {"order": 8, "name": "dbo.marketing_qualified_leads", "pk": "mql_id", "rows": 8000, "rows_lbl": "8,000", "mode": "INCREMENTAL (loaded_at)", "kind": "inc", "note": "بداية B2B Marketing Funnel + loaded_at"}, {"order": 9, "name": "dbo.sellers", "pk": "seller_id", "rows": 3095, "rows_lbl": "3,095", "mode": "FULL", "kind": "full", "note": "الـ Sellers النشطين في الستور"}, {"order": 10, "name": "dbo.closed_deals", "pk": "mql_id / UQ(seller_id)", "rows": 842, "rows_lbl": "842", "mode": "INCREMENTAL (loaded_at)", "kind": "inc", "note": "من غير FK لـ sellers (462 بلا مبيعات)؛ #stg_closed_deals لـ BIT و INT"}, {"order": 11, "name": "dbo.product_category_name_translation", "pk": "product_category_name", "rows": 71, "rows_lbl": "71", "mode": "FULL (CRLF)", "kind": "full", "note": "ملف CSV بنهاية سطر CRLF؛ ترجمة 71 Category للإنجليزي"}, {"order": 12, "name": "dbo.etl_bronze_watermark", "pk": "(SchemaName, TableName)", "rows": 10, "rows_lbl": "10", "mode": "Control Table", "kind": "inc", "note": "بيتتبع TaskOrder و LoadMode و LastWatermarkValue + SP"}];
+  const DOMAINS = [{"id": "crm", "title": "CRM & Buyers", "ar": "العملاء", "color": "#1456F1", "format": "VertiParquet", "path": "bronze/crm/customers/", "tables": ["dbo.customers (99,441+)"], "note": "بيحفظ customer_id و customer_unique_id عشان نبني SCD Type 2 في Gold."}, {"id": "sales", "title": "Sales & Payments", "ar": "المبيعات والمدفوعات", "color": "#0EA5E9", "format": "VertiParquet", "path": "bronze/sales/{orders, order_items, order_payments}/", "tables": ["dbo.orders", "dbo.order_items", "dbo.order_payments"], "note": "الـ Backbone المالي (GMV + الشحن + الأقساط) بتحميل Incremental Watermark."}, {"id": "catalog", "title": "Products & Sellers", "ar": "المنتجات والتجار", "color": "#10B981", "format": "VertiParquet", "path": "bronze/catalog/{products, sellers, product_category_name_translation}/", "tables": ["dbo.products", "dbo.sellers", "dbo.product_category_name_translation"], "note": "بيتحمل بوضع FULL النشط لربط الـ Catalog والترجمة والأبعاد المادية."}, {"id": "ref", "title": "Geo Reference", "ar": "الجغرافيا البرازيلية", "color": "#6366F1", "format": "VertiParquet", "path": "bronze/reference/dim_geolocation/", "tables": ["dbo.dim_geolocation (1,000,163)"], "note": "Lookup Table ثابت (IsActive = 0 يوميًا) عشان يوفّر وقت وموارد النقل."}, {"id": "mkt", "title": "B2B Funnel", "ar": "B2B Marketing Funnel", "color": "#F59E0B", "format": "VertiParquet", "path": "bronze/marketing/{marketing_qualified_leads, closed_deals}/", "tables": ["dbo.marketing_qualified_leads", "dbo.closed_deals"], "note": "بيربط جذب التجار الجداد (8,000 MQL -> 842 صفقة) بالـ Star Schema."}, {"id": "rev", "title": "MongoDB Reviews", "ar": "تقييمات العملاء", "color": "#06B6D4", "format": "JSON (setOfObjects)", "path": "bronze/reviews/order_reviews/", "tables": ["retail_reviews.order_reviews (99,224+)"], "note": "بيتنقل بصيغة JSON عشان يحافظ على التعليقات متعددة الأسطر والـ Nested Objects."}];
+  const CHECKLIST_ITEMS = [["sql_ddl", "1. شغّل 00_create_all_sqlserver_tables_ddl.sql لإنشاء الداتابيز والـ 12 جدول + usp_update_bronze_watermark."], ["sql_bulk", "2. ظبّط مسار الـ CSV وشغّل 02_bulk_insert_all_olist_tables.sql واتأكد من مطابقة 1,659,764 صف."], ["sql_wm", "3. شغّل etl_bronze_watermark.sql واتأكد من retail_fabric_ro (db_datareader + EXECUTE) وبورت 1433."], ["mdb_ddl", "4. شغّل 01_create_order_reviews_collection.mongosh.js لإنشاء retail_reviews.order_reviews بـ $jsonSchema."], ["mdb_load", "5. شغّل mongodb_reviews_loader.py (Dry Run وبعدها Live) لتحميل 99,224 Nested BSON Document."], ["mdb_user", "6. شغّل 02_create_fabric_reader_user.mongosh.js في admin و retail_reviews (حروف وأرقام بس)."], ["mdb_tls", "7. شغّل setup_mongodb_tls.ps1 كـ Admin واتأكد من CAFile + allowConnectionsWithoutCertificates: true."], ["az_adls", "8. اعمل Storage Account (stolistlakehouse01) مع تفعيل Hierarchical Namespace + Container retail-lakehouse."], ["az_rbac", "9. ادي حساب Fabric دور Storage Blob Data Contributor عن طريق Azure IAM RBAC."], ["fab_lh", "10. اعمل Retail_Analytics_Lakehouse (Schema-Enabled) واربط Files/bronze عن طريق OneLake Shortcuts."], ["fab_gw", "11. ثبّت On-Premises Gateway واعمل الـ 3 Connections (وفعّل Allow Gateway Usage على ADLS)."], ["fab_run", "12. استورد قالب الـ Pipeline واربط الـ Connection GUIDs وشغّل PL_SQLServer_To_ADLS_Bronze_Metadata_Load."]];
+  const TROUBLESHOOTING = [{"cat": "sql", "tag": "SQL Server", "title": "فشل BULK INSERT بسبب نهايات السطور LF vs CRLF وتنسيق القيم", "problem": "وقف التحميل في B2B Marketing Funnel ومعظم ملفات Olist بأخطاء تحويل True/False و '2000.0'.", "cause": "9 ملفات CSV بتستخدم Unix LF (0x0a) بينما ملفين بس بيستخدموا CRLF (\\r\\n)، وكمان SQL Server بيرفض يحوّل 'True' لـ BIT مباشرة.", "fix": "خصصنا ROWTERMINATOR = '0x0a' للـ 9 ملفات و '\\r\\n' للملفين، واستخدمنا جداول #stg_* للتحويل الآمن مع TRY_CAST."}, {"cat": "sql", "tag": "SQL Server", "title": "فشل FK_products_category وقت تحميل Product Catalog", "problem": "اترفض إدخال منتجات فيها 2 Categories مش موجودين في جدول الترجمة.", "cause": "الـ 2 Categories دول (pc_gamer و portateis_cozinha_e_preparadores_de_alimentos) موجودين في products من غير مقابل في translation.", "fix": "عملنا FK_products_category بصيغة WITH NOCHECK في المصدر وكملنا تغطية 73/73 في Silver و dim_product."}, {"cat": "sql", "tag": "SQL Server", "title": "رفض ربط closed_deals.seller_id بجدول dbo.sellers", "problem": "فشل إضافة Foreign Key من closed_deals لـ sellers.", "cause": "462 من أصل 842 Seller وقّعوا العقد لسه ماباعوش أي Order على المنصة (380 بس في sellers).", "fix": "سبنا العلاقة مفتوحة في المصدر وعملنا Flag اسمه is_active_seller_in_store في Silver و fact_marketing_funnel."}, {"cat": "mongo", "tag": "MongoDB", "title": "وقوع خدمة MongoDB 8.3 بعد تفعيل TLS (Bug SERVER-72839)", "problem": "الخدمة وقفت وقت التشغيل أول ما ضفنا preferTLS و certificateKeyFile.", "cause": "في MongoDB 8.3 على Windows لازم تعرّف CAFile وتسمح للعملاء اللي من غير Client Cert صراحةً.", "fix": "ضفنا CAFile و allowConnectionsWithoutCertificates: true في mongod.cfg وثبّتنا الشهادة في Cert:\\LocalMachine\\Root."}, {"cat": "mongo", "tag": "MongoDB", "title": "فشل SCRAM-SHA-256 Authentication من Fabric MongoDB Connector", "problem": "الاتصال اترفض عن طريق الـ Gateway رغم إن الباسورد صح في Compass.", "cause": "وجود رموز خاصة (@ أو $) بيكسر URI الموصل، أو اختلاف authSource بين admin و retail_reviews.", "fix": "عملنا fabric_reader في القاعدتين سوا (admin و retail_reviews) بباسورد حروف وأرقام بس ≥ 12."}, {"cat": "fabric", "tag": "Fabric & Gateway", "title": "رفض Fabric حفظ Copy Activity من مصدر محلي لـ ADLS Gen2", "problem": "طلع Error إن اتصال ADLS السحابي مش متاح لمصادر الـ On-Premises Gateway.", "cause": "الجمع بين مصدر Gateway ووجهة Cloud محتاج تفعيل صريح في إعدادات الوجهة.", "fix": "فعّلنا علامة: Allow this connection to be utilized with either on-premises data gateways or VNet data gateways."}, {"cat": "spark", "tag": "Spark & Pipeline", "title": "فشل NB_Silver_Order_Items بعد دخول Orders الـ Simulator الجديدة", "problem": "طلع AssertionError لما قارن إجمالي السعر التاريخي (13,591,643.70 != 13,592,150.30).", "cause": "كان فيه assert ثابت بـ == من مرحلة الـ Batch الأولى مع قفل WRITE_ENABLED = False.", "fix": "رقّينا الكتابة لـ True Incremental Delta MERGE INTO على (order_id, order_item_id) والـ Check بقى >= و price + freight = total."}];
 
   let curStage = 0;
   let autoTimer = null;
@@ -1951,7 +1951,7 @@ foreach ($dir in @(
     const htmlEl = document.documentElement;
     const isDark = htmlEl.getAttribute('data-theme') === 'dark';
     htmlEl.setAttribute('data-theme', isDark ? 'light' : 'dark');
-    document.getElementById('themeBtn').textContent = isDark ? 'الوضع الداكن' : 'الوضع الفاتح';
+    document.getElementById('themeBtn').textContent = isDark ? 'Dark Mode' : 'Light Mode';
   }
 
   function openLightbox() { document.getElementById('lightbox').classList.add('open'); }
@@ -2047,18 +2047,18 @@ foreach ($dir in @(
 &nbsp;&nbsp;<span class="bson-key">"source_lineage"</span>: { <span class="bson-key">"source_system"</span>: <span class="bson-str">"olist_csv"</span>, <span class="bson-key">"schema_version"</span>: <span class="bson-str">"1.0"</span>, <span class="bson-key">"ingested_at_utc"</span>: <span class="bson-num">ISODate</span> }<br/>
 }`;
       verdict.className = 'callout ok';
-      verdict.innerHTML = '<strong>✅ مقبولة في MongoDB ($jsonSchema passed):</strong> جميع الحقول المطلوبة موجودة بالأنواع الصحيحة (`int` للتقييم، `date` للوقت، وكائنات متداخلة كاملة).';
+      verdict.innerHTML = '<strong>✅ مقبولة في MongoDB ($jsonSchema passed):</strong> كل الحقول المطلوبة موجودة بأنواعها الصح (`int` للتقييم، `date` للوقت، و Nested Objects كاملة).';
     } else {
       viewer.style.borderColor = '#EF4444';
       viewer.innerHTML = `{<br/>
 &nbsp;&nbsp;<span class="bson-key">"_id"</span>: <span class="bson-str">"bad_doc_01"</span>,<br/>
-&nbsp;&nbsp;<span class="bson-key">"review_score"</span>: <span class="bson-err">9</span>, <span class="bson-cmt">// ❌ خارج النطاق (maximum: 5)</span><br/>
+&nbsp;&nbsp;<span class="bson-key">"review_score"</span>: <span class="bson-err">9</span>, <span class="bson-cmt">// ❌ برا النطاق (maximum: 5)</span><br/>
 &nbsp;&nbsp;<span class="bson-key">"comment"</span>: { <span class="bson-key">"title"</span>: <span class="bson-str">null</span>, <span class="bson-key">"message"</span>: <span class="bson-str">"..."</span> },<br/>
-&nbsp;&nbsp;<span class="bson-err">// ❌ حقل source_lineage.schema_version مفقود!</span><br/>
+&nbsp;&nbsp;<span class="bson-err">// ❌ حقل source_lineage.schema_version ناقص!</span><br/>
 &nbsp;&nbsp;<span class="bson-err">// ❌ source_lineage.ingested_at_utc نوعه string بدل date!</span><br/>
 }`;
       verdict.className = 'callout warn';
-      verdict.innerHTML = '<strong>❌ مرفوضة فورياً (validationAction: error):</strong> يرفض MongoDB إدخال الوثيقة، ويحوّلها <span class="mono">mongodb_reviews_loader.py</span> تلقائياً إلى ملف Quarantine JSONL بدون كسر الـ Pipeline.';
+      verdict.innerHTML = '<strong>❌ مرفوضة فورًا (validationAction: error):</strong> MongoDB بيرفض إدخال الـ Document، و <span class="mono">mongodb_reviews_loader.py</span> بيحوّلها أوتوماتيك لملف Quarantine JSONL من غير ما يكسر الـ Pipeline.';
     }
   }
 
@@ -2073,7 +2073,7 @@ foreach ($dir in @(
     `).join('');
     const sel = DOMAINS.find(d => d.id === activeId) || DOMAINS[0];
     document.getElementById('domainDetail').innerHTML = `
-      <strong>تفاصيل مجال (${sel.ar}):</strong> المسار <span class="mono">${sel.path}</span> &middot; الصيغة <span class="mono">${sel.format}</span> &middot; الجداول: <span class="mono">${sel.tables.join(', ')}</span><br/>
+      <strong>تفاصيل الـ Domain (${sel.ar}):</strong> المسار <span class="mono">${sel.path}</span> &middot; الصيغة <span class="mono">${sel.format}</span> &middot; الجداول: <span class="mono">${sel.tables.join(', ')}</span><br/>
       <span style="color:var(--ink-soft);">${sel.note}</span>
     `;
   }
@@ -2125,7 +2125,7 @@ foreach ($dir in @(
     arc.style.strokeDashoffset = (circ - (circ * pct) / 100).toFixed(2);
     arc.style.stroke = pct === 100 ? '#10B981' : '#1456F1';
     document.getElementById('ringPct').textContent = `${pct}%`;
-    document.getElementById('ringSub').textContent = `${done} / ${total} خطوة`;
+    document.getElementById('ringSub').textContent = `${done} / ${total} Step`;
   }
   function toggleChecklist(id, val) {
     const state = loadChecklistState();

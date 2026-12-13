@@ -44,20 +44,20 @@
     var btns = document.querySelectorAll("[data-olist-theme-btn]");
     for (var i = 0; i < btns.length; i++) {
       btns[i].textContent = theme === "dark"
-        ? (isAr ? "☀️ الوضع الفاتح" : "☀️ Light Mode")
-        : (isAr ? "🌙 الوضع الداكن" : "🌙 Dark Mode");
+        ? (isAr ? "☀️ Light Mode" : "☀️ Light Mode")
+        : (isAr ? "🌙 Dark Mode" : "🌙 Dark Mode");
     }
     var legacyLbl = document.getElementById("themeLabel");
     if (legacyLbl) {
       legacyLbl.textContent = theme === "dark"
-        ? (isAr ? "الوضع الفاتح" : "Light Mode")
-        : (isAr ? "الوضع الداكن" : "Dark Mode");
+        ? (isAr ? "Light Mode" : "Light Mode")
+        : (isAr ? "Dark Mode" : "Dark Mode");
     }
     var legacyBtn = document.getElementById("themeBtn");
     if (legacyBtn) {
       legacyBtn.textContent = theme === "dark"
-        ? (isAr ? "الوضع الفاتح" : "Light Mode")
-        : (isAr ? "الوضع الداكن" : "Dark Mode");
+        ? (isAr ? "Light Mode" : "Light Mode")
+        : (isAr ? "Dark Mode" : "Dark Mode");
     }
   }
 
@@ -272,17 +272,17 @@
       ar: {
         badge1: "Olist Brand · Three.js 3D",
         badge2: "تغطية كاملة 2016–2026",
-        title: "مركز القيادة ثلاثي الأبعاد — منصة Retail Lakehouse",
-        desc: "اضغط على أي عنصر أو تسمية عائمة داخل المجسم 3D (OneLake، SQL Server، MongoDB، Silver Delta، Power BI) لعرض تفاصيله والانتقال لبوابته مباشرة.",
+        title: "مركز القيادة 3D — منصة Retail Lakehouse",
+        desc: "دوس على أي عنصر أو Label طاير جوه المشهد الـ 3D (<span class='mono'>OneLake، SQL Server، MongoDB، Silver Delta، Power BI</span>) عشان تشوف تفاصيله وتروح لصفحته علطول.",
         kpis: [
-          { v: "103,446", l: "إجمالي الطلبات 2016–2026" },
-          { v: "14.18M", l: "R$ إجمالي المبيعات (100%)" },
-          { v: "102,971", l: "وثيقة MongoDB TLS" },
-          { v: "95 / 100", l: "مؤشر صحة المنصة" }
+          { v: "103,446", l: "إجمالي الـ Orders (2016–2026)" },
+          { v: "14.18M", l: "R$ إجمالي الـ GMV (100%)" },
+          { v: "102,971", l: "BSON Docs في MongoDB TLS" },
+          { v: "95 / 100", l: "Platform Health Score" }
         ],
-        hudLeft: "اضغط على أي بطاقة داخل المشهد أو اسحب للتدوير •",
+        hudLeft: "دوس على أي كارت جوه المشهد أو اسحب عشان تلف •",
         hudRight: "نواة OneLake + 5 مكونات حية",
-        inspectDefault: "<strong>تفاعل مع الرسم 3D:</strong> اختر أي عقدة (<span class='mono'>SQL Server / MongoDB / OneLake / Silver / Power BI</span>) لقراءة دورها والانتقال الفوري لقسمها."
+        inspectDefault: "<strong>جرّب المشهد الـ 3D:</strong> اختار أي Node (<span class='mono'>SQL Server / MongoDB / OneLake / Silver / Power BI</span>) عشان تعرف دوره وتنط علطول على صفحته."
       },
       en: {
         badge1: "Olist Brand · Three.js 3D",
@@ -303,18 +303,18 @@
     "gold-star-schema": {
       ar: {
         badge1: "Gold Star Schema 3D",
-        badge2: "تطابق مالي 100%",
-        title: "نموذج النجمة ثلاثي الأبعاد (3 Facts · 4 Dimensions)",
-        desc: "كل كيان في طبقة Gold معروض باسمه وعدد صفوفه ومفتاح الربط (<span class='mono'>customer_sk, product_sk, seller_sk, date_key</span>). اضغط على أي جدول للتركيز والانتقال لشرحه.",
+        badge2: "100% Financial Parity",
+        title: "نموذج الـ Star Schema 3D (3 Facts · 4 Dimensions)",
+        desc: "كل جدول في الـ Gold Layer ظاهر باسمه وعدد صفوفه والـ FK Joins (<span class='mono'>customer_sk, product_sk, seller_sk, date_key</span>). دوس على أي جدول عشان تركز عليه وتروح لشرحه.",
         kpis: [
           { v: "103,446", l: "gold.fact_orders" },
           { v: "117,386", l: "gold.fact_order_items" },
           { v: "100,360", l: "gold.dim_customer (SCD2)" },
-          { v: "14,184,501", l: "R$ GMV متطابق 100%" }
+          { v: "14,184,501", l: "R$ تطابق GMV 100%" }
         ],
-        hudLeft: "اضغط على أي جدول (Order / Customer / Product...) •",
+        hudLeft: "دوس على أي جدول (Order / Customer / Product...) •",
         hudRight: "FK Beams: customer_sk / product_sk / date_key",
-        inspectDefault: "<strong>Star Schema حي:</strong> اضغط على <span class='mono'>🛒 fact_orders</span> أو <span class='mono'>👤 dim_customer</span> داخل المجسم لمعرفة الـ Grain والقفز لشرحه في الصفحة."
+        inspectDefault: "<strong>Star Schema حي:</strong> دوس على <span class='mono'>🛒 fact_orders</span> أو <span class='mono'>👤 dim_customer</span> جوه المجسم عشان تعرف الـ Grain بتاعه وتنط لشرحه في الصفحة."
       },
       en: {
         badge1: "Gold Star Schema 3D",
@@ -335,18 +335,18 @@
     "medallion-pipeline": {
       ar: {
         badge1: "Medallion + Speed 3D",
-        badge2: "Batch + Eventstream + DQ · محاكاة تفاعلية",
-        title: "محاكي المعمارية الحية 3D — من المصادر إلى Power BI",
-        desc: "تظهر كل طبقة باسمها ووظيفتها (<span class='mono'>Sources → Bronze → Silver → Gold → Power BI</span> + <span class='mono'>Quarantine</span>). اضغط على أي طبقة أو جرّب محاكاة التدفق.",
+        badge2: "Batch + Eventstream + DQ · Interactive Simulation",
+        title: "محاكي الـ Medallion Architecture 3D — من المصادر لحد Power BI",
+        desc: "كل Layer ظاهرة باسمها ودورها (<span class='mono'>Sources → Bronze → Silver → Gold → Power BI</span> + <span class='mono'>Quarantine</span>). دوس على أي طبقة أو جرّب الـ Simulator.",
         kpis: [
-          { v: "33 / 9", l: "جداول Delta / Views" },
-          { v: "116", l: "طلبات البث الحي Gold" },
-          { v: "28", l: "أحداث محجورة Quarantine" },
-          { v: "0", l: "أخطاء فحص المنصة" }
+          { v: "33 / 9", l: "Delta Tables / Views" },
+          { v: "116", l: "gold.fact_live_orders" },
+          { v: "28", l: "Quarantined Events" },
+          { v: "0", l: "Audit Error Objects" }
         ],
-        hudLeft: "اضغط على أي طبقة أو شغّل المحاكاة •",
-        hudRight: "5 طبقات + خزنة Quarantine",
-        inspectDefault: "<strong>خريطة تدفق حية:</strong> اضغط على <span class='mono'>🥉 Bronze</span> أو <span class='mono'>🛡️ Quarantine</span> داخل المشهد أو أطلق موجة Batch 2019–2026 لمشاهدة المسار."
+        hudLeft: "دوس على أي طبقة أو شغّل الـ Simulator •",
+        hudRight: "5 Tiers + Quarantine Vault",
+        inspectDefault: "<strong>خريطة تدفق حية:</strong> دوس على <span class='mono'>🥉 Bronze</span> أو <span class='mono'>🛡️ Quarantine</span> جوه المشهد أو ابعت موجة Batch 2019–2026 عشان تشوف الداتا بتمشي إزاي."
       },
       en: {
         badge1: "Medallion + Speed 3D",
@@ -367,18 +367,18 @@
     "scd2-timeline": {
       ar: {
         badge1: "SCD Type 2 Time-Travel 3D",
-        badge2: "831 نسخة تاريخية · محاكاة تفاعلية",
-        title: "محاكي السفر عبر الزمن SCD Type 2 في 3D",
-        desc: "كل كرة خضراء/رمادية تمثل نسخة للعميل (<span class='mono'>v1: SP → v2: RJ → v3: MG</span>) ومربوطة تحتها بصندوق الطلب التاريخي (<span class='mono'>fact_orders</span>) عبر <span class='mono'>customer_sk</span>!",
+        badge2: "831 Historical Versions · Interactive Simulation",
+        title: "محاكي الـ Time-Travel في SCD Type 2 بشكل 3D",
+        desc: "كل كورة فوق بتمثل Version للعميل (<span class='mono'>v1: SP → v2: RJ → v3: MG</span>) ومربوطة تحتها بالـ Order التاريخي (<span class='mono'>fact_orders</span>) عن طريق الـ <span class='mono'>customer_sk</span>!",
         kpis: [
-          { v: "100,360", l: "صفوف dim_customer (مجمّع 2016–2026 · 96,355 أساسي)" },
+          { v: "100,360", l: "dim_customer (2016–2026 · 96,355 أساسي)" },
           { v: "99,529", l: "النسخ النشطة is_current=1" },
-          { v: "831", l: "نسخ تاريخية مغلقة" },
-          { v: "PASSED", l: "اختبار عدم تداخل الفترات" }
+          { v: "831", l: "Closed Historical Versions" },
+          { v: "PASSED", l: "Zero Overlap Integrity" }
         ],
-        hudLeft: "اضغط على أي نسخة عميل أو طلب بالأسفل •",
+        hudLeft: "دوس على أي Version للعميل أو Order تحت •",
         hudRight: "MERGE INTO SCD Type 2",
-        inspectDefault: "<strong>الربط التاريخي في 3D:</strong> الكرات العلوية هي نسخ العميل (<span class='mono'>customer_sk</span>) والمكعبات الذهبية بالأسفل هي طلباته في كل فترة — اضغط على أي منها أو حاكِ انتقالاً جديداً."
+        inspectDefault: "<strong>الربط التاريخي في 3D:</strong> الكور اللي فوق هي Versions العميل (<span class='mono'>customer_sk</span>) والمكعبات الدهبية تحت هي الـ Orders في كل فترة — دوس على أي واحد أو جرّب تنقل العميل لولاية جديدة."
       },
       en: {
         badge1: "SCD Type 2 Time-Travel 3D",
@@ -400,17 +400,17 @@
       ar: {
         badge1: "Hybrid Cloud Topology 3D",
         badge2: "Gateway + TLS 1.3 + ADLS",
-        title: "طوبولوجيا الربط الهجين 3D (On-Premises ↔ Azure Fabric)",
-        desc: "كل عقدة مرسومة ومسمّاة بوظيفتها: خوادمك المحلية (<span class='mono'>SQL Server</span> + <span class='mono'>MongoDB TLS</span> + <span class='mono'>Gateway</span>) متصلة بنفق مشفر إلى السحابة (<span class='mono'>ADLS Gen2 → Fabric → Power BI</span>).",
+        title: "Hybrid Topology 3D (On-Premises ↔ Azure Fabric)",
+        desc: "كل Node مرسوم وعليه اسمه ودوره: السيرفرات المحلية (<span class='mono'>SQL Server</span> + <span class='mono'>MongoDB TLS</span> + <span class='mono'>Gateway</span>) مربوطة بنفق مشفّر بالكلاود (<span class='mono'>ADLS Gen2 → Fabric → Power BI</span>).",
         kpis: [
-          { v: "12", l: "جداول SQL Server محلية" },
-          { v: "TLS 1.3", l: "تشفير قناة MongoDB" },
-          { v: "ABFSS", l: "ربط ADLS Gen2 + Shortcut" },
-          { v: "Cloud", l: "تحديث Power BI مجدول" }
+          { v: "12", l: "SQL Server Tables محلية" },
+          { v: "TLS 1.3", l: "تشفير اتصال MongoDB" },
+          { v: "ABFSS", l: "ADLS Gen2 + OneLake Shortcut" },
+          { v: "Cloud", l: "Power BI Scheduled Refresh" }
         ],
-        hudLeft: "اضغط على أي سيرفر أو نفق داخل المشهد •",
+        hudLeft: "دوس على أي سيرفر أو نفق جوه المشهد •",
         hudRight: "On-Prem Gateway ↔ Azure Cloud",
-        inspectDefault: "<strong>طوبولوجيا هجينة واضحة:</strong> اضغط على <span class='mono'>🍃 MongoDB TLS</span> أو <span class='mono'>🔌 Data Gateway</span> أو <span class='mono'>☁️ ADLS Gen2</span> داخل 3D للانتقال مباشرةً لخطوات إعداده."
+        inspectDefault: "<strong>Hybrid Topology واضحة:</strong> دوس على <span class='mono'>🍃 MongoDB TLS</span> أو <span class='mono'>🔌 Data Gateway</span> أو <span class='mono'>☁️ ADLS Gen2</span> جوه الـ 3D عشان تنط لخطوات تجهيزه."
       },
       en: {
         badge1: "Hybrid Cloud Topology 3D",
@@ -434,10 +434,10 @@
     if (sceneId === "gold-star-schema") {
       return isAr
         ? [
-            { act: "orders", cls: "primary", label: "🛒 تركيز fact_orders" },
-            { act: "items", cls: "", label: "📦 تركيز fact_order_items" },
-            { act: "funnel", cls: "", label: "📣 قمع التسويق Funnel" },
-            { act: "parity", cls: "emerald", label: "✓ فحص التطابق 100%" }
+            { act: "orders", cls: "primary", label: "🛒 ركّز على fact_orders" },
+            { act: "items", cls: "", label: "📦 ركّز على fact_order_items" },
+            { act: "funnel", cls: "", label: "📣 B2B Marketing Funnel" },
+            { act: "parity", cls: "emerald", label: "✓ تشيك التطابق 100%" }
           ]
         : [
             { act: "orders", cls: "primary", label: "🛒 Focus fact_orders" },
@@ -451,7 +451,7 @@
         ? [
             { act: "batch", cls: "primary", label: "⚡ محاكاة Batch 2019–2026" },
             { act: "stream", cls: "emerald", label: "🌊 بث حي Eventstream" },
-            { act: "chaos", cls: "crimson", label: "🛡️ حقن صف Chaos DQ" }
+            { act: "chaos", cls: "crimson", label: "🛡️ ابعت صف Chaos DQ" }
           ]
         : [
             { act: "batch", cls: "primary", label: "⚡ Simulate 2019–2026 Batch" },
@@ -462,8 +462,8 @@
     if (sceneId === "scd2-timeline") {
       return isAr
         ? [
-            { act: "relocate", cls: "primary", label: "🔄 محاكاة انتقال العميل (SCD2 MERGE)" },
-            { act: "reset", cls: "", label: "↺ إعادة ضبط الخط الزمني" }
+            { act: "relocate", cls: "primary", label: "🔄 جرّب نقل العميل (SCD2 MERGE)" },
+            { act: "reset", cls: "", label: "↺ رجّع الـ Timeline للأصل" }
           ]
         : [
             { act: "relocate", cls: "primary", label: "🔄 Simulate Customer Move (SCD2)" },
@@ -483,7 +483,7 @@
     }
     return isAr
       ? [
-          { act: "overview", cls: "primary", label: "🌌 العرض الشامل" },
+          { act: "overview", cls: "primary", label: "🌌 المنصة بالكامل" },
           { act: "sources", cls: "", label: "🗄️ المصادر Polyglot" },
           { act: "medallion", cls: "", label: "💎 Medallion Delta" },
           { act: "bi", cls: "emerald", label: "📊 Power BI (6 صفحات)" }
@@ -547,49 +547,49 @@
             id: "fact_orders", pos: [0, 0.75, 0], labelDy: -62, type: "octa", r: 0.60, color: 0xf59e0b, hex: "#F59E0B",
             icon: "🛒", title: "fact_orders", sub: "103,446 Orders", rotY: 0.1,
             hints: ["fact_orders", "Orders Grain", "الطلبات"],
-            descAr: "<strong>gold.fact_orders (103,446 طلب):</strong> جدول الحقائق المركزي على مستوى الطلب (<span class='mono'>order_id</span>) يربط العميل والتاريخ ومجموع GMV والشحن ومتوسط التقييم وحالة التأخر.",
+            descAr: "<strong>gold.fact_orders (103,446 Order):</strong> الـ Fact Table المركزي على مستوى الـ Order (<span class='mono'>order_id</span>) بيربط العميل والتاريخ ومجموع GMV والشحن ومتوسط التقييم وحالة التأخير.",
             descEn: "<strong>gold.fact_orders (103,446 rows):</strong> Central order-grain fact linking customer, dates, GMV, freight, review score, and late SLA flag."
           },
           {
             id: "fact_items", pos: [-1.85, -0.55, 0.85], labelDy: 56, type: "box", r: 0.50, color: 0x1456f1, hex: "#1456F1",
             icon: "📦", title: "fact_order_items", sub: "117,386 · R$14.18M", rotY: -0.6,
             hints: ["fact_order_items", "Order Items", "بنود"],
-            descAr: "<strong>gold.fact_order_items (117,386 بند):</strong> تفاصيل كل منتج وبائع داخل الطلب (<span class='mono'>order_id, order_item_id</span>) بتطابق مالي 100% مع Silver عند <strong>R$ 14,184,501.12</strong>.",
+            descAr: "<strong>gold.fact_order_items (117,386 Order Line Item):</strong> تفاصيل كل منتج وتاجر جوه الـ Order (<span class='mono'>order_id, order_item_id</span>) بتطابق مالي 100% مع Silver عند <strong>R$ 14,184,501.12</strong>.",
             descEn: "<strong>gold.fact_order_items (117,386 rows):</strong> Line-item grain joining products & sellers with 100.00% GMV parity (<strong>R$ 14,184,501.12</strong>)."
           },
           {
             id: "fact_funnel", pos: [1.85, -0.55, 0.85], labelDy: 56, type: "box", r: 0.46, color: 0x10b981, hex: "#10B981",
             icon: "📣", title: "fact_funnel", sub: "8,000 MQL · 842 Won", rotY: 0.6,
             hints: ["marketing", "Funnel", "التسويق"],
-            descAr: "<strong>gold.fact_marketing_funnel (8,000 MQL → 842 صفقة):</strong> يقيس استحواذ التجار B2B ومعدل التحويل وربط <span class='mono'>seller_id</span> بالمتجر.",
+            descAr: "<strong>gold.fact_marketing_funnel (8,000 MQL → 842 Won):</strong> بيقيس الـ B2B Funnel ومعدل تحويل التجار وربطهم بجدول البائعين عبر <span class='mono'>seller_id</span>.",
             descEn: "<strong>gold.fact_marketing_funnel (8,000 MQLs / 842 closed):</strong> B2B seller acquisition funnel linked cleanly to active storefront sellers."
           },
           {
             id: "dim_customer", pos: [-3.5, 1.45, -0.65], labelDy: -54, type: "sphere", r: 0.46, color: 0x38bdf8, hex: "#38BDF8",
             icon: "👤", title: "dim_customer", sub: "100,360 · SCD2", rotY: -0.9,
             hints: ["dim_customer", "Customer", "العملاء", "SCD"],
-            descAr: "<strong>gold.dim_customer (SCD Type 2 — 100,360 صف):</strong> يحتفظ بـ 831 نسخة تاريخية لعناوين العملاء بحيث يرتبط كل طلب بمدينة العميل وقت الشراء عبر <span class='mono'>customer_sk</span>.",
+            descAr: "<strong>gold.dim_customer (SCD Type 2 — 100,360 صف):</strong> شايل 831 Version تاريخية لعناوين العملاء بحيث كل Order يتثبت على مدينة العميل وقت الشراء عبر <span class='mono'>customer_sk</span>.",
             descEn: "<strong>gold.dim_customer (100,360 rows · SCD2):</strong> Tracks 831 historical address versions so each order pins to the exact <span class='mono'>customer_sk</span> at purchase time."
           },
           {
             id: "dim_product", pos: [3.5, 1.45, -0.65], labelDy: -54, type: "sphere", r: 0.43, color: 0x0ea5e9, hex: "#0EA5E9",
             icon: "🛍️", title: "dim_product", sub: "32,951 SKUs", rotY: 0.9,
             hints: ["dim_product", "Product", "المنتجات"],
-            descAr: "<strong>gold.dim_product (32,951 منتج):</strong> أبعاد وأوزان وفئات المنتجات المترجمة للإنجليزية (<span class='mono'>product_sk</span>).",
+            descAr: "<strong>gold.dim_product (32,951 SKU):</strong> أبعاد وأوزان وفئات المنتجات مترجمة إنجليزي (<span class='mono'>product_sk</span>).",
             descEn: "<strong>gold.dim_product (32,951 SKUs):</strong> Conformed product catalog with dimensions, weights, and English category translations."
           },
           {
             id: "dim_seller", pos: [-3.4, -1.75, -0.65], labelDy: 48, type: "sphere", r: 0.41, color: 0x8b5cf6, hex: "#A78BFA",
             icon: "🏪", title: "dim_seller", sub: "3,095 Sellers", rotY: -0.75,
             hints: ["dim_seller", "Seller", "البائعين"],
-            descAr: "<strong>gold.dim_seller (3,095 تاجر نشط):</strong> بيانات البائعين الجغرافية في البرازيل وتوزيعهم عبر الولايات (<span class='mono'>SP 59.7%</span>).",
+            descAr: "<strong>gold.dim_seller (3,095 تاجر):</strong> بيانات البائعين الجغرافية في البرازيل وتوزيعهم على الولايات (<span class='mono'>SP 59.7%</span>).",
             descEn: "<strong>gold.dim_seller (3,095 active sellers):</strong> Marketplace seller master dimension across Brazilian states."
           },
           {
             id: "dim_date", pos: [3.4, -1.75, -0.65], labelDy: 48, type: "sphere", r: 0.42, color: 0xfbbf24, hex: "#FBBF24",
             icon: "📅", title: "dim_date", sub: "2016–2030 (5.4K)", rotY: 0.75,
             hints: ["dim_date", "Date", "التاريخ"],
-            descAr: "<strong>gold.dim_date (2016–2030):</strong> تقويم موحد يخدم جميع السنوات من بيانات Olist التاريخية حتى محاكاة 2019–2026 وما بعدها.",
+            descAr: "<strong>gold.dim_date (2016–2030):</strong> Calendar Dimension موحّد بيغطي داتا Olist التاريخية لحد الـ Backfill من 2019–2026 وما بعده.",
             descEn: "<strong>gold.dim_date (2016–2030 · 5,479 days):</strong> Unified calendar dimension covering both Olist 2016–2018 and 2019–2026 backfill."
           }
         ],
@@ -610,42 +610,42 @@
             id: "sources", pos: [-4.4, 0.45, 0], labelDy: -78, type: "cyl", r: 0.48, color: 0x0ea5e9, hex: "#0EA5E9",
             icon: "🗄️", title: "Sources", sub: "SQL + Mongo + Sim", rotY: -0.5,
             hints: ["source", "SQL", "Mongo", "المصادر", "Simulator"],
-            descAr: "<strong>طبقة المصادر (SQL Server + MongoDB + Simulator):</strong> 103,446 طلبًا من SQL Server و102,971 تقييمًا من MongoDB وأحداث Eventstream الحية.",
+            descAr: "<strong>طبقة المصادر (SQL Server + MongoDB + Simulator):</strong> 103,446 Order من SQL Server و102,971 تقييم من MongoDB وأحداث Eventstream الحية.",
             descEn: "<strong>Polyglot Sources:</strong> 103,446 SQL Server orders + 102,971 MongoDB review docs + live Python Eventstream simulator."
           },
           {
             id: "bronze", pos: [-2.2, 0.45, 0], labelDy: 78, type: "plate", r: 0.48, color: 0x1456f1, hex: "#1456F1",
             icon: "🥉", title: "Bronze ADLS", sub: "Parquet + JSONL", rotY: -0.25,
             hints: ["Bronze", "ADLS", "البرونز"],
-            descAr: "<strong>Bronze ADLS Gen2:</strong> لقطات خام غير معدّلة بصيغة Parquet وJSONL عبر Data Gateway مع تتبع Watermark بالعمود <span class='mono'>loaded_at</span>.",
+            descAr: "<strong>Bronze ADLS Gen2:</strong> ملفات Raw Parquet وJSONL زي ما جات من المصدر عبر Data Gateway مع تتبع الـ Watermark بعمود <span class='mono'>loaded_at</span>.",
             descEn: "<strong>Bronze ADLS Gen2:</strong> Raw immutable Parquet & JSONL snapshots landed via Data Gateway using <span class='mono'>loaded_at</span> watermarks."
           },
           {
             id: "silver", pos: [0, 0.45, 0], labelDy: -84, type: "plate", r: 0.48, color: 0x38bdf8, hex: "#38BDF8",
             icon: "🥈", title: "Silver Delta", sub: "103.4K · MERGE", rotY: 0,
             hints: ["Silver", "Delta", "السيلفر", "سيلفر"],
-            descAr: "<strong>Silver Delta Layer:</strong> تنظيف الأنواع، فحص المفاتيح، ودمج <span class='mono'>Delta MERGE INTO</span> التزايدي، وعزل الصفوف المعيبة في الحجر الصحي.",
+            descAr: "<strong>Silver Delta Layer:</strong> تظبيط الـ Data Types وفحص الـ PK و<span class='mono'>Delta MERGE INTO</span> الـ Incremental وعزل الصفوف الشاذة في الـ Quarantine Layer.",
             descEn: "<strong>Silver Delta Layer:</strong> Strict typing, PK checks, incremental <span class='mono'>Delta MERGE INTO</span>, and automated anomaly quarantine."
           },
           {
             id: "gold", pos: [2.2, 0.45, 0], labelDy: 78, type: "plate", r: 0.48, color: 0xf59e0b, hex: "#F59E0B",
             icon: "🥇", title: "Gold Star", sub: "14.18M · Parity", rotY: 0.25,
             hints: ["Gold", "Star", "الجولد", "الذهبية"],
-            descAr: "<strong>Gold Layer (3 Facts + 4 Dims + fact_live_orders):</strong> طبقة الأعمال النهائية بتطابق مالي 100% بين الطلبات والبنود عبر 2016–2026.",
+            descAr: "<strong>Gold Layer (3 Facts + 4 Dims + fact_live_orders):</strong> طبقة البيزنس النهائية بتطابق مالي 100% بين الطلبات والـ Items عبر 2016–2026.",
             descEn: "<strong>Gold Serving Layer:</strong> Conformed Star Schema + live streaming facts with 100.00% GMV parity across 2016–2026."
           },
           {
             id: "pbi", pos: [4.4, 0.45, 0], labelDy: -78, type: "octa", r: 0.52, color: 0x10b981, hex: "#10B981",
             icon: "📊", title: "Power BI", sub: "6 Pages · 48 DAX", rotY: 0.5,
             hints: ["Power BI", "Dashboard", "Semantic", "لوحة"],
-            descAr: "<strong>Power BI &amp; Observability:</strong> 6 صفحات تفاعلية تشمل <em>Live Streaming Monitor</em>، محدثة عبر السحابة (<span class='mono'>Fabric-SQL-Retail-Lakehouse</span>).",
+            descAr: "<strong>Power BI &amp; Observability:</strong> 6 صفحات تفاعلية منها <em>Live Streaming Monitor</em>، بتتحدث سحابيًا على (<span class='mono'>Fabric-SQL-Retail-Lakehouse</span>).",
             descEn: "<strong>Power BI &amp; Observability:</strong> 6-page analytics & monitoring suite including <em>Live Streaming Monitor</em> refreshed in Fabric."
           },
           {
             id: "quarantine", pos: [0, -1.9, 0.4], labelDy: 44, type: "box", r: 0.52, color: 0xf43f5e, hex: "#F43F5E",
             icon: "🛡️", title: "Quarantine", sub: "28 Chaos Blocked", rotY: 0,
             hints: ["Quarantine", "Chaos", "الحجر"],
-            descAr: "<strong>خزنة الحجر الصحي (<span class='mono'>silver._quarantine_*</span>):</strong> تعزل تلقائيًا 28 حدثًا شاذًا (<span class='mono'>NON_POSITIVE_UNIT_PRICE</span>) للمراجعة دون إيقاف المنصة.",
+            descAr: "<strong>الـ Quarantine Layer (<span class='mono'>silver._quarantine_*</span>):</strong> بتعزل أوتوماتيك 28 صف شاذ (<span class='mono'>NON_POSITIVE_UNIT_PRICE</span>) للمراجعة من غير ما توقّف الـ Pipeline.",
             descEn: "<strong>Quarantine Vault (<span class='mono'>silver._quarantine_*</span>):</strong> Isolates 28 chaos/anomalous records with rejection reasons without halting production."
           }
         ],
@@ -666,42 +666,42 @@
             id: "sql", pos: [-3.8, 1.35, 0.3], labelDy: -54, type: "cyl", r: 0.44, color: 0x0ea5e9, hex: "#0EA5E9",
             icon: "🗄️", title: "SQL Server", sub: "12 Tables · Local", rotY: -0.5,
             hints: ["SQL Server", "DDL", "BULK INSERT", "السيكوال"],
-            descAr: "<strong>SQL Server المحلي (`Cloud_Retail_Data_Lakehouse_v2`):</strong> يحتوي 12 جدولاً علائقيًا (103,446 عميل/طلب) مع عمود <span class='mono'>loaded_at</span> وإجراء Watermark.",
+            descAr: "<strong>SQL Server المحلي (`Cloud_Retail_Data_Lakehouse_v2`):</strong> فيه 12 جدول Relational (103,446 طلب) بعمود <span class='mono'>loaded_at</span> وWatermark Procedure.",
             descEn: "<strong>Local SQL Server:</strong> 12 relational tables (103,446 orders) with <span class='mono'>loaded_at</span> watermarks and trusted/nocheck FKs."
           },
           {
             id: "mongo", pos: [-3.8, -1.25, 0.3], labelDy: 50, type: "icosa", r: 0.48, color: 0x10b981, hex: "#10B981",
             icon: "🍃", title: "MongoDB 8.3", sub: "TLS 1.3 · 102.9K", rotY: -0.5,
             hints: ["MongoDB", "TLS", "المونجو"],
-            descAr: "<strong>MongoDB 8.3 + TLS 1.3:</strong> مخزن تقييمات BSON (<span class='mono'>102,971</span> وثيقة) محمي بشهادة <span class='mono'>X.509</span> و<span class='mono'>SCRAM-SHA-256</span> وموصل قراءة <span class='mono'>fabric_reader</span>.",
+            descAr: "<strong>MongoDB 8.3 + TLS 1.3:</strong> مخزن BSON Documents للـ Reviews (<span class='mono'>102,971</span> doc) متأمّن بشهادة <span class='mono'>X.509</span> و<span class='mono'>SCRAM-SHA-256</span> ويوزر القراءة <span class='mono'>fabric_reader</span>.",
             descEn: "<strong>MongoDB 8.3 + TLS 1.3:</strong> Document store (<span class='mono'>102,971</span> docs) secured with X.509 cert and dual-DB <span class='mono'>fabric_reader</span> auth."
           },
           {
             id: "gateway", pos: [-1.45, 0.05, 0], labelDy: -64, type: "box", r: 0.46, color: 0xf59e0b, hex: "#F59E0B",
             icon: "🔌", title: "Data Gateway", sub: "On-Prem Bridge", rotY: -0.2,
             hints: ["Gateway", "جيت واي", "ربط"],
-            descAr: "<strong>On-Premises Data Gateway:</strong> الجسر الآمن الذي يربط خوادمك المحلية بـ Microsoft Fabric لسحب دلتا SQL Server و MongoDB دوريًا.",
+            descAr: "<strong>On-Premises Data Gateway:</strong> الكوبري الآمن اللي بيربط السيرفرات المحلية بـ Microsoft Fabric عشان يسحب دلتا SQL Server وMongoDB أول بأول.",
             descEn: "<strong>On-Premises Data Gateway:</strong> Secure local-to-cloud bridge orchestrating scheduled incremental ingestion."
           },
           {
             id: "adls", pos: [1.45, 0.05, 0], labelDy: 60, type: "octa", r: 0.52, color: 0x1456f1, hex: "#1456F1",
             icon: "☁️", title: "ADLS Gen2", sub: "Canonical Bronze", rotY: 0.2,
             hints: ["ADLS", "Azure", "Storage", "ستوريدج"],
-            descAr: "<strong>Azure ADLS Gen2 (`abfss://`):</strong> المخزن الفيزيائي الرسمي لملفات Bronze وطبقة التوافق السحابية.",
+            descAr: "<strong>Azure ADLS Gen2 (`abfss://`):</strong> الـ Physical Storage الرسمي لملفات Bronze على الكلاود.",
             descEn: "<strong>Azure ADLS Gen2:</strong> Canonical cloud storage holding immutable Bronze data assets."
           },
           {
             id: "fabric", pos: [3.8, 1.35, -0.3], labelDy: -54, type: "icosa", r: 0.50, color: 0x38bdf8, hex: "#38BDF8",
             icon: "💎", title: "Fabric OneLake", sub: "33 Tables · Shortcuts", rotY: 0.5,
             hints: ["Fabric", "OneLake", "Shortcut", "فابريك"],
-            descAr: "<strong>Microsoft Fabric Lakehouse:</strong> يقرأ ملفات ADLS عبر OneLake Shortcuts (بدون نسخ مكرر) ويبني Silver/Gold Delta + Views.",
+            descAr: "<strong>Microsoft Fabric Lakehouse:</strong> بيقرأ ملفات ADLS عبر OneLake Shortcuts (Zero-Copy) وبيبني Silver وGold Delta + Views.",
             descEn: "<strong>Microsoft Fabric Lakehouse:</strong> Zero-copy OneLake Shortcuts into ADLS Gen2 powering PySpark Silver & Gold Delta."
           },
           {
             id: "pbi_svc", pos: [3.8, -1.25, -0.3], labelDy: 50, type: "cyl", r: 0.44, color: 0x8b5cf6, hex: "#A78BFA",
             icon: "📊", title: "Power BI Cloud", sub: "OAuth2 · Refresh", rotY: 0.5,
             hints: ["Power BI", "Refresh", "باور بي اي"],
-            descAr: "<strong>Power BI Service + Cloud Connection:</strong> ربط مباشر بـ SQL Endpoint عبر <span class='mono'>OAuth 2.0</span> وتحديث مجدول للداشبوردات.",
+            descAr: "<strong>Power BI Service + Cloud Connection:</strong> اتصال مباشر بالـ SQL Endpoint عن طريق <span class='mono'>OAuth 2.0</span> وتحديث مجدول للداشبوردز.",
             descEn: "<strong>Power BI Service:</strong> Cloud OAuth 2.0 connection refreshing semantic models straight from Fabric SQL Endpoint."
           }
         ],
@@ -722,35 +722,35 @@
           id: "onelake", pos: [0, 0.25, 0], labelDy: -74, type: "icosa", r: 0.88, color: 0x1456f1, hex: "#1456F1",
           icon: "⭐", title: "OneLake Hub", sub: "33 Tables · 9 Views", rotY: 0,
           hints: ["verified", "portals"],
-          descAr: "<strong>نواة Microsoft Fabric + OneLake:</strong> تجمع 33 جدول Delta و9 Views بتطابق مالي 100% وصحة منصة <strong>95/100</strong>.",
+          descAr: "<strong>نواة Microsoft Fabric + OneLake:</strong> بتجمع 33 جدول Delta و9 Views بتطابق مالي 100% وصحة منصة <strong>95/100</strong>.",
           descEn: "<strong>Fabric OneLake Core:</strong> Unifies 33 Delta tables and 9 views with 100% financial parity and <strong>95/100</strong> health score."
         },
         {
           id: "sql_src", pos: [-3.4, 1.35, 0.45], labelDy: -52, type: "cyl", r: 0.43, color: 0x0ea5e9, hex: "#0EA5E9",
           icon: "🗄️", title: "SQL Server", sub: "12 Tables · 103.4K", rotY: 1.4,
           hints: ["الفصل 1", "Sources", "portals"],
-          descAr: "<strong>مصدر SQL Server العلائقي:</strong> 12 جدولًا تحمل 103,446 طلبًا (2016–2026) مع قمع التسويق B2B.",
+          descAr: "<strong>مصدر SQL Server العلائقي:</strong> 12 جدول شايلين 103,446 Order (2016–2026) ومعاهم الـ B2B Marketing Funnel.",
           descEn: "<strong>Relational SQL Server:</strong> 12 tables holding 103,446 orders (2016–2026) plus the B2B acquisition funnel."
         },
         {
           id: "mongo_src", pos: [-3.3, -1.35, 0.45], labelDy: 48, type: "octa", r: 0.44, color: 0x10b981, hex: "#10B981",
           icon: "🍃", title: "MongoDB TLS", sub: "102,971 Docs", rotY: 1.4,
           hints: ["الفصل 1", "TLS", "تيم", "portals"],
-          descAr: "<strong>MongoDB 8.3 (شبه مهيكل):</strong> يخزن 102,971 وثيقة مراجعة بصيغة BSON محمية بتشفير TLS 1.3.",
+          descAr: "<strong>MongoDB 8.3 (Semi-Structured):</strong> مخزّن 102,971 Review بصيغة Nested BSON Document ومتأمّنين بتشفير TLS 1.3.",
           descEn: "<strong>MongoDB 8.3 (Semi-Structured):</strong> Stores 102,971 nested BSON customer reviews protected with TLS 1.3."
         },
         {
           id: "silver_node", pos: [3.3, 1.35, -0.4], labelDy: -52, type: "box", r: 0.46, color: 0x38bdf8, hex: "#38BDF8",
           icon: "⚡", title: "Silver Delta", sub: "MERGE + Quarantine", rotY: -1.4,
           hints: ["خريطة الإنجاز", "Journey", "portals"],
-          descAr: "<strong>Silver Delta + Eventstream:</strong> دمج تزايدي على المفتاح المركب وبث لحظي مع عزل آلي للبيانات الشاذة.",
+          descAr: "<strong>Silver Delta + Eventstream:</strong> Incremental Delta MERGE على الـ Composite Key وبث لحظي مع عزل تلقائي للبيانات الشاذة في الـ Quarantine Layer.",
           descEn: "<strong>Silver Delta + Eventstream:</strong> True incremental Delta MERGE, live streaming, and automated DQ quarantine."
         },
         {
           id: "bi_node", pos: [3.3, -1.35, -0.4], labelDy: 48, type: "sphere", r: 0.44, color: 0xf59e0b, hex: "#F59E0B",
           icon: "📊", title: "Power BI", sub: "6 Pages · 48 DAX", rotY: -1.4,
           hints: ["دليل البيزنس", "Blueprint", "verified"],
-          descAr: "<strong>تقارير Power BI التنفيذية:</strong> 6 صفحات (منها Live Streaming Monitor) بـ 48 مقياس DAX وتحديث سحابي كامل.",
+          descAr: "<strong>داشبوردات Power BI التنفيذية:</strong> 6 صفحات (منهم Live Streaming Monitor) بـ 48 مقياس DAX وتحديث سحابي كامل.",
           descEn: "<strong>Executive Power BI:</strong> 6 interactive pages including Live Streaming Monitor backed by 48 DAX measures."
         }
       ],
@@ -778,9 +778,9 @@
     if (sceneId === "scd2-timeline") {
       def = {
         nodes: [
-          { id: "v1", pos: [-3.0, 0.6, 0], hex: "#64748B", icon: "📍", title: "v1: SP", sub: "2017–2018 Closed", hints: ["SCD2", "MERG"], descAr: "<strong>النسخة التاريخية v1 (SP):</strong> مغلقة بتاريخ 2018 عند انتقال العميل.", descEn: "<strong>Historical v1 (SP):</strong> Closed in 2018." },
-          { id: "v2", pos: [0.0, 0.6, 0], hex: "#94A3B8", icon: "📍", title: "v2: RJ", sub: "2019–2023 Closed", hints: ["SCD2", "fact_orders"], descAr: "<strong>النسخة التاريخية v2 (RJ):</strong> مغلقة في 2023 وبقي طلب 2021 مربوطًا بها.", descEn: "<strong>Historical v2 (RJ):</strong> Closed in 2023." },
-          { id: "v3", pos: [3.0, 0.6, 0], hex: "#10B981", icon: "✅", title: "v3: MG", sub: "2024–2026 ACTIVE", hints: ["is_current", "Delta"], descAr: "<strong>النسخة النشطة v3 (MG):</strong> <span class='mono'>is_current = 1</span> وتستقبل الطلبات الحالية.", descEn: "<strong>Active v3 (MG):</strong> <span class='mono'>is_current = 1</span>." }
+          { id: "v1", pos: [-3.0, 0.6, 0], hex: "#64748B", icon: "📍", title: "v1: SP", sub: "2017–2018 Closed", hints: ["SCD2", "MERG"], descAr: "<strong>الـ Version التاريخية v1 (SP):</strong> اتقفلت سنة 2018 لما العميل غيّر عنوانه.", descEn: "<strong>Historical v1 (SP):</strong> Closed in 2018." },
+          { id: "v2", pos: [0.0, 0.6, 0], hex: "#94A3B8", icon: "📍", title: "v2: RJ", sub: "2019–2023 Closed", hints: ["SCD2", "fact_orders"], descAr: "<strong>الـ Version التاريخية v2 (RJ):</strong> اتقفلت سنة 2023 وفضل Order 2021 مربوط بيها.", descEn: "<strong>Historical v2 (RJ):</strong> Closed in 2023." },
+          { id: "v3", pos: [3.0, 0.6, 0], hex: "#10B981", icon: "✅", title: "v3: MG", sub: "2024–2026 ACTIVE", hints: ["is_current", "Delta"], descAr: "<strong>الـ Version النشطة v3 (MG):</strong> <span class='mono'>is_current = 1</span> وبتستقبل الـ Orders الحالية.", descEn: "<strong>Active v3 (MG):</strong> <span class='mono'>is_current = 1</span>." }
         ],
         edges: []
       };
@@ -802,7 +802,7 @@
           labelsEl.querySelectorAll(".olist-3d-chip").forEach(function (c) { c.classList.remove("active"); });
           chip.classList.add("active");
           if (inspectorEl) {
-            var jumpTxt = isAr ? "اقرأ الشرح التفصيلي في الصفحة ↓" : "Jump to Detailed Explanation ↓";
+            var jumpTxt = isAr ? "اقرأ الشرح بالتفصيل تحت ↓" : "Jump to Detailed Explanation ↓";
             inspectorEl.innerHTML = (isAr ? n.descAr : n.descEn) + '<br><button type="button" class="olist-jump-btn">' + jumpTxt + "</button>";
             var jb = inspectorEl.querySelector(".olist-jump-btn");
             if (jb) jb.addEventListener("click", function () { jumpToMatchingSection(n.hints); });
@@ -951,7 +951,7 @@
       });
       if (counterEl) counterEl.textContent = node.title + " · " + node.sub;
       if (inspectorEl) {
-        var jumpTxt = isAr ? "اقرأ الشرح التفصيلي في الصفحة ↓" : "Jump to Detailed Explanation ↓";
+        var jumpTxt = isAr ? "اقرأ الشرح بالتفصيل تحت ↓" : "Jump to Detailed Explanation ↓";
         inspectorEl.innerHTML =
           (isAr ? node.descAr : node.descEn) +
           '<br><button type="button" class="olist-jump-btn">' + jumpTxt + "</button>";
@@ -1074,7 +1074,7 @@
           sub: "sk=" + info.sk + " · " + info.yrs,
           rotY: 0,
           hints: ["SCD", "dim_customer", "is_current", "MERGE"],
-          descAr: "<strong>النسخة v" + (i + 1) + " (" + info.city + " - " + info.state + "):</strong> المفتاح البديل <span class='mono'>customer_sk = " + info.sk + "</span> للفترة " + info.yrs + (isCur ? " (<span class='mono'>is_current = 1</span> نشطة)." : " (<span class='mono'>is_current = 0</span> مغلقة)."),
+          descAr: "<strong>الـ Version v" + (i + 1) + " (" + info.city + " - " + info.state + "):</strong> الـ Surrogate Key <span class='mono'>customer_sk = " + info.sk + "</span> للفترة " + info.yrs + (isCur ? " (<span class='mono'>is_current = 1</span> شغالة دلوقتي)." : " (<span class='mono'>is_current = 0</span> مقفولة)."),
           descEn: "<strong>Version v" + (i + 1) + " (" + info.city + ", " + info.state + "):</strong> Surrogate key <span class='mono'>customer_sk=" + info.sk + "</span> for " + info.yrs + "."
         }, g);
         nodeMap[vNode.id] = vNode;
@@ -1092,7 +1092,7 @@
           sub: "FK sk=" + info.sk + " (" + info.state + ")",
           rotY: 0,
           hints: ["fact_orders", "Point-in-Time", "As-Was", "الأعمال"],
-          descAr: "<strong>طلب عام " + info.ordYr + " (`fact_orders`):</strong> مربوط للأبد بـ <span class='mono'>customer_sk = " + info.sk + "</span> ليُحتسب ضمن مبيعات <strong>" + info.state + "</strong> مهما انتقل العميل لاحقاً.",
+          descAr: "<strong>Order سنة " + info.ordYr + " (`fact_orders`):</strong> مربوط للأبد بـ <span class='mono'>customer_sk = " + info.sk + "</span> عشان يتحسب ضمن مبيعات <strong>" + info.state + "</strong> مهما العميل سافر بعد كده.",
           descEn: "<strong>Order (" + info.ordYr + "):</strong> Pinned forever to <span class='mono'>customer_sk=" + info.sk + "</span> so historical sales in <strong>" + info.state + "</strong> never mutate."
         }, g);
         nodeMap[fNode.id] = fNode;
@@ -1335,7 +1335,7 @@
         if (counterEl) counterEl.textContent = "Parity 100.00%";
         if (inspectorEl) {
           inspectorEl.innerHTML = isAr
-            ? "<strong>التطابق المالي المؤكد 100%:</strong> <span class='mono'>silver.order_items (14,184,501.12) == gold.fact_order_items (14,184,501.12) == gold.fact_orders (14,184,501.12)</span> — الفارق = <strong>0.00</strong>!"
+            ? "<strong>Financial Parity متأكد 100%:</strong> <span class='mono'>silver.order_items (14,184,501.12) == gold.fact_order_items (14,184,501.12) == gold.fact_orders (14,184,501.12)</span> — الفرق = <strong>0.00</strong>!"
             : "<strong>100% Verified Parity:</strong> <span class='mono'>silver.order_items == gold.fact_order_items == gold.fact_orders = R$ 14,184,501.12</span> (diff = <strong>0.00</strong>).";
         }
         spawnTravelPulse([[-1.85, -0.55, 0.9], [0, 0.85, 0], [1.85, -0.55, 0.9]], 0x10b981, 0.02);
@@ -1348,7 +1348,7 @@
         if (counterEl) counterEl.textContent = "Batch: +4,000 Orders";
         if (inspectorEl) {
           inspectorEl.innerHTML = isAr
-            ? "<strong>دفعة Batch 2019–2026:</strong> سحب Data Gateway الفروقات (<span class='mono'>loaded_at</span>) → ADLS Bronze → Delta MERGE في Silver → Gold Star Schema (تطابق 100%)."
+            ? "<strong>Batch 2019–2026:</strong> الـ Data Gateway سحب الزيادات (<span class='mono'>loaded_at</span>) → ADLS Bronze → Incremental Delta MERGE في Silver → Gold Star Schema (تطابق 100%)."
             : "<strong>2019–2026 Batch Wave:</strong> Data Gateway pulls watermark deltas → ADLS Bronze → Silver Delta MERGE → Gold Star Schema (100% Parity).";
         }
         spawnTravelPulse([[-4.1, 0.35, 0], [-2.05, 0.35, 0], [0, 0.35, 0], [2.05, 0.35, 0], [4.1, 0.35, 0]], 0x1456f1, 0.015);
@@ -1356,7 +1356,7 @@
         if (counterEl) counterEl.textContent = "Stream: Eventstream Live";
         if (inspectorEl) {
           inspectorEl.innerHTML = isAr
-            ? "<strong>بث Eventstream الحي:</strong> أحداث <span class='mono'>order_created → order_delivered</span> تصل فورًا عبر Event Hubs إلى <span class='mono'>gold.fact_live_orders</span> (116 طلب حي)."
+            ? "<strong>Eventstream الحي:</strong> أحداث <span class='mono'>order_created → order_delivered</span> بتوصل لحظيًا عبر Event Hubs لحد <span class='mono'>gold.fact_live_orders</span> (116 Live Order)."
             : "<strong>Live Eventstream Pulse:</strong> JSON lifecycle events stream via Event Hubs directly to <span class='mono'>gold.fact_live_orders</span> (116 live orders).";
         }
         spawnTravelPulse([[-4.1, 0.9, 0.4], [-2.05, 0.9, 0.4], [0, 0.9, 0.4], [2.05, 0.9, 0.4], [4.1, 0.9, 0.4]], 0x38bdf8, 0.026);
@@ -1375,7 +1375,7 @@
         if (counterEl) counterEl.textContent = "Active: v" + state.scdVersionCount + " (is_current=1)";
         if (inspectorEl) {
           inspectorEl.innerHTML = isAr
-            ? "<strong>MERGE SCD Type 2:</strong> إغلاق النسخة السابقة (<span class='mono'>is_current=0</span>) وإنشاء <strong>v" + state.scdVersionCount + "</strong> النشطة الجديدة مع الحفاظ على ربط الطلبات القديمة بمفاتيحها (<span class='mono'>sk</span>)."
+            ? "<strong>MERGE SCD Type 2:</strong> قفلنا الـ Version القديمة (<span class='mono'>is_current=0</span>) وفتحنا <strong>v" + state.scdVersionCount + "</strong> النشطة الجديدة، مع الحفاظ على ربط الـ Orders القديمة بمفاتيحها (<span class='mono'>customer_sk</span>)."
             : "<strong>SCD2 MERGE Executed:</strong> Closed prior row and inserted active <strong>v" + state.scdVersionCount + "</strong> while historical order cubes stay pinned to prior surrogate keys.";
         }
         spawnTravelPulse([[-2.5, 0.85, 0], [2.5, 0.85, 0]], 0x10b981, 0.025);
@@ -1393,7 +1393,7 @@
         if (counterEl) counterEl.textContent = "TLS 1.3 + Gateway Sync";
         if (inspectorEl) {
           inspectorEl.innerHTML = isAr
-            ? "<strong>نبضة مشفرة:</strong> اتصال MongoDB محمي بـ <span class='mono'>TLS 1.3 + X.509</span> مع SQL Server عبر On-Premises Data Gateway نحو Azure ADLS Gen2."
+            ? "<strong>نبضة متأمّنة:</strong> اتصال MongoDB متشفّر بـ <span class='mono'>TLS 1.3 + X.509</span> مع SQL Server عبر On-Premises Data Gateway لـ Azure ADLS Gen2."
             : "<strong>Encrypted Bridge Active:</strong> MongoDB wire-encrypted via <span class='mono'>TLS 1.3</span> alongside SQL Server through On-Premises Data Gateway to Azure ADLS Gen2.";
         }
         spawnTravelPulse([[-3.5, 1.3, 0.3], [-1.4, 0.1, 0], [1.4, 0.1, 0], [3.5, 1.3, -0.3]], 0x38bdf8, 0.018);

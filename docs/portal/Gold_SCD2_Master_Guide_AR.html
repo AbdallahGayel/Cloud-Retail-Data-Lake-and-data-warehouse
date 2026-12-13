@@ -314,7 +314,7 @@
       <a class="btn" href="Gold_SCD2_Master_Guide_EN.html">🌐 English</a>
       <a class="btn" href="Business_and_Gold_Blueprint_AR.html">دليل البيزنس وGold</a>
       <a class="btn" href="Project_Journey_Status_AR.html">رحلة المشروع</a>
-      <button class="btn" id="themeBtn" onclick="toggleTheme()">الوضع الداكن</button>
+      <button class="btn" id="themeBtn" onclick="toggleTheme()">Dark Mode</button>
     </div>
   </div>
 </header>
@@ -349,7 +349,7 @@
         </div>
         <div class="kpi-box">
           <span class="kpi-val mono" style="color:var(--teal);">100,360</span>
-          <span class="kpi-lbl">حجم <span class="mono">dim_customer</span> مع المحاكي (2016–2026: <span class="mono">831</span> تاريخية) · <span class="mono">96,355</span> أساسي (2016–2018)</span>
+          <span class="kpi-lbl">حجم <span class="mono">dim_customer</span> مع الـ Simulator (2016–2026: <span class="mono">831</span> Closed Historical Versions) · <span class="mono">96,355</span> Olist Baseline (2016–2018)</span>
         </div>
       </div>
     </div>
@@ -867,7 +867,7 @@ rev_agg AS (
 )
 SELECT
     o.order_id,
-    dc.customer_sk,                 -- المفتاح البديل للنسخة التاريخية الصحيحة وقت الطلب!
+    dc.customer_sk,                 -- الـ Surrogate Key للـ Version التاريخية الصحيحة وقت الطلب!
     c.customer_unique_id,
     CAST(date_format(CAST(o.order_purchase_timestamp AS DATE), 'yyyyMMdd') AS INT) AS order_date_key,
     o.order_status,
@@ -966,7 +966,7 @@ LEFT JOIN rev_agg  ra ON o.order_id = ra.order_id;`
     const html = document.documentElement;
     const isDark = html.getAttribute("data-theme") === "dark";
     html.setAttribute("data-theme", isDark ? "light" : "dark");
-    document.getElementById("themeBtn").textContent = isDark ? "الوضع الداكن" : "الوضع الفاتح";
+    document.getElementById("themeBtn").textContent = isDark ? "Dark Mode" : "Light Mode";
   }
 
   function pickCustomer(idx, btn) {
