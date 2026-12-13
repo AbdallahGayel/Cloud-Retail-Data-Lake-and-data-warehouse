@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Chapter 4: Dual-Path Event Simulator &amp; Live Streaming — Retail Lakehouse Platform</title>
+<title>Chapter 4: Streaming Simulator, Delta MERGE &amp; Incremental DAG — Retail Lakehouse Platform</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -274,6 +274,13 @@
     background: var(--bg-card); border: 1px solid var(--line); border-radius: 12px; padding: 11px 14px;
     display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
   }
+
+  .merge-tbl { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+  .merge-tbl th, .merge-tbl td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: start; }
+  .merge-tbl th { font-size: 0.74rem; color: var(--ink-muted); background: var(--bg-elev); }
+  .dag-lane { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .dag-stage { background: var(--bg-card); border: 1px solid var(--line-strong); border-radius: 14px; padding: 14px; }
+  @media (max-width: 1080px) { .dag-lane { grid-template-columns: minmax(0, 1fr); } }
 
   .pres-bar {
     display: none; position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 200;
@@ -766,8 +773,105 @@ db.order_reviews.deleteMany({ order_id: /^51a00000/ });</pre>
     </div>
   </section>
 
+  <!-- ACT 7: INCREMENTAL WATERMARK, DELTA MERGE INTO & FABRIC DAG ORCHESTRATION -->
+  <section class="act card gsap-act" id="act7" data-act="7">
+    <div class="act-head">
+      <div>
+        <span class="badge b-emerald">Act 7 · Incremental Watermark, Delta MERGE INTO &amp; DAG Orchestration</span>
+        <h2>From <span class="mono">etl_bronze_watermark</span> to Null-Safe Silver <span class="mono">MERGE INTO</span> &amp; Gold 9-Check Quality Gate</h2>
+        <p>How our pipelines extract only fresh OLTP rows, merge idempotently without rewriting 112K baseline items, and block bad runs before Power BI refresh.</p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a class="btn btn-top" target="_blank" rel="noopener" href="../../sql/ingestion/etl_bronze_watermark.sql">🗄️ etl_bronze_watermark.sql &nearr;</a>
+        <a class="btn btn-top" target="_blank" rel="noopener" href="../../notebooks/silver/incremental/NB_Orchestrate_Silver.ipynb">🔗 NB_Orchestrate_Silver &nearr;</a>
+        <a class="btn btn-cobalt" target="_blank" rel="noopener" href="../../notebooks/gold/incremental/NB_Orchestrate_Gold.ipynb">🛡️ NB_Orchestrate_Gold &nearr;</a>
+      </div>
+    </div>
+
+    <figure class="evidence-card" style="margin-top:0; margin-bottom:20px;">
+      <div class="evidence-head">
+        <div class="evidence-head-left">
+          <span class="badge b-amber">Architecture Visual 4 / 4</span>
+          <strong>Incremental Pipeline Cycle: Watermark Ring &rarr; 3-Tier DAG &rarr; Delta MERGE Prism &rarr; Gold Quality Gate</strong>
+        </div>
+        <button type="button" class="btn btn-cobalt" onclick="openShot(3)">🔍 Zoom Full Resolution (Lightbox)</button>
+      </div>
+      <div class="evidence-body">
+        <img class="evidence-img" src="assets/ch4_incremental_merge_dag.png" alt="Incremental Watermark ring feeding a 3-stage DAG, Delta MERGE prism splitting inserted/updated/skipped rows, and Emerald Quality Gate protecting Gold Star Schema" loading="lazy" onclick="openShot(3)" />
+      </div>
+      <figcaption class="evidence-cap">
+        <strong>End-to-End Incremental Flow:</strong> The <span class="mono">loaded_at</span> watermark admits only new/updated records; the DAG schedules parent tables before children; the <span class="mono">Delta MERGE INTO</span> prism splits rows into <strong>Insert</strong> (emerald), <strong>Update</strong> (amber), or zero-I/O <strong>Skip</strong>; and the 9-check <strong>Quality Gate + Financial Parity</strong> guards Gold before BI consumption.
+      </figcaption>
+    </figure>
+
+    <div class="mini-card" style="background:var(--bg-elev); margin-bottom:18px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <div>
+          <span class="badge b-cobalt">Interactive Lab · Delta MERGE INTO &amp; Idempotency</span>
+          <h3 style="margin:6px 0 2px; font-size:1.12rem;">Simulate Merging Synthetic Orders into <span class="mono">silver.order_items</span> &amp; <span class="mono">gold.fact_order_items</span></h3>
+          <span style="font-size:0.82rem; color:var(--ink-muted);">Run a fresh incremental batch, re-run the exact same batch to prove idempotency (0 duplicates!), or compare against the legacy overwrite failure.</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-cobalt" onclick="runMergeSim('batch')">⚡ Run Batch (+7 New · +2 Update · +3 Unchanged)</button>
+          <button type="button" class="btn btn-emerald" onclick="runMergeSim('rerun')">🔁 Re-Run Same Batch (Idempotency)</button>
+          <button type="button" class="btn btn-crimson" onclick="runMergeSim('trap')">💥 Legacy Overwrite Trap</button>
+          <button type="button" class="btn" onclick="runMergeSim('reset')">🔄 Reset</button>
+        </div>
+      </div>
+
+      <div class="grid-4" style="margin-bottom:14px;">
+        <div class="mini-card" style="padding:12px 14px;">
+          <span class="badge b-sky">Target Delta Rows</span>
+          <span class="big" id="mergeTotalRows">112,650</span>
+          <span style="font-size:0.75rem; color:var(--ink-muted);">Starts at Olist Baseline</span>
+        </div>
+        <div class="mini-card" style="padding:12px 14px;">
+          <span class="badge b-emerald">WHEN NOT MATCHED (Insert)</span>
+          <span class="big" id="mergeIns" style="color:var(--emerald);">0</span>
+          <span style="font-size:0.75rem; color:var(--ink-muted);">New <span class="mono">51a00000*</span> rows</span>
+        </div>
+        <div class="mini-card" style="padding:12px 14px;">
+          <span class="badge b-amber">MATCHED &amp; Changed (Update)</span>
+          <span class="big" id="mergeUpd" style="color:var(--amber);">0</span>
+          <span style="font-size:0.75rem; color:var(--ink-muted);">Updated via Null-Safe <span class="mono">&lt;=&gt;</span></span>
+        </div>
+        <div class="mini-card" style="padding:12px 14px;">
+          <span class="badge b-cobalt">Skipped (0 Write I/O)</span>
+          <span class="big" id="mergeSkip" style="color:var(--cyan);">0</span>
+          <span style="font-size:0.75rem; color:var(--ink-muted);">Watermark: <span class="mono" id="mergeWm">2026-12-12 00:00</span></span>
+        </div>
+      </div>
+
+      <div id="mergeVerdictBox" style="padding:11px 14px; border-radius:12px; background:var(--bg-card); border:1px solid var(--line-strong); font-size:0.86rem; margin-bottom:12px;"></div>
+
+      <div style="overflow-x:auto;">
+        <table class="merge-tbl">
+          <thead>
+            <tr><th>order_id (PK)</th><th>order_item_id</th><th>Old Price</th><th>Incoming Price</th><th>Matched Condition</th><th>Action Executed</th></tr>
+          </thead>
+          <tbody id="mergeDiffBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <div class="pills" id="incTierTabs">
+          <button type="button" class="pill active" onclick="setIncTab('watermark', this)">1. Bronze Watermark (SQL Server)</button>
+          <button type="button" class="pill" onclick="setIncTab('silver_dag', this)">2. Silver DAG &amp; Null-Safe MERGE</button>
+          <button type="button" class="pill" onclick="setIncTab('gold_dag', this)">3. Gold DAG, Point-in-Time SCD2 &amp; Quality Gate</button>
+        </div>
+        <span class="badge b-sky mono">- INTERVAL 1 HOUR Safety Overlap</span>
+      </div>
+      <div class="grid-2">
+        <div class="mini-card" id="incTierVisual" style="background:var(--bg-elev);"></div>
+        <pre class="code-box" id="incTierCode" style="max-height:390px;"></pre>
+      </div>
+    </div>
+  </section>
+
   <footer>
-    <span>Chapter 4: Streaming Simulator (`retail_event_producer.py` + `NB_Streaming_Order_Lifecycle_Silver_Gold`) — Olist Retail Lakehouse</span>
+    <span>Chapter 4: Streaming Simulator, Delta MERGE &amp; Incremental DAG (`retail_event_producer.py` + `NB_Orchestrate_Silver/Gold`) — Olist Retail Lakehouse</span>
     <div style="display:flex; gap:10px; flex-wrap:wrap;">
       <a class="btn btn-top" href="Chapter_03_Silver_Solution_Story_EN.html">&larr; Ch.3: Silver Story</a>
       <a class="btn btn-cobalt" href="Business_and_Gold_Blueprint_EN.html">Next: Gold Blueprint &rarr;</a>
@@ -778,7 +882,7 @@ db.order_reviews.deleteMany({ order_id: /^51a00000/ });</pre>
 
 <div class="pres-bar">
   <button class="btn btn-top" type="button" onclick="jumpAct(-1)">&larr; Prev Act</button>
-  <span class="mono" id="presLabel">Act 0 / 6</span>
+  <span class="mono" id="presLabel">Act 0 / 7</span>
   <button class="btn btn-top" type="button" onclick="jumpAct(1)">Next Act &rarr;</button>
   <button class="btn btn-crimson" type="button" onclick="togglePresMode()">Exit (Esc)</button>
 </div>
@@ -786,7 +890,7 @@ db.order_reviews.deleteMany({ order_id: /^51a00000/ });</pre>
 <div class="shot-lightbox" id="shotLightbox" role="dialog" aria-modal="true" aria-label="Architecture Visual Viewer">
   <div class="shot-bar">
     <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-      <span class="badge b-sky mono" id="shotCounter">1 / 3</span>
+      <span class="badge b-sky mono" id="shotCounter">1 / 4</span>
       <strong id="shotTitle" style="font-size:0.96rem;"></strong>
     </div>
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -829,6 +933,12 @@ db.order_reviews.deleteMany({ order_id: /^51a00000/ });</pre>
       src: 'assets/ch4_backfill_timeline_2019_2026.png',
       title: '3. 2019–2026 Historical Backfill Panorama & Brazil SCD Type 2 Arcs',
       cap: '8-year weighted growth with Black Friday peaks + 14% repeat buyers (30% address relocations exercising Gold SCD2) + SLA-correlated reviews.',
+      res: '1344 x 756 PNG'
+    },
+    {
+      src: 'assets/ch4_incremental_merge_dag.png',
+      title: '4. Incremental Watermark, Delta MERGE INTO & Quality Gate',
+      cap: 'loaded_at watermark filtering -> 3-stage FK DAG -> Delta MERGE prism (Insert / Update / Skip) -> 9-check Gold Quality Gate before BI refresh.',
       res: '1344 x 756 PNG'
     }
   ];
@@ -1488,16 +1598,183 @@ UNION ALL SELECT 'gold.vw_live_order_current_state', COUNT(*) FROM gold.vw_live_
     syncCh4ThemeCharts();
   }
 
+  let mergeState = { rows: 112650, ins: 0, upd: 0, skip: 0, hasBatch: false, wm: '2026-12-12 00:00' };
+  const MERGE_SAMPLE_ROWS = [
+    { oid: '51a000007a1c...e910', seq: 1, oldP: '—', newP: '149.90', cond: 'NOT MATCHED (new PK)', act: 'INSERT' },
+    { oid: '51a000009b42...31af', seq: 1, oldP: '—', newP: '89.50',  cond: 'NOT MATCHED (new PK)', act: 'INSERT' },
+    { oid: '51a0000018cd...77b2', seq: 1, oldP: '59.90', newP: '64.90', cond: 'MATCHED AND NOT (59.90 <=> 64.90)', act: 'UPDATE' },
+    { oid: '51a0000044fe...90aa', seq: 2, oldP: '120.00', newP: '135.00', cond: 'MATCHED AND NOT (120.00 <=> 135.00)', act: 'UPDATE' },
+    { oid: '4244733e06e7...3e61', seq: 1, oldP: '58.90', newP: '58.90', cond: 'MATCHED AND (58.90 <=> 58.90)', act: 'SKIP (0 I/O)' }
+  ];
+
+  function renderMergeStats(verdictHtml, rows) {
+    document.getElementById('mergeTotalRows').textContent = mergeState.rows.toLocaleString('en-US');
+    document.getElementById('mergeIns').textContent = mergeState.ins;
+    document.getElementById('mergeUpd').textContent = mergeState.upd;
+    document.getElementById('mergeSkip').textContent = mergeState.skip;
+    document.getElementById('mergeWm').textContent = mergeState.wm;
+    document.getElementById('mergeVerdictBox').innerHTML = verdictHtml;
+    document.getElementById('mergeDiffBody').innerHTML = rows.map(r => {
+      const bCls = r.act === 'INSERT' ? 'b-emerald' : (r.act === 'UPDATE' ? 'b-amber' : 'b-sky');
+      return `<tr>
+        <td class="mono">${r.oid}</td>
+        <td class="mono">${r.seq}</td>
+        <td class="mono">${r.oldP}</td>
+        <td class="mono">${r.newP}</td>
+        <td class="mono" style="font-size:0.75rem;">${r.cond}</td>
+        <td><span class="badge ${bCls} mono">${r.act}</span></td>
+      </tr>`;
+    }).join('');
+  }
+
+  function runMergeSim(mode) {
+    if (mode === 'reset') {
+      mergeState = { rows: 112650, ins: 0, upd: 0, skip: 0, hasBatch: false, wm: '2026-12-12 00:00' };
+      renderMergeStats(
+        '<strong>Initial State:</strong> <span class="mono">silver.order_items</span> holds <span class="mono">112,650</span> Olist Baseline rows. Click "Run Batch" to merge incoming simulator items.',
+        MERGE_SAMPLE_ROWS
+      );
+      return;
+    }
+    if (mode === 'batch') {
+      if (!mergeState.hasBatch) {
+        mergeState.rows += 7; mergeState.ins += 7; mergeState.upd += 2; mergeState.skip += 3;
+        mergeState.hasBatch = true; mergeState.wm = '2026-12-13 19:15';
+        renderMergeStats(
+          '<strong style="color:var(--emerald);">✅ Delta MERGE INTO Succeeded:</strong> Inserted <strong>7 new rows</strong>, updated <strong>2 changed rows</strong> via null-safe <span class="mono">&lt;=&gt;</span>, and skipped <strong>3 identical rows</strong> — zero full-table rewrite of 112,650 rows!',
+          MERGE_SAMPLE_ROWS
+        );
+      } else {
+        mergeState.rows += 7; mergeState.ins += 7; mergeState.wm = '2026-12-13 19:20';
+        renderMergeStats(
+          '<strong style="color:var(--emerald);">✅ New Batch Merged:</strong> Merged 7 newly arrived items cleanly with <span class="mono">>=</span> baseline financial parity checks.',
+          MERGE_SAMPLE_ROWS
+        );
+      }
+      return;
+    }
+    if (mode === 'rerun') {
+      mergeState.skip += 12;
+      const rerunRows = MERGE_SAMPLE_ROWS.map(r => ({
+        oid: r.oid, seq: r.seq, oldP: r.newP, newP: r.newP,
+        cond: `MATCHED AND (${r.newP} <=> ${r.newP})`, act: 'SKIP (Idempotent)'
+      }));
+      renderMergeStats(
+        '<strong style="color:var(--cyan);">🔁 Idempotency Proven:</strong> Re-running the same batch (e.g., inside the <span class="mono">- INTERVAL 1 HOUR</span> overlap window) evaluates <span class="mono">NOT (target &lt;=&gt; source)</span> as False — resulting in <strong>0 inserts</strong> and <strong>0 updates</strong>.',
+        rerunRows
+      );
+      return;
+    }
+    if (mode === 'trap') {
+      renderMergeStats(
+        '<strong style="color:var(--crimson);">💥 Legacy Overwrite Trap:</strong> Before the upgrade, <span class="mono">NB_Silver_Order_Items</span> used <span class="mono">mode("overwrite")</span> and a hardcoded <span class="mono">assert == 13591643.70</span> — causing immediate <span class="mono">AssertionError</span> when simulator rows arrived! Upgrading to <span class="mono">MERGE INTO</span> + <span class="mono">&gt;= Baseline</span> fixed it.',
+        MERGE_SAMPLE_ROWS
+      );
+    }
+  }
+
+  const INC_TABS = {
+    watermark: {
+      visual: `
+        <span class="badge b-amber">Tier 1 · SQL Server Source Control</span>
+        <h3 style="margin:8px 0 8px; font-size:1.06rem;"><span class="mono">dbo.etl_bronze_watermark</span> &amp; <span class="mono">usp_update_bronze_watermark</span></h3>
+        <p style="margin:0 0 10px; font-size:0.86rem; color:var(--ink-soft);">Metadata-driven extraction prevents re-reading 1M static geolocation rows on every pipeline run:</p>
+        <div class="grid-3" style="gap:8px; margin-bottom:10px;">
+          <div class="mini-card" style="padding:10px;"><span class="badge b-cobalt">6 INCREMENTAL</span><div style="font-size:0.78rem; margin-top:4px;">customers, orders, order_items, payments, mql, closed_deals via <span class="mono">loaded_at</span></div></div>
+          <div class="mini-card" style="padding:10px;"><span class="badge b-emerald">3 FULL Active</span><div style="font-size:0.78rem; margin-top:4px;">products, sellers, translation (compact catalog snapshots)</div></div>
+          <div class="mini-card" style="padding:10px;"><span class="badge b-crimson">1 FULL IsActive=0</span><div style="font-size:0.78rem; margin-top:4px;"><span class="mono">dim_geolocation</span> (1,000,163 static rows disabled daily)</div></div>
+        </div>
+        <div style="font-size:0.82rem; color:var(--ink-muted);">Service account <span class="mono">retail_fabric_ro</span> holds least-privilege <span class="mono">db_datareader + EXECUTE</span> on the SP only.</div>
+      `,
+      code: `-- From sql/ingestion/etl_bronze_watermark.sql
+CREATE OR ALTER PROCEDURE dbo.usp_update_bronze_watermark
+    @SchemaName        SYSNAME,
+    @TableName         SYSNAME,
+    @NewWatermarkValue DATETIME2(3)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    UPDATE dbo.etl_bronze_watermark
+    SET LastWatermarkValue = CASE
+                                 WHEN LoadMode = 'INCREMENTAL' THEN @NewWatermarkValue
+                                 ELSE LastWatermarkValue
+                             END,
+        LastRunAt          = SYSUTCDATETIME()
+    WHERE SchemaName = @SchemaName AND TableName = @TableName;
+END;
+GO
+GRANT EXECUTE ON OBJECT::dbo.usp_update_bronze_watermark TO [retail_fabric_ro];`
+    },
+    silver_dag: {
+      visual: `
+        <span class="badge b-sky">Tier 2 · Automated Silver DAG (CONCURRENCY = 2)</span>
+        <h3 style="margin:8px 0 8px; font-size:1.06rem;"><span class="mono">NB_Orchestrate_Silver</span> — 3 Foreign-Key Dependency Stages</h3>
+        <div class="dag-lane">
+          <div class="dag-stage"><strong style="color:var(--cyan);">Stage 1 (Roots)</strong><div style="font-size:0.76rem; margin-top:4px;">Customers · Translation · MQL *(+ Geo when toggled)*</div></div>
+          <div class="dag-stage"><strong style="color:var(--cobalt);">Stage 2 (Mid)</strong><div style="font-size:0.76rem; margin-top:4px;">Orders · Products · Sellers</div></div>
+          <div class="dag-stage"><strong style="color:var(--emerald);">Stage 3 (Facts)</strong><div style="font-size:0.76rem; margin-top:4px;">Order_Items · Payments · Reviews · Closed_Deals</div></div>
+        </div>
+        <div style="font-size:0.82rem; color:var(--ink-soft);">Why <span class="mono">CONCURRENCY = 2</span>? Keeps Spark Livy sessions safely under Fabric Trial capacity limits to avoid <span class="mono">HTTP 430 CU Throttling</span>.</div>
+      `,
+      code: `# From notebooks/silver/incremental/NB_Silver_Order_Items.ipynb
+df_silver.createOrReplaceTempView("_stg_silver_order_items")
+spark.sql(f"""
+    MERGE INTO {SILVER_TARGET_TABLE} AS target
+    USING _stg_silver_order_items AS source
+    ON target.order_id = source.order_id
+   AND target.order_item_id = source.order_item_id
+    WHEN MATCHED AND (
+        NOT (target.price <=> source.price)
+        OR NOT (target.freight_value <=> source.freight_value)
+        OR NOT (target.shipping_limit_date <=> source.shipping_limit_date)
+        OR NOT (target.product_id <=> source.product_id)
+        OR NOT (target.seller_id <=> source.seller_id)
+    ) THEN UPDATE SET *
+    WHEN NOT MATCHED THEN INSERT *
+""")`
+    },
+    gold_dag: {
+      visual: `
+        <span class="badge b-emerald">Tier 3 · Gold DAG + 9-Check Quality Gate (CONCURRENCY = 1)</span>
+        <h3 style="margin:8px 0 8px; font-size:1.06rem;"><span class="mono">NB_Orchestrate_Gold</span> — Dimensions &rarr; Facts &rarr; Parity Gate</h3>
+        <p style="margin:0 0 8px; font-size:0.84rem; color:var(--ink-soft);">
+          1) <strong>Gold_Dimensions:</strong> Runs 1-Pass SCD Type 0 + Type 2 MERGE on <span class="mono">dim_customer</span> first.<br/>
+          2) <strong>Gold_Facts (waits on Dimensions):</strong> Uses <span class="mono">- INTERVAL 1 HOUR</span> + Point-in-Time Join (<span class="mono">purchase_ts &gt;= effective_from AND &lt; effective_to</span>) and recomputes <span class="mono">affected_orders</span> when late payments/reviews arrive.<br/>
+          3) <strong>Quality Gate:</strong> Fails fast with <span class="mono">RuntimeError</span> on any duplicate key, overlapping SCD2 window, or Silver-to-Gold GMV mismatch before Power BI refreshes.
+        </p>
+      `,
+      code: `-- From notebooks/gold/incremental/NB_Orchestrate_Gold.ipynb (Quality Gate)
+-- Guard 1: Every unique customer has exactly 1 active row
+SELECT 'scd2_multi_active_customer' AS check_name, COUNT(*) AS issue_count
+FROM (SELECT customer_unique_id FROM gold.dim_customer WHERE is_current = true
+      GROUP BY customer_unique_id HAVING COUNT(*) <> 1)
+UNION ALL
+-- Guard 2: Zero overlapping [effective_from, effective_to) windows
+SELECT 'scd2_overlapping_windows', COUNT(*)
+FROM (SELECT effective_from, LAG(effective_to) OVER (
+        PARTITION BY customer_unique_id ORDER BY effective_from ASC) AS prev_to
+      FROM gold.dim_customer) t
+WHERE prev_to IS NOT NULL AND effective_from < prev_to;
+-- Followed by UNION ALL Financial Parity: silver.order_items == gold.fact_order_items == gold.fact_orders`
+    }
+  };
+  function setIncTab(key, btn) {
+    if (btn) { document.querySelectorAll('#incTierTabs .pill').forEach(p => p.classList.remove('active')); btn.classList.add('active'); }
+    const d = INC_TABS[key];
+    document.getElementById('incTierVisual').innerHTML = d.visual;
+    document.getElementById('incTierCode').textContent = d.code;
+  }
+
   let curAct = 0;
   function jumpAct(delta) {
-    curAct = Math.max(0, Math.min(6, curAct + delta));
+    curAct = Math.max(0, Math.min(7, curAct + delta));
     const t = document.getElementById('act' + curAct);
     if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    document.getElementById('presLabel').textContent = 'Act ' + curAct + ' / 6';
+    document.getElementById('presLabel').textContent = 'Act ' + curAct + ' / 7';
   }
   function togglePresMode() {
     document.body.classList.toggle('pres-mode');
-    document.getElementById('presLabel').textContent = 'Act ' + curAct + ' / 6';
+    document.getElementById('presLabel').textContent = 'Act ' + curAct + ' / 7';
   }
   window.addEventListener('keydown', e => {
     const lb = document.getElementById('shotLightbox');
@@ -1557,6 +1834,8 @@ UNION ALL SELECT 'gold.vw_live_order_current_state', COUNT(*) FROM gold.vw_live_
     applyCliPreset(5);
 
     setSqlTab('quar');
+    runMergeSim('reset');
+    setIncTab('watermark');
 
     document.getElementById('unitTestGrid').innerHTML = UNIT_TESTS.map(([name, desc]) => `
       <div class="test-item">
