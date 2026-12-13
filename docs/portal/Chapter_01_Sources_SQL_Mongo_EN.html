@@ -574,23 +574,200 @@ FROM #stg_closed_deals;</div>
     </div>
   </section>
 
-  <!-- ACT 6: MONGODB BSON + TLS -->
+  <!-- ACT 6: MONGODB BSON + TLS MASTERCLASS -->
   <section class="act card gsap-act" id="act6" data-act="6">
     <div class="act-head">
       <div>
-        <span class="badge b-emerald">Act 6 · MongoDB 8.3: Nested BSON + $jsonSchema + TLS 1.3</span>
-        <h2>From Flat CSV to Nested BSON Documents &amp; Fabric Gateway TLS Handshake</h2>
-        <p>Test valid vs. rejected BSON payloads under <span class="mono">validationAction: error</span> and inspect the <span class="mono">fabric_reader</span> + <span class="mono">SERVER-72839</span> TLS fix.</p>
+        <span class="badge b-emerald">Act 6 · Complete Educational Deep-Dive: MongoDB 8.3 + BSON + $jsonSchema + Python + TLS</span>
+        <h2>Why <span class="mono">order_reviews</span> Lives in MongoDB: Architecture, Technical Glossary, Python Loader &amp; Real Challenges</h2>
+        <p>A full learning walkthrough explaining why customer reviews do not belong in a flat SQL table, what <span class="mono">BSON / TLS / X.509 / SCRAM / Idempotency</span> mean in practice, and how we connected local MongoDB 8.3 to Fabric Gateway.</p>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <span class="badge b-sky">99,224 Baseline Docs</span>
+        <span class="badge b-emerald">102,971 Silver w/ Simulator</span>
+        <span class="badge b-amber">MongoDB 8.3.11 + TLS 1.3</span>
+      </div>
+    </div>
+
+    <!-- 6.1 WHY ORDER_REVIEWS IS SEMI-STRUCTURED & IN MONGODB -->
+    <div class="mini-card" style="margin-bottom:18px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <h3 style="margin:0; font-size:1.06rem;">1. Why Put <span class="mono">order_reviews</span> Specifically in MongoDB as Semi-Structured Documents?</h3>
+        <span class="badge b-cobalt">Polyglot Architecture</span>
+      </div>
+      <div class="grid-4" style="margin-bottom:14px;">
+        <div style="background:var(--bg-elev); border:1px solid var(--line); border-radius:12px; padding:12px;">
+          <span class="badge b-amber" style="margin-bottom:6px;">Sparse Multiline Text</span>
+          <strong style="display:block; font-size:0.88rem; margin-bottom:4px;">Mostly Empty Free Text</strong>
+          <p style="margin:0; font-size:0.8rem; color:var(--ink-soft);">In Olist, <span class="mono">87,656</span> reviews lack a title (<span class="mono">88.3%</span>) and <span class="mono">58,247</span> lack a message (<span class="mono">58.7%</span>), while comments contain multiline <span class="mono">\r\n</span> breaks and UTF-8 Portuguese accents/emojis.</p>
+        </div>
+        <div style="background:var(--bg-elev); border:1px solid var(--line); border-radius:12px; padding:12px;">
+          <span class="badge b-sky" style="margin-bottom:6px;">Schema Evolution</span>
+          <strong style="display:block; font-size:0.88rem; margin-bottom:4px;">Zero-Downtime Extensibility</strong>
+          <p style="margin:0; font-size:0.8rem; color:var(--ink-soft);">E-commerce reviews naturally evolve (<span class="mono">photos[]</span>, <span class="mono">sentiment_tags</span>, seller replies) without blocking production tables via SQL <span class="mono">ALTER TABLE</span> migrations.</p>
+        </div>
+        <div style="background:var(--bg-elev); border:1px solid var(--line); border-radius:12px; padding:12px;">
+          <span class="badge b-emerald" style="margin-bottom:6px;">True Polyglot Sourcing</span>
+          <strong style="display:block; font-size:0.88rem; margin-bottom:4px;">Separating Ledger vs UGC</strong>
+          <p style="margin:0; font-size:0.8rem; color:var(--ink-soft);">ACID financial tables live in SQL Server, whereas customer feedback lives as nested documents grouping <span class="mono">comment</span>, <span class="mono">timestamps</span>, and <span class="mono">source_lineage</span> cleanly.</p>
+        </div>
+        <div style="background:var(--bg-elev); border:1px solid var(--line); border-radius:12px; padding:12px;">
+          <span class="badge b-crimson" style="margin-bottom:6px;">Grain Isolation</span>
+          <strong style="display:block; font-size:0.88rem; margin-bottom:4px;">Preventing +664 Fan-Out</strong>
+          <p style="margin:0; font-size:0.8rem; color:var(--ink-soft);">One <span class="mono">review_id</span> can span multiple orders, and one order can receive multiple reviews. Enforcing <span class="mono">_id = "{review_id}::{order_id}"</span> prevents key loss and downstream GMV inflation.</p>
+        </div>
+      </div>
+      <div class="tbl-scroll">
+        <table class="sample-tbl">
+          <thead>
+            <tr>
+              <th>Design Dimension</th>
+              <th>Flat SQL Table (Why Avoided)</th>
+              <th>MongoDB Nested BSON (Implemented)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Text Structure &amp; Nulls</td>
+              <td>Nullable wide columns + multiline CSV CRLF parser breaks</td>
+              <td>Nested comment.{title, message} + explicit BSON null mapping</td>
+            </tr>
+            <tr>
+              <td>Identity &amp; Lineage</td>
+              <td>Requires extra operational audit columns on every row</td>
+              <td>Composite _id = "{review_id}::{order_id}" + embedded source_lineage{sha256, run_id, row}</td>
+            </tr>
+            <tr>
+              <td>Schema Governance</td>
+              <td>Rigid DDL locks for new optional metadata</td>
+              <td>$jsonSchema (strict / error) enforces types + bounds (1..5) with nested flexibility</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 6.2 INTERACTIVE TECHNICAL GLOSSARY -->
+    <div class="mini-card" style="margin-bottom:18px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <div>
+          <h3 style="margin:0; font-size:1.06rem;">2. Interactive Technical Glossary: What Each Protocol &amp; Term Means in Our Platform</h3>
+          <p style="margin:2px 0 0; font-size:0.82rem; color:var(--ink-muted);">Click any concept pill to inspect the exact engineering definition and how we applied it in Olist.</p>
+        </div>
+        <span class="badge b-sky">8 Core Concepts for the Team</span>
+      </div>
+      <div class="pills" style="margin-bottom:12px;">
+        <button class="pill active" type="button" onclick="showMongoConcept('bson', this)">BSON vs JSON</button>
+        <button class="pill" type="button" onclick="showMongoConcept('schema', this)">Semi-Structured &amp; $jsonSchema</button>
+        <button class="pill" type="button" onclick="showMongoConcept('keys', this)">Composite _id &amp; Indexes</button>
+        <button class="pill" type="button" onclick="showMongoConcept('tls', this)">TLS &amp; preferTLS</button>
+        <button class="pill" type="button" onclick="showMongoConcept('cert', this)">X.509 Cert / SAN / PEM</button>
+        <button class="pill" type="button" onclick="showMongoConcept('auth', this)">SCRAM-SHA-256 &amp; authSource</button>
+        <button class="pill" type="button" onclick="showMongoConcept('idem', this)">Idempotency &amp; Code 11000</button>
+        <button class="pill" type="button" onclick="showMongoConcept('lineage', this)">SHA-256 &amp; Data Lineage</button>
+      </div>
+      <div id="mongoConceptBox" style="background:var(--bg-elev); border:1px solid var(--line); border-radius:14px; padding:15px;"></div>
+    </div>
+
+    <!-- 6.3 PYTHON LOADER DEEP-DIVE -->
+    <div class="mini-card" style="margin-bottom:18px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <div>
+          <h3 style="margin:0; font-size:1.06rem;">3. Inside the Python Loader: <span class="mono">src/ingestion/mongodb_reviews_loader.py</span></h3>
+          <p style="margin:2px 0 0; font-size:0.82rem; color:var(--ink-muted);">Why we built a custom validated Python loader instead of blind <span class="mono">mongoimport</span>, and every Python module inside it.</p>
+        </div>
+        <a class="btn btn-cobalt" href="../../src/ingestion/mongodb_reviews_loader.py" target="_blank" rel="noopener noreferrer">Open Python Loader Source ↗</a>
+      </div>
+      <div class="grid-3">
+        <div style="background:var(--bg-elev); border:1px solid var(--line); border-radius:12px; padding:12px;">
+          <span class="badge b-sky mono" style="margin-bottom:6px;">csv.DictReader + UTF-8-SIG</span>
+          <strong style="display:block; font-size:0.86rem; margin-bottom:4px;">RFC-4180 Multiline CSV Safety</strong>
+          <p style="margin:0; font-size:0.8rem; color:var(--ink-soft);">Opens CSV with <span class="mono">encoding="utf-8-sig"</span> (strips BOM) and <span class="mono">newline=""</span> so embedded comment newlines stay intact inside one logical row, while asserting exact <span class="mono">EXPECTED_COLUMNS</span>.</p>
+        </div>
+        <div style="background:var(--bg-elev); border:1px solid var(--line); border-radius:12px; padding:12px;">
+          <span class="badge b-emerald mono" style="margin-bottom:6px;">re + datetime.strptime</span>
+          <strong style="display:block; font-size:0.86rem; margin-bottom:4px;">Pre-Insert Contract Guards</strong>
+          <p style="margin:0; font-size:0.8rem; color:var(--ink-soft);">Validates <span class="mono">HEX32_RE</span> on <span class="mono">review_id</span>/<span class="mono">order_id</span>, <span class="mono">int (1..5)</span> scores, and <span class="mono">YYYY-MM-DD HH:MM:SS</span> timestamps while mapping empty comment strings cleanly to BSON <span class="mono">null</span>.</p>
+        </div>
+        <div style="background:var(--bg-elev); border:1px solid var(--line); border-radius:12px; padding:12px;">
+          <span class="badge b-cobalt mono" style="margin-bottom:6px;">pymongo BulkWrite (ordered=False)</span>
+          <strong style="display:block; font-size:0.86rem; margin-bottom:4px;">Batch 1,000 + Zero Overwrite</strong>
+          <p style="margin:0; font-size:0.8rem; color:var(--ink-soft);">Uses <span class="mono">InsertOne</span> in 1,000-doc batches. On <span class="mono">11000</span> duplicate key errors, fetches existing docs and checks <span class="mono">STABLE_COMPARE_FIELDS</span>: identical -> <span class="mono">matched</span>; different -> <span class="mono">DUPLICATE_KEY_CONTENT_MISMATCH</span>.</p>
+        </div>
+        <div style="background:var(--bg-elev); border:1px solid var(--line); border-radius:12px; padding:12px;">
+          <span class="badge b-amber mono" style="margin-bottom:6px;">hashlib.sha256 + uuid4</span>
+          <strong style="display:block; font-size:0.86rem; margin-bottom:4px;">Cryptographic File Lineage</strong>
+          <p style="margin:0; font-size:0.8rem; color:var(--ink-soft);">Streams 64KB chunks to compute exact <span class="mono">SHA-256</span> of the source CSV, stamping <span class="mono">source_row_number</span> and <span class="mono">ingestion_run_id</span> inside every document for end-to-end auditability.</p>
+        </div>
+        <div style="background:var(--bg-elev); border:1px solid var(--line); border-radius:12px; padding:12px;">
+          <span class="badge b-crimson mono" style="margin-bottom:6px;">JSONL Quarantine + Exit Codes</span>
+          <strong style="display:block; font-size:0.86rem; margin-bottom:4px;">Transparent Rejection Trail</strong>
+          <p style="margin:0; font-size:0.8rem; color:var(--ink-soft);">Every rejected or mismatched row writes structured diagnostics to <span class="mono">logs/reviews_quarantine.jsonl</span> and exits with semantic status codes (<span class="mono">0</span> clean, <span class="mono">2</span> quarantined rows, <span class="mono">1</span> fatal error).</p>
+        </div>
+        <div style="background:var(--bg-elev); border:1px solid var(--line); border-radius:12px; padding:12px;">
+          <span class="badge b-sky mono" style="margin-bottom:6px;">urllib.parse + argparse + unittest</span>
+          <strong style="display:block; font-size:0.86rem; margin-bottom:4px;">Credential Masking &amp; 9 Tests</strong>
+          <p style="margin:0; font-size:0.8rem; color:var(--ink-soft);"><span class="mono">redact_mongo_uri</span> strips passwords from logs, <span class="mono">--dry-run</span> verifies builds without DB writes, and <span class="mono">tests/test_mongodb_reviews_loader.py</span> runs 9 automated unit tests.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6.4 7-STEP RUNBOOK + 6.5 REAL CHALLENGES -->
+    <div class="grid-2" style="margin-bottom:18px;">
+      <div class="mini-card">
+        <h3 style="margin:0 0 10px; font-size:1.05rem;">4. Chronological Execution Steps (Local MongoDB &rarr; Fabric Bronze)</h3>
+        <div style="display:grid; gap:8px; font-size:0.83rem; color:var(--ink-soft);">
+          <div><span class="badge b-sky">Step 1</span> Verify Windows service <span class="mono">MongoDB 8.3.11</span> running on <span class="mono">127.0.0.1:27017</span>.</div>
+          <div><span class="badge b-sky">Step 2</span> Execute DDL (<span class="mono">01_create_order_reviews_collection.mongosh.js</span>) to create <span class="mono">retail_reviews.order_reviews</span> with strict <span class="mono">$jsonSchema</span> and non-unique lookup indexes (<span class="mono">review_id_1</span>, <span class="mono">order_id_1</span>).</div>
+          <div><span class="badge b-cobalt">Step 3</span> Run unit tests (<span class="mono">test_mongodb_reviews_loader</span>) and <span class="mono">--dry-run</span> against the Olist reviews CSV.</div>
+          <div><span class="badge b-emerald">Step 4</span> Run live idempotent bulk insert (<span class="mono">mongodb_reviews_loader.py --batch-size 1000</span>) writing <span class="mono">99,224</span> nested BSON docs (plus <span class="mono">3,747</span> simulator reviews downstream = <span class="mono">102,971</span> in Silver).</div>
+          <div><span class="badge b-amber">Step 5</span> Create read-only user <span class="mono">fabric_reader</span> across BOTH <span class="mono">admin</span> &amp; <span class="mono">retail_reviews</span> via <span class="mono">02_create_fabric_reader_user.mongosh.js</span>.</div>
+          <div><span class="badge b-amber">Step 6</span> Run elevated <span class="mono">setup_mongodb_tls.ps1</span> to generate X.509 cert, trust in <span class="mono">LocalMachine\Root</span>, enable <span class="mono">preferTLS</span>, and apply the <span class="mono">SERVER-72839</span> fix.</div>
+          <div><span class="badge b-emerald">Step 7</span> Wire Fabric On-Premises Gateway (<span class="mono">127.0.0.1:27017</span>) &rarr; <span class="mono">Copy_MongoDB_Reviews_To_Bronze</span> (<span class="mono">batchSize: 10000</span>) &rarr; <span class="mono">ADLS bronze/reviews/order_reviews/*.jsonl</span>.</div>
+        </div>
+      </div>
+
+      <div class="mini-card">
+        <h3 style="margin:0 0 10px; font-size:1.05rem;">5. Real Engineering Challenges Solved (Exact Root Causes &amp; Fixes)</h3>
+        <div style="display:grid; gap:8px; font-size:0.83rem; color:var(--ink-soft);">
+          <div style="border-left:3px solid var(--crimson); padding-left:9px;">
+            <strong>1) MongoDB 8.3 <span class="mono">SERVER-72839</span> TLS Bug:</strong> Server TLS failed when only <span class="mono">certificateKeyFile</span> was present. <em>Fix:</em> Added <span class="mono">CAFile: mongodb.crt</span> and <span class="mono">allowConnectionsWithoutCertificates: true</span> in <span class="mono">mongod.cfg</span>.
+          </div>
+          <div style="border-left:3px solid var(--amber); padding-left:9px;">
+            <strong>2) <span class="mono">SCRAM-SHA-256</span> Special-Character Rejection:</strong> Passwords containing <span class="mono">@</span> and <span class="mono">$</span> failed Fabric SASL auth. <em>Fix:</em> Alphanumeric <span class="mono">&ge;12</span>-char password + identical <span class="mono">fabric_reader</span> in <span class="mono">admin</span> &amp; <span class="mono">retail_reviews</span>.
+          </div>
+          <div style="border-left:3px solid var(--sky); padding-left:9px;">
+            <strong>3) Gateway Self-Signed Cert Verification:</strong> Untrusted certs or hostname mismatch broke Gateway connectivity. <em>Fix:</em> Embedded <span class="mono">SAN (DNS=localhost, IP=127.0.0.1)</span>, imported to <span class="mono">LocalMachine\Root</span>, and targeted <span class="mono">127.0.0.1:27017</span>.
+          </div>
+          <div style="border-left:3px solid var(--emerald); padding-left:9px;">
+            <strong>4) Multiline CSV &amp; Naive Timestamps:</strong> Comments with newlines broke naive parsers and had no TZ. <em>Fix:</em> RFC-4180 <span class="mono">utf-8-sig</span> reader + raw strings (<span class="mono">*_raw</span>) with <span class="mono">unspecified_naive_source_string</span> parsed in Silver.
+          </div>
+          <div style="border-left:3px solid var(--cobalt); padding-left:9px;">
+            <strong>5) Duplicate <span class="mono">review_id</span>s &amp; Safe Re-runs:</strong> <em>Fix:</em> Composite <span class="mono">_id = "{review_id}::{order_id}"</span> + <span class="mono">InsertOne(ordered=False)</span> + payload comparison on <span class="mono">11000</span>.
+          </div>
+          <div style="border-left:3px solid var(--amber); padding-left:9px;">
+            <strong>6) Security &amp; Simulator Gaps (<span class="mono">Runbook §8</span>):</strong> Localhost-only server currently runs <span class="mono">authorization: disabled</span>; create <span class="mono">mongo_admin</span> before enabling auth, and note simulator <span class="mono">--with-reviews</span> needs matching <span class="mono">source_lineage</span> fields for strict mode.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6.6 INTERACTIVE LAB & REPO SCRIPTS -->
+    <div class="act-head" style="margin-top:6px; margin-bottom:12px;">
+      <div>
+        <span class="badge b-sky">6. Interactive Lab &amp; Production Snippets · Interactive Simulation</span>
+        <h3 style="margin:4px 0 0; font-size:1.12rem;">Test <span class="mono">$jsonSchema</span>, Duplicate Error <span class="mono">11000</span>, and Real Repo Scripts</h3>
       </div>
     </div>
 
     <div class="grid-2">
       <div class="mini-card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-          <strong><span class="mono">$jsonSchema (strict / error)</span> Simulator</strong>
+          <strong><span class="mono">$jsonSchema &amp; BulkWriteError</span> Simulator</strong>
           <div class="pills">
-            <button class="pill active" onclick="setMongoSim('valid', this)">✅ Valid Doc</button>
-            <button class="pill" onclick="setMongoSim('bad', this)">❌ Invalid Doc</button>
+            <button class="pill active" type="button" onclick="setMongoSim('valid', this)">✅ Valid Doc</button>
+            <button class="pill" type="button" onclick="setMongoSim('bad', this)">❌ Rejected ($jsonSchema)</button>
+            <button class="pill" type="button" onclick="setMongoSim('dup', this)">🔄 Duplicate (Code 11000)</button>
           </div>
         </div>
         <div class="code-box" id="mongoSimCode" style="margin-bottom:10px;"></div>
@@ -599,19 +776,23 @@ FROM #stg_closed_deals;</div>
 
       <div class="mini-card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-          <strong>Focused Execution Snippets (Click to Switch)</strong>
+          <strong>Real Execution Snippets (Click to Switch)</strong>
           <div class="pills">
-            <button class="pill active" onclick="showMongoTab('schema', this)">$jsonSchema</button>
-            <button class="pill" onclick="showMongoTab('loader', this)">Loader CLI</button>
-            <button class="pill" onclick="showMongoTab('user', this)">fabric_reader</button>
-            <button class="pill" onclick="showMongoTab('tls', this)">TLS 8.3</button>
+            <button class="pill active" type="button" onclick="showMongoTab('schema', this)">$jsonSchema DDL</button>
+            <button class="pill" type="button" onclick="showMongoTab('loader', this)">Python Loader</button>
+            <button class="pill" type="button" onclick="showMongoTab('verify', this)">mongosh Verify</button>
+            <button class="pill" type="button" onclick="showMongoTab('user', this)">fabric_reader</button>
+            <button class="pill" type="button" onclick="showMongoTab('tls', this)">TLS 8.3 + Fix</button>
+            <button class="pill" type="button" onclick="showMongoTab('fabric', this)">Fabric Copy</button>
           </div>
         </div>
-        <div class="code-box" id="mongoCodeBox" style="max-height:245px; overflow:auto;"></div>
+        <div class="code-box" id="mongoCodeBox" style="max-height:250px; overflow:auto;"></div>
         <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
           <a class="btn" href="../../scripts/mongodb/01_create_order_reviews_collection.mongosh.js" target="_blank" rel="noopener noreferrer">DDL Script ↗</a>
+          <a class="btn" href="../../src/ingestion/mongodb_reviews_loader.py" target="_blank" rel="noopener noreferrer">Python Loader ↗</a>
           <a class="btn" href="../../scripts/mongodb/02_create_fabric_reader_user.mongosh.js" target="_blank" rel="noopener noreferrer">User Script ↗</a>
           <a class="btn" href="../../scripts/setup_mongodb_tls.ps1" target="_blank" rel="noopener noreferrer">TLS PowerShell ↗</a>
+          <a class="btn btn-emerald" href="../../docs/operations/MONGODB_SETUP_RUNBOOK.md" target="_blank" rel="noopener noreferrer">Full Runbook ↗</a>
         </div>
       </div>
     </div>
@@ -739,12 +920,7 @@ FROM #stg_closed_deals;</div>
     {"tier": "Tier 4 — B2B Funnel & Watermark Control", "tables": ["dbo.marketing_qualified_leads", "dbo.closed_deals (-> MQL only)", "dbo.etl_bronze_watermark"], "why": "closed_deals points only to MQL (no FK to sellers), while etl_bronze_watermark tracks incremental watermarks.", "code": "CONSTRAINT FK_closed_deals_mql FOREIGN KEY (mql_id)\n  REFERENCES dbo.marketing_qualified_leads (mql_id);\n-- Intentional: NO FK on seller_id because 462 signed sellers have 0 store orders!"}
   ];
 
-  const MONGO_SNIPPETS = {
-    "schema": "db.getSiblingDB(&quot;retail_reviews&quot;).createCollection(&quot;order_reviews&quot;, {\n  validator: { $jsonSchema: {\n    bsonType: &quot;object&quot;,\n    required: [&quot;_id&quot;,&quot;review_id&quot;,&quot;order_id&quot;,&quot;review_score&quot;,&quot;comment&quot;,&quot;timestamps&quot;,&quot;source_lineage&quot;],\n    properties: {\n      _id:          { bsonType: &quot;string&quot; }, // &quot;{review_id}::{order_id}&quot;\n      review_score: { bsonType: &quot;int&quot;, minimum: 1, maximum: 5 },\n      comment:      { bsonType: &quot;object&quot;, required: [&quot;title&quot;,&quot;message&quot;] },\n      timestamps:   { bsonType: &quot;object&quot;, required: [&quot;review_creation_date_raw&quot;, ...] },\n      source_lineage: { bsonType: &quot;object&quot;, required: [&quot;source_system&quot;, ..., &quot;schema_version&quot;] }\n    }\n  }},\n  validationLevel: &quot;strict&quot;,\n  validationAction: &quot;error&quot;\n});",
-    "loader": "# Transform CSV -&gt; Nested BSON &amp; insert 99,224+ docs (Idempotent InsertOne + Quarantine JSONL)\npython .\\src\\ingestion\\mongodb_reviews_loader.py `\n  --csv-path .\\datasets\\Olist-Store\\olist_order_reviews_dataset.csv `\n  --mongo-uri &quot;mongodb://127.0.0.1:27017&quot; `\n  --database retail_reviews --collection order_reviews",
-    "user": "// Create read user in BOTH admin &amp; retail_reviews with identical password\n// Alphanumeric &gt;=12 chars only (@ and $ broke Fabric SCRAM connector)\n[&quot;admin&quot;, &quot;retail_reviews&quot;].forEach(authDb =&gt; {\n  db.getSiblingDB(authDb).createUser({\n    user: &quot;fabric_reader&quot;,\n    pwd: passwordPrompt(),\n    roles: [{ role: &quot;read&quot;, db: &quot;retail_reviews&quot; }],\n    mechanisms: [&quot;SCRAM-SHA-256&quot;, &quot;SCRAM-SHA-1&quot;]\n  });\n});",
-    "tls": "# mongod.cfg after running scripts/setup_mongodb_tls.ps1\n# Resolves MongoDB 8.3 SERVER-72839 via CAFile + allowConnectionsWithoutCertificates\nnet:\n  port: 27017\n  bindIp: 127.0.0.1\n  tls:\n    mode: preferTLS\n    certificateKeyFile: C:\\Program Files\\MongoDB\\Server\\8.3\\bin\\mongodb.pem\n    CAFile: C:\\Program Files\\MongoDB\\Server\\8.3\\bin\\mongodb.crt\n    allowConnectionsWithoutCertificates: true"
-  };
+  const MONGO_CONCEPTS_INIT = true;
 
   function escHtml(s) {
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -966,21 +1142,101 @@ FROM #stg_closed_deals;</div>
     tick();
   }
 
+  const MONGO_SNIPPETS = {
+    "schema": "db.getSiblingDB(\"retail_reviews\").createCollection(\"order_reviews\", {\n  validator: { $jsonSchema: {\n    bsonType: \"object\",\n    required: [\"_id\",\"review_id\",\"order_id\",\"review_score\",\"comment\",\"timestamps\",\"source_lineage\"],\n    properties: {\n      _id:          { bsonType: \"string\" }, // \"{review_id}::{order_id}\"\n      review_score: { bsonType: \"int\", minimum: 1, maximum: 5 },\n      comment:      { bsonType: \"object\", required: [\"title\",\"message\"], properties: {\n        title:   { bsonType: [\"string\",\"null\"] },\n        message: { bsonType: [\"string\",\"null\"] }\n      }},\n      timestamps:   { bsonType: \"object\", required: [\"review_creation_date_raw\",\"review_answer_timestamp_raw\",\"source_timezone_note\"] },\n      source_lineage: { bsonType: \"object\", required: [\"source_system\",\"source_file\",\"source_file_sha256\",\"source_row_number\",\"ingestion_run_id\",\"ingested_at_utc\",\"schema_version\"] }\n    }\n  }},\n  validationLevel: \"strict\",\n  validationAction: \"error\"\n});\ndb.order_reviews.createIndex({ review_id: 1 }, { name: \"review_id_1\" });\ndb.order_reviews.createIndex({ order_id: 1 },  { name: \"order_id_1\" });",
+    "loader": "# 1) Run 9 automated Python unit tests\npython -m unittest tests.test_mongodb_reviews_loader -v\n\n# 2) Dry run (no MongoDB connection)\npython -m src.ingestion.mongodb_reviews_loader `\n  --csv-path .\\datasets\\Olist-Store\\olist_order_reviews_dataset.csv --dry-run\n\n# 3) Live idempotent bulk insert (1,000 docs/batch)\n$env:MONGODB_URI = \"mongodb://127.0.0.1:27017\"\npython -m src.ingestion.mongodb_reviews_loader `\n  --csv-path .\\datasets\\Olist-Store\\olist_order_reviews_dataset.csv `\n  --database retail_reviews --collection order_reviews --batch-size 1000",
+    "verify": "use retail_reviews\ndb.order_reviews.estimatedDocumentCount()                  // 99224 (Baseline)\ndb.order_reviews.countDocuments({ \"comment.title\": null })    // 87656 (88.3%)\ndb.order_reviews.countDocuments({ \"comment.message\": null })  // 58247 (58.7%)\ndb.order_reviews.findOne({}, { \"source_lineage.source_file_sha256\": 1, review_score: 1 })",
+    "user": "// Create identical read-only credentials in BOTH admin & retail_reviews\n// Rule: Alphanumeric password >= 12 chars ONLY (avoid @ and $ for Fabric SCRAM)\n[\"admin\", \"retail_reviews\"].forEach(authDb => {\n  db.getSiblingDB(authDb).createUser({\n    user: \"fabric_reader\",\n    pwd: passwordPrompt(),\n    roles: [{ role: \"read\", db: \"retail_reviews\" }],\n    mechanisms: [\"SCRAM-SHA-256\", \"SCRAM-SHA-1\"]\n  });\n});",
+    "tls": "# Elevated PowerShell: .\\scripts\\setup_mongodb_tls.ps1\n# 1) OpenSSL x509 cert (CN=localhost, SAN=localhost + 127.0.0.1, 825 days)\n# 2) Import into Cert:\\LocalMachine\\Root (Trusted Root CA for Fabric Gateway)\n# 3) mongod.cfg (including MongoDB 8.3 SERVER-72839 fix):\nnet:\n  port: 27017\n  bindIp: 127.0.0.1\n  tls:\n    mode: preferTLS\n    certificateKeyFile: C:\\Program Files\\MongoDB\\Server\\8.3\\bin\\mongodb.pem\n    CAFile: C:\\Program Files\\MongoDB\\Server\\8.3\\bin\\mongodb.crt\n    allowConnectionsWithoutCertificates: true",
+    "fabric": "// Fabric On-Premises Gateway -> MongoDB Connection Settings:\n//   Server   : 127.0.0.1:27017 (use IP rather than localhost)\n//   Auth     : Basic (fabric_reader / alphanumeric pwd)\n//   TLS      : Server preferTLS (trusted in LocalMachine\\Root)\n// Pipeline Activity: Copy_MongoDB_Reviews_To_Bronze\n//   Source   : MongoDbV2Source (batchSize: 10000)\n//   Sink     : ADLS Gen2 (retail-lakehouse/bronze/reviews/order_reviews/*.jsonl, Set of objects)"
+  };
+
+  const MONGO_CONCEPTS = {
+    "bson": {
+      badge: "BSON (Binary JSON)",
+      title: "What Is BSON and How Does It Differ from Plain JSON?",
+      what: "BSON (Binary JSON) is MongoDB's binary storage and wire-protocol format. Unlike text JSON, BSON encodes rich concrete types such as 32-bit integers (int), true UTC timestamps (ISODate), and binary payloads (BinData) for fast traversal and strict type fidelity.",
+      project: "In order_reviews, review_score is enforced as bsonType: \"int\" (1..5), ingested_at_utc as bsonType: \"date\", and blank CSV comments as explicit BSON null so downstream Fabric Spark reads exact types cleanly."
+    },
+    "schema": {
+      badge: "Semi-Structured + $jsonSchema",
+      title: "Semi-Structured Flexibility Without Giving Up Write Contracts",
+      what: "Semi-structured means documents carry nested objects and optional/evolving fields instead of rigid flat SQL rows. Schema-on-write governance via $jsonSchema with validationLevel: \"strict\" and validationAction: \"error\" rejects malformed writes before persistence.",
+      project: "Every document embeds 3 nested sub-objects (comment, timestamps, source_lineage) and automatically blocks out-of-range scores or missing audit metadata right inside MongoDB."
+    },
+    "keys": {
+      badge: "Composite _id & Non-Unique Indexes",
+      title: "Why Composite _id and Non-Unique Secondary Indexes?",
+      what: "Every MongoDB document requires a unique _id primary key index. Letting MongoDB generate random ObjectIds on every run creates duplicates on reruns, while secondary B-tree indexes accelerate lookups without enforcing uniqueness.",
+      project: "Because Olist has review_id values shared across multiple orders, we built _id = \"{review_id}::{order_id}\" as the unique key and kept review_id_1 and order_id_1 as non-unique lookup indexes."
+    },
+    "tls": {
+      badge: "TLS 1.3 & preferTLS",
+      title: "Transport Layer Security (TLS) and Why preferTLS Was Chosen",
+      what: "TLS encrypts credentials and BSON payloads in transit between clients (Fabric On-Premises Gateway) and MongoDB. Setting mode: preferTLS allows encrypted TLS connections while gracefully supporting local maintenance tools.",
+      project: "Fabric's MongoDB connector mandates a trusted TLS channel over the On-Premises Gateway, which led us to configure preferTLS in mongod.cfg alongside the MongoDB 8.3 SERVER-72839 CAFile workaround."
+    },
+    "cert": {
+      badge: "X.509 Certificate & SAN & Windows Store",
+      title: "Demystifying X.509 Certs, .crt / .key / .pem Bundles, and SAN",
+      what: "An X.509 certificate binds server identity to a public key: .key holds the private secret key, .crt holds the public certificate, and .pem concatenates both for mongod. SAN (Subject Alternative Name) lists every DNS/IP identity valid for the cert.",
+      project: "Our setup_mongodb_tls.ps1 generates an 825-day self-signed X.509 cert via OpenSSL with SAN (DNS=localhost, IP=127.0.0.1) and imports .crt into Windows Cert:\\LocalMachine\\Root so the Gateway trusts it automatically."
+    },
+    "auth": {
+      badge: "SCRAM-SHA-256 & authSource & Least Privilege",
+      title: "SCRAM Authentication, authSource Behavior, and fabric_reader",
+      what: "SCRAM-SHA-256 authenticates passwords via salted challenge-response hashes without sending plaintext secrets. MongoDB scopes users to an authentication database (authSource), while least privilege restricts Fabric to role: \"read\".",
+      project: "Special symbols (@, $) broke Fabric's SCRAM handshake, so we standardized on >=12-char alphanumeric passwords and provisioned fabric_reader identically in both admin and retail_reviews."
+    },
+    "idem": {
+      badge: "Idempotency + BulkWriteError 11000 + Quarantine",
+      title: "Safe Re-Runs (Idempotency) and Handling Error Code 11000",
+      what: "Idempotency means running a pipeline multiple times yields the exact same state without duplicate rows or silent overwrites. In MongoDB, BulkWriteError code 11000 signals a duplicate _id already stored in the collection.",
+      project: "Instead of overwrite/upsert, mongodb_reviews_loader.py sends InsertOne batches and checks 11000 collisions against STABLE_COMPARE_FIELDS: identical rows count as matched, while conflicting updates go to logs/reviews_quarantine.jsonl."
+    },
+    "lineage": {
+      badge: "Data Lineage + SHA-256 Fingerprint",
+      title: "Cryptographic File Fingerprints (SHA-256) and Row Lineage",
+      what: "Data lineage records exact provenance (file name, row number, run UUID, schema version). A SHA-256 hash acts as a tamper-evident fingerprint of the exact CSV byte stream ingested.",
+      project: "Every BSON document embeds source_lineage.source_file_sha256, source_row_number, and ingestion_run_id so every downstream Silver/Gold record traces back to its exact origin line."
+    }
+  };
+
+  function showMongoConcept(key, btn) {
+    if (btn) {
+      btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    const c = MONGO_CONCEPTS[key];
+    document.getElementById('mongoConceptBox').innerHTML = `
+      <span class="badge b-cobalt" style="margin-bottom:6px;">${escHtml(c.badge)}</span>
+      <h4 style="margin:0 0 6px; font-size:1rem; color:var(--ink);">${escHtml(c.title)}</h4>
+      <p style="margin:0 0 8px; font-size:0.86rem; color:var(--ink-soft);"><strong>Engineering Definition:</strong> ${escHtml(c.what)}</p>
+      <p style="margin:0; font-size:0.86rem; color:var(--ink-soft);"><strong style="color:var(--emerald);">How We Used It in Olist:</strong> ${escHtml(c.project)}</p>
+    `;
+  }
+
   function setMongoSim(mode, btn) {
     if (btn) { btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active')); btn.classList.add('active'); }
     const box = document.getElementById('mongoSimCode');
     const st = document.getElementById('mongoSimStatus');
     if (mode === 'valid') {
-      box.textContent = '{\n  "_id": "7bc24061::73fc7af8",\n  "review_score": 4, // int 1..5\n  "comment": { "title": "Fast", "message": "Great product!" },\n  "timestamps": { "review_creation_date_raw": "2018-01-18 00:00:00", ... },\n  "source_lineage": { "schema_version": "1.0", "ingested_at_utc": ISODate(...) }\n}';
+      box.style.borderColor = '#10B981';
+      box.textContent = '{\n  "_id": "7bc2406110b926393aa024::73fc7af87114b39712e6",\n  "review_id": "7bc2406110b926393aa024",\n  "order_id": "73fc7af87114b39712e6",\n  "review_score": 4,\n  "comment": { "title": "Fast", "message": "Great product & packaging!" },\n  "timestamps": {\n    "review_creation_date_raw": "2018-01-18 00:00:00",\n    "review_answer_timestamp_raw": "2018-01-18 21:46:59",\n    "source_timezone_note": "unspecified_naive_source_string"\n  },\n  "source_lineage": {\n    "source_system": "olist_csv", "source_row_number": 1,\n    "source_file_sha256": "a91f...e3b2", "schema_version": "1.0.0",\n    "ingested_at_utc": ISODate("2026-11-24T02:38:00Z")\n  }\n}';
       st.innerHTML = '<span class="badge b-emerald">✅ Accepted ($jsonSchema passed)</span> Persisted in MongoDB and extracted downstream to ADLS Bronze via Gateway.';
+    } else if (mode === 'dup') {
+      box.style.borderColor = '#38BDF8';
+      box.textContent = '// On Loader rerun: BulkWriteError code 11000 on matching _id\n// 1) Compares _stable_payload(existing) == _stable_payload(incoming)\n//    -> Identical payload: stats.matched += 1 (zero duplicate rows!)\n// 2) Mutated payload for existing _id:\n{\n  "reason_code": "DUPLICATE_KEY_CONTENT_MISMATCH",\n  "_id": "7bc2406110b926393aa024::73fc7af87114b39712e6",\n  "action": "Quarantined to logs/reviews_quarantine.jsonl — NO silent overwrite!"\n}';
+      st.innerHTML = '<span class="badge b-sky">🔄 Idempotency Guard (Code 11000)</span> Never overwrites history; matches identical reruns or quarantines payload drift.';
     } else {
-      box.textContent = '{\n  "_id": "bad_doc",\n  "review_score": 9, // ❌ Out of range (1..5)\n  "source_lineage": { /* ❌ schema_version missing */ }\n}';
-      st.innerHTML = '<span class="badge b-crimson">❌ Rejected (validationAction: error)</span> Caught by mongodb_reviews_loader.py and isolated to Quarantine JSONL.';
+      box.style.borderColor = '#F43F5E';
+      box.textContent = '{\n  "_id": "bad_doc",\n  "review_score": 9, // ❌ Out of range (minimum: 1, maximum: 5)\n  "source_lineage": { /* ❌ schema_version & source_file_sha256 missing */ }\n}';
+      st.innerHTML = '<span class="badge b-crimson">❌ Rejected (validationAction: error)</span> Caught by mongodb_reviews_loader.py and isolated to logs/reviews_quarantine.jsonl (exit code 2).';
     }
   }
   function showMongoTab(key, btn) {
     if (btn) { btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active')); btn.classList.add('active'); }
-    document.getElementById('mongoCodeBox').innerHTML = MONGO_SNIPPETS[key];
+    document.getElementById('mongoCodeBox').textContent = MONGO_SNIPPETS[key];
   }
 
   window.addEventListener('DOMContentLoaded', () => {
@@ -998,6 +1254,7 @@ FROM #stg_closed_deals;</div>
     startBulkCanvas();
     setMongoSim('valid');
     showMongoTab('schema');
+    showMongoConcept('bson');
 
     if (typeof Chart !== 'undefined') {
       const ctxVol = document.getElementById('chartVolume');

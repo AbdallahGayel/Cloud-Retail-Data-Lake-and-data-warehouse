@@ -583,23 +583,200 @@ FROM #stg_closed_deals;</div>
     </div>
   </section>
 
-  <!-- ACT 6: MONGODB BSON + TLS -->
+  <!-- ACT 6: MONGODB BSON + TLS MASTERCLASS -->
   <section class="act card gsap-act" id="act6" data-act="6">
     <div class="act-head">
       <div>
-        <span class="badge b-emerald">المشهد 6 · MongoDB 8.3: التحويل لـ Nested BSON + $jsonSchema + TLS</span>
-        <h2>من صف CSV مسطح إلى وثيقة BSON متداخلة، ومصافحة TLS عبر بوابة Fabric</h2>
-        <p>بدّل بين تجربة الوثيقة السليمة والمكسورة وشاهد خطوات تأمين الاتصال (<span class="mono">fabric_reader</span> + <span class="mono">SERVER-72839</span>).</p>
+        <span class="badge b-emerald">المشهد 6 · الدليل التعليمي الشامل: MongoDB 8.3 + BSON + $jsonSchema + Python + TLS</span>
+        <h2>لماذا اخترنا MongoDB لجدول التقييمات (<span class="mono">order_reviews</span>)؟ الخطوات الكاملة، التحديات، والمفاهيم التقنية</h2>
+        <p>فصل تطبيقي متكامل يشرح للمهندس والمحلل لماذا لا نضع التقييمات النصية في جدول SQL، وما معنى <span class="mono">BSON / TLS / X.509 / SCRAM / Idempotency</span>، وكيف بنينا خط التغذية حتى بوابة Microsoft Fabric.</p>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <span class="badge b-sky">99,224 وثيقة أساسية</span>
+        <span class="badge b-emerald">102,971 في Silver مع المحاكي</span>
+        <span class="badge b-amber">MongoDB 8.3.11 + TLS 1.3</span>
+      </div>
+    </div>
+
+    <!-- 6.1 WHY ORDER_REVIEWS IS SEMI-STRUCTURED & IN MONGODB -->
+    <div class="mini-card" style="margin-bottom:18px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <h3 style="margin:0; font-size:1.06rem;">1. لماذا وضعنا <span class="mono">order_reviews</span> تحديداً في MongoDB كبيانات شبه مهيكلة (Semi-Structured)؟</h3>
+        <span class="badge b-cobalt">Polyglot Architecture</span>
+      </div>
+      <div class="grid-4" style="margin-bottom:14px;">
+        <div style="background:var(--bg-elev); border:1px solid var(--line); border-radius:12px; padding:12px;">
+          <span class="badge b-amber" style="margin-bottom:6px;">نصوص متناثرة &amp; Sparse</span>
+          <strong style="display:block; font-size:0.88rem; margin-bottom:4px;">أغلب الحقول النصية فارغة</strong>
+          <p style="margin:0; font-size:0.8rem; color:var(--ink-soft);">في داتا Olist، <span class="mono">87,656</span> تقييماً بلا عنوان (<span class="mono">88.3%</span>) و<span class="mono">58,247</span> بلا نص تعليق (<span class="mono">58.7%</span>)، مع تعليقات برتغالية متعددة الأسطر (<span class="mono">\r\n</span>) وإيموجي. البنية الوثائقية تحفظ الحقول كما هي بلا هدر أعمدة SQL.</p>
+        </div>
+        <div style="background:var(--bg-elev); border:1px solid var(--line); border-radius:12px; padding:12px;">
+          <span class="badge b-sky" style="margin-bottom:6px;">تطور المخطط (Evolution)</span>
+          <strong style="display:block; font-size:0.88rem; margin-bottom:4px;">جاهزية مستقبلية بدون ALTER</strong>
+          <p style="margin:0; font-size:0.8rem; color:var(--ink-soft);">تقييمات التجارة الإلكترونية تتطور سريعاً لإضافة صور (<span class="mono">photos[]</span>)، وسوم مشاعر (<span class="mono">sentiment_tags</span>)، ورد التاجر، دون الحاجة لإعادة هيكلة جدول علائقي أو إيقاف الكتابة (<span class="mono">ALTER TABLE locks</span>).</p>
+        </div>
+        <div style="background:var(--bg-elev); border:1px solid var(--line); border-radius:12px; padding:12px;">
+          <span class="badge b-emerald" style="margin-bottom:6px;">معمارية Polyglot حقيقية</span>
+          <strong style="display:block; font-size:0.88rem; margin-bottom:4px;">فصل الماليات عن UGC</strong>
+          <p style="margin:0; font-size:0.8rem; color:var(--ink-soft);">الطلبات والمدفوعات تتطلب معاملات <span class="mono">ACID</span> ومفاتيح صارمة في SQL Server، أما محتوى العملاء (User-Generated Content) فيعيش في مخزن وثائقي متداخل: <span class="mono">comment</span> + <span class="mono">timestamps</span> + <span class="mono">source_lineage</span>.</p>
+        </div>
+        <div style="background:var(--bg-elev); border:1px solid var(--line); border-radius:12px; padding:12px;">
+          <span class="badge b-crimson" style="margin-bottom:6px;">حماية الـ Grain من التضخم</span>
+          <strong style="display:block; font-size:0.88rem; margin-bottom:4px;">منع فخ <span class="mono">+664</span> Fan-Out</strong>
+          <p style="margin:0; font-size:0.8rem; color:var(--ink-soft);">نفس <span class="mono">review_id</span> قد يرتبط بأكثر من طلب، وبعض الطلبات لها أكثر من تقييم. استخدام <span class="mono">_id = "{review_id}::{order_id}"</span> يضمن فرادة كل تقييم ويمهد لتجميعه قبل الدمج مع المبيعات في Gold.</p>
+        </div>
+      </div>
+      <div class="tbl-scroll">
+        <table class="sample-tbl">
+          <thead>
+            <tr>
+              <th>Comparison Axis</th>
+              <th>Flat SQL Table (Why Avoided for Reviews)</th>
+              <th>MongoDB Nested BSON (Chosen Design)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Text Structure &amp; Nulls</td>
+              <td>Nullable flat columns + CRLF CSV breaks in BULK INSERT</td>
+              <td>Nested comment.{title, message} + strict BSON null mapping</td>
+            </tr>
+            <tr>
+              <td>Identity &amp; Lineage</td>
+              <td>Needs extra audit columns on every row</td>
+              <td>Composite _id = "{review_id}::{order_id}" + embedded source_lineage{sha256, run_id, row}</td>
+            </tr>
+            <tr>
+              <td>Schema Governance</td>
+              <td>Rigid DDL alters for any new review metadata</td>
+              <td>$jsonSchema (strict / error) enforces types + bounds (1..5) with flexible nesting</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 6.2 INTERACTIVE TECHNICAL GLOSSARY -->
+    <div class="mini-card" style="margin-bottom:18px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <div>
+          <h3 style="margin:0; font-size:1.06rem;">2. المعجم التقني التفاعلي: ما معنى كل مصطلح مستخدم وكيف طبّقناه؟</h3>
+          <p style="margin:2px 0 0; font-size:0.82rem; color:var(--ink-muted);">اضغط على أي مفهوم لفهم تعريفه الهندسي الدقيق ودوره الحقيقي في مشروع Olist.</p>
+        </div>
+        <span class="badge b-sky">8 مفاهيم أساسية للتيم</span>
+      </div>
+      <div class="pills" style="margin-bottom:12px;">
+        <button class="pill active" type="button" onclick="showMongoConcept('bson', this)">BSON vs JSON</button>
+        <button class="pill" type="button" onclick="showMongoConcept('schema', this)">Semi-Structured &amp; $jsonSchema</button>
+        <button class="pill" type="button" onclick="showMongoConcept('keys', this)">Composite _id &amp; Indexes</button>
+        <button class="pill" type="button" onclick="showMongoConcept('tls', this)">TLS &amp; preferTLS</button>
+        <button class="pill" type="button" onclick="showMongoConcept('cert', this)">X.509 Cert / SAN / PEM</button>
+        <button class="pill" type="button" onclick="showMongoConcept('auth', this)">SCRAM-SHA-256 &amp; authSource</button>
+        <button class="pill" type="button" onclick="showMongoConcept('idem', this)">Idempotency &amp; Code 11000</button>
+        <button class="pill" type="button" onclick="showMongoConcept('lineage', this)">SHA-256 &amp; Data Lineage</button>
+      </div>
+      <div id="mongoConceptBox" style="background:var(--bg-elev); border:1px solid var(--line); border-radius:14px; padding:15px;"></div>
+    </div>
+
+    <!-- 6.3 PYTHON LOADER DEEP-DIVE -->
+    <div class="mini-card" style="margin-bottom:18px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <div>
+          <h3 style="margin:0; font-size:1.06rem;">3. تشريح سكربت التحميل ببايثون: <span class="mono">src/ingestion/mongodb_reviews_loader.py</span></h3>
+          <p style="margin:2px 0 0; font-size:0.82rem; color:var(--ink-muted);">ما هي مكتبات بايثون المستخدمة، ولماذا لم نستخدم أداة استيراد عشوائية (<span class="mono">mongoimport</span>)؟</p>
+        </div>
+        <a class="btn btn-cobalt" href="../../src/ingestion/mongodb_reviews_loader.py" target="_blank" rel="noopener noreferrer">فتح كود Python Loader الكامل ↗</a>
+      </div>
+      <div class="grid-3">
+        <div style="background:var(--bg-elev); border:1px solid var(--line); border-radius:12px; padding:12px;">
+          <span class="badge b-sky mono" style="margin-bottom:6px;">csv.DictReader + UTF-8-SIG</span>
+          <strong style="display:block; font-size:0.86rem; margin-bottom:4px;">قراءة RFC-4180 للأسطر المتعددة</strong>
+          <p style="margin:0; font-size:0.8rem; color:var(--ink-soft);">يفتح الملف بـ <span class="mono">encoding="utf-8-sig"</span> (لنزع BOM) و<span class="mono">newline=""</span> حتى لا ينكسر التعليق متعدد الأسطر، ويتحقق من تطابق الأعمدة السبعة تماماً (<span class="mono">EXPECTED_COLUMNS</span>).</p>
+        </div>
+        <div style="background:var(--bg-elev); border:1px solid var(--line); border-radius:12px; padding:12px;">
+          <span class="badge b-emerald mono" style="margin-bottom:6px;">re + datetime.strptime</span>
+          <strong style="display:block; font-size:0.86rem; margin-bottom:4px;">حراسة الجودة قبل قاعدة البيانات</strong>
+          <p style="margin:0; font-size:0.8rem; color:var(--ink-soft);">يفحص <span class="mono">HEX32_RE</span> لـ <span class="mono">review_id</span> و<span class="mono">order_id</span>، و<span class="mono">review_score</span> كـ <span class="mono">int (1..5)</span>، وصيغة التواريخ بـ <span class="mono">YYYY-MM-DD HH:MM:SS</span>، ويحوّل النصوص الفارغة إلى <span class="mono">None</span> (BSON null).</p>
+        </div>
+        <div style="background:var(--bg-elev); border:1px solid var(--line); border-radius:12px; padding:12px;">
+          <span class="badge b-cobalt mono" style="margin-bottom:6px;">pymongo BulkWrite (ordered=False)</span>
+          <strong style="display:block; font-size:0.86rem; margin-bottom:4px;">دفعات 1,000 + عدم الكتابة الفوقية</strong>
+          <p style="margin:0; font-size:0.8rem; color:var(--ink-soft);">يستخدم <span class="mono">InsertOne</span> بدل <span class="mono">replace_one</span>؛ وعند خطأ <span class="mono">11000</span> يقارن <span class="mono">STABLE_COMPARE_FIELDS</span> في قاعدة البيانات: إن تطابق يُعد <span class="mono">matched</span> وإن اختلف يُعزل كـ <span class="mono">DUPLICATE_KEY_CONTENT_MISMATCH</span>.</p>
+        </div>
+        <div style="background:var(--bg-elev); border:1px solid var(--line); border-radius:12px; padding:12px;">
+          <span class="badge b-amber mono" style="margin-bottom:6px;">hashlib.sha256 + uuid4</span>
+          <strong style="display:block; font-size:0.86rem; margin-bottom:4px;">بصمة الملف وتتبع النسب (Lineage)</strong>
+          <p style="margin:0; font-size:0.8rem; color:var(--ink-soft);">يحسب بصمة <span class="mono">SHA-256</span> لملف CSV بقراءة متدرجة (64KB chunks) مع <span class="mono">source_row_number</span> و<span class="mono">ingestion_run_id</span> داخل كل وثيقة لضمان قابلية التدقيق الكاملة.</p>
+        </div>
+        <div style="background:var(--bg-elev); border:1px solid var(--line); border-radius:12px; padding:12px;">
+          <span class="badge b-crimson mono" style="margin-bottom:6px;">JSONL Quarantine + Exit Codes</span>
+          <strong style="display:block; font-size:0.86rem; margin-bottom:4px;">عزل الشوائب لا إخفاؤها</strong>
+          <p style="margin:0; font-size:0.8rem; color:var(--ink-soft);">كل صف مرفوض يُسجّل في <span class="mono">logs/reviews_quarantine.jsonl</span> مع كود السبب، ويعيد السكربت كود خروج <span class="mono">0</span> (سليم)، <span class="mono">2</span> (مرفوضات)، أو <span class="mono">1</span> (فشل تقني).</p>
+        </div>
+        <div style="background:var(--bg-elev); border:1px solid var(--line); border-radius:12px; padding:12px;">
+          <span class="badge b-sky mono" style="margin-bottom:6px;">urllib.parse + argparse + unittest</span>
+          <strong style="display:block; font-size:0.86rem; margin-bottom:4px;">أمان الأسرار والاختبارات الآلية</strong>
+          <p style="margin:0; font-size:0.8rem; color:var(--ink-soft);">دالة <span class="mono">redact_mongo_uri</span> تحجب كلمة المرور في السجلات، وخيار <span class="mono">--dry-run</span> يختبر التحويل دون مس القاعدة، وملف <span class="mono">tests/test_mongodb_reviews_loader.py</span> يغطي 9 اختبارات آلية.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6.4 7-STEP CHRONOLOGICAL RUNBOOK + 6.5 REAL CHALLENGES -->
+    <div class="grid-2" style="margin-bottom:18px;">
+      <div class="mini-card">
+        <h3 style="margin:0 0 10px; font-size:1.05rem;">4. خطوات التنفيذ بالترتيب الفعلي (من السيرفر المحلي حتى Fabric Bronze)</h3>
+        <div style="display:grid; gap:8px; font-size:0.83rem; color:var(--ink-soft);">
+          <div><span class="badge b-sky">خطوة 1</span> تشغيل خدمة <span class="mono">MongoDB 8.3.11</span> محلياً على <span class="mono">127.0.0.1:27017</span>.</div>
+          <div><span class="badge b-sky">خطوة 2</span> تنفيذ DDL المجموعة (<span class="mono">01_create_order_reviews_collection.mongosh.js</span>) لإنشاء قاعدة <span class="mono">retail_reviews</span> مع <span class="mono">$jsonSchema (strict/error)</span> والفهارس <span class="mono">review_id_1</span> و<span class="mono">order_id_1</span>.</div>
+          <div><span class="badge b-cobalt">خطوة 3</span> تشغيل الاختبارات الآلية (<span class="mono">test_mongodb_reviews_loader</span>) ثم <span class="mono">--dry-run</span> على CSV التقييمات للتحقق من خلو البيانات قبل الإدراج.</div>
+          <div><span class="badge b-emerald">خطوة 4</span> تشغيل الإدراج الفعلي (<span class="mono">mongodb_reviews_loader.py --batch-size 1000</span>) لكتابة <span class="mono">99,224</span> وثيقة BSON متداخلة (ثم أضاف المحاكي <span class="mono">3,747</span> تقييماً لتصل Silver إلى <span class="mono">102,971</span>).</div>
+          <div><span class="badge b-amber">خطوة 5</span> إنشاء مستخدم القراءة فقط <span class="mono">fabric_reader</span> داخل القاعدتين <span class="mono">admin</span> و<span class="mono">retail_reviews</span> عبر <span class="mono">02_create_fabric_reader_user.mongosh.js</span>.</div>
+          <div><span class="badge b-amber">خطوة 6</span> تشغيل سكربت <span class="mono">setup_mongodb_tls.ps1</span> (كمدير) لتوليد شهادة X.509، إضافتها لـ <span class="mono">LocalMachine\Root</span>، وضبط <span class="mono">preferTLS</span> مع إصلاح <span class="mono">SERVER-72839</span>.</div>
+          <div><span class="badge b-emerald">خطوة 7</span> ربط موصل MongoDB على <strong>Fabric On-Premises Gateway</strong> (<span class="mono">127.0.0.1:27017</span>) وتشغيل <span class="mono">Copy_MongoDB_Reviews_To_Bronze</span> (<span class="mono">batchSize: 10000</span>) إلى مسار <span class="mono">ADLS bronze/reviews/order_reviews/*.jsonl</span>.</div>
+        </div>
+      </div>
+
+      <div class="mini-card">
+        <h3 style="margin:0 0 10px; font-size:1.05rem;">5. التحديات الحقيقية التي واجهتنا وكيف حللناها (Real War Stories)</h3>
+        <div style="display:grid; gap:8px; font-size:0.83rem; color:var(--ink-soft);">
+          <div style="border-inline-start:3px solid var(--crimson); padding-inline-start:9px;">
+            <strong>1) عطل MongoDB 8.3 <span class="mono">SERVER-72839</span> مع TLS:</strong> فشل التشغيل/المصافحة بمجرد وضع <span class="mono">certificateKeyFile</span> فقط. <em>الحل:</em> إضافة <span class="mono">CAFile: mongodb.crt</span> + <span class="mono">allowConnectionsWithoutCertificates: true</span> في <span class="mono">mongod.cfg</span>.
+          </div>
+          <div style="border-inline-start:3px solid var(--amber); padding-inline-start:9px;">
+            <strong>2) رفض كلمة المرور في <span class="mono">SCRAM-SHA-256</span>:</strong> احتواء كلمة مرور <span class="mono">fabric_reader</span> على <span class="mono">@</span> و<span class="mono">$</span> سبّب فشل مصادقة موصل Fabric مع <span class="mono">authSource</span> غير متوقع. <em>الحل:</em> كلمة مرور حروف وأرقام فقط (<span class="mono">&ge;12</span>) وإنشاء المستخدم في <span class="mono">admin</span> و<span class="mono">retail_reviews</span> معاً.
+          </div>
+          <div style="border-inline-start:3px solid var(--sky); padding-inline-start:9px;">
+            <strong>3) ثقة بوابة Fabric بالشهادة الذاتية:</strong> رفض الموصل الشهادة غير الموثوقة أو الاسمية. <em>الحل:</em> تضمين <span class="mono">SAN (DNS=localhost, IP=127.0.0.1)</span> وزرع الشهادة في <span class="mono">Cert:\LocalMachine\Root</span> واستخدام العنوان <span class="mono">127.0.0.1:27017</span>.
+          </div>
+          <div style="border-inline-start:3px solid var(--emerald); padding-inline-start:9px;">
+            <strong>4) الأسطر المتعددة والتواريخ الساذجة في CSV:</strong> كسرت تعليقات العملاء تحميل SQL وأتت التواريخ بلا منطقة زمنية. <em>الحل:</em> قراءة RFC-4180 مع حفظ التوقيت كـ <span class="mono">*_raw</span> + توثيق <span class="mono">unspecified_naive_source_string</span> قبل التحويل في Silver.
+          </div>
+          <div style="border-inline-start:3px solid var(--cobalt); padding-inline-start:9px;">
+            <strong>5) تكرار <span class="mono">review_id</span> وإعادة التشغيل الآمنة:</strong> <em>الحل:</em> مفتاح <span class="mono">_id = "{review_id}::{order_id}"</span> مع فهارس غير فريدة والتحقق من تساوي الحقول عند خطأ <span class="mono">11000</span>.
+          </div>
+          <div style="border-inline-start:3px solid var(--amber); padding-inline-start:9px;">
+            <strong>6) أمان التوثيق الموصى به لاحقاً (<span class="mono">Runbook §8</span>):</strong> السيرفر مربوط محلياً على <span class="mono">127.0.0.1</span> بوضع <span class="mono">authorization: disabled</span> حالياً؛ يجب إنشاء <span class="mono">mongo_admin</span> أولاً ثم تفعيل <span class="mono">authorization: enabled</span> حتى لا يُغلق الوصول عن Compass، ومواءمة حقول <span class="mono">source_lineage</span> في المحاكي مع <span class="mono">$jsonSchema</span>.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6.6 INTERACTIVE LAB & REPO SCRIPTS -->
+    <div class="act-head" style="margin-top:6px; margin-bottom:12px;">
+      <div>
+        <span class="badge b-sky">6. المختبر التفاعلي ومقتطفات الأكواد · محاكاة تفاعلية (Interactive Simulation)</span>
+        <h3 style="margin:4px 0 0; font-size:1.12rem;">اختبر قواعد <span class="mono">$jsonSchema</span> وخطأ التكرار <span class="mono">11000</span>، واستعرض السكربتات الحقيقية</h3>
       </div>
     </div>
 
     <div class="grid-2">
       <div class="mini-card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-          <strong>محاكي <span class="mono">$jsonSchema (strict / error)</span></strong>
+          <strong>محاكي <span class="mono">$jsonSchema &amp; BulkWriteError</span></strong>
           <div class="pills">
-            <button class="pill active" onclick="setMongoSim('valid', this)">✅ وثيقة صالحة</button>
-            <button class="pill" onclick="setMongoSim('bad', this)">❌ وثيقة مكسورة</button>
+            <button class="pill active" type="button" onclick="setMongoSim('valid', this)">✅ وثيقة صالحة</button>
+            <button class="pill" type="button" onclick="setMongoSim('bad', this)">❌ مرفوضة ($jsonSchema)</button>
+            <button class="pill" type="button" onclick="setMongoSim('dup', this)">🔄 مكررة (Code 11000)</button>
           </div>
         </div>
         <div class="code-box" id="mongoSimCode" style="margin-bottom:10px;"></div>
@@ -608,19 +785,23 @@ FROM #stg_closed_deals;</div>
 
       <div class="mini-card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-          <strong>مقتطفات التنفيذ المركّزة (اضغط للتبديل)</strong>
+          <strong>مقتطفات التنفيذ الفعلية (اضغط للتبديل)</strong>
           <div class="pills">
-            <button class="pill active" onclick="showMongoTab('schema', this)">$jsonSchema</button>
-            <button class="pill" onclick="showMongoTab('loader', this)">Loader CLI</button>
-            <button class="pill" onclick="showMongoTab('user', this)">fabric_reader</button>
-            <button class="pill" onclick="showMongoTab('tls', this)">TLS 8.3</button>
+            <button class="pill active" type="button" onclick="showMongoTab('schema', this)">$jsonSchema DDL</button>
+            <button class="pill" type="button" onclick="showMongoTab('loader', this)">Python Loader</button>
+            <button class="pill" type="button" onclick="showMongoTab('verify', this)">mongosh Verify</button>
+            <button class="pill" type="button" onclick="showMongoTab('user', this)">fabric_reader</button>
+            <button class="pill" type="button" onclick="showMongoTab('tls', this)">TLS 8.3 + Fix</button>
+            <button class="pill" type="button" onclick="showMongoTab('fabric', this)">Fabric Copy</button>
           </div>
         </div>
-        <div class="code-box" id="mongoCodeBox" style="max-height:245px; overflow:auto;"></div>
+        <div class="code-box" id="mongoCodeBox" style="max-height:250px; overflow:auto;"></div>
         <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
           <a class="btn" href="../../scripts/mongodb/01_create_order_reviews_collection.mongosh.js" target="_blank" rel="noopener noreferrer">DDL Script ↗</a>
+          <a class="btn" href="../../src/ingestion/mongodb_reviews_loader.py" target="_blank" rel="noopener noreferrer">Python Loader ↗</a>
           <a class="btn" href="../../scripts/mongodb/02_create_fabric_reader_user.mongosh.js" target="_blank" rel="noopener noreferrer">User Script ↗</a>
           <a class="btn" href="../../scripts/setup_mongodb_tls.ps1" target="_blank" rel="noopener noreferrer">TLS PowerShell ↗</a>
+          <a class="btn btn-emerald" href="../../docs/operations/MONGODB_SETUP_RUNBOOK.md" target="_blank" rel="noopener noreferrer">Runbook الكامل ↗</a>
         </div>
       </div>
     </div>
@@ -652,7 +833,79 @@ FROM #stg_closed_deals;</div>
 <script>
   const ENTITIES = {"customers": {"name": "dbo.customers", "zone": "B2C Store Core", "engine": "SQL Server", "rows": "99,441", "pk": "customer_id", "fk": "بدون FK — يربط بـ orders", "grain": "سجل عميل لكل طلب (Order-Level Customer Key)", "role": "يميز بين customer_id (يتغير مع كل طلب) و customer_unique_id (الشخص الحقيقي: 96,096 عميلاً منهم 3.12% متكررين).", "ddl": "CREATE TABLE dbo.customers (\n    customer_id              VARCHAR(100)  NOT NULL,\n    customer_unique_id       VARCHAR(100)  NOT NULL,\n    customer_zip_code_prefix VARCHAR(5)    NULL,\n    customer_city            NVARCHAR(100) NULL,\n    customer_state           CHAR(2)       NULL,\n    loaded_at                DATETIME2(3)  NOT NULL DEFAULT SYSUTCDATETIME(),\n    CONSTRAINT PK_customers PRIMARY KEY (customer_id)\n);", "script": "../../sql/ingestion/00_create_all_sqlserver_tables_ddl.sql", "sample": {"cols": ["customer_id", "customer_unique_id", "customer_zip_code_prefix", "customer_city", "customer_state"], "rows": [["06b8999e2fba1a1fbc8...", "861eff4711a542e4b93...", "14409", "franca", "SP"], ["18955e83d337fd6b2de...", "290c77bc529b7ac935b...", "09790", "sao bernardo do campo", "SP"], ["4e7b3e00288586ebd08...", "060e732b5b29e8181a1...", "01151", "sao paulo", "SP"]]}}, "orders": {"name": "dbo.orders", "zone": "B2C Store Core", "engine": "SQL Server", "rows": "99,441", "pk": "order_id", "fk": "FK_orders_customers (WITH NOCHECK)", "grain": "طلب واحد لكل صف (Order Header)", "role": "العمود الفقري لدورة حياة الطلب: الشراء، الموافقة، تسليم الشاحن، التسليم الفعلي، والموعد المتوقع (5 طوابع زمنية).", "ddl": "CREATE TABLE dbo.orders (\n    order_id                      VARCHAR(100) NOT NULL,\n    customer_id                   VARCHAR(100) NOT NULL,\n    order_status                  VARCHAR(30)  NOT NULL,\n    order_purchase_timestamp      DATETIME2(3) NOT NULL,\n    order_approved_at             DATETIME2(3) NULL,\n    loaded_at                     DATETIME2(3) NOT NULL DEFAULT SYSUTCDATETIME(),\n    CONSTRAINT PK_orders PRIMARY KEY (order_id)\n);", "script": "../../sql/ingestion/00_create_all_sqlserver_tables_ddl.sql", "sample": {"cols": ["order_id", "customer_id", "order_status", "order_purchase_timestamp", "order_approved_at", "order_delivered_carrier_date", "order_delivered_customer_date", "order_estimated_delivery_date"], "rows": [["e481f51cbdc54678b7c...", "9ef432eb6251297304e...", "delivered", "2017-10-02 10:56:33", "2017-10-02 11:07:15", "2017-10-04 19:55:00", "2017-10-10 21:25:13", "2017-10-18 00:00:00"], ["53cdb2fc8bc7dce0b67...", "b0830fb4747a6c6d20d...", "delivered", "2018-07-24 20:41:37", "2018-07-26 03:24:27", "2018-07-26 14:31:00", "2018-08-07 15:27:45", "2018-08-13 00:00:00"], ["47770eb9100c2d0c449...", "41ce2a54c0b03bf3443...", "delivered", "2018-08-08 08:38:49", "2018-08-08 08:55:23", "2018-08-08 13:50:00", "2018-08-17 18:06:29", "2018-09-04 00:00:00"]]}}, "order_items": {"name": "dbo.order_items", "zone": "B2C Store Core", "engine": "SQL Server", "rows": "112,650", "pk": "(order_id, order_item_id)", "fk": "يربط الطلب بالمنتج والبائع", "grain": "بند/منتج واحد داخل الطلب (Line Item)", "role": "مصدر الإيراد المالي الأساسي (GMV 13.59M + شحن 2.25M BRL). المفتاح المركب ضروري لأن الكميات تُسجل كسطور متتالية.", "ddl": "CREATE TABLE dbo.order_items (\n    order_id            VARCHAR(32)    NOT NULL,\n    order_item_id       INT            NOT NULL,\n    product_id          VARCHAR(32)    NOT NULL,\n    seller_id           VARCHAR(32)    NOT NULL,\n    price               DECIMAL(12, 2) NOT NULL,\n    freight_value       DECIMAL(12, 2) NOT NULL,\n    CONSTRAINT PK_order_items PRIMARY KEY (order_id, order_item_id)\n);", "script": "../../sql/ingestion/00_create_all_sqlserver_tables_ddl.sql", "sample": {"cols": ["order_id", "order_item_id", "product_id", "seller_id", "shipping_limit_date", "price", "freight_value"], "rows": [["00010242fe8c5a6d1ba...", "1", "4244733e06e7ecb4970...", "48436dade18ac8b2bce...", "2017-09-19 09:45:35", "58.90", "13.29"], ["00018f77f2f0320c557...", "1", "e5f2d52b802189ee658...", "dd7ddc04e1b6c2c6143...", "2017-05-03 11:05:13", "239.90", "19.93"], ["000229ec398224ef6ca...", "1", "c777355d18b72b67abb...", "5b51032eddd242adc84...", "2018-01-18 14:48:30", "199.00", "17.87"]]}}, "order_payments": {"name": "dbo.order_payments", "zone": "B2C Store Core", "engine": "SQL Server", "rows": "103,886", "pk": "(order_id, payment_sequential)", "fk": "FK_order_payments_orders -> dbo.orders", "grain": "وسيلة/محاولة دفع واحدة للطلب", "role": "يعكس الدفع المقسّم في البرازيل: بطاقات الائتمان (78.34%) بالأقساط، قسائم Boleto (17.92%)، وحتى 29 دفعة لطلب واحد.", "ddl": "CREATE TABLE dbo.order_payments (\n    order_id             VARCHAR(100)   NOT NULL,\n    payment_sequential   INT            NOT NULL,\n    payment_type         VARCHAR(30)    NOT NULL,\n    payment_installments INT            NOT NULL,\n    payment_value        DECIMAL(12, 2) NOT NULL,\n    CONSTRAINT PK_order_payments PRIMARY KEY (order_id, payment_sequential)\n);", "script": "../../sql/ingestion/00_create_all_sqlserver_tables_ddl.sql", "sample": {"cols": ["order_id", "payment_sequential", "payment_type", "payment_installments", "payment_value"], "rows": [["b81ef226f3fe1789b1e...", "1", "credit_card", "8", "99.33"], ["a9810da82917af2d9ae...", "1", "credit_card", "1", "24.39"], ["25e8ea4e93396b6fa0d...", "1", "credit_card", "1", "65.71"]]}}, "products": {"name": "dbo.products", "zone": "Catalog & Geo", "engine": "SQL Server", "rows": "32,951", "pk": "product_id", "fk": "FK_products_category (WITH NOCHECK)", "grain": "منتج واحد (SKU) لكل صف", "role": "يحمل الوزن والأبعاد والتصنيف (73 فئة). أبقينا spelling المصدر (lenght) وأنشأنا FK بـ WITH NOCHECK لوجود فئتين غير مترجمتين.", "ddl": "CREATE TABLE dbo.products (\n    product_id                 VARCHAR(100)   NOT NULL,\n    product_category_name      VARCHAR(100)   NULL,\n    product_name_lenght        INT            NULL,\n    product_weight_g           DECIMAL(12, 2) NULL,\n    CONSTRAINT PK_products PRIMARY KEY (product_id)\n);\nALTER TABLE dbo.products WITH NOCHECK ADD CONSTRAINT FK_products_category ...", "script": "../../sql/ingestion/00_create_all_sqlserver_tables_ddl.sql", "sample": {"cols": ["product_id", "product_category_name", "product_name_lenght", "product_description_lenght", "product_photos_qty", "product_weight_g", "product_length_cm", "product_height_cm", "product_width_cm"], "rows": [["1e9e8ef04dbcff4541e...", "perfumaria", "40", "287", "1", "225", "16", "10", "14"], ["3aa071139cb16b67ca9...", "artes", "44", "276", "1", "1000", "30", "18", "20"], ["96bd76ec8810374ed1b...", "esporte_lazer", "46", "250", "1", "154", "18", "9", "15"]]}}, "translation": {"name": "dbo.product_category_name_translation", "zone": "Catalog & Geo", "engine": "SQL Server", "rows": "71", "pk": "product_category_name", "fk": "جدول مرجعي لترجمة الفئات", "grain": "فئة برتغالية واحدة مقابل اسمها الإنجليزي", "role": "يترجم الفئات الـ 71 للإنجليزية. ملف CSV الخاص به ينتهي بـ CRLF (\\r\\n) بعكس باقي ملفات Olist (LF).", "ddl": "BULK INSERT dbo.product_category_name_translation\nFROM '...\\product_category_name_translation.csv'\nWITH (\n    FORMAT = 'CSV', FIRSTROW = 2,\n    ROWTERMINATOR = '\\r\\n', CODEPAGE = '65001'\n);", "script": "../../sql/ingestion/02_bulk_insert_all_olist_tables.sql", "sample": {"cols": ["product_category_name", "product_category_name_english"], "rows": [["beleza_saude", "health_beauty"], ["informatica_acessorios", "computers_accessories"], ["automotivo", "auto"]]}}, "sellers": {"name": "dbo.sellers", "zone": "Catalog & Geo", "engine": "SQL Server", "rows": "3,095", "pk": "seller_id", "fk": "مرجع التجار النشطين", "grain": "تاجر واحد لكل صف", "role": "يمثل الـ 3,095 تاجراً الذين نفذوا طلبات فعلية في المتجر (59.7% في ولاية ساو باولو SP).", "ddl": "CREATE TABLE dbo.sellers (\n    seller_id              VARCHAR(50)   NOT NULL,\n    seller_zip_code_prefix VARCHAR(5)    NULL,\n    seller_city            NVARCHAR(100) NULL,\n    seller_state           CHAR(2)       NULL,\n    CONSTRAINT PK_sellers PRIMARY KEY (seller_id)\n);", "script": "../../sql/ingestion/00_create_all_sqlserver_tables_ddl.sql", "sample": {"cols": ["seller_id", "seller_zip_code_prefix", "seller_city", "seller_state"], "rows": [["3442f8959a84dea7ee1...", "13023", "campinas", "SP"], ["d1b65fc7debc3361ea8...", "13844", "mogi guacu", "SP"], ["ce3ad9de960102d0677...", "20031", "rio de janeiro", "RJ"]]}}, "geolocation": {"name": "dbo.dim_geolocation", "zone": "Catalog & Geo", "engine": "SQL Server", "rows": "1,000,163", "pk": "بدون PK (1M+ صف خام مكرر)", "fk": "ربط بـ ZIP Prefix (5 أرقام)", "grain": "إحداثيات خام (تتكرر للرمز البريدي الواحد)", "role": "أضخم جدول في المصدر (مليون صف!). يُحفظ خاماً دون PK لمنع فشل التحميل، ثم يُجمع في Silver إلى 19,015 centroid فريد.", "ddl": "CREATE TABLE dbo.dim_geolocation (\n    geolocation_zip_code_prefix CHAR(5)       NOT NULL,\n    geolocation_lat             FLOAT         NOT NULL,\n    geolocation_lng             FLOAT         NOT NULL,\n    geolocation_city            NVARCHAR(100) NOT NULL,\n    geolocation_state           CHAR(2)       NOT NULL\n);", "script": "../../sql/ingestion/00_create_all_sqlserver_tables_ddl.sql", "sample": {"cols": ["geolocation_zip_code_prefix", "geolocation_lat", "geolocation_lng", "geolocation_city", "geolocation_state"], "rows": [["01037", "-23.54562128115268", "-46.63929204800168", "sao paulo", "SP"], ["01046", "-23.546081127035535", "-46.64482029837157", "sao paulo", "SP"], ["01046", "-23.54612896641469", "-46.64295148361138", "sao paulo", "SP"]]}}, "mql": {"name": "dbo.marketing_qualified_leads", "zone": "B2B Acquisition Funnel", "engine": "SQL Server", "rows": "8,000", "pk": "mql_id", "fk": "قمة قمع الاستحواذ B2B", "grain": "عميل تجاري محتمل (Lead) واحد", "role": "يسجل كل تاجر قدّم طلباً للبيع على Olist، صفحة الهبوط، وقناة الاستحواذ (organic / paid_search / social).", "ddl": "CREATE TABLE dbo.marketing_qualified_leads (\n    mql_id             CHAR(32)     NOT NULL,\n    first_contact_date DATE         NOT NULL,\n    landing_page_id    CHAR(32)     NOT NULL,\n    origin             VARCHAR(30)  NULL,\n    CONSTRAINT PK_marketing_qualified_leads PRIMARY KEY (mql_id)\n);", "script": "../../sql/ingestion/01_create_and_load_marketing_funnel.sql", "sample": {"cols": ["mql_id", "first_contact_date", "landing_page_id", "origin"], "rows": [["dac32acd4db4c29c230...", "2018-02-01", "88740e65d5d6b056e0c...", "social"], ["8c18d1de7f67e60dbd6...", "2017-10-20", "007f9098284a86ee80d...", "paid_search"], ["b4bc852d233dfefc513...", "2018-03-22", "a7982125ff7aa3b2054...", "organic_search"]]}}, "closed_deals": {"name": "dbo.closed_deals", "zone": "B2B Acquisition Funnel", "engine": "SQL Server", "rows": "842", "pk": "mql_id (UNIQUE seller_id)", "fk": "FK -> mql | عمداً بدون FK لـ sellers", "grain": "صفقة تعاقد ناجحة واحدة", "role": "نهاية قمع B2B (تحويل 10.53%). لم نربط seller_id بمفتاح أجنبي لـ dbo.sellers لأن 462 بائعاً متعاقداً لم يبيعوا بعد!", "ddl": "-- نحمّل عبر #stg_closed_deals لتحويل 'True'->BIT و '2000.0'->INT\nhas_company = CASE WHEN LOWER(has_company)='true' THEN 1 WHEN ... END,\ndeclared_product_catalog_size = CAST(TRY_CAST(val AS DECIMAL(10,1)) AS INT)", "script": "../../sql/ingestion/01_create_and_load_marketing_funnel.sql", "sample": {"cols": ["mql_id", "seller_id", "sdr_id", "sr_id", "won_date", "business_segment", "lead_type", "lead_behaviour_profile", "has_company", "has_gtin", "average_stock", "business_type", "declared_product_catalog_size", "declared_monthly_revenue"], "rows": [["5420aad7fec3549a858...", "2c43fb513632d29b3b5...", "a8387c01a09e99ce014...", "4ef15afb4b2723d8f3d...", "2018-02-26 19:58:54", "pet", "online_medium", "cat", "NULL", "NULL", "NULL", "reseller", "NULL", "0.0"], ["a555fb36b9368110ede...", "bbb7d7893a450660432...", "09285259593c61296ee...", "d3d1e91a157ea7f9054...", "2018-05-08 20:17:59", "car_accessories", "industry", "eagle", "NULL", "NULL", "NULL", "reseller", "NULL", "0.0"], ["327174d3648a2d047e8...", "612170e34b97004b3ba...", "b90f87164b5f8c2cfa5...", "6565aa9ce3178a5caf6...", "2018-06-05 17:27:23", "home_appliances", "online_big", "cat", "NULL", "NULL", "NULL", "reseller", "NULL", "0.0"]]}}, "order_reviews": {"name": "retail_reviews.order_reviews", "zone": "Semi-Structured NoSQL", "engine": "MongoDB 8.3 (TLS)", "rows": "99,224 Docs", "pk": "_id = review_id::order_id", "fk": "ربط منطقي بالطلب (order_id)", "grain": "وثيقة BSON متداخلة لكل تقييم طلب", "role": "يعيش في MongoDB لمحاكاة المصادر شبه المهيكلة: تعليقات نصية متعددة الأسطر مع Nested Objects و $jsonSchema strict.", "ddl": "{\n  _id: \"<review_id>::<order_id>\",\n  review_score: 4,\n  comment: { title: \"...\", message: \"...\" },\n  timestamps: { review_creation_date_raw: \"...\", ... },\n  source_lineage: { schema_version: \"1.0\", ingested_at_utc: ISODate }\n}", "script": "../../scripts/mongodb/01_create_order_reviews_collection.mongosh.js", "sample": {"cols": ["review_id", "order_id", "review_score", "review_comment_title", "review_comment_message", "review_creation_date", "review_answer_timestamp"], "rows": [["7bc2406110b926393aa...", "73fc7af87114b39712e...", "4", "NULL", "NULL", "2018-01-18 00:00:00", "2018-01-18 21:46:59"], ["80e641a11e56f04c1ad...", "a548910a1c6147796b9...", "5", "NULL", "NULL", "2018-03-10 00:00:00", "2018-03-11 03:05:13"], ["228ce5500dc1d8e020d...", "f9e4b658b201a9f2ecd...", "5", "NULL", "NULL", "2018-02-17 00:00:00", "2018-02-18 14:36:24"]]}}};
   const DDL_TIERS = [{"tier": "Tier 1 — المرجعية المستقلة (بدون FKs)", "tables": ["dbo.dim_geolocation", "dbo.product_category_name_translation", "dbo.sellers"], "why": "جداول أساسية لا تعتمد على أي جدول آخر — يجب إنشاؤها أولاً قبل أي جدول يشير إليها.", "code": "-- تُنشأ أولاً لأنها لا تحتوي على أي Foreign Keys:\nCREATE TABLE dbo.dim_geolocation (...);\nCREATE TABLE dbo.product_category_name_translation ( ... PRIMARY KEY (product_category_name) );\nCREATE TABLE dbo.sellers ( ... PRIMARY KEY (seller_id) );"}, {"tier": "Tier 2 — الكيانات الرئيسية (Master Entities)", "tables": ["dbo.products (WITH NOCHECK -> translation)", "dbo.customers (loaded_at)"], "why": "جدول products يربط بـ translation مع WITH NOCHECK لأن فئتين غير مترجمتين؛ و customers يجهز loaded_at.", "code": "ALTER TABLE dbo.products WITH NOCHECK\n  ADD CONSTRAINT FK_products_category FOREIGN KEY (product_category_name)\n  REFERENCES dbo.product_category_name_translation (product_category_name);"}, {"tier": "Tier 3 — جداول المعاملات والطلبات", "tables": ["dbo.orders (-> customers)", "dbo.order_items (Composite PK)", "dbo.order_payments (-> orders)"], "why": "orders يعتمد على customers، و payments يعتمد على orders، و items يستخدم مفتاحاً مركباً (order_id, order_item_id).", "code": "CONSTRAINT PK_order_items PRIMARY KEY (order_id, order_item_id),\nCONSTRAINT FK_order_payments_orders FOREIGN KEY (order_id) REFERENCES dbo.orders (order_id)"}, {"tier": "Tier 4 — قمع B2B والتحكم بالـ Watermark", "tables": ["dbo.marketing_qualified_leads", "dbo.closed_deals (-> MQL فقط)", "dbo.etl_bronze_watermark"], "why": "closed_deals يرتبط بـ MQL فقط (عمداً بدون FK لـ sellers)، و etl_bronze_watermark يدير التحميل التزايدي.", "code": "CONSTRAINT FK_closed_deals_mql FOREIGN KEY (mql_id)\n  REFERENCES dbo.marketing_qualified_leads (mql_id);\n-- ملاحظة: لا يوجد FK على seller_id لأن 462 تاجراً لم يبيعوا بعد!"}];
-  const MONGO_SNIPPETS = {"schema": "db.getSiblingDB(&quot;retail_reviews&quot;).createCollection(&quot;order_reviews&quot;, {\n  validator: { $jsonSchema: {\n    bsonType: &quot;object&quot;,\n    required: [&quot;_id&quot;,&quot;review_id&quot;,&quot;order_id&quot;,&quot;review_score&quot;,&quot;comment&quot;,&quot;timestamps&quot;,&quot;source_lineage&quot;],\n    properties: {\n      _id:          { bsonType: &quot;string&quot; }, // &quot;{review_id}::{order_id}&quot;\n      review_score: { bsonType: &quot;int&quot;, minimum: 1, maximum: 5 },\n      comment:      { bsonType: &quot;object&quot;, required: [&quot;title&quot;,&quot;message&quot;] },\n      timestamps:   { bsonType: &quot;object&quot;, required: [&quot;review_creation_date_raw&quot;, ...] },\n      source_lineage: { bsonType: &quot;object&quot;, required: [&quot;source_system&quot;, ..., &quot;schema_version&quot;] }\n    }\n  }},\n  validationLevel: &quot;strict&quot;,\n  validationAction: &quot;error&quot;\n});", "loader": "# تحويل CSV -&gt; Nested BSON وإدخال 99,224 وثيقة (Idempotent InsertOne + Quarantine JSONL)\npython .\\src\\ingestion\\mongodb_reviews_loader.py `\n  --csv-path .\\datasets\\Olist-Store\\olist_order_reviews_dataset.csv `\n  --mongo-uri &quot;mongodb://127.0.0.1:27017&quot; `\n  --database retail_reviews --collection order_reviews", "user": "// يجب إنشاء المستخدم في القاعدتين (admin و retail_reviews) بنفس كلمة المرور\n// كلمة المرور: حروف وأرقام فقط (&gt;=12) لأن رموز @ و $ كسرت SCRAM في موصل Fabric\n[&quot;admin&quot;, &quot;retail_reviews&quot;].forEach(authDb =&gt; {\n  db.getSiblingDB(authDb).createUser({\n    user: &quot;fabric_reader&quot;,\n    pwd: passwordPrompt(),\n    roles: [{ role: &quot;read&quot;, db: &quot;retail_reviews&quot; }],\n    mechanisms: [&quot;SCRAM-SHA-256&quot;, &quot;SCRAM-SHA-1&quot;]\n  });\n});", "tls": "# إعدادات mongod.cfg بعد تشغيل scripts/setup_mongodb_tls.ps1\n# تتضمن حل عطل MongoDB 8.3 (SERVER-72839) عبر CAFile + allowConnectionsWithoutCertificates\nnet:\n  port: 27017\n  bindIp: 127.0.0.1\n  tls:\n    mode: preferTLS\n    certificateKeyFile: C:\\Program Files\\MongoDB\\Server\\8.3\\bin\\mongodb.pem\n    CAFile: C:\\Program Files\\MongoDB\\Server\\8.3\\bin\\mongodb.crt\n    allowConnectionsWithoutCertificates: true"};
+  const MONGO_SNIPPETS = {
+    "schema": "db.getSiblingDB(\"retail_reviews\").createCollection(\"order_reviews\", {\n  validator: { $jsonSchema: {\n    bsonType: \"object\",\n    required: [\"_id\",\"review_id\",\"order_id\",\"review_score\",\"comment\",\"timestamps\",\"source_lineage\"],\n    properties: {\n      _id:          { bsonType: \"string\" }, // \"{review_id}::{order_id}\"\n      review_score: { bsonType: \"int\", minimum: 1, maximum: 5 },\n      comment:      { bsonType: \"object\", required: [\"title\",\"message\"], properties: {\n        title:   { bsonType: [\"string\",\"null\"] },\n        message: { bsonType: [\"string\",\"null\"] }\n      }},\n      timestamps:   { bsonType: \"object\", required: [\"review_creation_date_raw\",\"review_answer_timestamp_raw\",\"source_timezone_note\"] },\n      source_lineage: { bsonType: \"object\", required: [\"source_system\",\"source_file\",\"source_file_sha256\",\"source_row_number\",\"ingestion_run_id\",\"ingested_at_utc\",\"schema_version\"] }\n    }\n  }},\n  validationLevel: \"strict\",\n  validationAction: \"error\"\n});\ndb.order_reviews.createIndex({ review_id: 1 }, { name: \"review_id_1\" });\ndb.order_reviews.createIndex({ order_id: 1 },  { name: \"order_id_1\" });",
+    "loader": "# 1) Run 9 Python unit tests\npython -m unittest tests.test_mongodb_reviews_loader -v\n\n# 2) Dry run without touching MongoDB\npython -m src.ingestion.mongodb_reviews_loader `\n  --csv-path .\\datasets\\Olist-Store\\olist_order_reviews_dataset.csv --dry-run\n\n# 3) Live idempotent batch insert (1,000 docs per batch)\n$env:MONGODB_URI = \"mongodb://127.0.0.1:27017\"\npython -m src.ingestion.mongodb_reviews_loader `\n  --csv-path .\\datasets\\Olist-Store\\olist_order_reviews_dataset.csv `\n  --database retail_reviews --collection order_reviews --batch-size 1000",
+    "verify": "use retail_reviews\ndb.order_reviews.estimatedDocumentCount()                  // 99224 (Baseline)\ndb.order_reviews.countDocuments({ \"comment.title\": null })    // 87656 (88.3%)\ndb.order_reviews.countDocuments({ \"comment.message\": null })  // 58247 (58.7%)\ndb.order_reviews.findOne({}, { \"source_lineage.source_file_sha256\": 1, review_score: 1 })",
+    "user": "// Create identical read-only credentials in BOTH admin & retail_reviews\n// Rule: Alphanumeric password >= 12 chars ONLY (avoid @ and $ for Fabric SCRAM)\n[\"admin\", \"retail_reviews\"].forEach(authDb => {\n  db.getSiblingDB(authDb).createUser({\n    user: \"fabric_reader\",\n    pwd: passwordPrompt(),\n    roles: [{ role: \"read\", db: \"retail_reviews\" }],\n    mechanisms: [\"SCRAM-SHA-256\", \"SCRAM-SHA-1\"]\n  });\n});",
+    "tls": "# Executed via elevated PowerShell: .\\scripts\\setup_mongodb_tls.ps1\n# 1) OpenSSL x509 cert (CN=localhost, SAN=localhost + 127.0.0.1, 825 days)\n# 2) Import into Cert:\\LocalMachine\\Root (Trusted Root CA for Fabric Gateway)\n# 3) mongod.cfg (with MongoDB 8.3 SERVER-72839 fix):\nnet:\n  port: 27017\n  bindIp: 127.0.0.1\n  tls:\n    mode: preferTLS\n    certificateKeyFile: C:\\Program Files\\MongoDB\\Server\\8.3\\bin\\mongodb.pem\n    CAFile: C:\\Program Files\\MongoDB\\Server\\8.3\\bin\\mongodb.crt\n    allowConnectionsWithoutCertificates: true",
+    "fabric": "// Fabric On-Premises Gateway -> MongoDB Connection Settings:\n//   Server   : 127.0.0.1:27017 (use IP rather than localhost)\n//   Auth     : Basic (fabric_reader / alphanumeric pwd)\n//   TLS      : Server preferTLS (trusted in LocalMachine\\Root)\n// Pipeline Activity: Copy_MongoDB_Reviews_To_Bronze\n//   Source   : MongoDbV2Source (batchSize: 10000)\n//   Sink     : ADLS Gen2 (retail-lakehouse/bronze/reviews/order_reviews/*.jsonl, Set of objects)"
+  };
+
+  const MONGO_CONCEPTS = {
+    "bson": {
+      badge: "BSON (Binary JSON)",
+      title: "ما هو BSON ولماذا يختلف عن JSON العادي؟",
+      what: "BSON (Binary JSON) هو صيغة التمثيل الثنائية التي يخزن بها MongoDB الوثائق داخلياً وينقلها عبر الشبكة. على عكس JSON النصي، يضيف BSON أنواع بيانات دقيقة غير موجودة في JSON مثل الأعداد الصحيحة 32-bit (int)، والتواريخ الحقيقية (ISODate)، والمصفوفات الثنائية (BinData).",
+      project: "في جدول التقييمات حددنا review_score كـ bsonType: \"int\" (1..5)، وsource_lineage.ingested_at_utc كـ bsonType: \"date\"، والحقول النصية الفارغة كـ null صريح حتى تتعرف عليها Spark في طبقة Silver بدون تخمين أنواع أو أخطاء String parsing."
+    },
+    "schema": {
+      badge: "Semi-Structured + $jsonSchema",
+      title: "البيانات شبه المهيكلة: مرونة الشكل مع حوكمة $jsonSchema",
+      what: "شبه المهيكلة (Semi-Structured) تعني أن الوثيقة تحتوي كائنات متداخلة وحقولاً اختيارية أو متغيرة الطول دون قيود جدول مسطح. لكن NoSQL لا يعني فوضى: قاعدة البيانات تفرض عقد جودة عند الكتابة باستخدام معيار $jsonSchema مع validationLevel: \"strict\" و validationAction: \"error\".",
+      project: "في مجموعة order_reviews كل وثيقة تتضمن 3 كائنات متداخلة (comment, timestamps, source_lineage) تُجبر Python Loader على توفير الأعمدة الإلزامية، وترفض فوراً أي درجة خارج (1..5) قبل تخزينها."
+    },
+    "keys": {
+      badge: "Composite _id & Non-Unique Indexes",
+      title: "المفتاح المركب (_id) ولماذا تركنا الفهارس غير فريدة؟",
+      what: "كل وثيقة في MongoDB تملك مفتاحاً رئيسياً فريداً إجبارياً اسمه _id (يفهرسه MongoDB تلقائياً). إذا تركته يولّد ObjectId عشوائياً عند كل تشغيل، فإعادة تشغيل سكربت التحميل ستُدخل الوثيقة مرتين! والفهارس الثانوية (Secondary Indexes) تُسرّع البحث دون اشتراط التفرد.",
+      project: "اخترنا _id = \"{review_id}::{order_id}\" لأن فحصنا للبيانات أثبت إمكانية تكرار review_id بين طلبات مختلفة؛ ثم أنشأنا فهرسين غير فريدين (review_id_1 و order_id_1) للاستعلام السريع مع الحفاظ على فرادة الزوج المركب."
+    },
+    "tls": {
+      badge: "TLS 1.3 & preferTLS",
+      title: "تشفير الاتصال TLS ولماذا احتجنا preferTLS؟",
+      what: "TLS (Transport Layer Security) هو البروتوكول المشفّر الذي يحمي كلمة المرور والبيانات أثناء انتقالها بين العميل (مثل بوابة Fabric) وخادم MongoDB عبر الشبكة. الوضع preferTLS يقبل الاتصال المشفر والمحلي الموثوق معاً لتسهيل الاختبار والتكامل المحلي.",
+      project: "موصل MongoDB في بوابة Microsoft Fabric On-Premises Data Gateway يطلب قناة TLS مشفرة وموثوقة لتمرير بيانات الاعتماد، لذا أضفنا إعداد net.tls.mode: preferTLS في mongod.cfg وعالجنا خلل MongoDB 8.3 المعروف برقم SERVER-72839."
+    },
+    "cert": {
+      badge: "X.509 Certificate & SAN & Windows Store",
+      title: "ما هي شهادة X.509، وملفات .crt / .key / .pem، وSAN؟",
+      what: "الشهادة الرقمية (X.509) تُثبت هوية السيرفر وتوفر المفتاح العام للتشفير. تحتوي: ملف .key (المفتاح الخاص السري)، و.crt (الشهادة العامة)، و.pem (ملف مجمّع يضم الاثنتين ويقرأه MongoDB). أما SAN (Subject Alternative Name) فيدرج كل أسماء/عناوين السيرفر المسموح لها استخدام الشهادة.",
+      project: "بما أن التشغيل محلي، ولّدنا شهادة Self-Signed صالحة 825 يوماً عبر OpenSSL تحتوي SAN: localhost + 127.0.0.1، ثم زرعنا ملف .crt في مخزن ثقة ويندوز (Cert:\\LocalMachine\\Root) حتى تثق بها بوابة Fabric تلقائياً دون رفض."
+    },
+    "auth": {
+      badge: "SCRAM-SHA-256 & authSource & Least Privilege",
+      title: "المصادقة بأقل صلاحية (fabric_reader) ولغز authSource والرموز الخاصة",
+      what: "آلية SCRAM-SHA-256 تتحقق من كلمة المرور بتبادل تحديات مشفرة دون إرسالها كنص صريح. وفي MongoDB ينتمي المستخدم إلى قاعدة مصادقة محددة (authSource)، سواء admin أو قاعدة التطبيق نفسها. ومبدأ أقل صلاحية يعطي القارئ دور read فقط.",
+      project: "عند اختبار ربط Fabric، تسببت الرموز (@ و $) في فشل SCRAM فبدلناها بكلمة مرور حروف وأرقام (>=12)، كما أنشأنا fabric_reader بصلاحية read في القاعدتين (admin و retail_reviews) لتفادي عدم يقين الموصل تجاه authSource."
+    },
+    "idem": {
+      badge: "Idempotency + BulkWriteError 11000 + Quarantine",
+      title: "الأمان عند إعادة التشغيل (Idempotency) وكود الخطأ 11000",
+      what: "العملية المتكافئة (Idempotency) تعني قدرتك على تشغيل السكربت 10 مرات متتالية والحصول على نفس النتيجة دون مضاعفة الصفوف أو الكتابة فوق بيانات قديمة. وفي MongoDB يشير كود الخطأ 11000 إلى محاولة إدراج مفتاح _id موجود مسبقاً (Duplicate Key Error).",
+      project: "نرسل دفعات عبر bulk_write([InsertOne(...)], ordered=False)؛ وعند وقوع 11000 يجلب الكود الوثيقة الموجودة ويقارن حقولها الثابتة: إن تطابقت يحسبها matched، وإن اختلفت يعزلها في logs/reviews_quarantine.jsonl كـ DUPLICATE_KEY_CONTENT_MISMATCH."
+    },
+    "lineage": {
+      badge: "Data Lineage + SHA-256 Fingerprint",
+      title: "تتبع النسب (Data Lineage) وبصمة SHA-256 للملف",
+      what: "Lineage يعني تضمين هوية المصدر داخل كل وثيقة: من أي ملف أتت، أي سطر في CSV، متى دخلت، وبأي نسخة مخطط (schema_version). وبصمة SHA-256 هي توقيع رقمي فريد يتغير إذا تعدّل حرف واحد في ملف المصدر.",
+      project: "كل وثيقة في MongoDB تحمل كائن source_lineage الكامل، وقد اعتمدنا على هذه الحقول في بوابة التحقق والـ Bronze لنثبت متى أُدخل كل صف ولنتفادى خلط حزم Olist التاريخية مع حزم المحاكي."
+    }
+  };
+
+  function showMongoConcept(key, btn) {
+    if (btn) {
+      btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    const c = MONGO_CONCEPTS[key];
+    document.getElementById('mongoConceptBox').innerHTML = `
+      <span class="badge b-cobalt" style="margin-bottom:6px;">${escHtml(c.badge)}</span>
+      <h4 style="margin:0 0 6px; font-size:1rem; color:var(--ink);">${escHtml(c.title)}</h4>
+      <p style="margin:0 0 8px; font-size:0.86rem; color:var(--ink-soft);"><strong>التعريف الهندسي:</strong> ${escHtml(c.what)}</p>
+      <p style="margin:0; font-size:0.86rem; color:var(--ink-soft);"><strong style="color:var(--emerald);">كيف طبّقناه في Olist:</strong> ${escHtml(c.project)}</p>
+    `;
+  }
 
   function escHtml(s) {
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -884,17 +1137,21 @@ FROM #stg_closed_deals;</div>
     const st = document.getElementById('mongoSimStatus');
     if (mode === 'valid') {
       box.style.borderColor = '#10B981';
-      box.textContent = '{\n  "_id": "7bc24061::73fc7af8",\n  "review_score": 4, // int 1..5\n  "comment": { "title": "ممتاز", "message": "تغليف جيد" },\n  "timestamps": { "review_creation_date_raw": "2018-01-18 00:00:00", ... },\n  "source_lineage": { "schema_version": "1.0", "ingested_at_utc": ISODate(...) }\n}';
-      st.innerHTML = '<span class="badge b-emerald">✅ مقبولة ($jsonSchema passed)</span> تُحفظ فوراً داخل MongoDB وتُقرأ لاحقاً عبر الـ Gateway إلى ADLS Bronze.';
+      box.textContent = '{\n  "_id": "7bc2406110b926393aa024::73fc7af87114b39712e6",\n  "review_id": "7bc2406110b926393aa024",\n  "order_id": "73fc7af87114b39712e6",\n  "review_score": 4,\n  "comment": { "title": "ممتاز", "message": "تغليف جيد ووصل في الموعد" },\n  "timestamps": {\n    "review_creation_date_raw": "2018-01-18 00:00:00",\n    "review_answer_timestamp_raw": "2018-01-18 21:46:59",\n    "source_timezone_note": "unspecified_naive_source_string"\n  },\n  "source_lineage": {\n    "source_system": "olist_csv", "source_row_number": 1,\n    "source_file_sha256": "a91f...e3b2", "schema_version": "1.0.0",\n    "ingested_at_utc": ISODate("2026-11-24T02:38:00Z")\n  }\n}';
+      st.innerHTML = '<span class="badge b-emerald">✅ مقبولة ($jsonSchema passed)</span> تُحفظ فوراً داخل MongoDB وتُنسخ لاحقاً عبر Fabric Gateway إلى ADLS Bronze.';
+    } else if (mode === 'dup') {
+      box.style.borderColor = '#38BDF8';
+      box.textContent = '// عند إعادة تشغيل اللودر: BulkWriteError code 11000 على نفس _id\n// 1) يقارن _stable_payload(existing) == _stable_payload(incoming)\n//    -> إن تطابق (review_id, order_id, score, comment, timestamps): stats.matched += 1\n// 2) إن تغيّر المحتوى لنفس المفتاح:\n{\n  "reason_code": "DUPLICATE_KEY_CONTENT_MISMATCH",\n  "_id": "7bc2406110b926393aa024::73fc7af87114b39712e6",\n  "action": "Quarantined in logs/reviews_quarantine.jsonl — NO silent overwrite!"\n}';
+      st.innerHTML = '<span class="badge b-sky">🔄 حماية التكرار (Idempotent 11000)</span> اللودر لا يكتب فوق الوثيقة القديمة أبداً؛ يطابق أو يعزل أي تضارب.';
     } else {
       box.style.borderColor = '#F43F5E';
-      box.textContent = '{\n  "_id": "bad_doc",\n  "review_score": 9, // ❌ خارج النطاق (1..5)\n  "source_lineage": { /* ❌ schema_version مفقود */ }\n}';
-      st.innerHTML = '<span class="badge b-crimson">❌ مرفوضة (validationAction: error)</span> يلتقطها mongodb_reviews_loader.py ويعزلها في Quarantine JSONL.';
+      box.textContent = '{\n  "_id": "bad_doc",\n  "review_score": 9, // ❌ خارج النطاق (minimum: 1, maximum: 5)\n  "source_lineage": { /* ❌ schema_version & source_file_sha256 مفقودة */ }\n}';
+      st.innerHTML = '<span class="badge b-crimson">❌ مرفوضة (validationAction: error)</span> يلتقطها mongodb_reviews_loader.py ويعزلها في logs/reviews_quarantine.jsonl بكود خروج 2.';
     }
   }
   function showMongoTab(key, btn) {
     if (btn) { btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active')); btn.classList.add('active'); }
-    document.getElementById('mongoCodeBox').innerHTML = MONGO_SNIPPETS[key];
+    document.getElementById('mongoCodeBox').textContent = MONGO_SNIPPETS[key];
   }
 
   /* Chart.js Init + Three.js 3D Scene + GSAP ScrollTrigger */
@@ -913,6 +1170,7 @@ FROM #stg_closed_deals;</div>
     startBulkCanvas();
     setMongoSim('valid');
     showMongoTab('schema');
+    showMongoConcept('bson');
 
     if (typeof Chart !== 'undefined') {
       const ctxVol = document.getElementById('chartVolume');
