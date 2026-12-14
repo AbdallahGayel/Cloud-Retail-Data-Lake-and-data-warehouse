@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Governance Presentation Script (5 Min) — DEPI Graduation Defense — Retail Lakehouse Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<style>
+  :root {
+    --bg: #020B26;
+    --bg-elev: #071742;
+    --bg-card: #0B1F5C;
+    --bg-glass: rgba(7, 23, 66, 0.80);
+    --ink: #F8FAFC;
+    --ink-soft: #CBD5E1;
+    --ink-muted: #93A8D1;
+    --line: rgba(56, 189, 248, 0.22);
+    --line-strong: rgba(56, 189, 248, 0.45);
+    --cobalt: #1456F1;
+    --sky: #0EA5E9;
+    --cyan: #38BDF8;
+    --emerald: #10B981;
+    --amber: #F59E0B;
+    --crimson: #F43F5E;
+    --code-bg: #010617;
+    --shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
+  }
+  [data-theme="light"] {
+    --bg: #F4F7FC;
+    --bg-elev: #FFFFFF;
+    --bg-card: #EDF2FA;
+    --bg-glass: rgba(255, 255, 255, 0.94);
+    --ink: #0B1F5C;
+    --ink-soft: #1E3A8A;
+    --ink-muted: #475569;
+    --line: #CBD9F0;
+    --line-strong: #93B4EC;
+    --code-bg: #020B26;
+    --shadow: 0 10px 30px rgba(11, 31, 92, 0.08);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; overflow-x: clip; max-width: 100%; }
+  body {
+    margin: 0; overflow-x: clip; max-width: 100%;
+    background: var(--bg);
+    background-image: radial-gradient(rgba(56,189,248,0.08) 1px, transparent 1px);
+    background-size: 26px 26px;
+    color: var(--ink);
+    font-family: "Inter", "Segoe UI", Tahoma, sans-serif;
+    line-height: 1.75;
+    font-variant-numeric: tabular-nums;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+  .mono { font-family: "IBM Plex Mono", Consolas, monospace; display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+
+  .series-bar {
+    position: sticky; top: 0; z-index: 150;
+    background: rgba(2, 11, 38, 0.94); backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.25); color: #F8FAFC;
+  }
+  .series-inner {
+    max-width: 1480px; margin: 0 auto; padding: 10px 22px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 0.95rem; }
+  .chapter-pills { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .ch-pill {
+    padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 600;
+    border: 1px solid rgba(147,197,253,0.22); color: #CBD5E1; text-decoration: none; transition: all 0.16s ease;
+  }
+  .ch-pill.link:hover { border-color: #38BDF8; color: #FFFFFF; background: rgba(20,86,241,0.25); }
+  .ch-pill.active { background: linear-gradient(135deg, #1456F1, #0EA5E9); color: #FFFFFF; border-color: transparent; box-shadow: 0 0 18px rgba(20,86,241,0.5); }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; border-radius: 999px;
+    border: 1px solid var(--line-strong); background: var(--bg-elev); color: var(--ink);
+    font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; text-decoration: none; transition: all 0.16s ease;
+  }
+  .btn:hover { transform: translateY(-1px); border-color: var(--cyan); }
+  .btn-top { background: rgba(255,255,255,0.08); border-color: rgba(147,197,253,0.3); color: #F8FAFC; }
+  .btn-cobalt { background: linear-gradient(135deg, #1456F1, #0EA5E9); border-color: transparent; color: #FFFFFF; }
+  .btn-emerald { background: #059669; border-color: #10B981; color: #FFFFFF; }
+  .btn-amber { background: #B45309; border-color: #F59E0B; color: #FFFFFF; }
+  .btn-crimson { background: #BE123C; border-color: #F43F5E; color: #FFFFFF; }
+
+  .page { max-width: 1380px; margin: 0 auto; padding: 22px 22px 84px; }
+
+  .hero-stage {
+    position: relative; overflow: hidden; border-radius: 24px;
+    border: 1px solid rgba(56,189,248,0.35);
+    background: linear-gradient(135deg, #020B26 0%, #071742 52%, #0B1F5C 100%);
+    padding: 28px; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr); gap: 22px; align-items: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); color: #FFFFFF;
+  }
+  .hero-stage h1 { margin: 8px 0 10px; font-size: clamp(1.45rem, 2.3vw, 2.05rem); line-height: 1.3; }
+  .timer-box {
+    background: rgba(2, 11, 38, 0.86); border: 1.5px solid rgba(56,189,248,0.45);
+    border-radius: 18px; padding: 18px; text-align: center; position: relative; overflow: hidden;
+  }
+  #presTimerCanvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.25; pointer-events: none; }
+  .timer-val { font-family: "IBM Plex Mono", monospace; font-size: 3.1rem; font-weight: 700; color: #38BDF8; position: relative; z-index: 2; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px; padding: 3px 11px; border-radius: 999px;
+    font-size: 0.74rem; font-weight: 700; white-space: nowrap;
+  }
+  .b-cobalt { background: rgba(20,86,241,0.20); color: #60A5FA; border: 1px solid rgba(59,130,246,0.4); }
+  .b-sky { background: rgba(14,165,233,0.18); color: #38BDF8; border: 1px solid rgba(56,189,248,0.35); }
+  .b-emerald { background: rgba(16,185,129,0.18); color: #34D399; border: 1px solid rgba(16,185,129,0.35); }
+  .b-amber { background: rgba(245,158,11,0.18); color: #FBBF24; border: 1px solid rgba(245,158,11,0.35); }
+  .b-crimson { background: rgba(244,63,94,0.18); color: #FB7185; border: 1px solid rgba(244,63,94,0.35); }
+  [data-theme="light"] .b-cobalt { color: #1456F1; } [data-theme="light"] .b-sky { color: #0284C7; }
+  [data-theme="light"] .b-emerald { color: #059669; } [data-theme="light"] .b-amber { color: #B45309; } [data-theme="light"] .b-crimson { color: #BE123C; }
+
+  .card {
+    background: var(--bg-glass); backdrop-filter: blur(10px);
+    border: 1px solid var(--line); border-radius: 20px; padding: 24px; box-shadow: var(--shadow);
+    margin-top: 26px; min-width: 0; max-width: 100%;
+  }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+
+  .tab-check {
+    display: flex; align-items: flex-start; gap: 10px; background: var(--bg-card);
+    border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; cursor: pointer;
+  }
+  .tab-check input { accent-color: #10B981; width: 18px; height: 18px; margin-top: 4px; cursor: pointer; }
+
+  .script-quote {
+    background: rgba(20, 86, 241, 0.11); border-inline-start: 4px solid #38BDF8;
+    border-radius: 12px; padding: 16px 18px; font-size: 0.99rem; line-height: 1.85; color: var(--ink);
+    margin: 12px 0;
+  }
+  [data-theme="light"] .script-quote { background: rgba(20, 86, 241, 0.06); }
+  .screen-cue {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 10px;
+    background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35);
+    color: #34D399; font-size: 0.82rem; font-weight: 700; margin-bottom: 8px;
+  }
+  [data-theme="light"] .screen-cue { color: #059669; }
+  .cue-only { display: none; }
+  body.cue-mode .full-only { display: none; }
+  body.cue-mode .cue-only { display: block; }
+
+  .qa-item { background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin-bottom: 10px; }
+  .qa-btn {
+    width: 100%; text-align: start; background: transparent; border: none; color: var(--ink);
+    font: inherit; font-weight: 700; font-size: 0.92rem; padding: 14px 16px; cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  .qa-ans { display: none; padding: 12px 16px 14px; color: var(--ink-soft); font-size: 0.88rem; border-top: 1px solid var(--line); }
+  .qa-item.open .qa-ans { display: block; }
+
+  .pres-bar {
+    display: none; position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 200;
+    background: rgba(2,11,38,0.94); border: 1px solid #38BDF8; border-radius: 999px;
+    padding: 8px 16px; gap: 10px; align-items: center; color: #FFF; box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+  }
+  body.pres-mode .pres-bar { display: flex; }
+  body.pres-mode .series-bar { display: none; }
+
+  footer {
+    margin-top: 40px; padding: 20px 24px; border-radius: 18px;
+    background: linear-gradient(135deg, #071742, #0B1F5C);
+    border: 1px solid rgba(56,189,248,0.35); color: #FFFFFF;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+  }
+
+  @media (max-width: 1020px) {
+    .hero-stage, .grid-4 { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header class="series-bar">
+  <div class="series-inner">
+    <div class="brand">
+      <svg width="68" height="24" viewBox="0 0 110 38" role="img" aria-label="olist logo">
+        <circle cx="14" cy="21" r="10" fill="none" stroke="#FFFFFF" stroke-width="5.5"/>
+        <rect x="31" y="6" width="5.5" height="25" rx="2.75" fill="#FFFFFF"/>
+        <rect x="43" y="13" width="5.5" height="18" rx="2.75" fill="#FFFFFF"/>
+        <circle cx="45.75" cy="7.5" r="3" fill="#38BDF8"/>
+        <path d="M55 17c0-3 2.5-5 6.5-5 3.6 0 6.2 1.6 6.4 4.4h-4.6c-.2-1-.9-1.5-2-1.5-1.1 0-1.8.4-1.8 1.1 0 2 8.7.9 8.7 6.3 0 3.3-2.9 5.3-7 5.3-4.1 0-6.8-1.9-7-4.8h4.8c.2 1.1 1 1.7 2.3 1.7 1.3 0 2-.5 2-1.2 0-2.1-8.3-1-8.3-6.3z" fill="#FFFFFF"/>
+        <rect x="73" y="8" width="5.5" height="23" rx="2.75" fill="#FFFFFF"/>
+        <circle cx="88" cy="26" r="5" fill="#1456F1"/>
+      </svg>
+      <span>DEPI Graduation Defense</span>
+    </div>
+    <nav class="chapter-pills" aria-label="Portal Navigation">
+      <a class="ch-pill link" href="index.html">Portal 3D</a>
+      <a class="ch-pill link" href="Chapter_05_Governance_Observability_EN.html">Ch.5 Gov &amp; BI</a>
+      <a class="ch-pill active" href="#top">Defense Script (5 Min)</a>
+      <a class="ch-pill link" href="Chapter_04_Streaming_Simulator_EN.html">Ch.4 Streaming &amp; Sim</a>
+    </nav>
+    <div class="controls">
+      <a class="btn btn-top" href="Governance_Presentation_Script_AR.html">🌐 العربية</a>
+      <button class="btn btn-amber" type="button" onclick="toggleCueMode()" id="cueBtn">Cue Cards Mode ⚡</button>
+      <button class="btn btn-top" type="button" onclick="togglePresMode()">Present 🎬</button>
+      <button class="btn btn-cobalt" type="button" onclick="toggleTheme()" id="themeBtn">Light Mode</button>
+    </div>
+  </div>
+</header>
+
+<main class="page" id="top">
+
+  <section class="hero-stage" data-act="0">
+    <div>
+      <span class="badge b-emerald">DEPI Data Engineering Graduation · Microsoft Teams Live Screen-Share</span>
+      <h1>Governance &amp; Observability Live Defense Script &amp; Teleprompter (5 Minutes)</h1>
+      <p style="color:#CBD5E1; margin:0; font-size:0.94rem;">
+        A tightly paced, story-driven script designed for a 10-minute Microsoft Teams graduation defense (sharing live Microsoft Fabric &amp; Power BI): <strong>5 minutes</strong> for Governance &amp; Observability, handing off cleanly into <strong>5 minutes</strong> for the Dual-Path Simulator.
+      </p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+        <span class="badge b-sky">Ideal Duration: 5:00 – 5:30 min</span>
+        <span class="badge b-amber">Minimum Tight Cut: 4:00 min</span>
+        <span class="badge b-emerald">Remaining for Simulator: 4:30 – 5:00 min</span>
+      </div>
+    </div>
+
+    <div class="timer-box">
+      <canvas id="presTimerCanvas"></canvas>
+      <span class="badge b-sky" style="position:relative;z-index:2;">Rehearsal Timer (5:30)</span>
+      <div class="timer-val" id="presTimer">05:30</div>
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:10px;position:relative;z-index:2;">
+        <button class="btn btn-emerald" type="button" onclick="startTimer()">▶ Start</button>
+        <button class="btn btn-amber" type="button" onclick="pauseTimer()">⏸ Pause</button>
+        <button class="btn btn-crimson" type="button" onclick="resetTimer()">↺ 05:30</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRE-SHARE 4 TABS CHECKLIST -->
+  <section class="card" data-act="1">
+    <div style="margin-bottom:14px;">
+      <span class="badge b-cobalt">Pre-Share Browser Setup</span>
+      <h2 style="margin:6px 0 0;font-size:1.3rem;">Open These 4 Browser Tabs in Exact Order Before Sharing on Teams</h2>
+    </div>
+    <div class="grid-4">
+      <label class="tab-check"><input type="checkbox"><div><strong>Tab 1: Fabric Workspace</strong><div style="font-size:0.8rem;color:var(--ink-muted);"><span class="mono">Retail Lakehouse Platform</span> with <span class="mono">Medallion Task Flow</span> expanded</div></div></label>
+      <label class="tab-check"><input type="checkbox"><div><strong>Tab 2: OneLake Security</strong><div style="font-size:0.8rem;color:var(--ink-muted);"><span class="mono">OneLake catalog &rarr; Secure &rarr; View security roles</span></div></div></label>
+      <label class="tab-check"><input type="checkbox"><div><strong>Tab 3: Pipeline &amp; NBgov</strong><div style="font-size:0.8rem;color:var(--ink-muted);"><span class="mono">PL_SQLServer_To_ADLS_Bronze_Metadata_Load</span> scrolled to the end</div></div></label>
+      <label class="tab-check"><input type="checkbox"><div><strong>Tab 4: Power BI PBIP</strong><div style="font-size:0.8rem;color:var(--ink-muted);"><span class="mono">Retail_DE_Monitoring_Governance</span> on <span class="mono">Executive Health</span></div></div></label>
+    </div>
+  </section>
+
+  <!-- SCENE 1 -->
+  <section class="card" id="scene1" data-act="2">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <span class="badge b-sky">Scene 1 · 0:00 – 0:45 (45 sec)</span>
+      <button class="btn btn-cobalt" type="button" onclick="copyScene('s1Text', this)">📋 Copy Script</button>
+    </div>
+    <h2 style="margin:8px 0 6px;">Hook: Three Real Business Problems &amp; the Trial Challenge</h2>
+    <div class="screen-cue">🖥️ On Screen: Tab 1 — Workspace (Retail Lakehouse Platform)</div>
+
+    <div class="script-quote full-only" id="s1Text">
+      "Once we built our Medallion Lakehouse across Bronze, Silver, Gold, and Streaming, we ended up with over 30 tables. Without Governance, any enterprise platform runs into 3 immediate problems:<br><br>
+      <strong>First (Data Privacy):</strong> <span class="mono">dim_customer</span> carries Indirect PII (<span class="mono">customer_unique_id</span>, ZIP prefixes, coordinates), and <span class="mono">order_reviews</span> free-text comments can leak customer details — B2B Marketing shouldn't query customer tables.<br>
+      <strong>Second (KPI Disputes):</strong> In Olist, Sales could report GMV with freight (<span class="mono">R$ 15.84M</span>), Finance reports items-only (<span class="mono">R$ 13.59M</span> baseline / <span class="mono">R$ 14.18M</span> combined with Simulator), and Payments sees <span class="mono">R$ 16.01M</span>.<br>
+      <strong>Third (Silent Failures):</strong> Without Observability, schema drift or broken pipelines go unnoticed until BI reports crash.<br><br>
+      And because we built on a <strong>DEPI Trial</strong> where Tenant Admin features like `Certified` and `Tenant Domains` are locked, we engineered a <strong>Two-Layer Governance</strong> architecture equivalent to Unity Catalog and Data Mesh."
+    </div>
+    <div class="script-quote cue-only">
+      • 30+ tables &rarr; 3 gaps: Indirect PII (<span class="mono">dim_customer</span>), GMV disputes (<span class="mono">13.59M</span> vs <span class="mono">15.84M</span> vs <span class="mono">16.01M</span>), silent Schema Drift.<br>
+      • Trial Challenge: `Certified` &amp; `Tenant Domains` locked &rarr; Solved with Two-Layer Governance (`OneLake Security` + `gov.*` &amp; `ops.*`).
+    </div>
+  </section>
+
+  <!-- SCENE 2 -->
+  <section class="card" id="scene2" data-act="3">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <span class="badge b-emerald">Scene 2 · 0:45 – 1:45 (1 min)</span>
+      <button class="btn btn-cobalt" type="button" onclick="copyScene('s2Text', this)">📋 Copy Script</button>
+    </div>
+    <h2 style="margin:8px 0 6px;">Fabric UI Practical Layer: Promoted, Medallion Task Flow &amp; OneLake Security</h2>
+    <div class="screen-cue">🖥️ On Screen: Point to Promoted &amp; Task Flow on Tab 1 &rarr; Switch to Tab 2 (View security roles)</div>
+
+    <div class="script-quote full-only" id="s2Text">
+      "In the first layer inside Fabric UI, we applied three practical controls:<br>
+      1. <strong>Endorsements:</strong> Since `Certified` requires Tenant Admin, we endorsed our 4 core production items — Lakehouse, Pipeline, Eventstream, and Semantic Model — with <strong><span class="mono">Promoted</span></strong>.<br>
+      2. <strong>Medallion Task Flow:</strong> Initially the 9 stages showed `No items` because we were inside a subfolder; returning to the workspace root and using <strong>Attach item</strong> turned the diagram into an interactive visual filter.<br>
+      3. <strong>OneLake Security (Tab 2):</strong> Following <strong>Data Mesh</strong> principles (5 domains with explicit Owners, Stewards, and Engineers), we created 4 table-level Read-Only roles: <span class="mono">DomainCommercialSalesRO</span>, <span class="mono">DomainCRMCustomerRO</span> (the only role allowed to read <span class="mono">dim_customer</span>), <span class="mono">DomainOpsFulfillmentRO</span>, and <span class="mono">DomainB2BMarketingRO</span>.<br>
+      And a key implementation detail: <span class="mono">View security roles</span> is a Read-Only Audit Hub — roles are created inside <span class="mono">Manage OneLake security</span>, and real isolation must be tested with a <strong><span class="mono">Viewer</span></strong> account excluded from <span class="mono">DefaultReader</span>, because Contributors/Admins bypass Read isolation."
+    </div>
+    <div class="script-quote cue-only">
+      • Tab 1: `Promoted` on 4 items + fixed `Medallion Task Flow` (`No items`) from workspace root via `Attach item`.<br>
+      • Tab 2: Data Mesh (5 Domains) + 4 `Domain*RO` roles in `OneLake Security`.<br>
+      • Testing gotcha: `View security roles` is read-only audit; test RBAC with a `Viewer` user excluded from `DefaultReader`.
+    </div>
+  </section>
+
+  <!-- SCENE 3 -->
+  <section class="card" id="scene3" data-act="4">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <span class="badge b-cobalt">Scene 3 · 1:45 – 3:30 (1 min 45 sec)</span>
+      <button class="btn btn-cobalt" type="button" onclick="copyScene('s3Text', this)">📋 Copy Script</button>
+    </div>
+    <h2 style="margin:8px 0 6px;">Live Pipeline Automation, `gov.*` Catalog &amp; `ops.*` Observability</h2>
+    <div class="screen-cue">🖥️ On Screen: Switch to Tab 3 — Pipeline PL_SQLServer_To_ADLS_Bronze_Metadata_Load</div>
+
+    <div class="script-quote full-only" id="s3Text">
+      "Next, we automated both governance notebooks directly at the end of our main Fabric Pipeline after `Run_Gold_Orchestrator`:<br>
+      - First, **`Run_Gov_Catalog_and_Glossary`** runs **`On success`**, building <span class="mono">gov.*</span> (5 Delta tables + 2 views) strictly read-only (`APPLY_TABLE_COMMENTS = False`). It auto-discovers new tables via `SHOW SCHEMAS / TABLES / VIEWS`, stores <strong>25 bilingual KPIs</strong> in <span class="mono">dim_business_glossary</span>, maps <strong>39 Many-to-Many column lineage links</strong> in <span class="mono">bridge_glossary_column_lineage</span> for instant impact analysis, and flags Indirect PII via Regex.<br>
+      - Second, **`Run_Ops_Monitoring_Collector`** connects via **`On completion`** (the blue arrow) passing `@pipeline().RunId` and `SCHEDULED_PIPELINE` — so even if an upstream activity fails or warns, Observability still runs and logs diagnostics!<br>
+      Inside <span class="mono">ops.*</span> (5 Delta tables + 4 views), inventory &amp; schema drift tables `Append` time-series snapshots, while Delta commit tracing (`DESCRIBE HISTORY` last 20 commits) uses idempotent **`MERGE INTO`** on `(full_name, delta_version)` with a `Self-Loop Guard`. Per-table `try/except` keeps one bad view from halting fleet monitoring, and our Financial Parity + SCD2 Uniqueness + 12 Quarantine gates compute a live <strong><span class="mono">95 / 100</span> Platform Health Score</strong>."
+    </div>
+    <div class="script-quote cue-only">
+      • Tab 3 Pipeline: `Run_Gold_Orchestrator` &rarr; [On success] `Run_Gov_Catalog_and_Glossary` &rarr; [On completion + `@pipeline().RunId`] `Run_Ops_Monitoring_Collector`.<br>
+      • `gov.*` (5+2): Read-only (`APPLY_TABLE_COMMENTS=False`) · Auto-discovery · 25 KPIs · 39 Lineage links · Regex PII.<br>
+      • `ops.*` (5+4): `Append` snapshots vs `MERGE INTO` `DESCRIBE HISTORY` + `Self-Loop Guard` + Parity/SCD2/12 Quarantine = **95/100**.
+    </div>
+  </section>
+
+  <!-- SCENE 4 -->
+  <section class="card" id="scene4" data-act="5">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <span class="badge b-amber">Scene 4 · 3:30 – 5:20 (1 min 50 sec — including Simulator Handoff)</span>
+      <button class="btn btn-cobalt" type="button" onclick="copyScene('s4Text', this)">📋 Copy Script</button>
+    </div>
+    <h2 style="margin:8px 0 6px;">Power BI `.pbip` Dashboard-as-Code &amp; Smooth Handoff to Simulator</h2>
+    <div class="screen-cue">🖥️ On Screen: Switch to Tab 4 — Power BI (Executive Health &amp; Layers &rarr; Governance &amp; Glossary)</div>
+
+    <div class="script-quote full-only" id="s4Text">
+      "To surface all of this for engineers and stakeholders, we built `Retail_DE_Monitoring_Governance` as **Dashboard-as-Code** (`.pbip` + `TMDL`), generated via Python and connected to the SQL Analytics Endpoint in Import mode for instant VertiPaq speed without burning Trial CUs.<br><br>
+      We solved two tricky modeling challenges here:<br>
+      1. We connected <strong>13 tables</strong> (12 source tables + `_Metrics` with <strong>48 DAX measures</strong>) using an <strong>Acyclic Constellation</strong> of 9 tree relationships so VertiPaq never hits circular ambiguity.<br>
+      2. Because `fact_table_inventory_snapshot` appends on every run, a naive `SUM` would multiply counts by the number of runs — so we implemented a **`TOPN(1)`** DAX pattern so KPI cards slice strictly to the latest `snapshot_id` while trend charts keep full history.<br><br>
+      Across <strong>6 pages and 155 visuals</strong>, we track `95/100` health, schema drift, Delta logs, the 25-KPI lineage glossary, and finally **`Live Streaming Monitor`** — which receives real-time events from our **Dual-Path Event Simulator**, which I'll walk you through next..."
+    </div>
+    <div class="script-quote cue-only">
+      • Tab 4: `.pbip` + `TMDL` + SQL Endpoint Import (VertiPaq speed + Trial CU friendly).<br>
+      • 2 Modeling wins: Acyclic Constellation (`13` tables / `9` links / `48` DAX / `6` pages / `155` visuals) + `TOPN(1)` anti-double-counting.<br>
+      • Handoff: *"And page 6, Live Streaming Monitor, connects directly to our Dual-Path Event Simulator..."*
+    </div>
+  </section>
+
+  <!-- Q&A FLASHCARDS -->
+  <section class="card" id="qaSec" data-act="6">
+    <span class="badge b-crimson">Committee Q&amp;A Flashcards</span>
+    <h2 style="margin:8px 0 12px;">10-Second Answers for Likely Defense Questions</h2>
+    <div id="qaList"></div>
+  </section>
+
+  <footer>
+    <span>DEPI Graduation Defense Script (Governance &amp; Observability) — Retail Lakehouse Platform</span>
+    <a class="btn btn-cobalt" href="Chapter_05_Governance_Observability_EN.html">Back to Chapter 5 Interactive →</a>
+  </footer>
+</main>
+
+<div class="pres-bar">
+  <button class="btn btn-top" type="button" onclick="navAct(-1)">Prev</button>
+  <span id="presCounter" class="mono">Scene 1 / 7</span>
+  <button class="btn btn-cobalt" type="button" onclick="navAct(1)">Next</button>
+  <button class="btn btn-crimson" type="button" onclick="togglePresMode()">Exit ✕</button>
+</div>
+
+<script>
+  let timerSec = 330, timerHandle = null;
+  function renderTimer() {
+    const m = String(Math.floor(timerSec / 60)).padStart(2, "0");
+    const s = String(timerSec % 60).padStart(2, "0");
+    const el = document.getElementById("presTimer");
+    el.textContent = `${m}:${s}`;
+    el.style.color = timerSec <= 30 ? "#F43F5E" : (timerSec <= 90 ? "#FBBF24" : "#38BDF8");
+  }
+  function startTimer() {
+    if (timerHandle) return;
+    timerHandle = setInterval(() => {
+      if (timerSec > 0) { timerSec--; renderTimer(); }
+      else { pauseTimer(); }
+    }, 1000);
+  }
+  function pauseTimer() { clearInterval(timerHandle); timerHandle = null; }
+  function resetTimer() { pauseTimer(); timerSec = 330; renderTimer(); }
+
+  function toggleCueMode() {
+    document.body.classList.toggle("cue-mode");
+    document.getElementById("cueBtn").textContent = document.body.classList.contains("cue-mode") ? "Full Script 📖" : "Cue Cards Mode ⚡";
+  }
+
+  function copyScene(id, btn) {
+    const txt = document.getElementById(id).innerText;
+    navigator.clipboard.writeText(txt).then(() => {
+      const old = btn.textContent; btn.textContent = "✅ Copied!";
+      setTimeout(() => { btn.textContent = old; }, 1600);
+    });
+  }
+
+  const QA_CARDS = [
+    ["1. Why didn't you rely solely on Fabric's built-in UI & OneLake Security?", "On DEPI Trial, Tenant Domains, Tags, and Certified endorsements are locked to Tenant Admins, and Fabric UI lacks column-level KPI lineage, historical schema drift tracking, and an automated Platform Health Score in Power BI."],
+    ["2. How did you prove OneLake Security actually enforces isolation?", "By testing with a teammate account in the same tenant assigned strictly to Workspace Viewer and excluded from DefaultReader — they only see their domain's tables and are blocked from dim_customer."],
+    ["3. Why connect Ops Collector via On completion instead of On success?", "So even if Silver, Gold, or Gov throws a warning or failure, the monitoring collector still executes and logs the exact error and health penalty in ops.fact_pipeline_run_audit."],
+    ["4. Why use MERGE INTO for Delta tracing but Append for inventory snapshots?", "Inventory snapshots track time-series table growth across days (Append), whereas DESCRIBE HISTORY returns the last 20 overlapping commits — so MERGE INTO on (full_name, delta_version) prevents duplicates."],
+    ["5. How did you prevent snapshot double counting in Power BI?", "With a TOPN(1) DAX pattern that slices inventory cards to the single latest snapshot_id via KEEPFILTERS while letting trend visuals read full historical runs."]
+  ];
+
+  function toggleTheme() {
+    const html = document.documentElement;
+    const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    html.setAttribute("data-theme", next);
+    document.getElementById("themeBtn").textContent = next === "dark" ? "Light Mode" : "Dark Mode";
+  }
+
+  let presIdx = 0;
+  function togglePresMode() { document.body.classList.toggle("pres-mode"); updatePresCounter(); }
+  function updatePresCounter() {
+    const acts = document.querySelectorAll("[data-act]");
+    document.getElementById("presCounter").textContent = `Scene ${presIdx + 1} / ${acts.length}`;
+  }
+  function navAct(delta) {
+    const acts = Array.from(document.querySelectorAll("[data-act]"));
+    presIdx = Math.max(0, Math.min(acts.length - 1, presIdx + delta));
+    acts[presIdx].scrollIntoView({ behavior: "smooth", block: "start" });
+    updatePresCounter();
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    renderTimer();
+    document.getElementById("qaList").innerHTML = QA_CARDS.map((q, i) =>
+      `<div class="qa-item ${i === 0 ? "open" : ""}">
+        <button type="button" class="qa-btn" onclick="this.parentElement.classList.toggle('open')"><span>${q[0]}</span><span class="mono">+/-</span></button>
+        <div class="qa-ans">${q[1]}</div>
+      </div>`
+    ).join("");
+
+    if (typeof gsap !== "undefined" && typeof ScrollTrigger !== "undefined") {
+      gsap.registerPlugin(ScrollTrigger);
+      document.querySelectorAll(".card").forEach(sec => {
+        gsap.from(sec, { opacity: 0.92, y: 16, duration: 0.45, scrollTrigger: { trigger: sec, start: "top 88%", once: true } });
+      });
+    }
+
+    const canvas = document.getElementById("presTimerCanvas");
+    if (canvas && typeof THREE !== "undefined") {
+      try {
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.setSize(canvas.clientWidth || 320, canvas.clientHeight || 200, false);
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(45, (canvas.clientWidth || 320) / (canvas.clientHeight || 200), 0.1, 50);
+        camera.position.z = 5.5;
+        scene.add(new THREE.AmbientLight(0x38bdf8, 1.4));
+        const ring = new THREE.Mesh(
+          new THREE.TorusKnotGeometry(1.3, 0.25, 64, 12),
+          new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true })
+        );
+        scene.add(ring);
+        (function loop(t) {
+          ring.rotation.x = t * 0.0004; ring.rotation.y = t * 0.0007;
+          renderer.render(scene, camera);
+          requestAnimationFrame(loop);
+        })(0);
+      } catch (e) {}
+    }
+  });
+</script>
+</body>
+</html>
