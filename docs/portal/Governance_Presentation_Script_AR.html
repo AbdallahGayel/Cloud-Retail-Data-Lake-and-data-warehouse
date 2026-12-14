@@ -53,7 +53,7 @@
     background-size: 26px 26px;
     color: var(--ink);
     font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
-    line-height: 1.8;
+    line-height: 1.82;
     font-variant-numeric: tabular-nums;
     transition: background 0.25s ease, color 0.25s ease;
   }
@@ -124,8 +124,10 @@
     margin-top: 26px; min-width: 0; max-width: 100%;
   }
   .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
   .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
   .mini-card { background: var(--bg-card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .mini-card .big { font-family: "IBM Plex Mono", monospace; font-size: 1.4rem; font-weight: 700; display: block; margin: 4px 0; direction: ltr; unicode-bidi: embed; }
 
   .tab-check {
     display: flex; align-items: flex-start; gap: 10px; background: var(--bg-card);
@@ -135,7 +137,7 @@
 
   .script-quote {
     background: rgba(20, 86, 241, 0.11); border-inline-start: 4px solid #38BDF8;
-    border-radius: 12px; padding: 16px 18px; font-size: 1.01rem; line-height: 1.9; color: var(--ink);
+    border-radius: 12px; padding: 16px 18px; font-size: 1.01rem; line-height: 1.92; color: var(--ink);
     margin: 12px 0;
   }
   [data-theme="light"] .script-quote { background: rgba(20, 86, 241, 0.06); }
@@ -174,7 +176,7 @@
   }
 
   @media (max-width: 1020px) {
-    .hero-stage, .grid-2, .grid-4 { grid-template-columns: minmax(0, 1fr); }
+    .hero-stage, .grid-2, .grid-3, .grid-4 { grid-template-columns: minmax(0, 1fr); }
   }
 </style>
 </head>
@@ -214,9 +216,9 @@
   <section class="hero-stage" data-act="0">
     <div>
       <span class="badge b-emerald">DEPI Data Engineering Graduation · Microsoft Teams Live Screen-Share</span>
-      <h1>سيناريو الكلام والـ Teleprompter لجزء الـ Governance &amp; Observability (في 5 دقايق)</h1>
+      <h1>سيناريو العرض بطريقتك: ليه عملنا الـ Governance وإزاي وصلنا لـ Enterprise Scale على Fabric؟</h1>
       <p style="color:#CBD5E1; margin:0; font-size:0.94rem;">
-        السيناريو ده مكتوب بطريقتك أنت عشان تقراه أو تمشي عليه بسلاسة وأنت مشيّر شاشة **Microsoft Fabric** و**Power BI** على **Microsoft Teams**. متقسّم لـ **4 مشاهد متصلة** + جملة تسليم ناعمة لجزء الـ **Simulator** عشان الـ 10 دقايق كلهم يطلعوا كقصة واحدة من غير تقطيع.
+        القصة هنا ماشية بالترتيب الطبيعي بتاعك: <strong>نبدأ بالمشاكل</strong> (الـ Workspace Admin وصلاحيات الشركات، خناقة الأرقام في الـ GMV، الـ Schema Drift، وعشوائية البحث على الداتا) &rarr; <strong>بعدها الحل التنظيمي الحديث (Data Mesh Governance)</strong> &rarr; <strong>تحدي الـ Free Trial والـ 2 Layers</strong> (OneLake Security + Notebooks + Task Flow) &rarr; <strong>وأخيرًا الـ Insights الفعلية من داشبورد Power BI</strong> والتسليم لجزء الـ Simulator.
       </p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
         <span class="badge b-sky">المدة المثالية: 5:00 – 5:30 دقيقة</span>
@@ -239,112 +241,136 @@
 
   <!-- PRE-SHARE 4 TABS CHECKLIST -->
   <section class="card" data-act="1">
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
-      <div>
-        <span class="badge b-cobalt">تجهيز الشاشة قبل ما تعمل Share على Teams</span>
-        <h2 style="margin:6px 0 0;font-size:1.3rem;">رتّب الـ 4 تابات دول جنب بعض بالترتيب ده</h2>
-      </div>
+    <div style="margin-bottom:14px;">
+      <span class="badge b-cobalt">تجهيز الشاشة قبل ما تعمل Share على Teams</span>
+      <h2 style="margin:6px 0 0;font-size:1.3rem;">رتّب الـ 4 تابات دول جنب بعض بالترتيب ده</h2>
     </div>
     <div class="grid-4">
-      <label class="tab-check"><input type="checkbox"><div><strong>Tab 1: Fabric Workspace</strong><div style="font-size:0.8rem;color:var(--ink-muted);">واقف على <span class="mono">Retail Lakehouse Platform</span> وفوقه الـ <span class="mono">Medallion Task Flow</span></div></div></label>
+      <label class="tab-check"><input type="checkbox"><div><strong>Tab 1: Fabric Workspace</strong><div style="font-size:0.8rem;color:var(--ink-muted);"><span class="mono">Retail Lakehouse Platform</span> + <span class="mono">Medallion Task Flow</span> مفتوح</div></div></label>
       <label class="tab-check"><input type="checkbox"><div><strong>Tab 2: OneLake Security</strong><div style="font-size:0.8rem;color:var(--ink-muted);"><span class="mono">OneLake catalog &rarr; Secure &rarr; View security roles</span> + <span class="mono">Manage OneLake security</span></div></div></label>
       <label class="tab-check"><input type="checkbox"><div><strong>Tab 3: Pipeline &amp; NBgov</strong><div style="font-size:0.8rem;color:var(--ink-muted);"><span class="mono">PL_SQLServer_To_ADLS_Bronze_Metadata_Load</span> واقف على آخره</div></div></label>
-      <label class="tab-check"><input type="checkbox"><div><strong>Tab 4: Power BI PBIP</strong><div style="font-size:0.8rem;color:var(--ink-muted);">داشبورد <span class="mono">Retail_DE_Monitoring_Governance</span> جاهز على <span class="mono">Executive Health</span></div></div></label>
+      <label class="tab-check"><input type="checkbox"><div><strong>Tab 4: Power BI PBIP</strong><div style="font-size:0.8rem;color:var(--ink-muted);">داشبورد <span class="mono">Retail_DE_Monitoring_Governance</span> على <span class="mono">Executive Health</span></div></div></label>
     </div>
   </section>
 
-  <!-- SCENE 1 -->
+  <!-- SCENE 1: PROBLEMS FIRST -->
   <section class="card" id="scene1" data-act="2">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-      <span class="badge b-sky">المشهد 1 · التوقيت: 0:00 – 0:45 (45 ثانية)</span>
+      <span class="badge b-sky">المشهد 1 · التوقيت: 0:00 – 1:00 (دقيقة)</span>
       <button class="btn btn-cobalt" type="button" onclick="copyScene('s1Text', this)">📋 نسخ الكلام</button>
     </div>
-    <h2 style="margin:8px 0 6px;">البداية: المشكلة اللي حلتها الحوكمة وتحدي الـ Trial</h2>
+    <h2 style="margin:8px 0 6px;">أولاً: إيه المشاكل اللي قابلتنا فخلّتنا نسيموليت الـ Enterprise Scale؟</h2>
     <div class="screen-cue">🖥️ على الشاشة: Tab 1 — Workspace (Retail Lakehouse Platform)</div>
 
     <div class="script-quote full-only" id="s1Text">
-      "بعد ما بنينا الـ Lakehouse بتاعنا من Bronze لـ Silver لـ Gold ومعانا كمان Streaming، بقى عندنا أكتر من 30 جدول. هنا ظهرتلنا 3 مشاكل حقيقية أي شركة بتقابلها لو سابت الداتا من غير Governance:<br><br>
-      <strong>أول مشكلة (أمان البيانات):</strong> إحنا عندنا جدول <span class="mono">dim_customer</span> فيه Indirect PII زي <span class="mono">customer_unique_id</span> والـ ZIP Code والإحداثيات، غير إن تعليقات العملاء في <span class="mono">order_reviews</span> ساعات بيكتبوا فيها أرقامهم أو بياناتهم؛ فماينفعش محلل الـ B2B Marketing أو اللوجستيات يفتح جدول العملاء!<br>
-      <strong>تاني مشكلة (خناقة الأرقام):</strong> في الداتا بتاعة Olist، المبيعات ممكن تحسب الـ GMV شامل الشحن بـ <span class="mono">15.84 مليون</span>، بينما المالية بتحسبه قبل الشحن بـ <span class="mono">13.59 مليون</span> (أو <span class="mono">14.18 مليون</span> بعد السيميوليتور)، والتحصيل بيبص على <span class="mono">16.01 مليون</span>!<br>
-      <strong>تالت مشكلة (المراقبة الصامتة):</strong> لو جدول وقع، أو حصل Schema Drift وعمود اتغير، أو صفوف باظت، ماحدش هيعرف غير لما الداشبورد تضرب قدام الإدارة.<br><br>
-      واللي واجهنا واحنا بننفذ على حساب <strong>DEPI Trial</strong> إن خصائص الـ Tenant Admin زي `Certified` و`Tenant Domains` مقفولة علينا؛ فبدل ما نقف عند القيد ده، بنينا حوكمة من طبقتين (**Two-Layer Governance**) مكافئة لفكرة الـ Unity Catalog والـ Data Mesh."
+      "عشان نبني Data Governance صح، بدأنا الأول نسأل: إيه المشاكل الحقيقية اللي قابلتنا واحنا بنبني الـ Lakehouse، وخلّتنا نفكر إزاي نحاكي شغل الـ **Enterprise-Scale Organizations**؟ لقينا قدامنا <strong>4 مشاكل</strong>:<br><br>
+      <strong>1. مشكلة الـ Security والـ Privilege:</strong> الحسابات بتاعتنا في الـ Workspace كانت <span class="mono">Workspace Admin</span>. ولما بصينا في Fabric لقينا في مستويين من الصلاحيات (<span class="mono">Workspace Admin</span> و <span class="mono">Tenant Admin</span>). المشكلة إن أي حد بيدخل الـ Workspace — حتى لو خد `Viewer` أو `Contributor` أو `Member` — بيكون معاه Access يشوف <strong>كل الجداول</strong> اللي في الـ Lakehouse! لكن في أي شركة Enterprise، عندي تيم Marketing، وتيم Sales، وتيم CRM، وتيم HR؛ فطبيعي المحلل بتاع B2B Marketing ماينفعش يشوف بيانات العملاء الحساسة (<span class="mono">PII</span>)، وبتاع الـ CRM ماينفعش يبقى ليه Access أو حتى View على جداول الفلوس والـ Transactions والـ Orders!<br><br>
+      <strong>2. مشكلة خناقة الأرقام (Metric Conflict):</strong> ممكن نفس الـ Measure كل Department يحسبه بطريقته! خُد مثال الـ <strong>GMV (Gross Merchandise Value)</strong>: تيم الـ Sales ممكن يجمع الـ Gross Price كله — حتى لو فيه شحنات اتلغت (<span class="mono">canceled</span>) أو لسه موصلتش — فيطلع رقم، وتيم المالية يجمع `price + freight` (<span class="mono">15.84M</span> مقابل <span class="mono">13.59M</span> قبل الشحن في الداتا الأصلية، و<span class="mono">14.18M</span> بعد السيميوليتور)، وتيم تالت يبص على `payment_value` (<span class="mono">16.01M</span>)!<br><br>
+      <strong>3. مشكلة الـ Schema Drift والـ Silent Failures:</strong> لو حصل عندي Schema Drift أو Step وقعت في الـ Pipeline أو صفوف وأعمدة موصلتش صح، ماحدش هياخد باله غير لما الداشبورد تضرب وأرقامها تبوظ فنبدأ نلف وراها ونعمل Investigation!<br><br>
+      <strong>4. مشكلة التوهان للـ New Joiners:</strong> لو جه مهندس أو Data Analyst جديد واتطلب منه Report أو Requirement معين، لو الفايلات والجداول مرمية بشكل عشوائي هيدوخ بين الإدارات عشان يجمع المعلومة!"
     </div>
     <div class="script-quote cue-only">
-      • 30+ جدول &rarr; 3 مشاكل: (1) Indirect PII في <span class="mono">dim_customer</span>، (2) خناقة الـ GMV (<span class="mono">13.59M</span> vs <span class="mono">15.84M</span> vs <span class="mono">16.01M</span>)، (3) Schema Drift وأخطاء صامتة.<br>
-      • تحدي DEPI Trial: الـ Tenant Admin قافل `Certified` و`Tenant Domains` &rarr; الحل: Two-Layer Governance (`OneLake Security` + `gov.*` &amp; `ops.*`).
+      • 4 مشاكل دفعتنا لـ Enterprise Scale:<br>
+      1) Security: `Workspace Admin/Viewer` بيشوف كل الجداول — لازم عزل Marketing عن Customer PII وعزل CRM عن Finance.<br>
+      2) Metric Conflict: خناقة الـ GMV بين Sales (بـ canceled) و Finance (`price` <span class="mono">13.59M</span> vs `price+freight` <span class="mono">15.84M</span>).<br>
+      3) Silent Failures: لو حصل Schema Drift أو Pipeline وقعت ماحدش بيحس غير لما الداشبورد تضرب.<br>
+      4) Onboarding Chaos: لو Analyst جديد جه هيتوه وسط الجداول العشوائية.
     </div>
   </section>
 
-  <!-- SCENE 2 -->
+  <!-- SCENE 2: DATA MESH & TRIAL TWO-LAYER WORKAROUND + TASK FLOW -->
   <section class="card" id="scene2" data-act="3">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-      <span class="badge b-emerald">المشهد 2 · التوقيت: 0:45 – 1:45 (دقيقة واحدة)</span>
+      <span class="badge b-emerald">المشهد 2 · التوقيت: 1:00 – 2:30 (دقيقة ونص)</span>
       <button class="btn btn-cobalt" type="button" onclick="copyScene('s2Text', this)">📋 نسخ الكلام</button>
     </div>
-    <h2 style="margin:8px 0 6px;">الجزء العملي في Fabric: Promoted + Medallion Task Flow + OneLake Security</h2>
-    <div class="screen-cue">🖥️ على الشاشة: شاور في Tab 1 على Promoted والـ Task Flow &rarr; ثم افتح Tab 2 (View security roles)</div>
+    <h2 style="margin:8px 0 6px;">الحل التنظيمي: Data Mesh Governance + تحدي الـ Free Trial + Task Flow</h2>
+    <div class="screen-cue">🖥️ على الشاشة: Tab 1 (Task Flow &amp; Promoted) &rarr; ثم Tab 2 (OneLake Security: View security roles)</div>
 
     <div class="script-quote full-only" id="s2Text">
-      "في الـ Layer الأولى جوه Fabric UI عملنا 3 حاجات:<br>
-      1. <strong>الـ Endorsement:</strong> بما إن `Certified` مقفولة، فعّلنا شارة <strong><span class="mono">Promoted</span></strong> وكتبنا Descriptions واضحة على العناصر الأساسية بتاعتنا: الـ Lakehouse والـ Pipeline والـ Eventstream والـ Semantic Model عشان أي حد في التيم يعرف إيه الأصول المعتمدة.<br>
-      2. <strong>تنظيم الـ Medallion Task Flow:</strong> هنا قابلتنا مشكلة صغيرة في الأول إننا لما عملنا قالب Medallion المربعات كانت فاضية (`No items`) وبيطلعلنا `Unable to find search results` عشان كنا واقفين جوه فولدر فرعي؛ فحليّناها إننا رجعنا لجذر الـ Workspace وعملنا <strong>Attach item</strong> لكل مرحلة، فتحوّلت الخريطة لفلتر بصري حي.<br>
-      3. <strong>عزل الصلاحيات بـ OneLake Security (على Tab 2):</strong> طبّقنا مبدأ الـ <strong>Data Mesh</strong> — يعني كل Business Domain مسؤول عن بياناته (له Data Owner وData Steward وData Engineer) — وقفلنا القراءة بـ <strong>4 أدوار Table-level RBAC</strong>:<br>
-      - <span class="mono">DomainCommercialSalesRO</span> للمبيعات والمنتجات،<br>
-      - <span class="mono">DomainCRMCustomerRO</span> وده الوحيد اللي بيشوف <span class="mono">dim_customer</span> عشان الـ PII،<br>
-      - <span class="mono">DomainOpsFulfillmentRO</span> للشحن والـ Live Stream،<br>
-      - و<span class="mono">DomainB2BMarketingRO</span> لقمع التسويق.<br>
-      ونقطة مهمة جدًا اتعلمناها في الاختبار: إن شاشة <span class="mono">View security roles</span> اللي قدامكم دي للمراجعة بس (`Read-Only Audit Hub`)، لكن الإنشاء بيتم من جوه الـ Lakehouse نفسه، وكمان لازم نختبر العزل بحساب زميل واخد **`Viewer` فقط** ومش جوه <span class="mono">DefaultReader</span> لأن أي `Contributor` أو `Admin` على الـ Workspace بيشوف كل حاجة تلقائي."
+      "طبعًا ما عملناش أي حل وخلاص؛ إحنا مشينا على أحدث حل تنظيمي عالمي وهو الـ <strong>Data Mesh Governance</strong>: يعني نقسّم البيانات بتاعتنا على <strong>Business Domains</strong>، ونعامل الـ Data نفسها كـ <strong>Product</strong> وعليها Privilege وRules وConstraints مشتركة على مستوى المؤسسة، مع <strong>Triggers للـ PII</strong> عشان البيانات الحساسة ماتطلعش لأي حد.<br><br>
+      وهنا واجهنا تحدي كبير في التنفيذ على <strong>Fabric Free Trial (DEPI)</strong>: إحنا شغالين كـ `Workspace Admin` مش `Tenant Admin` ولا `Domain Admin`، وكمان مفيش Unity Catalog أصلي في Fabric — فحاجات كتير زي الـ `Certified` و الـ Tenant Domains والـ Catalog الجاهز مقفولة علينا!<br><br>
+      فعملنا Workaround برمجي ومعماري من <strong>2 Layers</strong>:<br>
+      - <strong>الـ Layer الأولى (على مستوى الـ UI في Fabric):</strong><br>
+        1) استخدمنا <strong><span class="mono">OneLake Security</span></strong> (على Tab 2) وعزلنا البيزنس لـ <strong>4 Business Domains</strong> أدوار قراءة دقيقة (<span class="mono">DomainCommercialSalesRO</span>، <span class="mono">DomainCRMCustomerRO</span> لـ `dim_customer` فقط، <span class="mono">DomainOpsFulfillmentRO</span>، <span class="mono">DomainB2BMarketingRO</span>)، واختبرنا العزل فعليًا بحساب زميل واخد **`Viewer` فقط** ومش مضاف في <span class="mono">DefaultReader</span>.<br>
+        2) فعلنا شارة <strong><span class="mono">Promoted</span></strong> على الـ 4 أصول الأساسية بدل `Certified` المقفولة.<br>
+        3) وعشان نحل مشكلة التوهان للـ Candidate أو الـ Data Analyst الجديد، استخدمنا الـ <strong><span class="mono">Medallion Task Flow</span></strong> (اللي فوق على Tab 1): دي خريطة Recommended للـ Pipelines بتقسم الشغل على <strong>9 Boxes بصرية</strong>؛ كانت جاية فاضية في الأول (`No items`)، فربطنا كل Box بالـ Pipelines والـ Notebooks والـ Lakehouse والـ Semantic Model بـ `Attach item` عشان تبقى Visual Map وأي حد يفتحها يعرف الدنيا ماشية إزاي ويوصل للـ Metadata بسهولة من غير ما يقعد يسأل كل شوية!"
     </div>
     <div class="script-quote cue-only">
-      • Tab 1: `Promoted` على 4 أصول أساسية + حل `Medallion Task Flow` (`No items`) بالرجوع للـ Root وعمل `Attach item`.<br>
-      • Tab 2: Data Mesh (5 Domains: Owner/Steward/Engineer) + 4 أدوار `Domain*RO` في `OneLake Security`.<br>
-      • تحدي الاختبار: `View security roles` للمراجعة بس، والاختبار الفعلي لازم بيوزر `Viewer` بره `DefaultReader`.
+      • الحل: <strong>Data Mesh Governance</strong> (Data as a Product + 4 Business Domains + PII Triggers).<br>
+      • تحدي DEPI Free Trial: مفيش Tenant Admin ولا Unity Catalog &rarr; حليناه بـ <strong>2 Layers</strong>.<br>
+      • Layer 1 (Fabric UI): `OneLake Security` (4 `Domain*RO` roles + اختبار بحساب `Viewer` بره `DefaultReader`) + `Promoted` + <strong>Medallion Task Flow</strong> (ربطنا الـ 9 Boxes الفاضية بالـ Pipelines/Notebooks/SM كـ Visual Map تمنع التوهان).
     </div>
   </section>
 
-  <!-- SCENE 3 -->
+  <!-- SCENE 3: PROGRAMMATIC GOVERNANCE & QUALITY NOTEBOOKS (LAYER 2) -->
   <section class="card" id="scene3" data-act="4">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-      <span class="badge b-cobalt">المشهد 3 · التوقيت: 1:45 – 3:30 (دقيقة و 45 ثانية)</span>
+      <span class="badge b-cobalt">المشهد 3 · التوقيت: 2:30 – 3:45 (دقيقة وربع)</span>
       <button class="btn btn-cobalt" type="button" onclick="copyScene('s3Text', this)">📋 نسخ الكلام</button>
     </div>
-    <h2 style="margin:8px 0 6px;">البايبلاين الحي ونوتبوكس الكتالوج (`gov.*`) والمراقبة (`ops.*`)</h2>
-    <div class="screen-cue">🖥️ على الشاشة: افتح Tab 3 — Pipeline PL_SQLServer_To_ADLS_Bronze_Metadata_Load (الآخر)</div>
+    <h2 style="margin:8px 0 6px;">الـ Layer التانية: الـ 2 Notebooks اللي بتحاكي Unity Catalog وبتقفل الـ Pipeline</h2>
+    <div class="screen-cue">🖥️ على الشاشة: Tab 3 — Pipeline PL_SQLServer_To_ADLS_Bronze_Metadata_Load (Run_Gov &amp; Run_Ops)</div>
 
     <div class="script-quote full-only" id="s3Text">
-      "طيب إزاي ربطنا الحوكمة والمراقبة بالتشغيل الأوتوماتيك؟ بصوا هنا في آخر الـ Pipeline بتاعنا: بعد `Run_Gold_Orchestrator` ضفنا خطوتين من مجلد <span class="mono">NBgov</span>:<br>
-      - الأولى **`Run_Gov_Catalog_and_Glossary`** متوصلة بسهم **`On success`**. دي بتبني سكيما <span class="mono">gov.*</span> (5 جداول Delta + 2 Views) وبتشتغل بقفل أمان `APPLY_TABLE_COMMENTS = False` يعني Read-Only 100% على الداتا. بتعمل مسح ديناميكي بـ `SHOW SCHEMAS / TABLES / VIEWS` فلو زميل زود جدول جديد ونسي يوثقه بتعلمه بـ `is_documented = False`. والأهم إنها فيها **`gov.dim_business_glossary`** فيه **25 KPI** ثنائي اللغة بالمعادلة الرسمية (وده اللي حسم خناقة الـ GMV)، ومعاه جدول **`gov.bridge_glossary_column_lineage`** فيه **39 رابط Many-to-Many** عشان نعمل **Impact Analysis** ونعرف لو عمود اتغير أنهي KPIs هتضرب، غير إنه بيلقط أعمدة الـ Indirect PII أوتوماتيك بالـ Regex.<br><br>
-      - والخطوة التانية **`Run_Ops_Monitoring_Collector`** — ودي وصلناها بسهم **`On completion`** الأزرق مش الأخضر! ليه؟ عشان حتى لو خطوة قبلها طلعت تحذير أو وقعت، المراقب يشتغل بردو وبـ `@pipeline().RunId` يسجل المشكلة في الـ Audit!<br>
-      جوه سكيما <span class="mono">ops.*</span> (5 جداول + 4 Views) قابلنا تحدي تقني حلو: جداول جرد الصفوف والـ **Schema Drift** بتسجل **`Append`** عشان ترسم التطور عبر الزمن؛ لكن دالة `DESCRIBE HISTORY` بترجع آخر 20 Commit مكررين، فلو عملنالها `Append` الأرقام هتتضرب! عشان كده عملنالها **`MERGE INTO`** على `(full_name, delta_version)` وحطينا `Self-Loop Guard` يتخطى جدول التتبع نفسه.<br>
-      وكمان عزلنا كل جدول في `try/except` لوحده عشان لو جدول وقع ما يوقفش فحص باقي الـ Lakehouse، وفي الآخر النوتبوك بتنفذ بوابات الجودة (**Financial Parity** إن أرقام Silver تتطابق بالقرش مع Gold، و**SCD2 Integrity** إن مفيش عميل نشط متكرر) مع متابعة الـ **12 جدول Quarantine** في `silver._quarantine_*` وبتطلع **`platform_health_score` = 95 / 100** (الـ `-5` خصم تنبيهي بس عشان صفوف الـ Quarantine محتاجة مراجعة)."
+      "بعد الـ Layer الأولانية، نزلنا للـ <strong>Layer التانية بالـ PySpark</strong> وعملنا <strong>2 Notebooks</strong> محطوطين في آخر الـ Pipeline بتاعنا عشان يحاكوا الـ Catalog والمراقبة بشكل Automated بالكامل:<br><br>
+      1. <strong>نوتبوك الحوكمة والقاموس (<span class="mono">NB_Gov_Catalog_and_Glossary</span> &rarr; <span class="mono">gov.*</span>):</strong><br>
+         بتعرّف الـ <strong>Business Domains</strong> الـ 5 (4 تجارية + 1 منصة مشتركة)، وبتنزل للـ <strong>Business Glossary</strong> (<span class="mono">25 KPI</span>) اللي بيحدد كل رقم معناه إيه وبيتحسب إزاي! والحتة الذكية هنا إننا عملناه <strong>Bilingual (عربي وإنجليزي)</strong>؛ لأن ممكن أقسام الإدارة والبيزنس تتعامل بالعربي، بينما فرق الـ BI والـ Data Engineering بيكتبوا الـ Pipelines والـ Measures بالإنجليزي، فالاتنين بيتكلموا نفس اللغة!<br>
+         ومعاه جدول الـ <strong>Lineage Bridge (<span class="mono">39</span> رابط)</strong> وجدول الـ <strong>Column Catalog</strong> اللي بيلقط الـ PII بالـ Regex، وبقفل أمان <span class="mono">APPLY_TABLE_COMMENTS = False</span> عشان تبقى 100% Read-Only.<br><br>
+      2. <strong>نوتبوك المراقبة وجودة البيانات (<span class="mono">NB_Ops_Monitoring_Collector</span> &rarr; <span class="mono">ops.*</span>):</strong><br>
+         دي متوصلة في الـ Pipeline بسهم **`On completion`** الأزرق عشان تشتغل حتى لو فيه خطأ، وبتعمل مسح آلي بـ `SHOW SCHEMAS / TABLES / VIEWS`. يعني لو فيه **أي Table جديد دخل أو Schema جديدة دخلت**، النوتبوك بتلقطه **Automated**، وتفحص الـ **Schema Drift** والـ **Freshness SLA**، وتسجل تاريخ المعاملات بـ `MERGE INTO` على `DESCRIBE HISTORY`، وتفحص الـ Financial Parity و SCD2 والـ **12 جدول Quarantine** (`silver._quarantine_*`) عشان تطلّعهم على الداشبورد!"
     </div>
     <div class="script-quote cue-only">
-      • Tab 3 Pipeline: `Run_Gold_Orchestrator` &rarr; [On success] `Run_Gov_Catalog_and_Glossary` &rarr; [On completion + `@pipeline().RunId`] `Run_Ops_Monitoring_Collector`.<br>
-      • `gov.*` (5+2): Read-Only (`APPLY_TABLE_COMMENTS=False`) · Auto Discovery · 25 KPI · 39 Bridge Lineage · Regex PII.<br>
-      • `ops.*` (5+4): `Append` للـ Snapshots &amp; Schema Drift vs `MERGE INTO` للـ `DESCRIBE HISTORY` + `Self-Loop Guard` + Parity &amp; SCD2 &amp; 12 Quarantine = **95/100**.
+      • Layer 2 في آخر الـ Pipeline: `Run_Gov_Catalog_and_Glossary` (`On success`) &rarr; `Run_Ops_Monitoring_Collector` (`On completion` + `@pipeline().RunId`).<br>
+      • `NB_Gov` (`gov.*`): 5 Domains &rarr; <strong>Bilingual AR/EN Glossary (25 KPI)</strong> + 39 Lineage Links + Regex PII + Read-Only (`APPLY_TABLE_COMMENTS=False`).<br>
+      • `NB_Ops` (`ops.*`): Auto-Discovery لأي جدول أو Schema جديدة + Schema Drift + `MERGE INTO` History + Parity/SCD2/12 Quarantine.
     </div>
   </section>
 
-  <!-- SCENE 4 -->
+  <!-- SCENE 4: GOVERNANCE & QUALITY DASHBOARD INSIGHTS + HANDOFF -->
   <section class="card" id="scene4" data-act="5">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-      <span class="badge b-amber">المشهد 4 · التوقيت: 3:30 – 5:20 (دقيقة و 50 ثانية — شامل التسليم للـ Simulator)</span>
+      <span class="badge b-amber">المشهد 4 · التوقيت: 3:45 – 5:20 (دقيقة و 35 ثانية — الـ Insights والتسليم)</span>
       <button class="btn btn-cobalt" type="button" onclick="copyScene('s4Text', this)">📋 نسخ الكلام</button>
     </div>
-    <h2 style="margin:8px 0 6px;">داشبورد Power BI `.pbip` والانتقال السلس للـ Simulator</h2>
-    <div class="screen-cue">🖥️ على الشاشة: افتح Tab 4 — Power BI (Executive Health &amp; Layers ثم Governance &amp; Glossary)</div>
+    <h2 style="margin:8px 0 6px;">الـ Insights اللي طلعتلنا على داشبورد Power BI (`.pbip`) والربط بالـ Simulator</h2>
+    <div class="screen-cue">🖥️ على الشاشة: Tab 4 — Power BI (Executive Health &amp; Layers &rarr; Governance &amp; Glossary &rarr; Live Streaming Monitor)</div>
 
     <div class="script-quote full-only" id="s4Text">
-      "عشان كل الشغل ده يتشاف في مكان واحد، بنينا الداشبورد اللي قدامكم ده (`Retail_DE_Monitoring_Governance`) بفلسفة **Dashboard-as-Code** بصيغة **`.pbip` + `TMDL`** — يعني بدل ملف `.pbix` مقفول، الكود كله نصي على Git اتولد برمجيًا بسكربت Python وربطناه بالـ SQL Analytics Endpoint بوضع **Import** عشان سرعته في VertiPaq وما يحرقش سعة الـ Trial CU.<br><br>
-      وفي الـ Data Modeling هنا حلّينا مشكلتين كبار جدًا:<br>
-      1. ربطنا **13 جدول** (12 جدول من `ops.*`, `gov.*`, و`Live Streaming` + جدول `_Metrics` اللي فيه **48 مقياس DAX**) عبر **9 علاقات شجرية بدون أي دوائر (`Acyclic Constellation`)** عشان VertiPaq ما يرفضش الـ Ambiguous Paths.<br>
-      2. لأن جدول `fact_table_inventory_snapshot` بياخد `Append` مع كل تشغيل، لو جمعنا الصفوف بـ `SUM` عادية الأرقام هتتضاعف! فاستخدمنا نمط **`TOPN(1)`** في DAX عشان الكروت تقرأ أحدث `snapshot_id` بس والـ Trend Line يحتفظ بالتاريخ كله.<br><br>
-      زي ما شايفين، الداشبورد فيه **6 صفحات و 155 Visual**: من أول صحة المنصة (`95/100`) والتطابق المالي، للـ Schema Drift والـ Delta Logs، لقاموس الـ 25 KPI بالـ Lineage، وصولاً لآخر صفحة **`Live Streaming Monitor`** — واللي بتورينا لحظيًا الأحداث اللي جاية من الـ **Dual-Path Event Simulator** والـ Quarantine، وده الجزء اللي هوريهولكم دلوقتي..."
+      "وكل ده طالع قدامنا لايف على داشبورد **`Retail_DE_Monitoring_Governance`** اللي بنيناه **Dashboard-as-Code** بصيغة **`.pbip` + `TMDL`** — <strong>6 صفحات، 155 Visual، 48 مقياس DAX، و13 جدول</strong> مربوطين بنموذج شجري **Acyclic** بدون أي دوائر، ومعاهم معادلة **`TOPN(1)`** في الـ DAX عشان تمنع الـ Double Counting عبر اللقطات المتكررة.<br><br>
+      <strong>وأهم الـ Insights اللي الداشبورد بتوريهالنا دلوقتي هي:</strong><br>
+      1. <strong>Platform Health Score = `95 / 100`:</strong> الداشبورد مأكدة إن الـ <strong>Financial Parity = PASSED</strong> (أرقام Silver مطابقة لـ Gold بالقرش) وإن الـ <strong>SCD2 Integrity = PASSED</strong> و`0` أخطاء، والـ `-5` نقط خصم تنبيهي بس عشان تنبّه الـ Data Steward إن فيه صفوف في الـ <strong>12 جدول Quarantine</strong> محتاجة مراجعة.<br>
+      2. <strong>تغطية الأسطول والملفات:</strong> بنشوف لحظيًا جرد الـ <strong>33 جدول و 9 Views</strong> عبر كل الطبقات وحجم الـ 11 مجلد Bronze في ADLS، ولو أي جدول جديد اتضاف من غير توثيق بيظهر فورًا كـ Gap في صفحة الـ Governance.<br>
+      3. <strong>تتبع الـ PII واللينياج:</strong> بنعرف في ثواني كام عمود PII متصنّف في كل Domain وإزاي الـ 25 KPI مربوطين بـ 39 عمود في الجداول.<br>
+      4. <strong>وآخر صفحة (`Live Streaming Monitor`):</strong> دي بتراقب لحظيًا `gold.fact_live_orders` وجدول العزل `silver._quarantine_order_lifecycle_events` اللي جايين من الـ **Dual-Path Event Simulator** — وده الجزء اللي هوريهولكم عملي دلوقتي..."
     </div>
     <div class="script-quote cue-only">
-      • Tab 4: `.pbip` + `TMDL` (Dashboard-as-Code) + Import عبر SQL Endpoint (سرعة VertiPaq + حماية Trial CU).<br>
-      • حل مشكلتين: (1) Acyclic Constellation (`13` جدول / `9` علاقات / `48` DAX / `6` صفحات / `155` Visual) و(2) `TOPN(1)` لمنع Double Counting اللقطات.<br>
-      • جملة التسليم: *"وآخر صفحة Live Streaming Monitor متوصلة لحظيًا بالـ Dual-Path Event Simulator اللي هنشوفه دلوقتي..."*
+      • Tab 4 (`.pbip` / `TMDL`: 6 صفحات · 155 Visual · 48 DAX · 13 جدول Acyclic + `TOPN(1)`).<br>
+      • <strong>Insights الفعلية:</strong> Health Score = <strong>95/100</strong> (Parity PASSED · SCD2 PASSED · `-5` تنبيه Quarantine) · جرد <strong>33 جدول / 9 Views</strong> + <strong>12 Quarantine</strong> · أعمدة PII والـ 25 KPI.<br>
+      • التسليم: *"وصفحة 6 Live Streaming Monitor متوصلة لايف بالـ Simulator اللي هنشوفه دلوقتي..."*
+    </div>
+
+    <div class="grid-4" style="margin-top:16px;">
+      <div class="mini-card" style="border-inline-start:4px solid #10B981;">
+        <span class="badge b-emerald">Health Score</span>
+        <span class="big" style="color:#34D399;">95 / 100</span>
+        <span style="font-size:0.78rem;color:var(--ink-soft);">Parity &amp; SCD2 Passed (-5 Quarantine Alert)</span>
+      </div>
+      <div class="mini-card" style="border-inline-start:4px solid #38BDF8;">
+        <span class="badge b-sky">Fleet Tracked</span>
+        <span class="big" style="color:#38BDF8;">33 / 9</span>
+        <span style="font-size:0.78rem;color:var(--ink-soft);">Tables &amp; Views + 12 Quarantine Shields</span>
+      </div>
+      <div class="mini-card" style="border-inline-start:4px solid #1456F1;">
+        <span class="badge b-cobalt">Bilingual Gov</span>
+        <span class="big" style="color:#60A5FA;">25 / 39</span>
+        <span style="font-size:0.78rem;color:var(--ink-soft);">AR/EN KPIs &amp; Column Lineage Links</span>
+      </div>
+      <div class="mini-card" style="border-inline-start:4px solid #F59E0B;">
+        <span class="badge b-amber">Power BI PBIP</span>
+        <span class="big" style="color:#FBBF24;">6p · 155v</span>
+        <span style="font-size:0.78rem;color:var(--ink-soft);">48 DAX Measures · Acyclic + TOPN(1)</span>
+      </div>
     </div>
   </section>
 
@@ -401,11 +427,11 @@
   }
 
   const QA_CARDS = [
-    ["1. ليه ما اكتفيتوش بالـ OneLake Security والـ UI بتاعة Fabric وخلاص؟", "عشان على DEPI Trial خصائص Tenant Domains و Tags و Certified مقفولة على Tenant Admin، وكمان الـ UI مفيهاش Column-Level KPI Lineage ولا Historical Schema Drift ولا Health Score مدمج في Power BI."],
+    ["1. ليه ما اكتفيتوش بالـ OneLake Security والـ UI بتاعة Fabric وخلاص؟", "عشان على DEPI Free Trial خصائص Tenant Admin زي Certified و Tenant Domains مقفولة ومفيش Unity Catalog أصلي، وكمان الـ UI مفيهاش Bilingual Glossary ولا Column Lineage ولا Schema Drift ولا Health Score مدمج في Power BI."],
     ["2. إزاي تتأكدوا إن OneLake Security شغال بجد ومش مجرد شكل؟", "اختبرناه بحساب زميل في نفس التيننت واخد دور Viewer فقط على الـ Workspace ومش مضاف في DefaultReader؛ فشاف جداول الدومين بتاعه بس واتمنع تمامًا من dim_customer."],
-    ["3. ليه ربطتوا Ops Collector بسهم On completion مش On success؟", "عشان لو الـ Silver أو الـ Gold أو Gov فشلوا أو طلعوا Warning، المراقب يشتغل بردو ويسجل السبب وخصم النقاط في ops.fact_pipeline_run_audit ويظهر فورًا في Power BI."],
-    ["4. ليه MERGE INTO في تتبع Delta بينما Append في جدول الجرد؟", "جدول الجرد بيسجل Time-Series Snapshot لنمو الداتا كل يوم (Append)، أما DESCRIBE HISTORY فبيرجع آخر 20 Commit قديمة ومتكررة فلو عملناله Append السجل هيتضاعف؛ فـ MERGE INTO على (full_name, delta_version) بيمنع التكرار."],
-    ["5. إزاي حليتوا مشكلة Double Counting في Power BI؟", "استخدمنا نمط TOPN(1) في DAX بحيث مقاييس البطاقات تقص جدول اللقطات على أحدث snapshot_id واحد فقط مع الحفاظ على السلايسرز بـ KEEPFILTERS، بينما Trend Line بيقرأ التاريخ كله."]
+    ["3. ليه عملتوا الـ Medallion Task Flow وربطتوا الـ 9 Boxes؟", "عشان لو دخل Data Engineer أو Analyst جديد يلاقي خريطة معمارية منظمة ويقدر يوصل للجداول والـ Pipelines والـ Metadata المطلوبة لـ Report معين بسرعة من غير ما يتوه بين الإدارات."],
+    ["4. ليه ربطتوا Ops Collector بسهم On completion مش On success؟", "عشان لو أي مرحلة قبلها فشلت أو طلعت تحذير، المراقب يشتغل بردو ويسجل السبب وخصم النقاط في ops.fact_pipeline_run_audit ويظهر فورًا في Power BI."],
+    ["5. إزاي حليتوا مشكلة Double Counting والـ Ambiguous Paths في Power BI؟", "صممنا نموذج Acyclic من 13 جدول و9 علاقات شجرية بدون دوائر، واستخدمنا نمط TOPN(1) في DAX عشان الكروت تقرأ أحدث snapshot_id فقط بينما Trend Line يقرأ التاريخ كله."]
   ];
 
   function toggleTheme() {

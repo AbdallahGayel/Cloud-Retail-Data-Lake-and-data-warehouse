@@ -124,6 +124,8 @@
     margin-top: 26px; min-width: 0; max-width: 100%;
   }
   .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .mini-card { background: var(--bg-card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .mini-card .big { font-family: "IBM Plex Mono", monospace; font-size: 1.4rem; font-weight: 700; display: block; margin: 4px 0; }
 
   .tab-check {
     display: flex; align-items: flex-start; gap: 10px; background: var(--bg-card);
@@ -212,9 +214,9 @@
   <section class="hero-stage" data-act="0">
     <div>
       <span class="badge b-emerald">DEPI Data Engineering Graduation · Microsoft Teams Live Screen-Share</span>
-      <h1>Governance &amp; Observability Live Defense Script &amp; Teleprompter (5 Minutes)</h1>
+      <h1>Problems First &rarr; Data Mesh &rarr; Two-Layer Trial Workaround &rarr; Power BI Insights</h1>
       <p style="color:#CBD5E1; margin:0; font-size:0.94rem;">
-        A tightly paced, story-driven script designed for a 10-minute Microsoft Teams graduation defense (sharing live Microsoft Fabric &amp; Power BI): <strong>5 minutes</strong> for Governance &amp; Observability, handing off cleanly into <strong>5 minutes</strong> for the Dual-Path Simulator.
+        Structured directly around your storytelling arc: <strong>Enterprise-Scale Problems</strong> (Workspace Admin privilege leaks, GMV KPI conflicts, silent Schema Drift, onboarding chaos) &rarr; <strong>Data Mesh Governance</strong> &rarr; <strong>Two-Layer Fabric Solution &amp; Task Flow</strong> &rarr; <strong>Live Power BI Dashboard Insights</strong> &amp; smooth handoff to the Simulator.
       </p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
         <span class="badge b-sky">Ideal Duration: 5:00 – 5:30 min</span>
@@ -235,7 +237,6 @@
     </div>
   </section>
 
-  <!-- PRE-SHARE 4 TABS CHECKLIST -->
   <section class="card" data-act="1">
     <div style="margin-bottom:14px;">
       <span class="badge b-cobalt">Pre-Share Browser Setup</span>
@@ -249,93 +250,116 @@
     </div>
   </section>
 
-  <!-- SCENE 1 -->
+  <!-- SCENE 1: PROBLEMS FIRST -->
   <section class="card" id="scene1" data-act="2">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-      <span class="badge b-sky">Scene 1 · 0:00 – 0:45 (45 sec)</span>
+      <span class="badge b-sky">Scene 1 · 0:00 – 1:00 (1 min)</span>
       <button class="btn btn-cobalt" type="button" onclick="copyScene('s1Text', this)">📋 Copy Script</button>
     </div>
-    <h2 style="margin:8px 0 6px;">Hook: Three Real Business Problems &amp; the Trial Challenge</h2>
+    <h2 style="margin:8px 0 6px;">First: The Four Enterprise-Scale Problems That Drove Our Governance Design</h2>
     <div class="screen-cue">🖥️ On Screen: Tab 1 — Workspace (Retail Lakehouse Platform)</div>
 
     <div class="script-quote full-only" id="s1Text">
-      "Once we built our Medallion Lakehouse across Bronze, Silver, Gold, and Streaming, we ended up with over 30 tables. Without Governance, any enterprise platform runs into 3 immediate problems:<br><br>
-      <strong>First (Data Privacy):</strong> <span class="mono">dim_customer</span> carries Indirect PII (<span class="mono">customer_unique_id</span>, ZIP prefixes, coordinates), and <span class="mono">order_reviews</span> free-text comments can leak customer details — B2B Marketing shouldn't query customer tables.<br>
-      <strong>Second (KPI Disputes):</strong> In Olist, Sales could report GMV with freight (<span class="mono">R$ 15.84M</span>), Finance reports items-only (<span class="mono">R$ 13.59M</span> baseline / <span class="mono">R$ 14.18M</span> combined with Simulator), and Payments sees <span class="mono">R$ 16.01M</span>.<br>
-      <strong>Third (Silent Failures):</strong> Without Observability, schema drift or broken pipelines go unnoticed until BI reports crash.<br><br>
-      And because we built on a <strong>DEPI Trial</strong> where Tenant Admin features like `Certified` and `Tenant Domains` are locked, we engineered a <strong>Two-Layer Governance</strong> architecture equivalent to Unity Catalog and Data Mesh."
+      "To design Governance properly, we started by asking: what real problems did we hit while building this Lakehouse to simulate an <strong>Enterprise-Scale Organization</strong>? We uncovered four gaps:<br><br>
+      <strong>1. Security &amp; Privilege Leak:</strong> Our accounts were <span class="mono">Workspace Admin</span>, and Fabric separates two privilege levels (<span class="mono">Workspace Admin</span> vs <span class="mono">Tenant Admin</span>). Anyone added to the Workspace — even as `Viewer`, `Contributor`, or `Member` — gets access to see <strong>every table</strong> in the Lakehouse! In an enterprise with separate Marketing, Sales, CRM, and HR teams, a B2B Marketing analyst must never see sensitive customer PII, and CRM shouldn't query financial transactions and orders.<br><br>
+      <strong>2. Metric &amp; KPI Disputes:</strong> Different departments calculate the same measure differently — for example <strong>GMV</strong>: Sales might sum gross price even on canceled/undelivered orders, Finance might sum `price + freight` (<span class="mono">R$ 15.84M</span> vs <span class="mono">R$ 13.59M</span> baseline / <span class="mono">R$ 14.18M</span> combined), and Collections looks at `payment_value` (<span class="mono">R$ 16.01M</span>).<br><br>
+      <strong>3. Silent Schema Drift &amp; Failures:</strong> If schema drift occurs or a pipeline step drops rows/columns, nobody notices until the executive dashboard breaks and engineers scramble to investigate.<br><br>
+      <strong>4. Onboarding Chaos:</strong> If a new Data Engineer or Data Analyst joins and needs data for a business requirement, scattered files force them to chase multiple departments."
     </div>
     <div class="script-quote cue-only">
-      • 30+ tables &rarr; 3 gaps: Indirect PII (<span class="mono">dim_customer</span>), GMV disputes (<span class="mono">13.59M</span> vs <span class="mono">15.84M</span> vs <span class="mono">16.01M</span>), silent Schema Drift.<br>
-      • Trial Challenge: `Certified` &amp; `Tenant Domains` locked &rarr; Solved with Two-Layer Governance (`OneLake Security` + `gov.*` &amp; `ops.*`).
+      • 4 Enterprise Gaps: (1) Workspace roles expose all tables (must isolate Marketing vs Customer PII &amp; CRM vs Finance); (2) GMV KPI conflict (`13.59M` vs `15.84M` vs `16.01M`); (3) Silent Schema Drift/pipeline breaks; (4) Onboarding chaos for new joiners.
     </div>
   </section>
 
   <!-- SCENE 2 -->
   <section class="card" id="scene2" data-act="3">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-      <span class="badge b-emerald">Scene 2 · 0:45 – 1:45 (1 min)</span>
+      <span class="badge b-emerald">Scene 2 · 1:00 – 2:30 (1 min 30 sec)</span>
       <button class="btn btn-cobalt" type="button" onclick="copyScene('s2Text', this)">📋 Copy Script</button>
     </div>
-    <h2 style="margin:8px 0 6px;">Fabric UI Practical Layer: Promoted, Medallion Task Flow &amp; OneLake Security</h2>
-    <div class="screen-cue">🖥️ On Screen: Point to Promoted &amp; Task Flow on Tab 1 &rarr; Switch to Tab 2 (View security roles)</div>
+    <h2 style="margin:8px 0 6px;">Organizational Solution: Data Mesh + Trial Two-Layer Workaround + Task Flow</h2>
+    <div class="screen-cue">🖥️ On Screen: Tab 1 (Task Flow &amp; Promoted) &rarr; Switch to Tab 2 (OneLake Security)</div>
 
     <div class="script-quote full-only" id="s2Text">
-      "In the first layer inside Fabric UI, we applied three practical controls:<br>
-      1. <strong>Endorsements:</strong> Since `Certified` requires Tenant Admin, we endorsed our 4 core production items — Lakehouse, Pipeline, Eventstream, and Semantic Model — with <strong><span class="mono">Promoted</span></strong>.<br>
-      2. <strong>Medallion Task Flow:</strong> Initially the 9 stages showed `No items` because we were inside a subfolder; returning to the workspace root and using <strong>Attach item</strong> turned the diagram into an interactive visual filter.<br>
-      3. <strong>OneLake Security (Tab 2):</strong> Following <strong>Data Mesh</strong> principles (5 domains with explicit Owners, Stewards, and Engineers), we created 4 table-level Read-Only roles: <span class="mono">DomainCommercialSalesRO</span>, <span class="mono">DomainCRMCustomerRO</span> (the only role allowed to read <span class="mono">dim_customer</span>), <span class="mono">DomainOpsFulfillmentRO</span>, and <span class="mono">DomainB2BMarketingRO</span>.<br>
-      And a key implementation detail: <span class="mono">View security roles</span> is a Read-Only Audit Hub — roles are created inside <span class="mono">Manage OneLake security</span>, and real isolation must be tested with a <strong><span class="mono">Viewer</span></strong> account excluded from <span class="mono">DefaultReader</span>, because Contributors/Admins bypass Read isolation."
+      "Instead of an ad-hoc fix, we adopted modern <strong>Data Mesh Governance</strong>: dividing data into <strong>Business Domains</strong>, treating <strong>Data as a Product</strong> with shared rules and <strong>PII triggers</strong> so sensitive fields stay protected.<br><br>
+      On our <strong>DEPI Free Trial</strong>, we are `Workspace Admin` (not `Tenant Admin` or `Domain Admin`), and Fabric lacks native Unity Catalog — locking `Certified`, `Tenant Domains`, and central cataloging. So we engineered a <strong>Two-Layer Workaround</strong>:<br>
+      - <strong>Layer 1 (Fabric UI):</strong><br>
+        1) Using <strong><span class="mono">OneLake Security</span></strong> (Tab 2), we isolated 4 table-level Read-Only domain roles (<span class="mono">DomainCommercialSalesRO</span>, <span class="mono">DomainCRMCustomerRO</span> for `dim_customer`, <span class="mono">DomainOpsFulfillmentRO</span>, <span class="mono">DomainB2BMarketingRO</span>) and verified isolation using a `Viewer` account excluded from `DefaultReader`.<br>
+        2) We endorsed our 4 core items with <strong><span class="mono">Promoted</span></strong>.<br>
+        3) To solve newcomer chaos, we wired the 9 visual boxes of Fabric's <strong><span class="mono">Medallion Task Flow</span></strong> (Tab 1) via `Attach item` to our pipelines, notebooks, and semantic models — giving any new engineer or analyst an instant visual map and metadata directory."
     </div>
     <div class="script-quote cue-only">
-      • Tab 1: `Promoted` on 4 items + fixed `Medallion Task Flow` (`No items`) from workspace root via `Attach item`.<br>
-      • Tab 2: Data Mesh (5 Domains) + 4 `Domain*RO` roles in `OneLake Security`.<br>
-      • Testing gotcha: `View security roles` is read-only audit; test RBAC with a `Viewer` user excluded from `DefaultReader`.
+      • Modern Model: <strong>Data Mesh Governance</strong> (Data as a Product + 4 Business Domains + PII Triggers).<br>
+      • DEPI Free Trial Challenge &rarr; <strong>Two-Layer Workaround</strong>.<br>
+      • Layer 1 (Fabric UI): `OneLake Security` (4 `Domain*RO` roles + `Viewer` isolation test) + `Promoted` + <strong>Medallion Task Flow</strong> (9 visual stages wired via `Attach item`).
     </div>
   </section>
 
   <!-- SCENE 3 -->
   <section class="card" id="scene3" data-act="4">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-      <span class="badge b-cobalt">Scene 3 · 1:45 – 3:30 (1 min 45 sec)</span>
+      <span class="badge b-cobalt">Scene 3 · 2:30 – 3:45 (1 min 15 sec)</span>
       <button class="btn btn-cobalt" type="button" onclick="copyScene('s3Text', this)">📋 Copy Script</button>
     </div>
-    <h2 style="margin:8px 0 6px;">Live Pipeline Automation, `gov.*` Catalog &amp; `ops.*` Observability</h2>
-    <div class="screen-cue">🖥️ On Screen: Switch to Tab 3 — Pipeline PL_SQLServer_To_ADLS_Bronze_Metadata_Load</div>
+    <h2 style="margin:8px 0 6px;">Layer 2: Two Automated PySpark Notebooks Replacing Unity Catalog</h2>
+    <div class="screen-cue">🖥️ On Screen: Tab 3 — Pipeline PL_SQLServer_To_ADLS_Bronze_Metadata_Load</div>
 
     <div class="script-quote full-only" id="s3Text">
-      "Next, we automated both governance notebooks directly at the end of our main Fabric Pipeline after `Run_Gold_Orchestrator`:<br>
-      - First, **`Run_Gov_Catalog_and_Glossary`** runs **`On success`**, building <span class="mono">gov.*</span> (5 Delta tables + 2 views) strictly read-only (`APPLY_TABLE_COMMENTS = False`). It auto-discovers new tables via `SHOW SCHEMAS / TABLES / VIEWS`, stores <strong>25 bilingual KPIs</strong> in <span class="mono">dim_business_glossary</span>, maps <strong>39 Many-to-Many column lineage links</strong> in <span class="mono">bridge_glossary_column_lineage</span> for instant impact analysis, and flags Indirect PII via Regex.<br>
-      - Second, **`Run_Ops_Monitoring_Collector`** connects via **`On completion`** (the blue arrow) passing `@pipeline().RunId` and `SCHEDULED_PIPELINE` — so even if an upstream activity fails or warns, Observability still runs and logs diagnostics!<br>
-      Inside <span class="mono">ops.*</span> (5 Delta tables + 4 views), inventory &amp; schema drift tables `Append` time-series snapshots, while Delta commit tracing (`DESCRIBE HISTORY` last 20 commits) uses idempotent **`MERGE INTO`** on `(full_name, delta_version)` with a `Self-Loop Guard`. Per-table `try/except` keeps one bad view from halting fleet monitoring, and our Financial Parity + SCD2 Uniqueness + 12 Quarantine gates compute a live <strong><span class="mono">95 / 100</span> Platform Health Score</strong>."
+      "In <strong>Layer 2 (PySpark)</strong>, we built two notebooks wired directly at the end of our Fabric Pipeline:<br><br>
+      1. <strong><span class="mono">NB_Gov_Catalog_and_Glossary</span> (<span class="mono">gov.*</span>):</strong> Registers the 5 Business Domains and drills down into a <strong>Bilingual AR/EN Business Glossary (<span class="mono">25 KPIs</span>)</strong> — crucial when business teams speak Arabic while BI/DE teams write pipelines in English — plus <strong>39 Column Lineage links</strong> and Regex PII detection, running strictly read-only (`APPLY_TABLE_COMMENTS = False`).<br><br>
+      2. <strong><span class="mono">NB_Ops_Monitoring_Collector</span> (<span class="mono">ops.*</span>):</strong> Connected via the blue **`On completion`** arrow (with `@pipeline().RunId`) so it always runs even on upstream errors. Using `SHOW SCHEMAS / TABLES / VIEWS`, any new table or schema is auto-discovered, checked for Schema Drift, merged idempotently from `DESCRIBE HISTORY`, and validated across Financial Parity, SCD2 Uniqueness, and 12 Quarantine tables."
     </div>
     <div class="script-quote cue-only">
-      • Tab 3 Pipeline: `Run_Gold_Orchestrator` &rarr; [On success] `Run_Gov_Catalog_and_Glossary` &rarr; [On completion + `@pipeline().RunId`] `Run_Ops_Monitoring_Collector`.<br>
-      • `gov.*` (5+2): Read-only (`APPLY_TABLE_COMMENTS=False`) · Auto-discovery · 25 KPIs · 39 Lineage links · Regex PII.<br>
-      • `ops.*` (5+4): `Append` snapshots vs `MERGE INTO` `DESCRIBE HISTORY` + `Self-Loop Guard` + Parity/SCD2/12 Quarantine = **95/100**.
+      • Layer 2 Pipeline: `Run_Gov_Catalog_and_Glossary` (`On success`) &rarr; `Run_Ops_Monitoring_Collector` (`On completion` + `@pipeline().RunId`).<br>
+      • `gov.*`: 5 Domains + <strong>Bilingual AR/EN Glossary (25 KPIs)</strong> + 39 Lineage links + Regex PII + `APPLY_TABLE_COMMENTS=False`.<br>
+      • `ops.*`: Auto-discovery of new schemas/tables + Schema Drift + `MERGE INTO` History + Parity/SCD2/12 Quarantine.
     </div>
   </section>
 
   <!-- SCENE 4 -->
   <section class="card" id="scene4" data-act="5">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-      <span class="badge b-amber">Scene 4 · 3:30 – 5:20 (1 min 50 sec — including Simulator Handoff)</span>
+      <span class="badge b-amber">Scene 4 · 3:45 – 5:20 (1 min 35 sec — Dashboard Insights &amp; Handoff)</span>
       <button class="btn btn-cobalt" type="button" onclick="copyScene('s4Text', this)">📋 Copy Script</button>
     </div>
-    <h2 style="margin:8px 0 6px;">Power BI `.pbip` Dashboard-as-Code &amp; Smooth Handoff to Simulator</h2>
-    <div class="screen-cue">🖥️ On Screen: Switch to Tab 4 — Power BI (Executive Health &amp; Layers &rarr; Governance &amp; Glossary)</div>
+    <h2 style="margin:8px 0 6px;">Power BI Governance &amp; Quality Insights + Handoff to Simulator</h2>
+    <div class="screen-cue">🖥️ On Screen: Tab 4 — Power BI (Executive Health &amp; Layers &rarr; Governance &amp; Glossary &rarr; Live Streaming Monitor)</div>
 
     <div class="script-quote full-only" id="s4Text">
-      "To surface all of this for engineers and stakeholders, we built `Retail_DE_Monitoring_Governance` as **Dashboard-as-Code** (`.pbip` + `TMDL`), generated via Python and connected to the SQL Analytics Endpoint in Import mode for instant VertiPaq speed without burning Trial CUs.<br><br>
-      We solved two tricky modeling challenges here:<br>
-      1. We connected <strong>13 tables</strong> (12 source tables + `_Metrics` with <strong>48 DAX measures</strong>) using an <strong>Acyclic Constellation</strong> of 9 tree relationships so VertiPaq never hits circular ambiguity.<br>
-      2. Because `fact_table_inventory_snapshot` appends on every run, a naive `SUM` would multiply counts by the number of runs — so we implemented a **`TOPN(1)`** DAX pattern so KPI cards slice strictly to the latest `snapshot_id` while trend charts keep full history.<br><br>
-      Across <strong>6 pages and 155 visuals</strong>, we track `95/100` health, schema drift, Delta logs, the 25-KPI lineage glossary, and finally **`Live Streaming Monitor`** — which receives real-time events from our **Dual-Path Event Simulator**, which I'll walk you through next..."
+      "Finally, all of this surfaces in our Dashboard-as-Code Power BI project (`Retail_DE_Monitoring_Governance.pbip` / `TMDL` — <strong>6 pages, 155 visuals, 48 DAX measures, 13 tables</strong> in an Acyclic tree using `TOPN(1)` to prevent snapshot double counting).<br><br>
+      <strong>Key Live Insights from the Dashboard:</strong><br>
+      1. <strong>Platform Health Score = `95 / 100`:</strong> Financial Parity = <strong>PASSED</strong>, SCD2 Uniqueness = <strong>PASSED</strong>, `0` object inspection errors, all 11 Bronze ADLS folders reachable — with `-5` advisory points flagging quarantined rows awaiting Data Steward triage across our 12 Quarantine tables.<br>
+      2. <strong>Full Fleet Inventory:</strong> Live tracking across <strong>33 Delta tables and 9 views</strong>, immediately surfacing any undocumented asset.<br>
+      3. <strong>PII &amp; Lineage Visibility:</strong> Domain-level PII column counts and 25-KPI lineage coverage.<br>
+      4. <strong>Live Streaming Monitor (Page 6):</strong> Streams `gold.fact_live_orders` and `silver._quarantine_order_lifecycle_events` in real time — leading right into our <strong>Dual-Path Event Simulator</strong>..."
     </div>
     <div class="script-quote cue-only">
-      • Tab 4: `.pbip` + `TMDL` + SQL Endpoint Import (VertiPaq speed + Trial CU friendly).<br>
-      • 2 Modeling wins: Acyclic Constellation (`13` tables / `9` links / `48` DAX / `6` pages / `155` visuals) + `TOPN(1)` anti-double-counting.<br>
-      • Handoff: *"And page 6, Live Streaming Monitor, connects directly to our Dual-Path Event Simulator..."*
+      • Tab 4 (`.pbip` / `TMDL`: 6 pages · 155 visuals · 48 DAX · 13 Acyclic tables + `TOPN(1)`).<br>
+      • <strong>Live Insights:</strong> Health Score = <strong>95/100</strong> (Parity &amp; SCD2 PASSED · `-5` Quarantine alert) · <strong>33 Tables / 9 Views</strong> + <strong>12 Quarantine</strong> · PII &amp; 25 KPIs.<br>
+      • Handoff: *"And Page 6, Live Streaming Monitor, connects straight to our Dual-Path Event Simulator..."*
+    </div>
+
+    <div class="grid-4" style="margin-top:16px;">
+      <div class="mini-card" style="border-inline-start:4px solid #10B981;">
+        <span class="badge b-emerald">Health Score</span>
+        <span class="big" style="color:#34D399;">95 / 100</span>
+        <span style="font-size:0.78rem;color:var(--ink-soft);">Parity &amp; SCD2 Passed (-5 Quarantine Alert)</span>
+      </div>
+      <div class="mini-card" style="border-inline-start:4px solid #38BDF8;">
+        <span class="badge b-sky">Fleet Tracked</span>
+        <span class="big" style="color:#38BDF8;">33 / 9</span>
+        <span style="font-size:0.78rem;color:var(--ink-soft);">Tables &amp; Views + 12 Quarantine Shields</span>
+      </div>
+      <div class="mini-card" style="border-inline-start:4px solid #1456F1;">
+        <span class="badge b-cobalt">Bilingual Gov</span>
+        <span class="big" style="color:#60A5FA;">25 / 39</span>
+        <span style="font-size:0.78rem;color:var(--ink-soft);">AR/EN KPIs &amp; Column Lineage Links</span>
+      </div>
+      <div class="mini-card" style="border-inline-start:4px solid #F59E0B;">
+        <span class="badge b-amber">Power BI PBIP</span>
+        <span class="big" style="color:#FBBF24;">6p · 155v</span>
+        <span style="font-size:0.78rem;color:var(--ink-soft);">48 DAX Measures · Acyclic + TOPN(1)</span>
+      </div>
     </div>
   </section>
 
@@ -392,11 +416,11 @@
   }
 
   const QA_CARDS = [
-    ["1. Why didn't you rely solely on Fabric's built-in UI & OneLake Security?", "On DEPI Trial, Tenant Domains, Tags, and Certified endorsements are locked to Tenant Admins, and Fabric UI lacks column-level KPI lineage, historical schema drift tracking, and an automated Platform Health Score in Power BI."],
+    ["1. Why didn't you rely solely on Fabric's built-in UI & OneLake Security?", "On DEPI Free Trial, Tenant Admin features (Certified, Tenant Domains) are locked and Unity Catalog isn't native, and Fabric UI lacks a Bilingual Glossary, Column Lineage, Schema Drift history, and Power BI Health Score."],
     ["2. How did you prove OneLake Security actually enforces isolation?", "By testing with a teammate account in the same tenant assigned strictly to Workspace Viewer and excluded from DefaultReader — they only see their domain's tables and are blocked from dim_customer."],
-    ["3. Why connect Ops Collector via On completion instead of On success?", "So even if Silver, Gold, or Gov throws a warning or failure, the monitoring collector still executes and logs the exact error and health penalty in ops.fact_pipeline_run_audit."],
-    ["4. Why use MERGE INTO for Delta tracing but Append for inventory snapshots?", "Inventory snapshots track time-series table growth across days (Append), whereas DESCRIBE HISTORY returns the last 20 overlapping commits — so MERGE INTO on (full_name, delta_version) prevents duplicates."],
-    ["5. How did you prevent snapshot double counting in Power BI?", "With a TOPN(1) DAX pattern that slices inventory cards to the single latest snapshot_id via KEEPFILTERS while letting trend visuals read full historical runs."]
+    ["3. Why did you wire the Medallion Task Flow's 9 boxes?", "So any newly onboarded Data Engineer or Analyst gets a clean visual architecture map and metadata directory instead of chasing scattered files across departments."],
+    ["4. Why connect Ops Collector via On completion instead of On success?", "So even if Silver, Gold, or Gov throws a warning or failure, the monitoring collector still executes and logs the exact error and health penalty in ops.fact_pipeline_run_audit."],
+    ["5. How did you prevent snapshot double counting and cycles in Power BI?", "With an Acyclic Constellation (13 tables, 9 tree links) and a TOPN(1) DAX pattern that slices KPI cards to the latest snapshot_id while keeping trend history intact."]
   ];
 
   function toggleTheme() {
