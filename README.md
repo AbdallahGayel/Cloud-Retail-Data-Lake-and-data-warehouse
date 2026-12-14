@@ -6,6 +6,12 @@
 [![ADLS Gen2](https://img.shields.io/badge/ADLS_Gen2-Canonical_Bronze-065F46?style=flat-square)](docs/architecture/ARCHITECTURE_BASELINE.md)
 [![ClickHouse Cloud](https://img.shields.io/badge/ClickHouse_Cloud-Serving_Gate-D97706?style=flat-square)](docs/decisions/ADR-002-clickhouse-cloud.md)
 
+[![Live Portal EN](https://img.shields.io/badge/Live_Interactive_Portal-English-0C2340?style=for-the-badge&logo=githubpages&logoColor=white)](https://abdallahgayel.github.io/Cloud-Retail-Data-Lake-and-data-warehouse/)
+[![Live Portal AR](https://img.shields.io/badge/البوابة_التفاعلية-عربي_مصري-0A7E5C?style=for-the-badge)](https://abdallahgayel.github.io/Cloud-Retail-Data-Lake-and-data-warehouse/Retail_Lakehouse_Platform_Portal_AR.html)
+[![Source Datasets](https://img.shields.io/badge/Datasets_Release-Olist_ZIPs-FF6B00?style=for-the-badge&logo=github&logoColor=white)](https://github.com/AbdallahGayel/Cloud-Retail-Data-Lake-and-data-warehouse/releases/tag/datasets-v1.0)
+
+> **Quick Launch:** Explore the full 3D architecture walkthrough, SQL/MongoDB scripts, PySpark Medallion & SCD2 notebooks, streaming simulator, and governance story in the [**Live Interactive Portal (EN)**](https://abdallahgayel.github.io/Cloud-Retail-Data-Lake-and-data-warehouse/) or [**البوابة التفاعلية (AR)**](https://abdallahgayel.github.io/Cloud-Retail-Data-Lake-and-data-warehouse/Retail_Lakehouse_Platform_Portal_AR.html).
+
 An enterprise-inspired **Hybrid Retail Data Lakehouse** built on **Azure Data Lake Storage Gen2 (ADLS Gen2)** as the canonical physical store, **Microsoft Fabric** as the managed Spark/Pipeline/OneLake analytics lane, and **ClickHouse Cloud** (compatibility-gated) as the primary OLAP serving warehouse.
 
 > **Honest Engineering Boundaries ([`ADR-005`](docs/decisions/ADR-005-phased-delta-execution-and-iceberg-poc.md)):** This repository separates **Phase 1 Implemented MVP** (`SQL Server + MongoDB TLS + Simulator` -> `Fabric Gateway/Eventstream` -> **ADLS Gen2 Canonical Bronze (`Parquet/JSON`)** -> **OneLake Zero-Copy Shortcut** -> **Fabric Managed Delta Lake (`11/11` Silver + `Scenario 2` Gold SCD2 + `gov.*`/`ops.*` + `6-page / 155-visual` Power BI PBIP)**) from **Phase 2 Compatibility & Benchmark Gates** (`Apache Iceberg v2` on ADLS Gen2 Silver/Gold + `ClickHouse Cloud` direct Iceberg vs. selective `MergeTree` serving).
