@@ -337,6 +337,7 @@
       <a class="nav-link" href="#star-schema">نموذج Gold</a>
       <a class="nav-link" href="#kpis">مؤشرات الـ KPIs</a>
       <a class="nav-link" href="#marts">الـ Marts والـ Views</a>
+      <a class="nav-link" href="#governance">الحوكمة و Data Mesh</a>
     </nav>
     <div class="controls">
       <a class="btn" href="Business_and_Gold_Blueprint_EN.html" title="Switch to English Edition">English</a>
@@ -927,6 +928,29 @@
           <li><strong>المصادر:</strong> <code>fact_marketing_funnel</code> + <code>dim_seller</code> + <code>fact_order_items</code></li>
           <li><strong>بيجاوب على:</strong> أحسن قناة (Organic vs Paid)، أداء مندوبي SDR/SR، وتحويل الـ 462 Seller غير النشطين.</li>
         </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="governance">
+    <div class="sec-head">
+      <h2>حوكمة المنصة (<span class="mono">Data Mesh, OneLake Security &amp; Observability</span>)</h2>
+      <p>إزاي حمينا طبقة Gold من قراءة غير المصرح لهم، وحسمنا تعريفات الـ <strong>25 KPI</strong> (<span class="mono">gov.*</span>)، وراقبنا صحة المنصة بدرجة <strong>95 / 100</strong> (<span class="mono">ops.*</span>).</p>
+    </div>
+
+    <div class="grid-2" style="align-items:center;">
+      <div class="card" style="padding:14px;background:#F8FAFC;text-align:center;">
+        <img src="assets/ch5_data_mesh_fabric.jpg" alt="مخطط Data Mesh على Microsoft Fabric و OneLake" loading="lazy" style="width:100%;height:auto;border-radius:12px;display:block;" />
+      </div>
+      <div class="card">
+        <span class="badge b-teal" style="margin-bottom:8px;">Two-Layer Governance · Unity Catalog Equivalent</span>
+        <h3 style="margin:4px 0 8px;">4 أدوار OneLake Security + 10 جداول <span class="mono">gov.* / ops.*</span></h3>
+        <ul style="margin:0 0 14px;padding-inline-start:18px;font-size:0.86rem;color:var(--ink-soft);">
+          <li><strong>عزل الدومينات (<span class="mono">OneLake Security</span>):</strong> <span class="mono">DomainCommercialSalesRO</span>، <span class="mono">DomainCRMCustomerRO</span> (لحماية <span class="mono">dim_customer</span> PII)، <span class="mono">DomainOpsFulfillmentRO</span>، و<span class="mono">DomainB2BMarketingRO</span>.</li>
+          <li><strong>الكتالوج واللينياج (<span class="mono">gov.*</span>):</strong> 5 جداول + 2 Views بتحسم خناقة أرقام الـ GMV (25 KPI عربي/إنجليزي + 39 رابط Lineage).</li>
+          <li><strong>المراقبة وصحة المنصة (<span class="mono">ops.*</span> + <span class="mono">.pbip</span>):</strong> 5 جداول + 4 Views + بوابات التطابق المالي وSCD2 و12 جدول Quarantine تطلع درجة <span class="mono">95 / 100</span> في Power BI (<span class="mono">6</span> صفحات / <span class="mono">155</span> Visual).</li>
+        </ul>
+        <a class="btn btn-primary" href="Chapter_05_Governance_Observability_AR.html">افتح الفصل 5 التفاعلي: Governance &amp; Observability ←</a>
       </div>
     </div>
   </section>

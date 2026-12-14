@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Chapter 5: Data Mesh Governance, Observability &amp; Power BI — Retail Lakehouse Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+<style>
+  :root {
+    --bg: #020B26;
+    --bg-elev: #071742;
+    --bg-card: #0B1F5C;
+    --bg-glass: rgba(7, 23, 66, 0.78);
+    --ink: #F8FAFC;
+    --ink-soft: #CBD5E1;
+    --ink-muted: #93A8D1;
+    --line: rgba(56, 189, 248, 0.22);
+    --line-strong: rgba(56, 189, 248, 0.45);
+    --cobalt: #1456F1;
+    --sky: #0EA5E9;
+    --cyan: #38BDF8;
+    --emerald: #10B981;
+    --amber: #F59E0B;
+    --crimson: #F43F5E;
+    --code-bg: #010617;
+    --shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
+  }
+  [data-theme="light"] {
+    --bg: #F4F7FC;
+    --bg-elev: #FFFFFF;
+    --bg-card: #EDF2FA;
+    --bg-glass: rgba(255, 255, 255, 0.94);
+    --ink: #0B1F5C;
+    --ink-soft: #1E3A8A;
+    --ink-muted: #475569;
+    --line: #CBD9F0;
+    --line-strong: #93B4EC;
+    --code-bg: #020B26;
+    --shadow: 0 10px 30px rgba(11, 31, 92, 0.08);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; overflow-x: clip; max-width: 100%; }
+  body {
+    margin: 0; overflow-x: clip; max-width: 100%;
+    background: var(--bg);
+    background-image: radial-gradient(rgba(56,189,248,0.08) 1px, transparent 1px);
+    background-size: 26px 26px;
+    color: var(--ink);
+    font-family: "Inter", "Segoe UI", Tahoma, sans-serif;
+    line-height: 1.72;
+    font-variant-numeric: tabular-nums;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+  .mono { font-family: "IBM Plex Mono", Consolas, monospace; display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+
+  .series-bar {
+    position: sticky; top: 0; z-index: 150;
+    background: rgba(2, 11, 38, 0.94); backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.25); color: #F8FAFC;
+  }
+  .series-inner {
+    max-width: 1480px; margin: 0 auto; padding: 10px 22px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 0.95rem; }
+  .chapter-pills { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .ch-pill {
+    padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 600;
+    border: 1px solid rgba(147,197,253,0.22); color: #CBD5E1; text-decoration: none; transition: all 0.16s ease;
+  }
+  .ch-pill.link:hover { border-color: #38BDF8; color: #FFFFFF; background: rgba(20,86,241,0.25); }
+  .ch-pill.active { background: linear-gradient(135deg, #1456F1, #0EA5E9); color: #FFFFFF; border-color: transparent; box-shadow: 0 0 18px rgba(20,86,241,0.5); }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; border-radius: 999px;
+    border: 1px solid var(--line-strong); background: var(--bg-elev); color: var(--ink);
+    font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; text-decoration: none; transition: all 0.16s ease;
+  }
+  .btn:hover { transform: translateY(-1px); border-color: var(--cyan); }
+  .btn-top { background: rgba(255,255,255,0.08); border-color: rgba(147,197,253,0.3); color: #F8FAFC; }
+  .btn-cobalt { background: linear-gradient(135deg, #1456F1, #0EA5E9); border-color: transparent; color: #FFFFFF; }
+  .btn-emerald { background: #059669; border-color: #10B981; color: #FFFFFF; }
+  .btn-amber { background: #B45309; border-color: #F59E0B; color: #FFFFFF; }
+  .btn-crimson { background: #BE123C; border-color: #F43F5E; color: #FFFFFF; }
+
+  .page { max-width: 1480px; margin: 0 auto; padding: 22px 22px 84px; }
+
+  .subtrack-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    background: var(--bg-glass); border: 1px solid var(--line-strong); border-radius: 16px;
+    padding: 10px 18px; margin-bottom: 20px; box-shadow: 0 8px 24px rgba(0,0,0,0.16);
+  }
+  .subtrack-pills { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .sub-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
+    font-size: 0.78rem; font-weight: 700; text-decoration: none; border: 1px solid var(--line-strong);
+    color: var(--ink-soft); background: var(--bg-elev);
+  }
+  .sub-pill.current { background: linear-gradient(135deg, #1456F1, #0EA5E9); color: #FFFFFF; border-color: transparent; }
+
+  .act { margin-top: 38px; }
+  .card {
+    background: var(--bg-glass); backdrop-filter: blur(10px);
+    border: 1px solid var(--line); border-radius: 20px; padding: 26px; box-shadow: var(--shadow);
+    min-width: 0; max-width: 100%;
+  }
+  .act-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+  .act-head h2 { margin: 4px 0 4px; font-size: 1.48rem; }
+  .act-head p { margin: 0; color: var(--ink-muted); font-size: 0.92rem; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px; padding: 3px 11px; border-radius: 999px;
+    font-size: 0.74rem; font-weight: 700; white-space: nowrap;
+  }
+  .b-cobalt { background: rgba(20,86,241,0.20); color: #60A5FA; border: 1px solid rgba(59,130,246,0.4); }
+  .b-sky { background: rgba(14,165,233,0.18); color: #38BDF8; border: 1px solid rgba(56,189,248,0.35); }
+  .b-emerald { background: rgba(16,185,129,0.18); color: #34D399; border: 1px solid rgba(16,185,129,0.35); }
+  .b-amber { background: rgba(245,158,11,0.18); color: #FBBF24; border: 1px solid rgba(245,158,11,0.35); }
+  .b-crimson { background: rgba(244,63,94,0.18); color: #FB7185; border: 1px solid rgba(244,63,94,0.35); }
+  [data-theme="light"] .b-cobalt { color: #1456F1; } [data-theme="light"] .b-sky { color: #0284C7; }
+  [data-theme="light"] .b-emerald { color: #059669; } [data-theme="light"] .b-amber { color: #B45309; } [data-theme="light"] .b-crimson { color: #BE123C; }
+
+  .hero-stage {
+    position: relative; overflow: hidden; border-radius: 24px;
+    border: 1px solid rgba(56,189,248,0.35);
+    background: linear-gradient(135deg, #020B26 0%, #071742 52%, #0B1F5C 100%);
+    padding: 30px; display: grid; grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr); gap: 24px; align-items: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); color: #FFFFFF;
+  }
+  .hero-stage h1 { margin: 10px 0 12px; font-size: clamp(1.52rem, 2.35vw, 2.12rem); line-height: 1.28; }
+  .hero-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+  .hkpi { background: rgba(255,255,255,0.06); border: 1px solid rgba(56,189,248,0.25); border-radius: 14px; padding: 10px 12px; }
+  .hkpi .v { font-family: "IBM Plex Mono", monospace; font-size: 1.1rem; font-weight: 700; display: block; color: #FFFFFF; }
+  .hkpi .l { font-size: 0.72rem; color: #93C5FD; }
+
+  .three-wrap {
+    position: relative; height: 430px; border-radius: 18px; overflow: hidden;
+    background: radial-gradient(circle at center, rgba(20,86,241,0.24), rgba(2,11,38,0.94));
+    border: 1px solid rgba(56,189,248,0.32);
+  }
+  #ch5Three { width: 100%; height: 100%; display: block; cursor: grab; }
+  .ch5-3d-pins { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+  .ch5-3d-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 4; }
+  .ch5-3d-chip {
+    position: absolute; transform: translate(-50%, -50%); pointer-events: auto; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 9px;
+    background: rgba(2, 11, 38, 0.92); backdrop-filter: blur(8px);
+    border: 1px solid rgba(148, 163, 184, 0.36); border-inline-start: 3px solid var(--chip-col, #38BDF8);
+    color: #F8FAFC; font: inherit; text-align: start; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+    white-space: nowrap; transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .ch5-3d-chip:hover { border-color: #38BDF8; box-shadow: 0 0 18px rgba(56, 189, 248, 0.5); z-index: 20 !important; }
+  .ch5-3d-chip .t1 { font-size: 0.68rem; font-weight: 700; display: block; line-height: 1.15; color: #FFFFFF; }
+  .ch5-3d-chip .t2 { font-family: "IBM Plex Mono", monospace; font-size: 0.59rem; color: #93C5FD; display: block; }
+  .three-legend {
+    position: absolute; bottom: 10px; right: 12px; left: 12px; z-index: 6;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    font-size: 0.74rem; color: #CBD5E1; pointer-events: none;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .grid-2 > *, .grid-3 > *, .grid-4 > *, .hero-stage > * { min-width: 0; max-width: 100%; }
+
+  .mini-card { background: var(--bg-card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+  .mini-card .big { font-family: "IBM Plex Mono", monospace; font-size: 1.4rem; font-weight: 700; display: block; margin: 6px 0 4px; }
+
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line-strong);
+    background: var(--bg-elev); color: var(--ink-soft); font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .pill:hover { border-color: var(--cyan); color: var(--ink); }
+  .pill.active { background: #1456F1; color: #FFFFFF; border-color: #1456F1; box-shadow: 0 0 14px rgba(20,86,241,0.35); }
+
+  .evidence-card {
+    margin-top: 20px; background: var(--bg-card); border: 1px solid var(--line-strong);
+    border-radius: 16px; overflow: hidden; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+  }
+  .evidence-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--bg-elev);
+  }
+  .evidence-head-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .evidence-body { background: #010617; padding: 14px; text-align: center; }
+  .evidence-body.light-frame { background: #F8FAFC; }
+  .evidence-img {
+    width: 100%; max-width: 1120px; height: auto; display: block; margin: 0 auto;
+    border-radius: 10px; border: 1px solid rgba(56,189,248,0.28); cursor: zoom-in;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45); transition: transform 0.18s ease, border-color 0.18s ease;
+  }
+  .evidence-img:hover { border-color: #38BDF8; transform: translateY(-1px); }
+  .evidence-cap {
+    padding: 11px 16px; font-size: 0.85rem; color: var(--ink-soft);
+    border-top: 1px solid var(--line); background: var(--bg-card);
+  }
+
+  .shot-lightbox {
+    position: fixed; inset: 0; z-index: 999; background: rgba(2, 11, 38, 0.95); backdrop-filter: blur(10px);
+    display: none; flex-direction: column; padding: 16px; gap: 12px; color: #F8FAFC;
+  }
+  .shot-lightbox.open { display: flex; }
+  .shot-bar {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    max-width: 1480px; width: 100%; margin: 0 auto;
+  }
+  .shot-stage {
+    flex: 1; overflow: auto; display: flex; align-items: flex-start; justify-content: center;
+    padding: 12px; border: 1px solid rgba(56,189,248,0.24); border-radius: 14px; background: #010617;
+  }
+  .shot-stage img { display: block; border-radius: 8px; box-shadow: 0 16px 46px rgba(0,0,0,0.65); transition: width 0.16s ease; }
+  .shot-stage img.zoom-fit { max-width: 100%; max-height: calc(100vh - 180px); width: auto; height: auto; margin: auto; }
+  .shot-stage img.zoom-native { width: 1180px; max-width: none; height: auto; }
+  .shot-stage img.zoom-150 { width: 1680px; max-width: none; height: auto; }
+  .shot-foot {
+    max-width: 1480px; width: 100%; margin: 0 auto; font-size: 0.86rem; color: #CBD5E1;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+  }
+
+  .code-box {
+    background: var(--code-bg); color: #E2E8F0; border: 1px solid rgba(56,189,248,0.28);
+    border-radius: 14px; padding: 14px 16px; font-family: "IBM Plex Mono", Consolas, monospace;
+    font-size: 0.78rem; line-height: 1.58; overflow-x: auto; margin: 0; white-space: pre;
+  }
+
+  .merge-tbl { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  .merge-tbl th, .merge-tbl td { padding: 9px 11px; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; }
+  .merge-tbl th { font-size: 0.76rem; color: var(--ink-muted); background: var(--bg-elev); }
+
+  .chart-box { background: var(--bg-card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; height: 340px; position: relative; }
+
+  .stage-tabs { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+  .stage-btn {
+    text-align: start; background: var(--bg-card); border: 1.5px solid var(--line); border-radius: 12px;
+    padding: 9px 11px; cursor: pointer; font: inherit; color: var(--ink); transition: all 0.16s ease;
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  .stage-btn:hover { border-color: var(--cyan); transform: translateY(-2px); }
+  .stage-btn.active { border-color: #38BDF8; background: rgba(20,86,241,0.22); box-shadow: 0 0 16px rgba(56,189,248,0.24); }
+  [data-theme="light"] .stage-btn.active { background: rgba(20,86,241,0.10); }
+
+  .health-gauge {
+    display: flex; align-items: center; justify-content: center; flex-direction: column;
+    padding: 22px; border-radius: 18px; background: linear-gradient(135deg, rgba(2,11,38,0.92), rgba(7,23,66,0.92));
+    border: 1.5px solid rgba(56,189,248,0.35); text-align: center; color: #FFFFFF;
+  }
+  .health-num { font-family: "IBM Plex Mono", monospace; font-size: 3.1rem; font-weight: 700; line-height: 1.05; }
+  .check-pill {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px;
+    cursor: pointer; transition: border-color 0.16s ease;
+  }
+  .check-pill:hover { border-color: var(--cyan); }
+  .check-pill input { accent-color: #1456F1; width: 17px; height: 17px; cursor: pointer; }
+
+  .kpi-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-height: 360px; overflow-y: auto; padding-inline-end: 4px; }
+  .kpi-item {
+    text-align: start; background: var(--bg-card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 10px 12px; cursor: pointer; font: inherit; color: var(--ink); transition: all 0.16s ease;
+  }
+  .kpi-item:hover { border-color: var(--cyan); }
+  .kpi-item.active { border-color: #38BDF8; background: rgba(20,86,241,0.22); }
+  [data-theme="light"] .kpi-item.active { background: rgba(20,86,241,0.10); }
+
+  .qa-item { background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin-bottom: 10px; }
+  .qa-btn {
+    width: 100%; text-align: start; background: transparent; border: none; color: var(--ink);
+    font: inherit; font-weight: 700; font-size: 0.92rem; padding: 14px 16px; cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  .qa-ans { display: none; padding: 0 16px 14px; color: var(--ink-soft); font-size: 0.87rem; border-top: 1px solid var(--line); padding-top: 12px; }
+  .qa-item.open .qa-ans { display: block; }
+
+  .pres-bar {
+    display: none; position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 200;
+    background: rgba(2,11,38,0.94); border: 1px solid #38BDF8; border-radius: 999px;
+    padding: 8px 16px; gap: 10px; align-items: center; color: #FFF; box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+  }
+  body.pres-mode .pres-bar { display: flex; }
+  body.pres-mode .series-bar { display: none; }
+
+  footer {
+    margin-top: 44px; padding: 22px 26px; border-radius: 18px;
+    background: linear-gradient(135deg, #071742, #0B1F5C);
+    border: 1px solid rgba(56,189,248,0.35); color: #FFFFFF;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+  }
+
+  @media (max-width: 1080px) {
+    .hero-stage, .stage-tabs, .grid-2, .grid-3, .grid-4, .kpi-list { grid-template-columns: minmax(0, 1fr); }
+    .hero-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+
+<header class="series-bar">
+  <div class="series-inner">
+    <div class="brand">
+      <svg width="68" height="24" viewBox="0 0 110 38" role="img" aria-label="olist logo">
+        <circle cx="14" cy="21" r="10" fill="none" stroke="#FFFFFF" stroke-width="5.5"/>
+        <rect x="31" y="6" width="5.5" height="25" rx="2.75" fill="#FFFFFF"/>
+        <rect x="43" y="13" width="5.5" height="18" rx="2.75" fill="#FFFFFF"/>
+        <circle cx="45.75" cy="7.5" r="3" fill="#38BDF8"/>
+        <path d="M55 17c0-3 2.5-5 6.5-5 3.6 0 6.2 1.6 6.4 4.4h-4.6c-.2-1-.9-1.5-2-1.5-1.1 0-1.8.4-1.8 1.1 0 2 8.7.9 8.7 6.3 0 3.3-2.9 5.3-7 5.3-4.1 0-6.8-1.9-7-4.8h4.8c.2 1.1 1 1.7 2.3 1.7 1.3 0 2-.5 2-1.2 0-2.1-8.3-1-8.3-6.3z" fill="#FFFFFF"/>
+        <rect x="73" y="8" width="5.5" height="23" rx="2.75" fill="#FFFFFF"/>
+        <circle cx="88" cy="26" r="5" fill="#1456F1"/>
+      </svg>
+      <span>Retail Lakehouse Series</span>
+    </div>
+    <nav class="chapter-pills" aria-label="Series Chapters">
+      <a class="ch-pill link" href="Chapter_01_Sources_SQL_Mongo_EN.html">Ch.1 Sources</a>
+      <a class="ch-pill link" href="Chapter_02_Azure_Fabric_Bronze_EN.html">Ch.2 Azure &amp; Bronze</a>
+      <a class="ch-pill link" href="Chapter_03_Silver_Solution_Story_EN.html">Ch.3 Silver Story</a>
+      <a class="ch-pill link" href="Chapter_04_Streaming_Simulator_EN.html">Ch.4 Streaming &amp; Merge</a>
+      <a class="ch-pill active" href="#act0">Ch.5 Governance &amp; BI</a>
+      <a class="ch-pill link" href="Project_Journey_Status_EN.html">Journey</a>
+      <a class="ch-pill link" href="Business_and_Gold_Blueprint_EN.html">Blueprint</a>
+      <a class="ch-pill link" href="Gold_SCD2_Master_Guide_EN.html">SCD2 Guide</a>
+      <a class="ch-pill link" href="Team_End_to_End_Setup_Guide_EN.html">Team Setup</a>
+    </nav>
+    <div class="controls">
+      <a class="btn btn-top" href="Chapter_05_Governance_Observability_AR.html">🌐 العربية</a>
+      <a class="btn btn-top" href="index.html">Portal 3D</a>
+      <button class="btn btn-top" type="button" onclick="togglePresMode()">Present 🎬</button>
+      <button class="btn btn-cobalt" type="button" onclick="toggleTheme()" id="themeBtn">Light Mode</button>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+
+  <div class="subtrack-bar">
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <span class="badge b-emerald">Chapter 5 · Data Mesh Governance, Observability &amp; Power BI PBIP</span>
+      <strong style="font-size:0.88rem;">From <span class="mono">OneLake Security</span> &amp; <span class="mono">gov.*</span> (25 KPIs) to <span class="mono">ops.*</span> (95/100 Health Score) &amp; <span class="mono">.pbip</span>:</strong>
+    </div>
+    <div class="subtrack-pills">
+      <a class="sub-pill" href="Chapter_04_Streaming_Simulator_EN.html">&larr; Ch.4: Streaming &amp; Merge</a>
+      <span class="sub-pill current">Ch.5: Governance &amp; Observability (Here)</span>
+      <a class="sub-pill" href="Business_and_Gold_Blueprint_EN.html">Next: Gold Blueprint &rarr;</a>
+    </div>
+  </div>
+
+  <!-- ACT 0: HERO + THREE.JS 3D DATA MESH SHIELD -->
+  <section class="hero-stage" id="act0" data-act="0">
+    <div>
+      <span class="badge b-sky">Two-Layer Governance · Unity Catalog Equivalent in Fabric</span>
+      <h1>The Giant Library &amp; Bank Vault — How We Engineered Full Data Mesh Governance &amp; Observability Inside Microsoft Fabric</h1>
+      <p style="color:#CBD5E1; margin:0; font-size:0.94rem;">
+        Without governance, B2B marketing could query sensitive customer tables, Sales might sum <strong style="color:#38BDF8;">GMV</strong> with freight (<span class="mono">R$ 15.84M</span>) while Finance reports items-only (<span class="mono">R$ 13.59M</span>), and silent schema drift could break downstream BI. We solved this with a <strong style="color:#10B981;">Two-Layer Governance</strong> model: native <span class="mono">OneLake Security</span> RBAC + programmatic <span class="mono">gov.*</span> &amp; <span class="mono">ops.*</span> Delta schemas powering <strong style="color:#FBBF24;">Power BI (.pbip)</strong>.
+      </p>
+      <div class="hero-kpis">
+        <div class="hkpi"><span class="v">4 Roles</span><span class="l">OneLake Security RBAC</span></div>
+        <div class="hkpi"><span class="v">5 Domains</span><span class="l">Data Mesh Ownership</span></div>
+        <div class="hkpi"><span class="v">25 KPIs · 39 Links</span><span class="l">Bilingual Glossary + Lineage</span></div>
+        <div class="hkpi"><span class="v">10 Tbl · 6 Views</span><span class="l"><span class="mono">gov.*</span> + <span class="mono">ops.*</span> Live</span></div>
+        <div class="hkpi"><span class="v">12 Shields</span><span class="l"><span class="mono">silver._quarantine_*</span></span></div>
+        <div class="hkpi"><span class="v">95 / 100</span><span class="l">Health Score · 155 Visuals</span></div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:16px;">
+        <button class="btn btn-cobalt" type="button" onclick="setMesh3D('all')">🌐 All 5 Domains</button>
+        <button class="btn btn-emerald" type="button" onclick="setMesh3D('comm')">💰 DOM-COMM (Sales)</button>
+        <button class="btn btn-crimson" type="button" onclick="setMesh3D('crm')">🛡️ DOM-CRM (Customer PII)</button>
+        <button class="btn btn-amber" type="button" onclick="setMesh3D('ops')">🚚 DOM-OPS (Logistics)</button>
+        <button class="btn btn-top" type="button" onclick="setMesh3D('mkt')">📣 DOM-MKT (B2B Growth)</button>
+      </div>
+      <div id="hero3dNote" style="margin-top:11px; font-size:0.83rem; color:#93C5FD;">
+        Move your cursor to orbit the 3D Data Mesh topology or click any Domain node to jump to its deep dive.
+      </div>
+    </div>
+
+    <div class="three-wrap">
+      <canvas id="ch5Three"></canvas>
+      <svg class="ch5-3d-pins" id="ch5ThreePins" aria-hidden="true"></svg>
+      <div class="ch5-3d-labels" id="ch5ThreeLabels"></div>
+      <div class="three-legend">
+        <span>3D Data Mesh Around OneLake Security Hub</span>
+        <span style="color:#38BDF8;">Three.js WebGL · 5 Domains</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT 1: DATA MESH STORYTELLING & FOUR PILLARS -->
+  <section class="act card" id="act1" data-act="1">
+    <div class="act-head">
+      <div>
+        <span class="badge b-sky">Act 1 · Storytelling &amp; The Four Governance Pillars</span>
+        <h2>Data Mesh = Decentralized Data, Unified Platform</h2>
+        <p>Think of <span class="mono">Retail_Analytics_Lakehouse</span> as a huge corporate library paired with a bank vault: without governance, nobody knows which table is authoritative or how KPIs are defined.</p>
+      </div>
+    </div>
+
+    <div class="grid-4" style="margin-bottom:18px;">
+      <div class="mini-card" style="border-inline-start:4px solid #1456F1;">
+        <span class="badge b-cobalt">1. Access Control</span>
+        <span class="big" style="color:#60A5FA;">Who Sees What?</span>
+        <p style="margin:0;font-size:0.82rem;color:var(--ink-soft);"><strong><span class="mono">OneLake Security</span></strong> enforces table-level RBAC by domain, isolating <span class="mono">gold.dim_customer</span> PII.</p>
+      </div>
+      <div class="mini-card" style="border-inline-start:4px solid #10B981;">
+        <span class="badge b-emerald">2. Trust &amp; Discovery</span>
+        <span class="big" style="color:#34D399;">What Do We Trust?</span>
+        <p style="margin:0;font-size:0.82rem;color:var(--ink-soft);"><strong><span class="mono">Promoted</span></strong> badges + <strong><span class="mono">Medallion Task Flow</span></strong> guide engineers straight to production items.</p>
+      </div>
+      <div class="mini-card" style="border-inline-start:4px solid #F59E0B;">
+        <span class="badge b-amber">3. Shared Meaning</span>
+        <span class="big" style="color:#FBBF24;">What Does It Mean?</span>
+        <p style="margin:0;font-size:0.82rem;color:var(--ink-soft);"><strong><span class="mono">gov.*</span></strong> stores 5 domains, 25 bilingual KPIs, and 39 column lineage links to end metric disputes.</p>
+      </div>
+      <div class="mini-card" style="border-inline-start:4px solid #38BDF8;">
+        <span class="badge b-sky">4. Observability</span>
+        <span class="big" style="color:#38BDF8;">Is It Healthy?</span>
+        <p style="margin:0;font-size:0.82rem;color:var(--ink-soft);"><strong><span class="mono">ops.*</span></strong> + 12 <span class="mono">Quarantine</span> shields + financial parity gates deliver a live <span class="mono">95/100</span> score in Power BI.</p>
+      </div>
+    </div>
+
+    <div class="evidence-card" style="margin-top:12px;">
+      <div class="evidence-head">
+        <div class="evidence-head-left">
+          <span class="badge b-cobalt">Architecture Visual</span>
+          <strong>Data Mesh Topology on Microsoft Fabric &amp; OneLake (CRM, Commercial &amp; Sales, DOM-MKT, DOM-OPS)</strong>
+        </div>
+        <button class="btn btn-cobalt" type="button" onclick="openShot(0)">🔍 Zoom Diagram</button>
+      </div>
+      <div class="evidence-body light-frame">
+        <img class="evidence-img" src="assets/ch5_data_mesh_fabric.jpg" alt="Data Mesh on Microsoft Fabric and OneLake diagram" loading="lazy" onclick="openShot(0)" />
+      </div>
+      <div class="evidence-cap">
+        Each business vertical owns its <strong>Data Products</strong> via <span class="mono">Data Product Owners</span> &amp; <span class="mono">Stewards</span>, while platform storage, <span class="mono">OneLake Security</span>, and <span class="mono">NB_Gov_*</span> automation remain centrally unified on Microsoft Fabric.
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:18px;">
+      <div class="mini-card">
+        <span class="badge b-amber">Real Business Story: Resolving the GMV Dispute &amp; Indirect PII</span>
+        <ul style="margin:10px 0 0;padding-inline-start:18px;font-size:0.86rem;color:var(--ink-soft);">
+          <li><strong>The Metric Conflict:</strong> In the 2016–2018 Kaggle baseline, Sales could sum <span class="mono">price + freight = R$ 15.84M</span>, Finance sums <span class="mono">price = R$ 13.59M</span>, and Collections tracks <span class="mono">payment_value = R$ 16.01M</span>. Our <span class="mono">gov.dim_business_glossary</span> locks official semantics: <span class="mono">GLS-001 (GMV)</span> = items only (<span class="mono">R$ 13.59M</span> baseline / <span class="mono">R$ 14.18M</span> combined) while <span class="mono">GLS-003</span> = Order Gross Total.</li>
+          <li style="margin-top:8px;"><strong>Indirect PII in Olist:</strong> Even without names or phone numbers, Olist contains <span class="mono">customer_unique_id</span>, <span class="mono">zip_code_prefix</span>, geospatial <span class="mono">Lat/Lng</span>, and free-text <span class="mono">review_comment_message</span>. So we isolated <span class="mono">dim_customer</span> inside <span class="mono">DomainCRMCustomerRO</span> and flagged PII columns via Regex.</li>
+        </ul>
+      </div>
+
+      <div class="mini-card">
+        <span class="badge b-sky">Interview Comparison: Unity Catalog vs Data Mesh vs Fabric</span>
+        <div style="overflow-x:auto;margin-top:10px;">
+          <table class="merge-tbl">
+            <thead><tr><th>Unity Catalog Feature</th><th>Microsoft Fabric Native Counterpart</th><th>Our Live Implementation</th></tr></thead>
+            <tbody>
+              <tr><td>3-Level Namespace</td><td>Schema-enabled Lakehouse</td><td><span class="mono">bronze_stream, silver, gold, gov, ops</span></td></tr>
+              <tr><td>Fine-Grained RBAC</td><td><strong><span class="mono">OneLake Security</span></strong></td><td>4 isolated <span class="mono">Domain*RO</span> roles</td></tr>
+              <tr><td>Tags &amp; Discovery</td><td>OneLake Catalog + <span class="mono">Promoted</span></td><td><span class="mono">gov.dim_data_asset</span> + <span class="mono">dim_column_catalog</span></td></tr>
+              <tr><td>Glossary &amp; Lineage</td><td>Purview / Custom Bridge</td><td>25 KPIs + 39 <span class="mono">Lineage</span> links</td></tr>
+              <tr><td>System Audit Logs</td><td>Monitoring Hub + <span class="mono">ops.*</span></td><td><span class="mono">fact_delta_operation_trace</span> (MERGE)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-top:16px;">
+      <div class="mini-card">
+        <span class="badge b-cobalt">1. Data Owner</span>
+        <h3 style="margin:8px 0 4px;font-size:1rem;">Accountable Executive</h3>
+        <p style="margin:0;font-size:0.84rem;color:var(--ink-soft);">Department head owning domain policies, read access approvals, and KPI sign-off (e.g., <span class="mono">Commercial Analytics Team</span>).</p>
+      </div>
+      <div class="mini-card">
+        <span class="badge b-emerald">2. Data Steward</span>
+        <h3 style="margin:8px 0 4px;font-size:1rem;">Daily Quality &amp; Docs Custodian</h3>
+        <p style="margin:0;font-size:0.84rem;color:var(--ink-soft);">Maintains Glossary definitions, triages <span class="mono">_quarantine_*</span> tables, and verifies <span class="mono">PII</span> column tags.</p>
+      </div>
+      <div class="mini-card">
+        <span class="badge b-amber">3. Data Engineer</span>
+        <h3 style="margin:8px 0 4px;font-size:1rem;">Platform Builder</h3>
+        <p style="margin:0;font-size:0.84rem;color:var(--ink-soft);">Builds Spark/SQL pipelines, enforces <span class="mono">OneLake Security</span>, and automates <span class="mono">gov.* / ops.*</span> (<span class="mono">write</span> role).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT 2: PRACTICAL FABRIC UI GOVERNANCE + ROLE SIMULATOR -->
+  <section class="act card" id="act2" data-act="2">
+    <div class="act-head">
+      <div>
+        <span class="badge b-emerald">Act 2 · Practical Fabric UI Steps &amp; OneLake Security Simulator</span>
+        <h2>Isolating Domains with <span class="mono">OneLake Security</span> — And Why Roles at a glance is Read-Only</h2>
+        <p>Interactive RBAC matrix plus the exact clicks to create, audit, and validate roles on a DEPI Trial workspace.</p>
+      </div>
+    </div>
+
+    <div class="mini-card" id="roleSimMatrix" style="border:1.5px solid rgba(56,189,248,0.4);">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <strong>🔐 Interactive OneLake Security Matrix (Pick a Role to Inspect Allowed vs Blocked Tables):</strong>
+        <div class="pills">
+          <button class="pill active" type="button" onclick="simulateRoleAccess('sales', this)">DomainCommercialSalesRO</button>
+          <button class="pill" type="button" onclick="simulateRoleAccess('crm', this)">DomainCRMCustomerRO</button>
+          <button class="pill" type="button" onclick="simulateRoleAccess('ops', this)">DomainOpsFulfillmentRO</button>
+          <button class="pill" type="button" onclick="simulateRoleAccess('mkt', this)">DomainB2BMarketingRO</button>
+          <button class="pill" type="button" onclick="simulateRoleAccess('admin', this)">Workspace Admin / write</button>
+        </div>
+      </div>
+      <div id="roleSimInfo" style="margin-bottom:12px;font-size:0.87rem;color:var(--ink-soft);"></div>
+      <div style="overflow-x:auto;">
+        <table class="merge-tbl">
+          <thead><tr><th>Lakehouse Table</th><th>Owning Domain</th><th>Sensitivity</th><th>OneLake Security Decision</th></tr></thead>
+          <tbody id="roleSimBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="evidence-card">
+      <div class="evidence-head">
+        <div class="evidence-head-left">
+          <span class="badge b-emerald">Live Fabric Screenshot</span>
+          <strong>OneLake catalog &rarr; Secure &rarr; View security roles (Roles at a glance — 4 Domain Roles + write + DefaultReader)</strong>
+        </div>
+        <button class="btn btn-cobalt" type="button" onclick="openShot(1)">🔍 Zoom Live Capture</button>
+      </div>
+      <div class="evidence-body light-frame">
+        <img class="evidence-img" src="assets/ch5_onelake_security_roles.png" alt="Live OneLake catalog View security roles screen in Fabric" loading="lazy" onclick="openShot(1)" />
+      </div>
+      <div class="evidence-cap">
+        Notice: <span class="mono">OneLake catalog &rarr; Secure &rarr; View security roles</span> is a centralized <strong>Read-Only Audit Hub</strong> across workspaces. To create or edit roles, open <strong><span class="mono">Retail_Analytics_Lakehouse &rarr; Manage OneLake security &rarr; + New role</span></strong>.
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-top:18px;">
+      <div class="mini-card">
+        <span class="badge b-crimson">Testing Isolation Rule</span>
+        <h3 style="margin:8px 0 6px;font-size:1rem;">The <span class="mono">Viewer</span> &amp; <span class="mono">DefaultReader</span> Rule</h3>
+        <p style="margin:0;font-size:0.84rem;color:var(--ink-soft);">
+          Workspace <strong>Admin / Member / Contributor</strong> roles bypass Read isolation automatically. To verify least privilege live (e.g., with a teammate account), assign them <strong>Viewer</strong> only and ensure they are <strong>excluded from <span class="mono">DefaultReader</span></strong>!
+        </p>
+      </div>
+      <div class="mini-card">
+        <span class="badge b-amber">Endorsements: Promoted vs Certified</span>
+        <h3 style="margin:8px 0 6px;font-size:1rem;">Why 4 Core Items Are <span class="mono">Promoted</span></h3>
+        <p style="margin:0;font-size:0.84rem;color:var(--ink-soft);">
+          On <strong>DEPI Trial</strong>, <strong><span class="mono">Certified</span></strong>, <strong><span class="mono">Master data</span></strong>, and Tenant Domains require Fabric Tenant Admin. We endorsed <span class="mono">Retail_Analytics_Lakehouse</span>, Pipeline, Eventstream, and <span class="mono">Retail_Analytics_SM</span> with <strong><span class="mono">Promoted</span></strong>.
+        </p>
+      </div>
+      <div class="mini-card">
+        <span class="badge b-cobalt">Medallion Task Flow</span>
+        <h3 style="margin:8px 0 6px;font-size:1rem;">Fixing <span class="mono">No items</span> via Attach</h3>
+        <p style="margin:0;font-size:0.84rem;color:var(--ink-soft);">
+          The 9-stage Medallion flow starts empty until you click each stage &rarr; <strong>Attach item</strong> from the workspace root (not inside a subfolder): <span class="mono">Initial process</span> = <span class="mono">NBs</span>, <span class="mono">Further transform</span> = <span class="mono">NBg + NBgov</span>, <span class="mono">Data visualize</span> = Power BI.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT 3: NB_GOV_CATALOG_AND_GLOSSARY (GOV.*) -->
+  <section class="act card" id="act3" data-act="3">
+    <div class="act-head">
+      <div>
+        <span class="badge b-cobalt">Act 3 · Metadata Catalog &amp; Glossary (<span class="mono">NB_Gov_Catalog_and_Glossary.ipynb</span>)</span>
+        <h2>Live Schema Constellation: <span class="mono">5</span> Delta Tables &amp; <span class="mono">2</span> Spark Views in <span class="mono">gov.*</span></h2>
+        <p>Runs first before Ops Collector, scanning data layers strictly read-only with <span class="mono">APPLY_TABLE_COMMENTS = False</span>.</p>
+      </div>
+    </div>
+
+    <div class="evidence-card" style="margin-top:8px;">
+      <div class="evidence-head">
+        <div class="evidence-head-left">
+          <span class="badge b-cobalt">gov.* Architecture</span>
+          <strong>Two-Layer Governance Diagram: OneLake Security + gov.* Metadata Constellation &amp; Views</strong>
+        </div>
+        <button class="btn btn-cobalt" type="button" onclick="openShot(2)">🔍 Zoom Architecture</button>
+      </div>
+      <div class="evidence-body">
+        <img class="evidence-img" src="assets/ch5_governance_catalog_constellation.png" alt="Two-Layer Governance and gov.* Metadata Constellation architecture" loading="lazy" onclick="openShot(2)" />
+      </div>
+      <div class="evidence-cap">
+        Any new table or view added to Silver/Gold is dynamically captured by <span class="mono">SHOW SCHEMAS / TABLES / VIEWS</span> and flagged <span class="mono">is_documented = False</span> until signed off by the Data Steward.
+      </div>
+    </div>
+
+    <div class="mini-card" id="glossaryExplorer" style="margin-top:20px; border:1.5px solid rgba(56,189,248,0.4);">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <strong>📖 Bilingual Business Glossary (<span class="mono">25 KPIs</span>) &amp; Column Lineage Impact Explorer (<span class="mono">39 Links</span>):</strong>
+        <div class="pills">
+          <button class="pill active" type="button" onclick="filterGlossary('ALL', this)">All</button>
+          <button class="pill" type="button" onclick="filterGlossary('DOM-COMM', this)">DOM-COMM</button>
+          <button class="pill" type="button" onclick="filterGlossary('DOM-OPS', this)">DOM-OPS</button>
+          <button class="pill" type="button" onclick="filterGlossary('DOM-CRM', this)">DOM-CRM</button>
+          <button class="pill" type="button" onclick="filterGlossary('DOM-MKT', this)">DOM-MKT</button>
+          <button class="pill" type="button" onclick="filterGlossary('DOM-PLAT', this)">DOM-PLAT</button>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="kpi-list" id="kpiList"></div>
+        <div class="mini-card" id="kpiDetail" style="background:var(--bg-elev);border-color:var(--line-strong);"></div>
+      </div>
+    </div>
+
+    <div style="margin-top:20px;" id="govCellTabs">
+      <div class="stage-tabs">
+        <button class="stage-btn active" type="button" onclick="setGovTab(0, this)"><span class="mono" style="font-size:0.7rem;color:#38BDF8;">Section 1</span><strong>Parameters</strong></button>
+        <button class="stage-btn" type="button" onclick="setGovTab(1, this)"><span class="mono" style="font-size:0.7rem;color:#38BDF8;">Section 2</span><strong>5 Domains</strong></button>
+        <button class="stage-btn" type="button" onclick="setGovTab(2, this)"><span class="mono" style="font-size:0.7rem;color:#38BDF8;">Section 3</span><strong>dim_data_asset</strong></button>
+        <button class="stage-btn" type="button" onclick="setGovTab(3, this)"><span class="mono" style="font-size:0.7rem;color:#38BDF8;">Section 4</span><strong>Glossary + Bridge</strong></button>
+        <button class="stage-btn" type="button" onclick="setGovTab(4, this)"><span class="mono" style="font-size:0.7rem;color:#38BDF8;">Section 5</span><strong>Column &amp; PII</strong></button>
+        <button class="stage-btn" type="button" onclick="setGovTab(5, this)"><span class="mono" style="font-size:0.7rem;color:#38BDF8;">Section 6</span><strong>CTEs Views</strong></button>
+        <button class="stage-btn" type="button" onclick="setGovTab(6, this)"><span class="mono" style="font-size:0.7rem;color:#38BDF8;">Section 7</span><strong>Verification</strong></button>
+      </div>
+      <div class="grid-2">
+        <div class="mini-card" id="govTabExplain"></div>
+        <pre class="code-box" id="govTabCode"></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT 4: NB_OPS_MONITORING_COLLECTOR (OPS.* + HEALTH SIMULATOR) -->
+  <section class="act card" id="act4" data-act="4">
+    <div class="act-head">
+      <div>
+        <span class="badge b-emerald">Act 4 · Data Observability &amp; Health Score (<span class="mono">NB_Ops_Monitoring_Collector.ipynb</span>)</span>
+        <h2><span class="mono">Append</span> Snapshots vs <span class="mono">MERGE INTO</span> Tracing &amp; Health Score <span class="mono">95 / 100</span></h2>
+        <p>Why inventory snapshots append over time while Delta commit logs use idempotent MERGE INTO — plus interactive health gate simulation.</p>
+      </div>
+    </div>
+
+    <div class="evidence-card" style="margin-top:8px;">
+      <div class="evidence-head">
+        <div class="evidence-head-left">
+          <span class="badge b-emerald">ops.* Observability</span>
+          <strong>End-to-End Observability Loop: DESCRIBE HISTORY Trace + Schema Drift + 12 Quarantine Shields &rarr; Health Score 95/100</strong>
+        </div>
+        <button class="btn btn-cobalt" type="button" onclick="openShot(3)">🔍 Zoom Observability Diagram</button>
+      </div>
+      <div class="evidence-body">
+        <img class="evidence-img" src="assets/ch5_observability_health_pbip.png" alt="Observability architecture feeding Platform Health Score 95/100 and Power BI PBIP" loading="lazy" onclick="openShot(3)" />
+      </div>
+      <div class="evidence-cap">
+        Per-table <span class="mono">try/except</span> isolation prevents one failing view from halting fleet inspection, while <span class="mono">notebookutils.fs.ls</span> audits all 11 raw ADLS Bronze folders.
+      </div>
+    </div>
+
+    <div class="grid-2" id="healthSim" style="margin-top:20px;">
+      <div class="mini-card">
+        <span class="badge b-amber">Interactive Simulator: Platform Health Score Formula (0–100)</span>
+        <p style="font-size:0.84rem;color:var(--ink-soft);margin:8px 0 12px;">Toggle any quality gate below to see exact penalties computed by <span class="mono">ops.fact_pipeline_run_audit</span> (live platform stands at <strong>95/100</strong> due to triaged Quarantine warnings):</p>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <label class="check-pill"><span><strong>Check 1:</strong> Financial Parity Passed (Silver vs Gold GMV/Freight)</span><span style="display:flex;align-items:center;gap:8px;"><span class="badge b-crimson">-25</span><input type="checkbox" id="chkParity" checked onchange="recalcHealthScore()"></span></label>
+          <label class="check-pill"><span><strong>Check 2:</strong> SCD2 Integrity Passed (<span class="mono">COUNT(*) = 1</span> active row per buyer)</span><span style="display:flex;align-items:center;gap:8px;"><span class="badge b-crimson">-25</span><input type="checkbox" id="chkScd2" checked onchange="recalcHealthScore()"></span></label>
+          <label class="check-pill"><span><strong>Check 3:</strong> Zero Table Inspection Errors (<span class="mono">error_object_count = 0</span>)</span><span style="display:flex;align-items:center;gap:8px;"><span class="badge b-amber">-15</span><input type="checkbox" id="chkErr" checked onchange="recalcHealthScore()"></span></label>
+          <label class="check-pill"><span><strong>Check 4:</strong> All 11 Bronze ADLS Folders Reachable</span><span style="display:flex;align-items:center;gap:8px;"><span class="badge b-amber">-10</span><input type="checkbox" id="chkBronze" checked onchange="recalcHealthScore()"></span></label>
+          <label class="check-pill"><span><strong>Check 5:</strong> Zero Quarantine Rows Requiring Triage</span><span style="display:flex;align-items:center;gap:8px;"><span class="badge b-sky">-5</span><input type="checkbox" id="chkQuarZero" onchange="recalcHealthScore()"></span></label>
+        </div>
+      </div>
+
+      <div class="health-gauge">
+        <span class="badge b-emerald" id="healthStatusBadge">SUCCEEDED_WITH_WARNINGS</span>
+        <div class="health-num" id="healthScoreVal" style="margin-top:10px;color:#34D399;">95 / 100</div>
+        <div style="font-size:0.86rem;color:#CBD5E1;margin-top:8px;" id="healthNotesText"></div>
+        <div style="margin-top:14px;width:100%;text-align:start;background:rgba(255,255,255,0.05);border:1px solid rgba(56,189,248,0.22);border-radius:12px;padding:10px 12px;font-size:0.79rem;color:#CBD5E1;">
+          <strong>Why <span class="mono">MERGE INTO</span> for <span class="mono">fact_delta_operation_trace</span>?</strong>
+          <span class="mono">DESCRIBE HISTORY</span> returns the last 20 overlapping commits per table; merging on <span class="mono">(full_name, delta_version)</span> with a <span class="mono">Self-Loop Guard</span> keeps commit logs 100% idempotent, whereas inventory tables <span class="mono">append</span> time-series snapshots.
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:18px;">
+      <div class="chart-box">
+        <canvas id="opsLayerChart"></canvas>
+      </div>
+      <div class="chart-box">
+        <canvas id="quarantineChart"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT 5: PIPELINE AUTOMATION, SQL ENDPOINT & NOTEBOOK DOCS -->
+  <section class="act card" id="act5" data-act="5">
+    <div class="act-head">
+      <div>
+        <span class="badge b-sky">Act 5 · Live Fabric Pipeline Wiring + SQL Analytics Endpoint Verification</span>
+        <h2>Automating Governance Inside <span class="mono">PL_SQLServer_To_ADLS_Bronze_Metadata_Load</span></h2>
+        <p>Why <span class="mono">Run_Ops_Monitoring_Collector</span> connects via <span class="mono">On completion</span> (blue arrow) instead of <span class="mono">On success</span>.</p>
+      </div>
+    </div>
+
+    <div class="mini-card" style="margin-bottom:18px;">
+      <strong>Live 7-Activity Pipeline Chain in Fabric (Verified via <span class="mono">fab export</span>):</strong>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;font-size:0.8rem;">
+        <span class="badge b-sky">1. Lookup_Bronze_Table_List</span><span>&rarr;</span>
+        <span class="badge b-sky">2. FE_Load_Bronze_Tables</span><span>&rarr;</span>
+        <span class="badge b-sky">3. Copy_MongoDB_Reviews_To_Bronze</span><span>&rarr;</span>
+        <span class="badge b-cobalt">4. Run_Silver_Orchestrator</span><span>&rarr;</span>
+        <span class="badge b-cobalt">5. Run_Gold_Orchestrator</span><span style="color:#10B981;font-weight:700;">&rarr; [On success]</span>
+        <span class="badge b-emerald">6. Run_Gov_Catalog_and_Glossary</span><span style="color:#38BDF8;font-weight:700;">&rarr; [On completion]</span>
+        <span class="badge b-amber">7. Run_Ops_Monitoring_Collector</span>
+      </div>
+      <p style="margin:10px 0 0;font-size:0.84rem;color:var(--ink-soft);">
+        Passing <span class="mono">COLLECTION_TRIGGER = "SCHEDULED_PIPELINE"</span> and <span class="mono">PIPELINE_RUN_ID = @pipeline().RunId</span> guarantees observability runs and records exact failure diagnostics even when an upstream step emits a warning or error!
+      </p>
+    </div>
+
+    <div class="grid-2">
+      <div class="mini-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+          <strong>SQL Analytics Endpoint Verification (<span class="mono">Latest Snapshot</span>):</strong>
+          <button class="btn btn-cobalt" type="button" onclick="copySqlQuery()" id="copySqlBtn">📋 Copy SQL</button>
+        </div>
+        <pre class="code-box" id="sqlVerifyBox">-- Latest Layer Summary &amp; Latest Health Audit from ops.* + gov.*
+WITH latest_inv AS (
+    SELECT *, ROW_NUMBER() OVER (PARTITION BY full_name ORDER BY snapshot_ts DESC) AS rn
+    FROM ops.fact_table_inventory_snapshot
+)
+SELECT medallion_layer,
+       SUM(CASE WHEN object_type = 'TABLE' THEN 1 ELSE 0 END) AS tables,
+       SUM(CASE WHEN object_type = 'VIEW'  THEN 1 ELSE 0 END) AS views,
+       SUM(CASE WHEN object_type = 'TABLE' THEN COALESCE(row_count, 0) ELSE 0 END) AS total_rows,
+       ROUND(SUM(COALESCE(size_mb, 0)), 2) AS total_mb
+FROM latest_inv WHERE rn = 1 GROUP BY medallion_layer;
+
+SELECT TOP 5 snapshot_date_key, collection_trigger, status,
+       platform_health_score, financial_parity_passed, scd2_integrity_passed, total_quarantine_rows
+FROM ops.fact_pipeline_run_audit ORDER BY run_started_at DESC;</pre>
+      </div>
+
+      <div class="mini-card">
+        <span class="badge b-cobalt">Repository Guides &amp; Notebooks (Open in New Tab)</span>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+          <a class="btn" href="../../notebooks/governance/00_GOVERNANCE_AND_OBSERVABILITY_CONCEPTS_GUIDE.md" target="_blank" rel="noopener">📘 Concepts Guide</a>
+          <a class="btn" href="../../notebooks/governance/NB_Gov_Catalog_and_Glossary_Explained.md" target="_blank" rel="noopener">📗 Gov Explained</a>
+          <a class="btn" href="../../notebooks/governance/NB_Ops_Monitoring_Collector_Explained.md" target="_blank" rel="noopener">📙 Ops Explained</a>
+          <a class="btn" href="../../notebooks/governance/README.md" target="_blank" rel="noopener">📄 Governance README</a>
+          <a class="btn btn-cobalt" href="../../notebooks/governance/NB_Gov_Catalog_and_Glossary.ipynb" target="_blank" rel="noopener">📓 NB_Gov (.ipynb)</a>
+          <a class="btn btn-emerald" href="../../notebooks/governance/NB_Ops_Monitoring_Collector.ipynb" target="_blank" rel="noopener">📓 NB_Ops (.ipynb)</a>
+          <a class="btn" href="../../powerbi/de_monitoring_governance/00_PBIP_AND_DASHBOARD_CONCEPTS_GUIDE.md" target="_blank" rel="noopener">📊 PBIP Concepts</a>
+          <a class="btn" href="../../powerbi/de_monitoring_governance/BUILD_PBIP_SCRIPT_AND_DAX_EXPLAINED.md" target="_blank" rel="noopener">🧮 DAX &amp; build_pbip</a>
+        </div>
+        <p style="margin:12px 0 0;font-size:0.83rem;color:var(--ink-muted);">
+          All governance notebooks live in <span class="mono">notebooks/governance/</span>, isolated under <span class="mono">NBgov</span> in Fabric with Default Lakehouse = <span class="mono">Retail_Analytics_Lakehouse</span>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT 6: POWER BI .PBIP DASHBOARD-AS-CODE & PRESENTATION Q&A -->
+  <section class="act card" id="act6" data-act="6">
+    <div class="act-head">
+      <div>
+        <span class="badge b-amber">Act 6 · Power BI <span class="mono">.pbip / TMDL</span> Dashboard-as-Code &amp; Defense Q&amp;A</span>
+        <h2><span class="mono">6</span> Pages · <span class="mono">155</span> Visuals · <span class="mono">48</span> DAX Measures · Acyclic Constellation</h2>
+        <p>Why Dashboard-as-Code (<span class="mono">.pbip</span> + <span class="mono">TMDL</span>) beats opaque <span class="mono">.pbix</span> binaries, and how <span class="mono">TOPN(1)</span> prevents double counting.</p>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:18px;">
+      <div class="mini-card">
+        <span class="badge b-cobalt">1. Acyclic Constellation (13 Tables + 9 M:1 Links)</span>
+        <p style="margin:8px 0 0;font-size:0.84rem;color:var(--ink-soft);">
+          We modeled <strong>12 source tables</strong> (<span class="mono">5 ops + 5 gov + gold_fact_live_orders + silver_quarantine_order_lifecycle_events</span>) plus <span class="mono">_Metrics</span> along a clean, cycle-free tree of 9 active relationships so VertiPaq stays fast via SQL Analytics Endpoint Import without draining Trial CUs.
+        </p>
+      </div>
+      <div class="mini-card">
+        <span class="badge b-emerald">2. Preventing Snapshot Double Counting via TOPN(1)</span>
+        <pre class="code-box" style="margin-top:8px;font-size:0.74rem;">VAR _LatestSnap = SELECTCOLUMNS(
+    TOPN(1, ALL(ops_fact_pipeline_run_audit),
+         ops_fact_pipeline_run_audit[run_started_at], DESC),
+    "snapshot_id", ops_fact_pipeline_run_audit[snapshot_id]
+)
+RETURN CALCULATE(
+    SUM(ops_fact_table_inventory_snapshot[row_count]),
+    KEEPFILTERS(ops_fact_table_inventory_snapshot[snapshot_id] IN _LatestSnap),
+    KEEPFILTERS(ops_fact_table_inventory_snapshot[object_type] = "TABLE")
+)</pre>
+      </div>
+    </div>
+
+    <div id="pbipPageTabs" class="pills" style="margin-bottom:12px;"></div>
+    <div class="mini-card" id="pbipPageDetail" style="margin-bottom:20px;background:var(--bg-elev);"></div>
+
+    <h3 style="margin:18px 0 10px;font-size:1.1rem;">Defense &amp; Technical Interview Q&amp;A (Click to Expand):</h3>
+    <div id="qaAccordion"></div>
+  </section>
+
+  <footer>
+    <span>Chapter 5: Data Mesh Governance, Observability &amp; Power BI — Retail Lakehouse Platform</span>
+    <span>Published via <span class="mono">docs/portal/</span> on GitHub Pages</span>
+  </footer>
+</main>
+
+<div class="pres-bar">
+  <button class="btn btn-top" type="button" onclick="navAct(-1)">Prev</button>
+  <span id="presCounter" class="mono">Act 1 / 7</span>
+  <button class="btn btn-cobalt" type="button" onclick="navAct(1)">Next</button>
+  <button class="btn btn-crimson" type="button" onclick="togglePresMode()">Exit ✕</button>
+</div>
+
+<div class="shot-lightbox" id="shotLightbox" aria-hidden="true">
+  <div class="shot-bar">
+    <strong id="shotTitle">Image Preview</strong>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-top" type="button" onclick="setShotZoom('fit')">Fit</button>
+      <button class="btn btn-top" type="button" onclick="setShotZoom('native')">100%</button>
+      <button class="btn btn-top" type="button" onclick="setShotZoom('150')">150%</button>
+      <button class="btn btn-crimson" type="button" onclick="closeShot()">Close ✕</button>
+    </div>
+  </div>
+  <div class="shot-stage"><img id="shotImg" class="zoom-fit" alt="Enlarged diagram preview" /></div>
+  <div class="shot-foot">
+    <span id="shotCap"></span>
+    <span class="mono">Esc / Click Zoom Mode to Inspect</span>
+  </div>
+</div>
+
+<script>
+  const SHOTS = [
+    { src: "assets/ch5_data_mesh_fabric.jpg", title: "Data Mesh Architecture on Microsoft Fabric & OneLake", cap: "Domain ownership (CRM, Commercial & Sales, DOM-MKT, DOM-OPS) unified over OneLake Security & NB_Gov_*." },
+    { src: "assets/ch5_onelake_security_roles.png", title: "OneLake catalog -> Secure -> View security roles", cap: "Live Fabric UI view displaying the 4 Domain*RO roles plus write and DefaultReader inside Retail Lakehouse Platform." },
+    { src: "assets/ch5_governance_catalog_constellation.png", title: "Two-Layer Governance: OneLake Security + gov.* Constellation", cap: "5 Delta tables & 2 Spark views built by NB_Gov_Catalog_and_Glossary.ipynb." },
+    { src: "assets/ch5_observability_health_pbip.png", title: "Observability Loop (NB_Ops_Monitoring_Collector -> 95/100 -> PBIP)", cap: "DESCRIBE HISTORY traces, Schema Drift, 12 Quarantine shields, and Parity/SCD2 checks feeding Power BI." }
+  ];
+
+  function openShot(idx) {
+    const s = SHOTS[idx]; if (!s) return;
+    document.getElementById("shotImg").src = s.src;
+    document.getElementById("shotTitle").textContent = s.title;
+    document.getElementById("shotCap").textContent = s.cap;
+    setShotZoom("fit");
+    document.getElementById("shotLightbox").classList.add("open");
+  }
+  function closeShot() { document.getElementById("shotLightbox").classList.remove("open"); }
+  function setShotZoom(mode) {
+    document.getElementById("shotImg").className = "zoom-" + mode;
+  }
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeShot(); });
+
+  const ROLE_ASSETS = [
+    { tbl: "gold.fact_orders", owner: "DOM-COMM / DOM-OPS", pii: "Internal", allow: ["sales", "ops", "admin"] },
+    { tbl: "gold.fact_order_items", owner: "DOM-COMM", pii: "Confidential (Finance)", allow: ["sales", "admin"] },
+    { tbl: "gold.dim_product", owner: "DOM-COMM", pii: "Internal", allow: ["sales", "admin"] },
+    { tbl: "gold.dim_date", owner: "DOM-PLAT", pii: "Public Reference", allow: ["sales", "admin"] },
+    { tbl: "gold.dim_customer", owner: "DOM-CRM", pii: "Restricted (Indirect PII)", allow: ["crm", "admin"] },
+    { tbl: "gold.dim_seller", owner: "DOM-OPS / DOM-MKT", pii: "Internal", allow: ["ops", "mkt", "admin"] },
+    { tbl: "silver.order_lifecycle_events", owner: "DOM-OPS", pii: "Operational", allow: ["ops", "admin"] },
+    { tbl: "gold.fact_marketing_funnel", owner: "DOM-MKT", pii: "Internal (B2B)", allow: ["mkt", "admin"] }
+  ];
+  const ROLE_META = {
+    sales: { title: "DomainCommercialSalesRO (Read-Only)", desc: "Commercial analysts can query orders, items, products, and dates, while gold.dim_customer PII and B2B marketing funnel data stay strictly blocked." },
+    crm: { title: "DomainCRMCustomerRO (PII Shield)", desc: "Dedicated to Customer Experience / CRM: accesses gold.dim_customer (which contains Indirect PII like customer_unique_id & ZIP) while isolated from B2B & revenue tables." },
+    ops: { title: "DomainOpsFulfillmentRO (Logistics + Stream)", desc: "Fulfillment engineers monitor fact_orders, dim_seller, and real-time order_lifecycle_events without exposure to customer PII or marketing deals." },
+    mkt: { title: "DomainB2BMarketingRO (Growth & Sellers)", desc: "Marketing analysts query fact_marketing_funnel and dim_seller only — ideal for live Viewer isolation testing (e.g., kg28006051302293@depi.eui.edu.eg)." },
+    admin: { title: "Workspace Admin / Contributor (write role)", desc: "Broad Workspace roles override table-level Read isolation — proving why live RBAC tests require a Viewer account excluded from DefaultReader!" }
+  };
+
+  function simulateRoleAccess(role, btn) {
+    if (btn) {
+      document.querySelectorAll("#roleSimMatrix .pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+    const meta = ROLE_META[role];
+    document.getElementById("roleSimInfo").innerHTML = `<strong style="color:#38BDF8;">${meta.title}:</strong> ${meta.desc}`;
+    document.getElementById("roleSimBody").innerHTML = ROLE_ASSETS.map(a => {
+      const ok = a.allow.includes(role);
+      const cls = ok ? "b-emerald" : "b-crimson";
+      const label = ok ? "✅ ALLOWED (Read)" : "⛔ BLOCKED / PII SHIELDED";
+      return `<tr><td class="mono">${a.tbl}</td><td>${a.owner}</td><td>${a.pii}</td><td><span class="badge ${cls}">${label}</span></td></tr>`;
+    }).join("");
+  }
+
+  const GLOSSARY_KPIS = [
+    { id: "GLS-001", domain: "DOM-COMM", ar: "إجمالي قيمة البضائع (GMV)", en: "Gross Merchandise Value", formula: "SUM(gold.fact_orders.items_gmv)", desc: "Merchandise price excluding freight (R$ 13.59M baseline / R$ 14.18M combined) — settles Sales vs Finance discrepancy.", lineage: [["gold.fact_orders.items_gmv", "Measure"], ["silver.order_items.price", "Source Parity"]] },
+    { id: "GLS-002", domain: "DOM-COMM", ar: "إجمالي إيراد الشحن", en: "Freight Revenue", formula: "SUM(gold.fact_orders.freight_total)", desc: "Total shipping fee collected across order line items (R$ 2.25M baseline / R$ 2.35M combined).", lineage: [["gold.fact_orders.freight_total", "Measure"], ["silver.order_items.freight_value", "Source Parity"]] },
+    { id: "GLS-003", domain: "DOM-COMM", ar: "الإجمالي الشامل للطلب", en: "Order Gross Total", formula: "SUM(gold.fact_orders.order_gross_total)", desc: "Combined merchandise + freight invoice value (R$ 15.84M baseline).", lineage: [["gold.fact_orders.order_gross_total", "Measure"], ["gold.fact_orders.items_gmv", "Numerator"], ["gold.fact_orders.freight_total", "Numerator"]] },
+    { id: "GLS-004", domain: "DOM-COMM", ar: "متوسط قيمة الطلب (AOV)", en: "Average Order Value", formula: "SUM(items_gmv) / COUNT(DISTINCT order_id WHERE has_items_flag = true)", desc: "Excludes the 775 itemless orders via has_items_flag so average order value is never understated.", lineage: [["gold.fact_orders.items_gmv", "Numerator"], ["gold.fact_orders.order_id", "Denominator"], ["gold.fact_orders.has_items_flag", "Filter"]] },
+    { id: "GLS-015", domain: "DOM-OPS", ar: "معدل التوصيل في الموعد (OTD)", en: "On-Time Delivery Rate", formula: "COUNT(is_late_delivery = false) / COUNT(delivered)", desc: "Share of orders delivered on or before promised ETA (91.89%, earning 4.294★ avg review).", lineage: [["gold.fact_orders.is_late_delivery", "Filter"], ["gold.fact_orders.order_status", "Filter"]] },
+    { id: "GLS-016", domain: "DOM-OPS", ar: "معدل التأخير اللوجستي", en: "Late Delivery Rate", formula: "COUNT(is_late_delivery = true) / COUNT(delivered)", desc: "Demonstrates downstream Impact Analysis: altering is_late_delivery impacts both GLS-015 and GLS-016.", lineage: [["gold.fact_orders.is_late_delivery", "Filter"], ["gold.fact_orders.order_delivered_customer_date", "Timestamp"]] },
+    { id: "GLS-010", domain: "DOM-CRM", ar: "معدل تكرار الشراء", en: "Customer Repeat Rate", formula: "Buyers(>1 Order) / COUNT(DISTINCT customer_unique_id)", desc: "Distinguishes per-order customer_id from true customer_unique_id (96,096 buyers; 3.12% repeat).", lineage: [["gold.dim_customer.customer_unique_id", "Dimension Key"], ["gold.fact_orders.order_id", "Measure"]] },
+    { id: "GLS-020", domain: "DOM-CRM", ar: "سلامة التاريخ SCD Type 2", en: "SCD2 Active Uniqueness", formula: "COUNT(WHERE is_current = true GROUP BY customer_unique_id HAVING COUNT(*) <> 1) = 0", desc: "Mandatory integrity check (-25 points on Health Score if any buyer has <>1 active row).", lineage: [["gold.dim_customer.is_current", "Filter"], ["gold.dim_customer.effective_from", "Timestamp"], ["gold.dim_customer.effective_to", "Timestamp"]] },
+    { id: "GLS-022", domain: "DOM-MKT", ar: "معدل تحويل العقود B2B", en: "MQL-to-Deal Conversion", formula: "COUNT(won_date IS NOT NULL) / COUNT(mql_id)", desc: "842 signed contracts out of 8,000 MQLs (10.53%) with 14-day median close velocity.", lineage: [["gold.fact_marketing_funnel.origin", "Dimension Key"], ["gold.fact_marketing_funnel.mql_id", "Denominator"]] },
+    { id: "GLS-025", domain: "DOM-PLAT", ar: "درجة صحة المنصة", en: "Platform Health Score", formula: "100 - Parity(25) - SCD2(25) - Err(15) - Bronze(10) - Quar(5)", desc: "Composite Lakehouse health KPI tracked in ops.fact_pipeline_run_audit and Power BI.", lineage: [["ops.fact_pipeline_run_audit.platform_health_score", "Measure"]] }
+  ];
+
+  let glossaryFilter = "ALL";
+  let selectedKpiId = "GLS-001";
+  function filterGlossary(dom, btn) {
+    glossaryFilter = dom;
+    if (btn) {
+      document.querySelectorAll("#glossaryExplorer .pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+    const items = GLOSSARY_KPIS.filter(k => glossaryFilter === "ALL" || k.domain === glossaryFilter);
+    if (items.length && !items.some(k => k.id === selectedKpiId)) selectedKpiId = items[0].id;
+    renderGlossary();
+  }
+  function selectKpi(id) { selectedKpiId = id; renderGlossary(); }
+  function renderGlossary() {
+    const items = GLOSSARY_KPIS.filter(k => glossaryFilter === "ALL" || k.domain === glossaryFilter);
+    document.getElementById("kpiList").innerHTML = items.map(k =>
+      `<button type="button" class="kpi-item ${k.id === selectedKpiId ? "active" : ""}" onclick="selectKpi('${k.id}')">
+        <div style="display:flex;justify-content:space-between;gap:6px;"><span class="mono" style="font-size:0.74rem;color:#38BDF8;">${k.id}</span><span class="badge b-sky">${k.domain}</span></div>
+        <strong style="display:block;font-size:0.86rem;margin-top:4px;">${k.en}</strong>
+        <span style="font-size:0.75rem;color:var(--ink-muted);">${k.ar}</span>
+      </button>`
+    ).join("");
+    const cur = GLOSSARY_KPIS.find(k => k.id === selectedKpiId) || items[0];
+    document.getElementById("kpiDetail").innerHTML = `
+      <span class="badge b-cobalt">${cur.id} · ${cur.domain}</span>
+      <h3 style="margin:8px 0 4px;">${cur.en} <span style="font-size:0.85rem;color:var(--ink-muted);">(${cur.ar})</span></h3>
+      <p style="margin:0 0 10px;font-size:0.85rem;color:var(--ink-soft);">${cur.desc}</p>
+      <pre class="code-box" style="margin-bottom:10px;">${cur.formula}</pre>
+      <strong style="font-size:0.8rem;">Linked Columns in <span class="mono">bridge_glossary_column_lineage</span>:</strong>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
+        ${cur.lineage.map(l => `<span class="badge b-emerald"><span class="mono">${l[0]}</span> · ${l[1]}</span>`).join("")}
+      </div>`;
+  }
+
+  const GOV_SECTIONS = [
+    {
+      title: "Section 1: Pipeline Parameters & Read-Only Safety Lock",
+      desc: "Tagged as a Fabric parameters cell for Pipeline automation. APPLY_TABLE_COMMENTS = False guarantees strict read-only inspection across bronze, silver, and gold.",
+      code: `WRITE_ENABLED = True\nGOV_SCHEMA = "gov"\nAPPLY_TABLE_COMMENTS = False  # 100% Read-Only on data layers\nEXCLUDED_SCHEMAS = ["information_schema", "sys"]`
+    },
+    {
+      title: "Section 2: gov.dim_business_domain (5 Domains)",
+      desc: "Registers the 5 Business Domains and binds each domain directly to its OneLake Security role, Data Owner, and Data Steward.",
+      code: `DOMAINS = [\n  ("DOM-COMM", "Commercial & Sales", "DomainCommercialSalesRO"),\n  ("DOM-CRM",  "Customer Experience & CRM", "DomainCRMCustomerRO"),\n  ("DOM-OPS",  "Operations & Fulfillment", "DomainOpsFulfillmentRO"),\n  ("DOM-MKT",  "B2B Growth & Marketing", "DomainB2BMarketingRO"),\n  ("DOM-PLAT", "Platform & Shared Reference", "DefaultReader"),\n]`
+    },
+    {
+      title: "Section 3: gov.dim_data_asset (Auto Discovery)",
+      desc: "Scans live objects via SHOW SCHEMAS / SHOW TABLES / SHOW VIEWS; any undocumented table created later is automatically flagged with is_documented = False.",
+      code: `for schema in schemas:\n    tables = spark.sql(f"SHOW TABLES IN {schema}").collect()\n    views  = spark.sql(f"SHOW VIEWS IN {schema}").collect()\n    # Maps Grain, PK, SCD Type, PII level & flags undocumented objects`
+    },
+    {
+      title: "Section 4: 25 Bilingual KPIs + 39 Column Lineage Links",
+      desc: "Resolves metric ambiguity and defines 7 lineage_role tags (Measure, Numerator, Denominator, Filter, Dimension Key, Timestamp, Source Parity) for impact analysis.",
+      code: `# Bridge Table (Many-to-Many) linking 25 KPIs <-> 39 Columns\n("GLS-004", "gold.fact_orders", "items_gmv", "Numerator"),\n("GLS-004", "gold.fact_orders", "order_id", "Denominator"),\n("GLS-004", "gold.fact_orders", "has_items_flag", "Filter")`
+    },
+    {
+      title: "Section 5: gov.dim_column_catalog (PII & Key Flags)",
+      desc: "Catalogs every column across schemas, detects keys (_id, _sk, _key), classifies Indirect PII via Regex, and counts mapped glossary KPIs.",
+      code: `PII_PATTERN = r"(customer_unique_id|zip_code|city|state|lat|lng|review_comment)"\nis_key_column = col_name.endswith(("_id", "_sk", "_key"))\nis_pii_candidate = bool(re.search(PII_PATTERN, col_name))`
+    },
+    {
+      title: "Section 6: 2 Spark Views (CTEs Preventing Fan-Out)",
+      desc: "Builds gov.vw_domain_governance_summary and gov.vw_glossary_full_lineage using pre-aggregated CTEs to avoid cross-join fan-out inflation.",
+      code: `CREATE OR REPLACE VIEW gov.vw_domain_governance_summary AS\nWITH assets_agg AS (...), cols_agg AS (...), gls_agg AS (...)\nSELECT d.domain_id, a.documented_assets, c.pii_columns, g.glossary_terms\nFROM gov.dim_business_domain d ...`
+    },
+    {
+      title: "Section 7: Verification Summary Printout",
+      desc: "Prints row counts across all 5 gov.* Delta tables and domain governance summaries immediately after write completion.",
+      code: `spark.table("gov.vw_domain_governance_summary").orderBy("domain_id").show(truncate=False)`
+    }
+  ];
+
+  function setGovTab(idx, btn) {
+    if (btn) {
+      document.querySelectorAll("#govCellTabs .stage-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+    const s = GOV_SECTIONS[idx];
+    document.getElementById("govTabExplain").innerHTML = `<span class="badge b-cobalt">${s.title}</span><p style="margin:10px 0 0;font-size:0.88rem;color:var(--ink-soft);">${s.desc}</p>`;
+    document.getElementById("govTabCode").textContent = s.code;
+  }
+
+  function recalcHealthScore() {
+    let score = 100;
+    const notes = [];
+    if (!document.getElementById("chkParity").checked) { score -= 25; notes.push("Financial parity failed (-25)"); }
+    if (!document.getElementById("chkScd2").checked)   { score -= 25; notes.push("SCD2 uniqueness failed (-25)"); }
+    if (!document.getElementById("chkErr").checked)    { score -= 15; notes.push("Object inspection error (-15)"); }
+    if (!document.getElementById("chkBronze").checked) { score -= 10; notes.push("Bronze folder unreachable (-10)"); }
+    if (!document.getElementById("chkQuarZero").checked) { score -= 5; notes.push("Quarantined rows require triage (-5)"); }
+    const valEl = document.getElementById("healthScoreVal");
+    const badge = document.getElementById("healthStatusBadge");
+    valEl.textContent = `${score} / 100`;
+    if (score === 100) {
+      valEl.style.color = "#34D399"; badge.className = "badge b-emerald"; badge.textContent = "SUCCEEDED (100% Clean)";
+      document.getElementById("healthNotesText").textContent = "All parity, SCD2, and Bronze gates passed with 0 quarantined rows.";
+    } else if (score >= 85) {
+      valEl.style.color = "#34D399"; badge.className = "badge b-emerald"; badge.textContent = "SUCCEEDED_WITH_WARNINGS";
+      document.getElementById("healthNotesText").textContent = "Active deductions: " + notes.join(" · ");
+    } else {
+      valEl.style.color = "#FB7185"; badge.className = "badge b-crimson"; badge.textContent = "ACTION_REQUIRED";
+      document.getElementById("healthNotesText").textContent = "Active deductions: " + notes.join(" · ");
+    }
+  }
+
+  function copySqlQuery() {
+    navigator.clipboard.writeText(document.getElementById("sqlVerifyBox").textContent).then(() => {
+      const btn = document.getElementById("copySqlBtn");
+      btn.textContent = "✅ Copied!";
+      setTimeout(() => { btn.textContent = "📋 Copy SQL"; }, 1800);
+    });
+  }
+
+  const PBIP_PAGES = [
+    { name: "1. Platform Overview", visuals: 13, desc: "Olist-branded executive landing page with cross-page navigation buttons and bookmark-driven slicer drawer." },
+    { name: "2. Executive Health & Layers", visuals: 35, desc: "Platform Health Score (95/100) via TOPN(1), financial parity status, SCD2 health, and row/size breakdown across Medallion layers." },
+    { name: "3. Inventory, Schema & Bronze", visuals: 25, desc: "Table/View inventory explorer, Freshness SLA monitoring (Fresh <24h vs Warning vs Static), Schema Drift snapshots, and 11 ADLS Bronze folders." },
+    { name: "4. Delta Tracing & Logs", visuals: 27, desc: "Timeline of DESCRIBE HISTORY commits (Incremental Merge, Streaming Append, Overwrite), rows inserted/updated, and execution duration." },
+    { name: "5. Governance & Glossary", visuals: 27, desc: "Multi-domain governance matrix mapped to OneLake Security roles, documentation coverage gaps, PII flags, and 25 KPI lineage lookup." },
+    { name: "6. Live Streaming Monitor", visuals: 28, desc: "Near-real-time feed monitoring gold.fact_live_orders alongside streaming quarantine events in silver._quarantine_order_lifecycle_events." }
+  ];
+  function selectPbipPage(idx, btn) {
+    if (btn) {
+      document.querySelectorAll("#pbipPageTabs .pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+    const p = PBIP_PAGES[idx];
+    document.getElementById("pbipPageDetail").innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;"><strong>${p.name}</strong><span class="badge b-sky">${p.visuals} Visuals</span></div><p style="margin:8px 0 0;font-size:0.87rem;color:var(--ink-soft);">${p.desc}</p>`;
+  }
+
+  const QA_ITEMS = [
+    ["1. Why build gov.* & ops.* programmatically in PySpark instead of relying purely on Fabric UI?", "On DEPI Trial, Tenant Domains, Tags, and Certified endorsements are locked to Tenant Admins, and Fabric UI lacks Column-Level KPI Lineage, Historical Schema Drift tracking, and an automated Platform Health Score in Power BI."],
+    ["2. Why use Append for fact_table_inventory_snapshot but MERGE INTO for fact_delta_operation_trace?", "Inventory snapshots record time-series table growth across days. DESCRIBE HISTORY returns overlapping last-20 commits, so MERGE INTO on (full_name, delta_version) keeps Delta logs idempotent without duplicates."],
+    ["3. How do you guarantee a newly created Gold table isn't missed by Governance?", "Both notebooks query live metadata via SHOW SCHEMAS / SHOW TABLES / SHOW VIEWS; new objects are automatically profiled in ops.* and flagged is_documented = False in gov.dim_data_asset for Steward review."],
+    ["4. What distinguishes a Data Owner from a Data Steward?", "The Data Owner holds executive authority over access policies and KPI definitions, while the Data Steward handles day-to-day Glossary curation, Quarantine triage, and PII verification."],
+    ["5. Why lock dim_customer behind DomainCRMCustomerRO if Olist has no customer names or phones?", "Because Olist holds Indirect / Quasi-PII (customer_unique_id + zip_code_prefix + coordinates + open-text reviews that may contain phone numbers or names), enforcing Least Privilege early."]
+  ];
+
+  let opsChartInst = null, quarChartInst = null;
+  function syncCh5ThemeCharts() {
+    if (typeof Chart === "undefined") return;
+    const isLight = document.documentElement.getAttribute("data-theme") === "light";
+    const ink = isLight ? "#0B1F5C" : "#E2E8F0";
+    const grid = isLight ? "rgba(11,31,92,0.10)" : "rgba(148,163,184,0.14)";
+
+    const ctx1 = document.getElementById("opsLayerChart");
+    if (ctx1) {
+      if (opsChartInst) opsChartInst.destroy();
+      opsChartInst = new Chart(ctx1, {
+        type: "bar",
+        data: {
+          labels: ["Gov Tables (5)", "Gov Views (2)", "Ops Tables (5)", "Ops Views (4)", "Gold Views (3)", "Quarantine Tables (12)"],
+          datasets: [{
+            label: "Governed, Observability & Quarantine Objects",
+            data: [5, 2, 5, 4, 3, 12],
+            backgroundColor: ["#1456F1", "#38BDF8", "#10B981", "#34D399", "#F59E0B", "#F43F5E"],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: ink } },
+            title: { display: true, text: "Governance, Observability & Quarantine Objects Across Lakehouse", color: ink }
+          },
+          scales: {
+            x: { ticks: { color: ink }, grid: { color: grid } },
+            y: { beginAtZero: true, ticks: { color: ink }, grid: { color: grid } }
+          }
+        }
+      });
+    }
+
+    const ctx2 = document.getElementById("quarantineChart");
+    if (ctx2) {
+      if (quarChartInst) quarChartInst.destroy();
+      quarChartInst = new Chart(ctx2, {
+        type: "bar",
+        data: {
+          labels: ["Parity Fail", "SCD2 Fail", "Object Error", "Bronze Down", "Quarantine Warn"],
+          datasets: [{
+            label: "Point Deduction Out of 100 (Health Penalty Model)",
+            data: [25, 25, 15, 10, 5],
+            backgroundColor: ["#F43F5E", "#FB7185", "#F59E0B", "#0EA5E9", "#38BDF8"],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: ink } },
+            title: { display: true, text: "Platform Health Score (0-100) Gate Penalty Weights", color: ink }
+          },
+          scales: {
+            x: { ticks: { color: ink }, grid: { color: grid } },
+            y: { beginAtZero: true, max: 30, ticks: { color: ink }, grid: { color: grid } }
+          }
+        }
+      });
+    }
+  }
+
+  function toggleTheme() {
+    const html = document.documentElement;
+    const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    html.setAttribute("data-theme", next);
+    document.getElementById("themeBtn").textContent = next === "dark" ? "Light Mode" : "Dark Mode";
+    syncCh5ThemeCharts();
+  }
+
+  let presIdx = 0;
+  function togglePresMode() { document.body.classList.toggle("pres-mode"); updatePresCounter(); }
+  function updatePresCounter() {
+    const acts = document.querySelectorAll("[data-act]");
+    document.getElementById("presCounter").textContent = `Act ${presIdx + 1} / ${acts.length}`;
+  }
+  function navAct(delta) {
+    const acts = Array.from(document.querySelectorAll("[data-act]"));
+    presIdx = Math.max(0, Math.min(acts.length - 1, presIdx + delta));
+    acts[presIdx].scrollIntoView({ behavior: "smooth", block: "start" });
+    updatePresCounter();
+  }
+
+  let mesh3dMode = "all";
+  function setMesh3D(mode) {
+    mesh3dMode = mode;
+    const notes = {
+      all: "Full Mesh: All 5 Business Domains share Microsoft Fabric & OneLake protected by 4 OneLake Security roles.",
+      comm: "DOM-COMM (DomainCommercialSalesRO): fact_orders, fact_order_items, dim_product & dim_date only.",
+      crm:  "DOM-CRM (DomainCRMCustomerRO): Isolates dim_customer to protect Indirect PII (customer_unique_id + ZIP).",
+      ops:  "DOM-OPS (DomainOpsFulfillmentRO): Logistics SLA tracking, live order_lifecycle_events stream & dim_seller.",
+      mkt:  "DOM-MKT (DomainB2BMarketingRO): B2B seller acquisition funnel fact_marketing_funnel & dim_seller."
+    };
+    document.getElementById("hero3dNote").textContent = notes[mode] || notes.all;
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    simulateRoleAccess("sales");
+    filterGlossary("ALL");
+    setGovTab(0);
+    recalcHealthScore();
+    document.getElementById("pbipPageTabs").innerHTML = PBIP_PAGES.map((p, i) => `<button type="button" class="pill ${i === 0 ? "active" : ""}" onclick="selectPbipPage(${i}, this)">${p.name}</button>`).join("");
+    selectPbipPage(0);
+    document.getElementById("qaAccordion").innerHTML = QA_ITEMS.map((q, i) =>
+      `<div class="qa-item ${i === 0 ? "open" : ""}">
+        <button type="button" class="qa-btn" onclick="this.parentElement.classList.toggle('open')"><span>${q[0]}</span><span class="mono">+/-</span></button>
+        <div class="qa-ans">${q[1]}</div>
+      </div>`
+    ).join("");
+    syncCh5ThemeCharts();
+
+    if (typeof gsap !== "undefined" && typeof ScrollTrigger !== "undefined") {
+      gsap.registerPlugin(ScrollTrigger);
+      document.querySelectorAll(".act").forEach(sec => {
+        gsap.from(sec, { opacity: 0.9, y: 18, duration: 0.55, scrollTrigger: { trigger: sec, start: "top 88%", once: true } });
+      });
+    }
+
+    const canvas = document.getElementById("ch5Three");
+    if (canvas && typeof THREE !== "undefined") {
+      try {
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(45, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
+        camera.position.set(0, 1.4, 10.6);
+
+        scene.add(new THREE.AmbientLight(0x93c5fd, 1.0));
+        const pLight = new THREE.PointLight(0x38bdf8, 2.3, 30); pLight.position.set(3, 5, 6); scene.add(pLight);
+
+        const group = new THREE.Group();
+        scene.add(group);
+
+        const mHub = new THREE.Mesh(
+          new THREE.OctahedronGeometry(1.15, 0),
+          new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.48, roughness: 0.18, emissive: 0x0284c7, emissiveIntensity: 0.42 })
+        );
+        mHub.position.set(0, 0, 0); group.add(mHub);
+
+        const mComm = new THREE.Mesh(
+          new THREE.BoxGeometry(0.95, 0.95, 0.95),
+          new THREE.MeshStandardMaterial({ color: 0x10b981, metalness: 0.4, roughness: 0.25, emissive: 0x059669, emissiveIntensity: 0.36 })
+        );
+        mComm.position.set(3.1, 1.35, 0.2); group.add(mComm);
+
+        const mCrm = new THREE.Mesh(
+          new THREE.IcosahedronGeometry(0.8, 0),
+          new THREE.MeshStandardMaterial({ color: 0xf43f5e, metalness: 0.4, roughness: 0.25, emissive: 0xbe123c, emissiveIntensity: 0.36 })
+        );
+        mCrm.position.set(-3.1, 1.35, 0.2); group.add(mCrm);
+
+        const mOps = new THREE.Mesh(
+          new THREE.TorusGeometry(0.68, 0.22, 16, 36),
+          new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.42, roughness: 0.24, emissive: 0xb45309, emissiveIntensity: 0.36 })
+        );
+        mOps.position.set(3.0, -1.4, -0.1); group.add(mOps);
+
+        const mMkt = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.65, 0.65, 1.05, 24),
+          new THREE.MeshStandardMaterial({ color: 0x1456f1, metalness: 0.45, roughness: 0.22, emissive: 0x1d4ed8, emissiveIntensity: 0.4 })
+        );
+        mMkt.position.set(-3.0, -1.4, -0.1); group.add(mMkt);
+
+        const mPlat = new THREE.Mesh(
+          new THREE.SphereGeometry(0.58, 20, 20),
+          new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.38, roughness: 0.25, emissive: 0x0369a1, emissiveIntensity: 0.38 })
+        );
+        mPlat.position.set(0, -2.35, 0.4); group.add(mPlat);
+
+        let targetRx = 0.08, targetRy = 0;
+        canvas.addEventListener("pointermove", e => {
+          const rect = canvas.getBoundingClientRect();
+          targetRy = ((e.clientX - rect.left) / rect.width - 0.5) * 0.65;
+          targetRx = ((e.clientY - rect.top) / rect.height - 0.5) * 0.4;
+        });
+
+        const pinsEl = document.getElementById("ch5ThreePins");
+        const labelsEl = document.getElementById("ch5ThreeLabels");
+        const nodes = [
+          { mesh: mHub,  dy: -56, ico: "🏛️", t1: "OneLake Shield", t2: "4 Roles + gov.*", col: "#38BDF8", actId: "act2" },
+          { mesh: mComm, dy: -50, ico: "💰", t1: "DOM-COMM",       t2: "Sales & GMV",     col: "#10B981", actId: "act3" },
+          { mesh: mCrm,  dy: -50, ico: "🛡️", t1: "DOM-CRM",        t2: "Customer PII",    col: "#F43F5E", actId: "act2" },
+          { mesh: mOps,  dy: 48,  ico: "🚚", t1: "DOM-OPS",        t2: "SLA & Stream",    col: "#F59E0B", actId: "act4" },
+          { mesh: mMkt,  dy: 48,  ico: "📣", t1: "DOM-MKT",        t2: "B2B Funnel",      col: "#1456F1", actId: "act1" },
+          { mesh: mPlat, dy: 44,  ico: "📊", t1: "DOM-PLAT",       t2: "ops.* & PBIP",    col: "#38BDF8", actId: "act6" }
+        ];
+        if (labelsEl) {
+          labelsEl.innerHTML = "";
+          nodes.forEach(n => {
+            const btn = document.createElement("button");
+            btn.type = "button"; btn.className = "ch5-3d-chip"; btn.style.setProperty("--chip-col", n.col);
+            btn.innerHTML = `<span style="font-size:0.84rem">${n.ico}</span><span><span class="t1">${n.t1}</span><span class="t2">${n.t2}</span></span>`;
+            btn.addEventListener("click", () => {
+              const sec = document.getElementById(n.actId);
+              if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+            });
+            labelsEl.appendChild(btn);
+            n.el = btn;
+          });
+        }
+        const projV = new THREE.Vector3();
+
+        function animate(t) {
+          const s = t * 0.001;
+          mHub.rotation.y = s * 0.65;
+          mComm.rotation.y = s * 0.55; mCrm.rotation.x = s * 0.5;
+          mOps.rotation.x = s * 0.7; mMkt.rotation.y = -s * 0.6;
+          mComm.scale.setScalar(mesh3dMode === "comm" ? 1.25 : 1.0);
+          mCrm.scale.setScalar(mesh3dMode === "crm" ? 1.25 : 1.0);
+          mOps.scale.setScalar(mesh3dMode === "ops" ? 1.25 : 1.0);
+          mMkt.scale.setScalar(mesh3dMode === "mkt" ? 1.25 : 1.0);
+          group.rotation.y += (targetRy - group.rotation.y) * 0.05;
+          group.rotation.x += (targetRx - group.rotation.x) * 0.05;
+          group.updateMatrixWorld();
+          renderer.render(scene, camera);
+
+          if (labelsEl) {
+            const w = canvas.clientWidth || 520, h = canvas.clientHeight || 430;
+            const placed = []; let pinsSvg = "";
+            nodes.forEach(n => {
+              if (!n.el) return;
+              n.mesh.getWorldPosition(projV); projV.project(camera);
+              const lx = Math.max(72, Math.min(w - 72, (projV.x * 0.5 + 0.5) * w));
+              const ly = Math.max(24, Math.min(h - 54, (-projV.y * 0.5 + 0.5) * h + n.dy));
+              placed.push({ n, ax: (projV.x * 0.5 + 0.5) * w, ay: (-projV.y * 0.5 + 0.5) * h, lx, ly });
+            });
+            placed.forEach(p => {
+              p.n.el.style.left = p.lx.toFixed(1) + "px"; p.n.el.style.top = p.ly.toFixed(1) + "px";
+              pinsSvg += `<line x1="${p.ax.toFixed(1)}" y1="${p.ay.toFixed(1)}" x2="${p.lx.toFixed(1)}" y2="${p.ly.toFixed(1)}" stroke="${p.n.col}" stroke-width="1.3" stroke-dasharray="3 3" stroke-opacity="0.72" />` +
+                         `<circle cx="${p.ax.toFixed(1)}" cy="${p.ay.toFixed(1)}" r="3.2" fill="${p.n.col}" stroke="#020B26" stroke-width="1.2" />`;
+            });
+            if (pinsEl) { pinsEl.setAttribute("viewBox", `0 0 ${w} ${h}`); pinsEl.innerHTML = pinsSvg; }
+          }
+          requestAnimationFrame(animate);
+        }
+        requestAnimationFrame(animate);
+      } catch (err) {}
+    }
+  });
+</script>
+</body>
+</html>

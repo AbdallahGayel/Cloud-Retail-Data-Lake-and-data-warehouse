@@ -329,6 +329,7 @@
       <a class="nav-link" href="#star-schema">Gold Star Schema</a>
       <a class="nav-link" href="#kpis">KPI Catalog</a>
       <a class="nav-link" href="#marts">Proposed Marts</a>
+      <a class="nav-link" href="#governance">Data Mesh &amp; Governance</a>
     </nav>
     <div class="controls">
       <a class="btn" href="Business_and_Gold_Blueprint_AR.html" title="التبديل إلى النسخة العربية">العربية</a>
@@ -908,6 +909,29 @@
           <li><strong>Sources:</strong> <code>fact_marketing_funnel</code> + <code>dim_seller</code> + <code>fact_order_items</code></li>
           <li><strong>Answers:</strong> Organic vs Paid MQL ROI, SDR/SR velocity, and activating the 462 idle sellers.</li>
         </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="governance">
+    <div class="sec-head">
+      <h2>Platform Governance (<span class="mono">Data Mesh, OneLake Security &amp; Observability</span>)</h2>
+      <p>How we isolated Gold domains via table-level RBAC, locked official semantics across <strong>25 KPIs</strong> (<span class="mono">gov.*</span>), and monitored fleet health at <strong>95 / 100</strong> (<span class="mono">ops.*</span>).</p>
+    </div>
+
+    <div class="grid-2" style="align-items:center;">
+      <div class="card" style="padding:14px;background:#F8FAFC;text-align:center;">
+        <img src="assets/ch5_data_mesh_fabric.jpg" alt="Data Mesh Topology on Microsoft Fabric and OneLake" loading="lazy" style="width:100%;height:auto;border-radius:12px;display:block;" />
+      </div>
+      <div class="card">
+        <span class="badge b-teal" style="margin-bottom:8px;">Two-Layer Governance · Unity Catalog Equivalent</span>
+        <h3 style="margin:4px 0 8px;">4 OneLake Security Roles + 10 <span class="mono">gov.* / ops.*</span> Delta Tables</h3>
+        <ul style="margin:0 0 14px;padding-inline-start:18px;font-size:0.86rem;color:var(--ink-soft);">
+          <li><strong>Domain RBAC Isolation (<span class="mono">OneLake Security</span>):</strong> <span class="mono">DomainCommercialSalesRO</span>, <span class="mono">DomainCRMCustomerRO</span> (shielding <span class="mono">dim_customer</span> PII), <span class="mono">DomainOpsFulfillmentRO</span>, and <span class="mono">DomainB2BMarketingRO</span>.</li>
+          <li><strong>Catalog &amp; Lineage (<span class="mono">gov.*</span>):</strong> 5 tables + 2 views eliminating KPI ambiguity (25 bilingual KPIs + 39 column lineage links).</li>
+          <li><strong>Observability &amp; Power BI (<span class="mono">ops.*</span> + <span class="mono">.pbip</span>):</strong> 5 tables + 4 views + financial parity, SCD2 &amp; 12 Quarantine shields feeding <span class="mono">95 / 100</span> health score into Power BI (<span class="mono">6</span> Pages / <span class="mono">155</span> Visuals).</li>
+        </ul>
+        <a class="btn btn-primary" href="Chapter_05_Governance_Observability_EN.html">Open Interactive Chapter 5: Governance &amp; Observability →</a>
       </div>
     </div>
   </section>

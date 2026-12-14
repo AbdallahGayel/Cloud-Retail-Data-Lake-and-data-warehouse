@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>الفصل 5: حوكمة البيانات Data Mesh والمراقبة Observability و Power BI — Retail Lakehouse Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+<style>
+  :root {
+    --bg: #020B26;
+    --bg-elev: #071742;
+    --bg-card: #0B1F5C;
+    --bg-glass: rgba(7, 23, 66, 0.78);
+    --ink: #F8FAFC;
+    --ink-soft: #CBD5E1;
+    --ink-muted: #93A8D1;
+    --line: rgba(56, 189, 248, 0.22);
+    --line-strong: rgba(56, 189, 248, 0.45);
+    --cobalt: #1456F1;
+    --sky: #0EA5E9;
+    --cyan: #38BDF8;
+    --emerald: #10B981;
+    --amber: #F59E0B;
+    --crimson: #F43F5E;
+    --code-bg: #010617;
+    --shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
+  }
+  [data-theme="light"] {
+    --bg: #F4F7FC;
+    --bg-elev: #FFFFFF;
+    --bg-card: #EDF2FA;
+    --bg-glass: rgba(255, 255, 255, 0.94);
+    --ink: #0B1F5C;
+    --ink-soft: #1E3A8A;
+    --ink-muted: #475569;
+    --line: #CBD9F0;
+    --line-strong: #93B4EC;
+    --code-bg: #020B26;
+    --shadow: 0 10px 30px rgba(11, 31, 92, 0.08);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; overflow-x: clip; max-width: 100%; }
+  body {
+    margin: 0; overflow-x: clip; max-width: 100%;
+    background: var(--bg);
+    background-image: radial-gradient(rgba(56,189,248,0.08) 1px, transparent 1px);
+    background-size: 26px 26px;
+    color: var(--ink);
+    font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+    line-height: 1.75;
+    font-variant-numeric: tabular-nums;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+  .mono { font-family: "IBM Plex Mono", Consolas, monospace; direction: ltr; unicode-bidi: embed; display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+
+  .series-bar {
+    position: sticky; top: 0; z-index: 150;
+    background: rgba(2, 11, 38, 0.94); backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.25); color: #F8FAFC;
+  }
+  .series-inner {
+    max-width: 1480px; margin: 0 auto; padding: 10px 22px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 0.95rem; }
+  .chapter-pills { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .ch-pill {
+    padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 600;
+    border: 1px solid rgba(147,197,253,0.22); color: #CBD5E1; text-decoration: none; transition: all 0.16s ease;
+  }
+  .ch-pill.link:hover { border-color: #38BDF8; color: #FFFFFF; background: rgba(20,86,241,0.25); }
+  .ch-pill.active { background: linear-gradient(135deg, #1456F1, #0EA5E9); color: #FFFFFF; border-color: transparent; box-shadow: 0 0 18px rgba(20,86,241,0.5); }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; border-radius: 999px;
+    border: 1px solid var(--line-strong); background: var(--bg-elev); color: var(--ink);
+    font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; text-decoration: none; transition: all 0.16s ease;
+  }
+  .btn:hover { transform: translateY(-1px); border-color: var(--cyan); }
+  .btn-top { background: rgba(255,255,255,0.08); border-color: rgba(147,197,253,0.3); color: #F8FAFC; }
+  .btn-cobalt { background: linear-gradient(135deg, #1456F1, #0EA5E9); border-color: transparent; color: #FFFFFF; }
+  .btn-emerald { background: #059669; border-color: #10B981; color: #FFFFFF; }
+  .btn-amber { background: #B45309; border-color: #F59E0B; color: #FFFFFF; }
+  .btn-crimson { background: #BE123C; border-color: #F43F5E; color: #FFFFFF; }
+
+  .page { max-width: 1480px; margin: 0 auto; padding: 22px 22px 84px; }
+
+  .subtrack-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    background: var(--bg-glass); border: 1px solid var(--line-strong); border-radius: 16px;
+    padding: 10px 18px; margin-bottom: 20px; box-shadow: 0 8px 24px rgba(0,0,0,0.16);
+  }
+  .subtrack-pills { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .sub-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
+    font-size: 0.78rem; font-weight: 700; text-decoration: none; border: 1px solid var(--line-strong);
+    color: var(--ink-soft); background: var(--bg-elev);
+  }
+  .sub-pill.current { background: linear-gradient(135deg, #1456F1, #0EA5E9); color: #FFFFFF; border-color: transparent; }
+
+  .act { margin-top: 38px; }
+  .card {
+    background: var(--bg-glass); backdrop-filter: blur(10px);
+    border: 1px solid var(--line); border-radius: 20px; padding: 26px; box-shadow: var(--shadow);
+    min-width: 0; max-width: 100%;
+  }
+  .act-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+  .act-head h2 { margin: 4px 0 4px; font-size: 1.48rem; }
+  .act-head p { margin: 0; color: var(--ink-muted); font-size: 0.92rem; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px; padding: 3px 11px; border-radius: 999px;
+    font-size: 0.74rem; font-weight: 700; white-space: nowrap;
+  }
+  .b-cobalt { background: rgba(20,86,241,0.20); color: #60A5FA; border: 1px solid rgba(59,130,246,0.4); }
+  .b-sky { background: rgba(14,165,233,0.18); color: #38BDF8; border: 1px solid rgba(56,189,248,0.35); }
+  .b-emerald { background: rgba(16,185,129,0.18); color: #34D399; border: 1px solid rgba(16,185,129,0.35); }
+  .b-amber { background: rgba(245,158,11,0.18); color: #FBBF24; border: 1px solid rgba(245,158,11,0.35); }
+  .b-crimson { background: rgba(244,63,94,0.18); color: #FB7185; border: 1px solid rgba(244,63,94,0.35); }
+  [data-theme="light"] .b-cobalt { color: #1456F1; } [data-theme="light"] .b-sky { color: #0284C7; }
+  [data-theme="light"] .b-emerald { color: #059669; } [data-theme="light"] .b-amber { color: #B45309; } [data-theme="light"] .b-crimson { color: #BE123C; }
+
+  .hero-stage {
+    position: relative; overflow: hidden; border-radius: 24px;
+    border: 1px solid rgba(56,189,248,0.35);
+    background: linear-gradient(135deg, #020B26 0%, #071742 52%, #0B1F5C 100%);
+    padding: 30px; display: grid; grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr); gap: 24px; align-items: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); color: #FFFFFF;
+  }
+  .hero-stage h1 { margin: 10px 0 12px; font-size: clamp(1.52rem, 2.4vw, 2.18rem); line-height: 1.32; }
+  .hero-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+  .hkpi { background: rgba(255,255,255,0.06); border: 1px solid rgba(56,189,248,0.25); border-radius: 14px; padding: 10px 12px; }
+  .hkpi .v { font-family: "IBM Plex Mono", monospace; font-size: 1.1rem; font-weight: 700; display: block; color: #FFFFFF; direction: ltr; unicode-bidi: embed; }
+  .hkpi .l { font-size: 0.72rem; color: #93C5FD; }
+
+  .three-wrap {
+    position: relative; height: 430px; border-radius: 18px; overflow: hidden;
+    background: radial-gradient(circle at center, rgba(20,86,241,0.24), rgba(2,11,38,0.94));
+    border: 1px solid rgba(56,189,248,0.32);
+  }
+  #ch5Three { width: 100%; height: 100%; display: block; cursor: grab; }
+  .ch5-3d-pins { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+  .ch5-3d-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 4; }
+  .ch5-3d-chip {
+    position: absolute; transform: translate(-50%, -50%); pointer-events: auto; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 9px;
+    background: rgba(2, 11, 38, 0.92); backdrop-filter: blur(8px);
+    border: 1px solid rgba(148, 163, 184, 0.36); border-inline-start: 3px solid var(--chip-col, #38BDF8);
+    color: #F8FAFC; font: inherit; text-align: start; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+    white-space: nowrap; transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .ch5-3d-chip:hover { border-color: #38BDF8; box-shadow: 0 0 18px rgba(56, 189, 248, 0.5); z-index: 20 !important; }
+  .ch5-3d-chip .t1 { font-size: 0.68rem; font-weight: 700; display: block; line-height: 1.15; color: #FFFFFF; }
+  .ch5-3d-chip .t2 { font-family: "IBM Plex Mono", monospace; font-size: 0.59rem; color: #93C5FD; display: block; direction: ltr; unicode-bidi: embed; }
+  .three-legend {
+    position: absolute; bottom: 10px; right: 12px; left: 12px; z-index: 6;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    font-size: 0.74rem; color: #CBD5E1; pointer-events: none;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .grid-2 > *, .grid-3 > *, .grid-4 > *, .hero-stage > * { min-width: 0; max-width: 100%; }
+
+  .mini-card { background: var(--bg-card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+  .mini-card .big { font-family: "IBM Plex Mono", monospace; font-size: 1.4rem; font-weight: 700; display: block; margin: 6px 0 4px; direction: ltr; unicode-bidi: embed; }
+
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line-strong);
+    background: var(--bg-elev); color: var(--ink-soft); font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .pill:hover { border-color: var(--cyan); color: var(--ink); }
+  .pill.active { background: #1456F1; color: #FFFFFF; border-color: #1456F1; box-shadow: 0 0 14px rgba(20,86,241,0.35); }
+
+  .evidence-card {
+    margin-top: 20px; background: var(--bg-card); border: 1px solid var(--line-strong);
+    border-radius: 16px; overflow: hidden; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+  }
+  .evidence-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--bg-elev);
+  }
+  .evidence-head-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .evidence-body { background: #010617; padding: 14px; text-align: center; }
+  .evidence-body.light-frame { background: #F8FAFC; }
+  .evidence-img {
+    width: 100%; max-width: 1120px; height: auto; display: block; margin: 0 auto;
+    border-radius: 10px; border: 1px solid rgba(56,189,248,0.28); cursor: zoom-in;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45); transition: transform 0.18s ease, border-color 0.18s ease;
+  }
+  .evidence-img:hover { border-color: #38BDF8; transform: translateY(-1px); }
+  .evidence-cap {
+    padding: 11px 16px; font-size: 0.85rem; color: var(--ink-soft);
+    border-top: 1px solid var(--line); background: var(--bg-card);
+  }
+
+  .shot-lightbox {
+    position: fixed; inset: 0; z-index: 999; background: rgba(2, 11, 38, 0.95); backdrop-filter: blur(10px);
+    display: none; flex-direction: column; padding: 16px; gap: 12px; color: #F8FAFC;
+  }
+  .shot-lightbox.open { display: flex; }
+  .shot-bar {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    max-width: 1480px; width: 100%; margin: 0 auto;
+  }
+  .shot-stage {
+    flex: 1; overflow: auto; display: flex; align-items: flex-start; justify-content: center;
+    padding: 12px; border: 1px solid rgba(56,189,248,0.24); border-radius: 14px; background: #010617;
+  }
+  .shot-stage img { display: block; border-radius: 8px; box-shadow: 0 16px 46px rgba(0,0,0,0.65); transition: width 0.16s ease; }
+  .shot-stage img.zoom-fit { max-width: 100%; max-height: calc(100vh - 180px); width: auto; height: auto; margin: auto; }
+  .shot-stage img.zoom-native { width: 1180px; max-width: none; height: auto; }
+  .shot-stage img.zoom-150 { width: 1680px; max-width: none; height: auto; }
+  .shot-foot {
+    max-width: 1480px; width: 100%; margin: 0 auto; font-size: 0.86rem; color: #CBD5E1;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+  }
+
+  .code-box {
+    background: var(--code-bg); color: #E2E8F0; border: 1px solid rgba(56,189,248,0.28);
+    border-radius: 14px; padding: 14px 16px; font-family: "IBM Plex Mono", Consolas, monospace;
+    font-size: 0.78rem; line-height: 1.58; direction: ltr; text-align: left; overflow-x: auto; margin: 0; white-space: pre;
+  }
+
+  .merge-tbl { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  .merge-tbl th, .merge-tbl td { padding: 9px 11px; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; }
+  .merge-tbl th { font-size: 0.76rem; color: var(--ink-muted); background: var(--bg-elev); }
+
+  .chart-box { background: var(--bg-card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; height: 340px; position: relative; }
+
+  .stage-tabs { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+  .stage-btn {
+    text-align: start; background: var(--bg-card); border: 1.5px solid var(--line); border-radius: 12px;
+    padding: 9px 11px; cursor: pointer; font: inherit; color: var(--ink); transition: all 0.16s ease;
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  .stage-btn:hover { border-color: var(--cyan); transform: translateY(-2px); }
+  .stage-btn.active { border-color: #38BDF8; background: rgba(20,86,241,0.22); box-shadow: 0 0 16px rgba(56,189,248,0.24); }
+  [data-theme="light"] .stage-btn.active { background: rgba(20,86,241,0.10); }
+
+  .health-gauge {
+    display: flex; align-items: center; justify-content: center; flex-direction: column;
+    padding: 22px; border-radius: 18px; background: linear-gradient(135deg, rgba(2,11,38,0.92), rgba(7,23,66,0.92));
+    border: 1.5px solid rgba(56,189,248,0.35); text-align: center; color: #FFFFFF;
+  }
+  .health-num { font-family: "IBM Plex Mono", monospace; font-size: 3.1rem; font-weight: 700; line-height: 1.05; direction: ltr; }
+  .check-pill {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px;
+    cursor: pointer; transition: border-color 0.16s ease;
+  }
+  .check-pill:hover { border-color: var(--cyan); }
+  .check-pill input { accent-color: #1456F1; width: 17px; height: 17px; cursor: pointer; }
+
+  .kpi-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-height: 360px; overflow-y: auto; padding-inline-end: 4px; }
+  .kpi-item {
+    text-align: start; background: var(--bg-card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 10px 12px; cursor: pointer; font: inherit; color: var(--ink); transition: all 0.16s ease;
+  }
+  .kpi-item:hover { border-color: var(--cyan); }
+  .kpi-item.active { border-color: #38BDF8; background: rgba(20,86,241,0.22); }
+  [data-theme="light"] .kpi-item.active { background: rgba(20,86,241,0.10); }
+
+  .qa-item { background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin-bottom: 10px; }
+  .qa-btn {
+    width: 100%; text-align: start; background: transparent; border: none; color: var(--ink);
+    font: inherit; font-weight: 700; font-size: 0.92rem; padding: 14px 16px; cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  .qa-ans { display: none; padding: 0 16px 14px; color: var(--ink-soft); font-size: 0.87rem; border-top: 1px solid var(--line); padding-top: 12px; }
+  .qa-item.open .qa-ans { display: block; }
+
+  .pres-bar {
+    display: none; position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 200;
+    background: rgba(2,11,38,0.94); border: 1px solid #38BDF8; border-radius: 999px;
+    padding: 8px 16px; gap: 10px; align-items: center; color: #FFF; box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+  }
+  body.pres-mode .pres-bar { display: flex; }
+  body.pres-mode .series-bar { display: none; }
+
+  footer {
+    margin-top: 44px; padding: 22px 26px; border-radius: 18px;
+    background: linear-gradient(135deg, #071742, #0B1F5C);
+    border: 1px solid rgba(56,189,248,0.35); color: #FFFFFF;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+  }
+
+  @media (max-width: 1080px) {
+    .hero-stage, .stage-tabs, .grid-2, .grid-3, .grid-4, .kpi-list { grid-template-columns: minmax(0, 1fr); }
+    .hero-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+
+<header class="series-bar">
+  <div class="series-inner">
+    <div class="brand">
+      <svg width="68" height="24" viewBox="0 0 110 38" role="img" aria-label="olist logo">
+        <circle cx="14" cy="21" r="10" fill="none" stroke="#FFFFFF" stroke-width="5.5"/>
+        <rect x="31" y="6" width="5.5" height="25" rx="2.75" fill="#FFFFFF"/>
+        <rect x="43" y="13" width="5.5" height="18" rx="2.75" fill="#FFFFFF"/>
+        <circle cx="45.75" cy="7.5" r="3" fill="#38BDF8"/>
+        <path d="M55 17c0-3 2.5-5 6.5-5 3.6 0 6.2 1.6 6.4 4.4h-4.6c-.2-1-.9-1.5-2-1.5-1.1 0-1.8.4-1.8 1.1 0 2 8.7.9 8.7 6.3 0 3.3-2.9 5.3-7 5.3-4.1 0-6.8-1.9-7-4.8h4.8c.2 1.1 1 1.7 2.3 1.7 1.3 0 2-.5 2-1.2 0-2.1-8.3-1-8.3-6.3z" fill="#FFFFFF"/>
+        <rect x="73" y="8" width="5.5" height="23" rx="2.75" fill="#FFFFFF"/>
+        <circle cx="88" cy="26" r="5" fill="#1456F1"/>
+      </svg>
+      <span>سلسلة بناء المنصة للتيم</span>
+    </div>
+    <nav class="chapter-pills" aria-label="فصول السلسلة">
+      <a class="ch-pill link" href="Chapter_01_Sources_SQL_Mongo_AR.html">1. المصادر SQL+Mongo</a>
+      <a class="ch-pill link" href="Chapter_02_Azure_Fabric_Bronze_AR.html">2. Azure &amp; Fabric Bronze</a>
+      <a class="ch-pill link" href="Chapter_03_Silver_Solution_Story_AR.html">3. قصة Silver</a>
+      <a class="ch-pill link" href="Chapter_04_Streaming_Simulator_AR.html">4. الـ Simulator والـ Merge</a>
+      <a class="ch-pill active" href="#act0">5. الـ Governance و Power BI</a>
+      <a class="ch-pill link" href="Project_Journey_Status_AR.html">رحلة المشروع</a>
+      <a class="ch-pill link" href="Business_and_Gold_Blueprint_AR.html">مخطط Gold</a>
+      <a class="ch-pill link" href="Gold_SCD2_Master_Guide_AR.html">دليل SCD2</a>
+      <a class="ch-pill link" href="Team_End_to_End_Setup_Guide_AR.html">دليل التجهيز E2E</a>
+    </nav>
+    <div class="controls">
+      <a class="btn btn-top" href="Chapter_05_Governance_Observability_EN.html">🌐 English</a>
+      <a class="btn btn-top" href="index_AR.html">البوابة</a>
+      <button class="btn btn-top" type="button" onclick="togglePresMode()">وضع العرض 🎬</button>
+      <button class="btn btn-cobalt" type="button" onclick="toggleTheme()" id="themeBtn">Light Mode</button>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+
+  <div class="subtrack-bar">
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <span class="badge b-emerald">Chapter 5 · Data Mesh Governance, Observability &amp; Power BI PBIP</span>
+      <strong style="font-size:0.88rem;">من <span class="mono">OneLake Security</span> و <span class="mono">gov.*</span> (25 KPI) لحد <span class="mono">ops.*</span> (95/100 Health Score) وداشبورد <span class="mono">.pbip</span>:</strong>
+    </div>
+    <div class="subtrack-pills">
+      <a class="sub-pill" href="Chapter_04_Streaming_Simulator_AR.html">&rarr; الفصل 4: البث والـ Merge</a>
+      <span class="sub-pill current">الفصل 5: الحوكمة والمراقبة (أنت هنا)</span>
+      <a class="sub-pill" href="Business_and_Gold_Blueprint_AR.html">مخطط Gold والبيزنس &larr;</a>
+    </div>
+  </div>
+
+  <!-- ACT 0: HERO + THREE.JS 3D DATA MESH SHIELD -->
+  <section class="hero-stage" id="act0" data-act="0">
+    <div>
+      <span class="badge b-sky">Two-Layer Governance · Unity Catalog Equivalent in Fabric</span>
+      <h1>المكتبة الضخمة وخزنة البنك — إزاي بنينا Data Mesh و Observability كاملة جوه Microsoft Fabric؟</h1>
+      <p style="color:#CBD5E1; margin:0; font-size:0.94rem;">
+        من غير حوكمة، محلل التسويق ممكن يقرأ بيانات العملاء الحساسة، والمبيعات تحسب الـ <strong style="color:#38BDF8;">GMV</strong> برقم (<span class="mono">15.84M</span> بالـ Freight) والمالية برقم تاني (<span class="mono">13.59M</span> قبل الشحن)، ولو بايبلاين وقعت ماحدش ياخد باله! عشان كده بنينا نظام متكامل من <strong style="color:#10B981;">طبقتين</strong>: أمان فعلي في Fabric بـ <span class="mono">OneLake Security</span> + كتالوج ومراقب برمجي في <span class="mono">gov.*</span> و <span class="mono">ops.*</span> يتصل بـ <strong style="color:#FBBF24;">Power BI (.pbip)</strong>.
+      </p>
+      <div class="hero-kpis">
+        <div class="hkpi"><span class="v">4 Roles</span><span class="l">OneLake Security RBAC</span></div>
+        <div class="hkpi"><span class="v">5 Domains</span><span class="l">Data Mesh Ownership</span></div>
+        <div class="hkpi"><span class="v">25 KPIs · 39 Links</span><span class="l">Bilingual Glossary + Lineage</span></div>
+        <div class="hkpi"><span class="v">10 Tbl · 6 Views</span><span class="l"><span class="mono">gov.*</span> + <span class="mono">ops.*</span> Live</span></div>
+        <div class="hkpi"><span class="v">12 Shields</span><span class="l"><span class="mono">silver._quarantine_*</span></span></div>
+        <div class="hkpi"><span class="v">95 / 100</span><span class="l">Health Score · 155 Visuals</span></div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:16px;">
+        <button class="btn btn-cobalt" type="button" onclick="setMesh3D('all')">🌐 الـ 5 Domains كلها</button>
+        <button class="btn btn-emerald" type="button" onclick="setMesh3D('comm')">💰 DOM-COMM (المبيعات)</button>
+        <button class="btn btn-crimson" type="button" onclick="setMesh3D('crm')">🛡️ DOM-CRM (PII العملاء)</button>
+        <button class="btn btn-amber" type="button" onclick="setMesh3D('ops')">🚚 DOM-OPS (الشحن والبث)</button>
+        <button class="btn btn-top" type="button" onclick="setMesh3D('mkt')">📣 DOM-MKT (التسويق B2B)</button>
+      </div>
+      <div id="hero3dNote" style="margin-top:11px; font-size:0.83rem; color:#93C5FD;">
+        حرّك الماوس عشان تلف الـ Data Mesh أو اضغط على أي Domain Node عشان ينقلك للجزء بتاعه.
+      </div>
+    </div>
+
+    <div class="three-wrap">
+      <canvas id="ch5Three"></canvas>
+      <svg class="ch5-3d-pins" id="ch5ThreePins" aria-hidden="true"></svg>
+      <div class="ch5-3d-labels" id="ch5ThreeLabels"></div>
+      <div class="three-legend">
+        <span>مشهد 3D لـ Data Mesh حول OneLake Security Hub</span>
+        <span style="color:#38BDF8;">Three.js WebGL · 5 Domains</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT 1: DATA MESH STORYTELLING & FOUR PILLARS -->
+  <section class="act card" id="act1" data-act="1">
+    <div class="act-head">
+      <div>
+        <span class="badge b-sky">المشهد 1 · القصة والـ 4 أعمدة الأساسية (Storytelling &amp; Architecture)</span>
+        <h2>Data Mesh = بيانات موزّعة على فرقها + منصة موحّدة (Decentralized Data, Unified Platform)</h2>
+        <p>تخيّل <span class="mono">Retail_Analytics_Lakehouse</span> كمكتبة ضخمة + خزنة بنك؛ من غير نظام إدارة محدش هيعرف أنهي جدول معتمد أو إزاي يتحسب كل KPI.</p>
+      </div>
+    </div>
+
+    <div class="grid-4" style="margin-bottom:18px;">
+      <div class="mini-card" style="border-inline-start:4px solid #1456F1;">
+        <span class="badge b-cobalt">1. Access Control</span>
+        <span class="big" style="color:#60A5FA;">من يرى إيه؟</span>
+        <p style="margin:0;font-size:0.82rem;color:var(--ink-soft);"><strong><span class="mono">OneLake Security</span></strong> بيقفل الجداول بالاسم حسب الدومين، وبيعزل <span class="mono">gold.dim_customer</span> عن غير المختصين.</p>
+      </div>
+      <div class="mini-card" style="border-inline-start:4px solid #10B981;">
+        <span class="badge b-emerald">2. Trust &amp; Discovery</span>
+        <span class="big" style="color:#34D399;">نثق في إيه؟</span>
+        <p style="margin:0;font-size:0.82rem;color:var(--ink-soft);">شارة الاعتماد <strong><span class="mono">Promoted</span></strong> + خريطة <strong><span class="mono">Medallion Task Flow</span></strong> عشان المهندس يلاقي أصول الإنتاج فورًا.</p>
+      </div>
+      <div class="mini-card" style="border-inline-start:4px solid #F59E0B;">
+        <span class="badge b-amber">3. Shared Meaning</span>
+        <span class="big" style="color:#FBBF24;">معنى الرقم إيه؟</span>
+        <p style="margin:0;font-size:0.82rem;color:var(--ink-soft);">سكيما <strong><span class="mono">gov.*</span></strong>: 5 دومينات، 25 KPI عربي/إنجليزي، و39 رابط <span class="mono">Lineage</span> تمنع خناقة الأرقام في الاجتماعات.</p>
+      </div>
+      <div class="mini-card" style="border-inline-start:4px solid #38BDF8;">
+        <span class="badge b-sky">4. Observability</span>
+        <span class="big" style="color:#38BDF8;">هل المنصة سليمة؟</span>
+        <p style="margin:0;font-size:0.82rem;color:var(--ink-soft);">سكيما <strong><span class="mono">ops.*</span></strong> + 12 جدول <span class="mono">Quarantine</span> + بوابات التطابق المالي اللي بتطلع درجة <span class="mono">95/100</span> في Power BI.</p>
+      </div>
+    </div>
+
+    <div class="evidence-card" style="margin-top:12px;">
+      <div class="evidence-head">
+        <div class="evidence-head-left">
+          <span class="badge b-cobalt">صورة المعمارية</span>
+          <strong>مخطط الـ Data Mesh على Microsoft Fabric &amp; OneLake (DOM-CRM, Commercial &amp; Sales, DOM-MKT, DOM-OPS)</strong>
+        </div>
+        <button class="btn btn-cobalt" type="button" onclick="openShot(0)">🔍 تكبير الصورة</button>
+      </div>
+      <div class="evidence-body light-frame">
+        <img class="evidence-img" src="assets/ch5_data_mesh_fabric.jpg" alt="مخطط Data Mesh على Microsoft Fabric و OneLake Security" loading="lazy" onclick="openShot(0)" />
+      </div>
+      <div class="evidence-cap">
+        كل قسم بيدير بياناته كـ <strong>Data Product</strong> مع <span class="mono">Data Product Owner</span> و<span class="mono">Data Steward</span>، لكن البنية التحتية والأمان (<span class="mono">OneLake Security</span> + <span class="mono">NB_Gov_*</span>) موحّدة مركزيًا على Microsoft Fabric.
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:18px;">
+      <div class="mini-card">
+        <span class="badge b-amber">قصة واقعية: إزاي حلّينا خناقة الـ GMV وحمينا Indirect PII؟</span>
+        <ul style="margin:10px 0 0;padding-inline-start:18px;font-size:0.86rem;color:var(--ink-soft);">
+          <li><strong>خناقة الأرقام في الاجتماعات:</strong> في الداتا الأصلية (2016–2018)، فريق المبيعات كان ممكن يجمع <span class="mono">price + freight = R$ 15.84M</span>، وفريق المالية يجمع <span class="mono">price = R$ 13.59M</span>، وفريق التحصيل يبص على <span class="mono">payment_value = R$ 16.01M</span>! قاموس <span class="mono">gov.dim_business_glossary</span> حسمها: <span class="mono">GLS-001 (GMV)</span> = قيمة البضائع فقط (<span class="mono">13.59M</span> أساس / <span class="mono">14.18M</span> بعد Simulator)، و<span class="mono">GLS-003 (Order Gross Total)</span> = شامل الشحن.</li>
+          <li style="margin-top:8px;"><strong>الـ Indirect PII في Olist:</strong> رغم إن الداتا مافيهاش أسماء أو تليفونات، إلا إن فيها <span class="mono">customer_unique_id</span> + <span class="mono">zip_code_prefix</span> + إحداثيات <span class="mono">Lat/Lng</span> + نصوص تعليقات مفتوحة <span class="mono">review_comment_message</span>! فعزلنا <span class="mono">dim_customer</span> في <span class="mono">DomainCRMCustomerRO</span> وعلّمنا الأعمدة تلقائيًا بـ <span class="mono">is_pii_candidate = True</span>.</li>
+        </ul>
+      </div>
+
+      <div class="mini-card">
+        <span class="badge b-sky">مقارنة Interview-Ready: Unity Catalog vs Data Mesh vs Fabric</span>
+        <div style="overflow-x:auto;margin-top:10px;">
+          <table class="merge-tbl">
+            <thead><tr><th>ميزة Unity Catalog</th><th>نظيرها في Microsoft Fabric</th><th>تنفيذنا الفعلي</th></tr></thead>
+            <tbody>
+              <tr><td>3-Level Namespace</td><td>Schema-enabled Lakehouse</td><td><span class="mono">bronze_stream, silver, gold, gov, ops</span></td></tr>
+              <tr><td>Fine-Grained RBAC</td><td><strong><span class="mono">OneLake Security</span></strong></td><td>4 أدوار <span class="mono">Domain*RO</span> معزولة</td></tr>
+              <tr><td>Tags &amp; Discovery</td><td>OneLake Catalog + <span class="mono">Promoted</span></td><td><span class="mono">gov.dim_data_asset</span> + <span class="mono">dim_column_catalog</span></td></tr>
+              <tr><td>Glossary &amp; Lineage</td><td>Purview / Custom Bridge</td><td>25 KPI + 39 <span class="mono">Lineage</span> Link</td></tr>
+              <tr><td>System Audit Logs</td><td>Monitoring Hub + <span class="mono">ops.*</span></td><td><span class="mono">fact_delta_operation_trace</span> (MERGE)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-top:16px;">
+      <div class="mini-card">
+        <span class="badge b-cobalt">1. Data Owner</span>
+        <h3 style="margin:8px 0 4px;font-size:1rem;">مالك البيانات (صاحب القرار)</h3>
+        <p style="margin:0;font-size:0.84rem;color:var(--ink-soft);">مدير القسم التجاري المسؤول عن سياسات الدومين ومن يُسمح له بالقراءة واعتماد الـ KPIs (مثل <span class="mono">Commercial Analytics Team</span>).</p>
+      </div>
+      <div class="mini-card">
+        <span class="badge b-emerald">2. Data Steward</span>
+        <h3 style="margin:8px 0 4px;font-size:1rem;">أمين الجودة والتوثيق</h3>
+        <p style="margin:0;font-size:0.84rem;color:var(--ink-soft);">المسؤول اليومي عن توثيق القاموس، مراجعة صفوف الـ <span class="mono">_quarantine_*</span>، وتصنيف أعمدة الـ <span class="mono">PII</span>.</p>
+      </div>
+      <div class="mini-card">
+        <span class="badge b-amber">3. Data Engineer</span>
+        <h3 style="margin:8px 0 4px;font-size:1rem;">مهندس المنصة</h3>
+        <p style="margin:0;font-size:0.84rem;color:var(--ink-soft);">بيبني الـ Pipelines، يطبّق <span class="mono">OneLake Security</span>، يكتب نوتبوكس <span class="mono">gov.* / ops.*</span>، ويعالج الأعطال (<span class="mono">write</span> role).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT 2: PRACTICAL FABRIC UI GOVERNANCE + ROLE SIMULATOR -->
+  <section class="act card" id="act2" data-act="2">
+    <div class="act-head">
+      <div>
+        <span class="badge b-emerald">المشهد 2 · الخطوات العملية في Fabric UI ومحاكي صلاحيات OneLake Security</span>
+        <h2>إزاي عزلنا الدومينات بـ <span class="mono">OneLake Security</span> — وليه شاشة Roles at a glance بتظهر Read-Only؟</h2>
+        <p>تجربة عملية لاختبار الصلاحيات على مستوى كل جدول، مع توضيح قيود حساب DEPI Trial وكيف حولناها إلى ميزة هندسية.</p>
+      </div>
+    </div>
+
+    <div class="mini-card" id="roleSimMatrix" style="border:1.5px solid rgba(56,189,248,0.4);">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <strong>🔐 محاكي عزل الصلاحيات (اختار الدور وشوف الجداول المسموحة vs المحجوبة):</strong>
+        <div class="pills">
+          <button class="pill active" type="button" onclick="simulateRoleAccess('sales', this)">DomainCommercialSalesRO</button>
+          <button class="pill" type="button" onclick="simulateRoleAccess('crm', this)">DomainCRMCustomerRO</button>
+          <button class="pill" type="button" onclick="simulateRoleAccess('ops', this)">DomainOpsFulfillmentRO</button>
+          <button class="pill" type="button" onclick="simulateRoleAccess('mkt', this)">DomainB2BMarketingRO</button>
+          <button class="pill" type="button" onclick="simulateRoleAccess('admin', this)">Workspace Admin / write</button>
+        </div>
+      </div>
+      <div id="roleSimInfo" style="margin-bottom:12px;font-size:0.87rem;color:var(--ink-soft);"></div>
+      <div style="overflow-x:auto;">
+        <table class="merge-tbl">
+          <thead><tr><th>الجدول في Lakehouse</th><th>الدومين المالك</th><th>تصنيف الحساسية</th><th>قرار OneLake Security</th></tr></thead>
+          <tbody id="roleSimBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="evidence-card">
+      <div class="evidence-head">
+        <div class="evidence-head-left">
+          <span class="badge b-emerald">لقطة حية من Fabric</span>
+          <strong>شاشة OneLake catalog &rarr; Secure &rarr; View security roles (Roles at a glance — 4 Domain Roles + write + DefaultReader)</strong>
+        </div>
+        <button class="btn btn-cobalt" type="button" onclick="openShot(1)">🔍 تكبير الشاشة الحية</button>
+      </div>
+      <div class="evidence-body light-frame">
+        <img class="evidence-img" src="assets/ch5_onelake_security_roles.png" alt="شاشة View security roles الحية في OneLake Catalog" loading="lazy" onclick="openShot(1)" />
+      </div>
+      <div class="evidence-cap">
+        لاحظ في الصورة: شاشة <span class="mono">OneLake catalog &rarr; Secure &rarr; View security roles</span> هي <strong>لوحة مراجعة مركزية (Read-Only Audit Hub)</strong> لعرض الأدوار عبر كل الـ Workspaces. لإنشاء دور جديد بتدخل جوه <strong><span class="mono">Retail_Analytics_Lakehouse &rarr; Manage OneLake security &rarr; + New role</span></strong>.
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-top:18px;">
+      <div class="mini-card">
+        <span class="badge b-crimson">قاعدة اختبار الصلاحيات</span>
+        <h3 style="margin:8px 0 6px;font-size:1rem;">قاعدة الـ <span class="mono">Viewer</span> و <span class="mono">DefaultReader</span></h3>
+        <p style="margin:0;font-size:0.84rem;color:var(--ink-soft);">
+          أي عضو واخد <strong>Admin / Member / Contributor</strong> على الـ Workspace بيشوف كل الجداول تلقائيًا. عشان نختبر العزل عمليًا (زي حساب زميل <span class="mono">Viewer</span>)، لازم يكون <strong>Viewer فقط</strong>، ومتأكدين إنه مش متضاف جوه <span class="mono">DefaultReader</span> عشان ما يرثش قراءة الكل!
+        </p>
+      </div>
+      <div class="mini-card">
+        <span class="badge b-amber">الاعتمادات: Promoted vs Certified</span>
+        <h3 style="margin:8px 0 6px;font-size:1rem;">ليه اعتمدنا الـ 4 أصول بـ <span class="mono">Promoted</span>؟</h3>
+        <p style="margin:0;font-size:0.84rem;color:var(--ink-soft);">
+          على حساب <strong>DEPI Trial</strong>، شارات <strong><span class="mono">Certified</span></strong> و <strong><span class="mono">Master data</span></strong> و Tenant Domains مقفولة على <strong>Fabric Tenant Admin</strong>. فاستخدمنا <strong><span class="mono">Promoted</span></strong> على: <span class="mono">Retail_Analytics_Lakehouse</span> و Pipeline و Eventstream و <span class="mono">Retail_Analytics_SM</span>.
+        </p>
+      </div>
+      <div class="mini-card">
+        <span class="badge b-cobalt">Medallion Task Flow</span>
+        <h3 style="margin:8px 0 6px;font-size:1rem;">ربط العناصر بدل <span class="mono">No items</span></h3>
+        <p style="margin:0;font-size:0.84rem;color:var(--ink-soft);">
+          قالب <strong>Medallion</strong> بيرسم الـ 9 مراحل فاضية؛ بتضغط على كل مربع وتعمل <strong>Attach item</strong> (أو <span class="mono">... &rarr; Assign task</span> من جذر الـ Workspace مش من مجلد فرعي!): <span class="mono">Initial process</span> لـ <span class="mono">NBs</span>، و<span class="mono">Further transform</span> لـ <span class="mono">NBg + NBgov</span>، و<span class="mono">Data visualize</span> لـ Power BI.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT 3: NB_GOV_CATALOG_AND_GLOSSARY (GOV.*) -->
+  <section class="act card" id="act3" data-act="3">
+    <div class="act-head">
+      <div>
+        <span class="badge b-cobalt">المشهد 3 · نوتبوك كتالوج البيانات وقاموس الأعمال (<span class="mono">NB_Gov_Catalog_and_Glossary.ipynb</span>)</span>
+        <h2>كتالوج حي من <span class="mono">5</span> جداول Delta و <span class="mono">2</span> Spark Views في سكيما <span class="mono">gov.*</span></h2>
+        <p>بتشتغل أولاً، وبتفحص الطبقات بقفل أمان <span class="mono">APPLY_TABLE_COMMENTS = False</span> (100% Read-Only على <span class="mono">bronze / silver / gold</span>).</p>
+      </div>
+    </div>
+
+    <div class="evidence-card" style="margin-top:8px;">
+      <div class="evidence-head">
+        <div class="evidence-head-left">
+          <span class="badge b-cobalt">معمارية gov.*</span>
+          <strong>مخطط طبقتَي الحوكمة: OneLake Security + كوكبة جداول gov.* والـ Spark Views</strong>
+        </div>
+        <button class="btn btn-cobalt" type="button" onclick="openShot(2)">🔍 تكبير الرسم الهندسي</button>
+      </div>
+      <div class="evidence-body">
+        <img class="evidence-img" src="assets/ch5_governance_catalog_constellation.png" alt="معمارية gov.* وجداول الكتالوج والقاموس واللينياج" loading="lazy" onclick="openShot(2)" />
+      </div>
+      <div class="evidence-cap">
+        ترابط Star/Constellation جوه <span class="mono">gov.*</span>: كل جدول أو عمود جديد بيتضاف في Gold بيتلقط تلقائيًا عبر <span class="mono">SHOW SCHEMAS / TABLES / VIEWS</span> ويتصنف بمستوى الـ PII والوثوقية.
+      </div>
+    </div>
+
+    <div class="mini-card" id="glossaryExplorer" style="margin-top:20px; border:1.5px solid rgba(56,189,248,0.4);">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <strong>📖 مستكشف قاموس الأعمال (<span class="mono">25 KPI</span>) ومسار الأعمدة (<span class="mono">39 Lineage Links</span>):</strong>
+        <div class="pills">
+          <button class="pill active" type="button" onclick="filterGlossary('ALL', this)">الكل</button>
+          <button class="pill" type="button" onclick="filterGlossary('DOM-COMM', this)">DOM-COMM</button>
+          <button class="pill" type="button" onclick="filterGlossary('DOM-OPS', this)">DOM-OPS</button>
+          <button class="pill" type="button" onclick="filterGlossary('DOM-CRM', this)">DOM-CRM</button>
+          <button class="pill" type="button" onclick="filterGlossary('DOM-MKT', this)">DOM-MKT</button>
+          <button class="pill" type="button" onclick="filterGlossary('DOM-PLAT', this)">DOM-PLAT</button>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="kpi-list" id="kpiList"></div>
+        <div class="mini-card" id="kpiDetail" style="background:var(--bg-elev);border-color:var(--line-strong);"></div>
+      </div>
+    </div>
+
+    <div style="margin-top:20px;" id="govCellTabs">
+      <div class="stage-tabs">
+        <button class="stage-btn active" type="button" onclick="setGovTab(0, this)"><span class="mono" style="font-size:0.7rem;color:#38BDF8;">Section 1</span><strong>Parameters</strong></button>
+        <button class="stage-btn" type="button" onclick="setGovTab(1, this)"><span class="mono" style="font-size:0.7rem;color:#38BDF8;">Section 2</span><strong>5 Domains</strong></button>
+        <button class="stage-btn" type="button" onclick="setGovTab(2, this)"><span class="mono" style="font-size:0.7rem;color:#38BDF8;">Section 3</span><strong>dim_data_asset</strong></button>
+        <button class="stage-btn" type="button" onclick="setGovTab(3, this)"><span class="mono" style="font-size:0.7rem;color:#38BDF8;">Section 4</span><strong>Glossary + Bridge</strong></button>
+        <button class="stage-btn" type="button" onclick="setGovTab(4, this)"><span class="mono" style="font-size:0.7rem;color:#38BDF8;">Section 5</span><strong>Column &amp; PII</strong></button>
+        <button class="stage-btn" type="button" onclick="setGovTab(5, this)"><span class="mono" style="font-size:0.7rem;color:#38BDF8;">Section 6</span><strong>CTEs Views</strong></button>
+        <button class="stage-btn" type="button" onclick="setGovTab(6, this)"><span class="mono" style="font-size:0.7rem;color:#38BDF8;">Section 7</span><strong>Verification</strong></button>
+      </div>
+      <div class="grid-2">
+        <div class="mini-card" id="govTabExplain"></div>
+        <pre class="code-box" id="govTabCode"></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT 4: NB_OPS_MONITORING_COLLECTOR (OPS.* + HEALTH SIMULATOR) -->
+  <section class="act card" id="act4" data-act="4">
+    <div class="act-head">
+      <div>
+        <span class="badge b-emerald">المشهد 4 · محرك المراقبة وصحة المنصة (<span class="mono">NB_Ops_Monitoring_Collector.ipynb</span>)</span>
+        <h2>لقطات <span class="mono">Append</span> vs تتبع <span class="mono">MERGE INTO</span> ودرجة الصحة <span class="mono">95 / 100</span></h2>
+        <p>ليه جدول الجرد بياخد <span class="mono">append</span> وجدول تتبع Delta بياخد <span class="mono">MERGE INTO</span>؟ وإزاي بنحسب مؤشر صحة المنصة أوتوماتيك؟</p>
+      </div>
+    </div>
+
+    <div class="evidence-card" style="margin-top:8px;">
+      <div class="evidence-head">
+        <div class="evidence-head-left">
+          <span class="badge b-emerald">معمارية ops.*</span>
+          <strong>حلقة المراقبة الشاملة: DESCRIBE HISTORY Trace + Schema Drift + 12 Quarantine Shields &rarr; Health Score 95/100</strong>
+        </div>
+        <button class="btn btn-cobalt" type="button" onclick="openShot(3)">🔍 تكبير رسمة المراقبة</button>
+      </div>
+      <div class="evidence-body">
+        <img class="evidence-img" src="assets/ch5_observability_health_pbip.png" alt="معمارية المراقبة في ops.* وحساب Platform Health Score وتصديرها لـ Power BI PBIP" loading="lazy" onclick="openShot(3)" />
+      </div>
+      <div class="evidence-cap">
+        النوتبوك معزولة بـ <span class="mono">try/except</span> حول كل جدول لوحده، وبتقيس الـ 11 مجلد خام في ADLS عبر <span class="mono">notebookutils.fs.ls</span> وتسحب آخر 20 Commit من <span class="mono">DESCRIBE HISTORY</span>.
+      </div>
+    </div>
+
+    <div class="grid-2" id="healthSim" style="margin-top:20px;">
+      <div class="mini-card">
+        <span class="badge b-amber">محاكي تفاعلي: معادلة Platform Health Score (0–100)</span>
+        <p style="font-size:0.84rem;color:var(--ink-soft);margin:8px 0 12px;">جرّب تعطّل أي بوابة جودة وشوف الخصم في <span class="mono">ops.fact_pipeline_run_audit</span> (الوضع الحالي لايف = <strong>95/100</strong> لأن فيه صفوف Quarantine تستحق المراجعة):</p>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <label class="check-pill"><span><strong>Check 1:</strong> Financial Parity Passed (Silver vs Gold GMV/Freight)</span><span style="display:flex;align-items:center;gap:8px;"><span class="badge b-crimson">-25</span><input type="checkbox" id="chkParity" checked onchange="recalcHealthScore()"></span></label>
+          <label class="check-pill"><span><strong>Check 2:</strong> SCD2 Integrity Passed (<span class="mono">COUNT(*) = 1</span> لكل عميل نشط)</span><span style="display:flex;align-items:center;gap:8px;"><span class="badge b-crimson">-25</span><input type="checkbox" id="chkScd2" checked onchange="recalcHealthScore()"></span></label>
+          <label class="check-pill"><span><strong>Check 3:</strong> Zero Table Inspection Errors (<span class="mono">error_object_count = 0</span>)</span><span style="display:flex;align-items:center;gap:8px;"><span class="badge b-amber">-15</span><input type="checkbox" id="chkErr" checked onchange="recalcHealthScore()"></span></label>
+          <label class="check-pill"><span><strong>Check 4:</strong> All 11 Bronze ADLS Folders Reachable</span><span style="display:flex;align-items:center;gap:8px;"><span class="badge b-amber">-10</span><input type="checkbox" id="chkBronze" checked onchange="recalcHealthScore()"></span></label>
+          <label class="check-pill"><span><strong>Check 5:</strong> Zero Quarantine Rows Requiring Triage</span><span style="display:flex;align-items:center;gap:8px;"><span class="badge b-sky">-5</span><input type="checkbox" id="chkQuarZero" onchange="recalcHealthScore()"></span></label>
+        </div>
+      </div>
+
+      <div class="health-gauge">
+        <span class="badge b-emerald" id="healthStatusBadge">SUCCEEDED_WITH_WARNINGS</span>
+        <div class="health-num" id="healthScoreVal" style="margin-top:10px;color:#34D399;">95 / 100</div>
+        <div style="font-size:0.86rem;color:#CBD5E1;margin-top:8px;" id="healthNotesText"></div>
+        <div style="margin-top:14px;width:100%;text-align:start;background:rgba(255,255,255,0.05);border:1px solid rgba(56,189,248,0.22);border-radius:12px;padding:10px 12px;font-size:0.79rem;color:#CBD5E1;">
+          <strong>ليـه <span class="mono">MERGE INTO</span> في <span class="mono">fact_delta_operation_trace</span>؟</strong>
+          <span class="mono">DESCRIBE HISTORY</span> بيرجع آخر 20 Commit متكررين؛ فالـ MERGE على <span class="mono">(full_name, delta_version)</span> مع <span class="mono">Self-Loop Guard</span> يمنع تكرار السجل القديم. أما <span class="mono">fact_table_inventory_snapshot</span> فبياخد <span class="mono">append</span> لرسم نمو البيانات تاريخيًا!
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:18px;">
+      <div class="chart-box">
+        <canvas id="opsLayerChart"></canvas>
+      </div>
+      <div class="chart-box">
+        <canvas id="quarantineChart"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT 5: PIPELINE AUTOMATION, SQL ENDPOINT & NOTEBOOK DOCS -->
+  <section class="act card" id="act5" data-act="5">
+    <div class="act-head">
+      <div>
+        <span class="badge b-sky">المشهد 5 · ربط البايبلاين الحي + استعلامات SQL Analytics Endpoint + روابط الملفات</span>
+        <h2>أتمتة الحوكمة داخل <span class="mono">PL_SQLServer_To_ADLS_Bronze_Metadata_Load</span></h2>
+        <p>ليه وصلنا <span class="mono">Run_Ops_Monitoring_Collector</span> بسهم <span class="mono">On completion</span> (الأزرق) مش <span class="mono">On success</span>؟</p>
+      </div>
+    </div>
+
+    <div class="mini-card" style="margin-bottom:18px;">
+      <strong>سلسلة البايبلاين الكاملة في Microsoft Fabric (<span class="mono">7 Activities</span> متحققة عبر <span class="mono">fab export</span>):</strong>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;font-size:0.8rem;">
+        <span class="badge b-sky">1. Lookup_Bronze_Table_List</span><span>&rarr;</span>
+        <span class="badge b-sky">2. FE_Load_Bronze_Tables</span><span>&rarr;</span>
+        <span class="badge b-sky">3. Copy_MongoDB_Reviews_To_Bronze</span><span>&rarr;</span>
+        <span class="badge b-cobalt">4. Run_Silver_Orchestrator</span><span>&rarr;</span>
+        <span class="badge b-cobalt">5. Run_Gold_Orchestrator</span><span style="color:#10B981;font-weight:700;">&rarr; [On success]</span>
+        <span class="badge b-emerald">6. Run_Gov_Catalog_and_Glossary</span><span style="color:#38BDF8;font-weight:700;">&rarr; [On completion]</span>
+        <span class="badge b-amber">7. Run_Ops_Monitoring_Collector</span>
+      </div>
+      <p style="margin:10px 0 0;font-size:0.84rem;color:var(--ink-soft);">
+        تمرير المعاملين <span class="mono">COLLECTION_TRIGGER = "SCHEDULED_PIPELINE"</span> و <span class="mono">PIPELINE_RUN_ID = @pipeline().RunId</span> بيضمن إن المراقب يشتغل ويرصد أي أعطال حتى لو النشاط اللي قبله طلع تحذير!
+      </p>
+    </div>
+
+    <div class="grid-2">
+      <div class="mini-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+          <strong>استعلام التحقق في SQL Analytics Endpoint (<span class="mono">Latest Snapshot</span>):</strong>
+          <button class="btn btn-cobalt" type="button" onclick="copySqlQuery()" id="copySqlBtn">📋 نسخ SQL</button>
+        </div>
+        <pre class="code-box" id="sqlVerifyBox">-- Latest Layer Summary &amp; Latest Health Audit from ops.* + gov.*
+WITH latest_inv AS (
+    SELECT *, ROW_NUMBER() OVER (PARTITION BY full_name ORDER BY snapshot_ts DESC) AS rn
+    FROM ops.fact_table_inventory_snapshot
+)
+SELECT medallion_layer,
+       SUM(CASE WHEN object_type = 'TABLE' THEN 1 ELSE 0 END) AS tables,
+       SUM(CASE WHEN object_type = 'VIEW'  THEN 1 ELSE 0 END) AS views,
+       SUM(CASE WHEN object_type = 'TABLE' THEN COALESCE(row_count, 0) ELSE 0 END) AS total_rows,
+       ROUND(SUM(COALESCE(size_mb, 0)), 2) AS total_mb
+FROM latest_inv WHERE rn = 1 GROUP BY medallion_layer;
+
+SELECT TOP 5 snapshot_date_key, collection_trigger, status,
+       platform_health_score, financial_parity_passed, scd2_integrity_passed, total_quarantine_rows
+FROM ops.fact_pipeline_run_audit ORDER BY run_started_at DESC;</pre>
+      </div>
+
+      <div class="mini-card">
+        <span class="badge b-cobalt">المستندات والنوتبوكس في الريبو (تُفتح في نافذة جديدة)</span>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+          <a class="btn" href="../../notebooks/governance/00_GOVERNANCE_AND_OBSERVABILITY_CONCEPTS_GUIDE.md" target="_blank" rel="noopener">📘 Concepts Guide</a>
+          <a class="btn" href="../../notebooks/governance/NB_Gov_Catalog_and_Glossary_Explained.md" target="_blank" rel="noopener">📗 Gov Explained</a>
+          <a class="btn" href="../../notebooks/governance/NB_Ops_Monitoring_Collector_Explained.md" target="_blank" rel="noopener">📙 Ops Explained</a>
+          <a class="btn" href="../../notebooks/governance/README.md" target="_blank" rel="noopener">📄 Governance README</a>
+          <a class="btn btn-cobalt" href="../../notebooks/governance/NB_Gov_Catalog_and_Glossary.ipynb" target="_blank" rel="noopener">📓 NB_Gov (.ipynb)</a>
+          <a class="btn btn-emerald" href="../../notebooks/governance/NB_Ops_Monitoring_Collector.ipynb" target="_blank" rel="noopener">📓 NB_Ops (.ipynb)</a>
+          <a class="btn" href="../../powerbi/de_monitoring_governance/00_PBIP_AND_DASHBOARD_CONCEPTS_GUIDE.md" target="_blank" rel="noopener">📊 PBIP Concepts</a>
+          <a class="btn" href="../../powerbi/de_monitoring_governance/BUILD_PBIP_SCRIPT_AND_DAX_EXPLAINED.md" target="_blank" rel="noopener">🧮 DAX &amp; build_pbip</a>
+        </div>
+        <p style="margin:12px 0 0;font-size:0.83rem;color:var(--ink-muted);">
+          كل نوتبوكس الحوكمة في مجلد <span class="mono">notebooks/governance/</span> معزولة في Fabric تحت <span class="mono">NBgov</span> ومربوطة بـ Default Lakehouse = <span class="mono">Retail_Analytics_Lakehouse</span>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT 6: POWER BI .PBIP DASHBOARD-AS-CODE & PRESENTATION Q&A -->
+  <section class="act card" id="act6" data-act="6">
+    <div class="act-head">
+      <div>
+        <span class="badge b-amber">المشهد 6 · داشبورد المراقبة والحوكمة (<span class="mono">Power BI .pbip / TMDL</span>) وأسئلة المناقشة</span>
+        <h2><span class="mono">6</span> صفحات · <span class="mono">155</span> Visual · <span class="mono">48</span> مقياس DAX · نموذج لا دوري (<span class="mono">Acyclic Model</span>)</h2>
+        <p>ليه بنيناه بـ Dashboard-as-Code (<span class="mono">.pbip</span> + <span class="mono">TMDL</span>)؟ وإزاي حمينا الأرقام من فخ <span class="mono">Double Counting</span> عبر اللقطات المتكررة؟</p>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:18px;">
+      <div class="mini-card">
+        <span class="badge b-cobalt">1. Acyclic Constellation (13 جدول + 9 علاقات M:1)</span>
+        <p style="margin:8px 0 0;font-size:0.84rem;color:var(--ink-soft);">
+          ربطنا <strong>12 جدول مصدري</strong> (<span class="mono">5 ops + 5 gov + gold_fact_live_orders + silver_quarantine_order_lifecycle_events</span>) بجدول المقاييس <span class="mono">_Metrics</span> عبر 9 علاقات <strong>شجرية بدون أي دوائر</strong> عشان محرك VertiPaq ما يرفضش الـ Ambiguous Paths، مع Import عبر SQL Endpoint لسرعة فورية من غير حرق Trial CU.
+        </p>
+      </div>
+      <div class="mini-card">
+        <span class="badge b-emerald">2. منع Double Counting عبر نمط TOPN(1)</span>
+        <pre class="code-box" style="margin-top:8px;font-size:0.74rem;">VAR _LatestSnap = SELECTCOLUMNS(
+    TOPN(1, ALL(ops_fact_pipeline_run_audit),
+         ops_fact_pipeline_run_audit[run_started_at], DESC),
+    "snapshot_id", ops_fact_pipeline_run_audit[snapshot_id]
+)
+RETURN CALCULATE(
+    SUM(ops_fact_table_inventory_snapshot[row_count]),
+    KEEPFILTERS(ops_fact_table_inventory_snapshot[snapshot_id] IN _LatestSnap),
+    KEEPFILTERS(ops_fact_table_inventory_snapshot[object_type] = "TABLE")
+)</pre>
+      </div>
+    </div>
+
+    <div id="pbipPageTabs" class="pills" style="margin-bottom:12px;"></div>
+    <div class="mini-card" id="pbipPageDetail" style="margin-bottom:20px;background:var(--bg-elev);"></div>
+
+    <h3 style="margin:18px 0 10px;font-size:1.1rem;">أسئلة متوقعة في البرزنتيشن والإنترفيو (اضغط لفتح الإجابة):</h3>
+    <div id="qaAccordion"></div>
+  </section>
+
+  <footer>
+    <span>الفصل 5: حوكمة Data Mesh والمراقبة و Power BI — Retail Lakehouse Platform</span>
+    <span>منشور من <span class="mono">docs/portal/</span> على GitHub Pages</span>
+  </footer>
+</main>
+
+<div class="pres-bar">
+  <button class="btn btn-top" type="button" onclick="navAct(-1)">السابق</button>
+  <span id="presCounter" class="mono">Act 1 / 7</span>
+  <button class="btn btn-cobalt" type="button" onclick="navAct(1)">التالي</button>
+  <button class="btn btn-crimson" type="button" onclick="togglePresMode()">خروج ✕</button>
+</div>
+
+<div class="shot-lightbox" id="shotLightbox" aria-hidden="true">
+  <div class="shot-bar">
+    <strong id="shotTitle">عرض الصورة</strong>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-top" type="button" onclick="setShotZoom('fit')">Fit</button>
+      <button class="btn btn-top" type="button" onclick="setShotZoom('native')">100%</button>
+      <button class="btn btn-top" type="button" onclick="setShotZoom('150')">150%</button>
+      <button class="btn btn-crimson" type="button" onclick="closeShot()">إغلاق ✕</button>
+    </div>
+  </div>
+  <div class="shot-stage"><img id="shotImg" class="zoom-fit" alt="معاينة مكبرة" /></div>
+  <div class="shot-foot">
+    <span id="shotCap"></span>
+    <span class="mono">Esc / Click Fit to Inspect</span>
+  </div>
+</div>
+
+<script>
+  const SHOTS = [
+    { src: "assets/ch5_data_mesh_fabric.jpg", title: "مخطط Data Mesh على Microsoft Fabric & OneLake", cap: "توزيع ملكية الدومينات (CRM, Commercial & Sales, DOM-MKT, DOM-OPS) حول منصة OneLake Security و NB_Gov_* الموحدة." },
+    { src: "assets/ch5_onelake_security_roles.png", title: "شاشة OneLake catalog -> Secure -> View security roles", cap: "الأدوار الـ 4 الخاصة بالدومينات بجانب write و DefaultReader داخل Retail Lakehouse Platform." },
+    { src: "assets/ch5_governance_catalog_constellation.png", title: "كوكبة الحوكمة (Two-Layer Governance: OneLake Security + gov.*)", cap: "الـ 5 جداول Delta والـ 2 Spark Views في NB_Gov_Catalog_and_Glossary.ipynb." },
+    { src: "assets/ch5_observability_health_pbip.png", title: "حلقة المراقبة (NB_Ops_Monitoring_Collector -> Health 95/100 -> Power BI .pbip)", cap: "جمع DESCRIBE HISTORY و Schema Drift و 12 Quarantine و بوابات التطابق المالي." }
+  ];
+
+  function openShot(idx) {
+    const s = SHOTS[idx]; if (!s) return;
+    document.getElementById("shotImg").src = s.src;
+    document.getElementById("shotTitle").textContent = s.title;
+    document.getElementById("shotCap").textContent = s.cap;
+    setShotZoom("fit");
+    document.getElementById("shotLightbox").classList.add("open");
+  }
+  function closeShot() { document.getElementById("shotLightbox").classList.remove("open"); }
+  function setShotZoom(mode) {
+    const img = document.getElementById("shotImg");
+    img.className = "zoom-" + mode;
+  }
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeShot(); });
+
+  const ROLE_ASSETS = [
+    { tbl: "gold.fact_orders", owner: "DOM-COMM / DOM-OPS", pii: "Internal", allow: ["sales", "ops", "admin"] },
+    { tbl: "gold.fact_order_items", owner: "DOM-COMM", pii: "Confidential (Finance)", allow: ["sales", "admin"] },
+    { tbl: "gold.dim_product", owner: "DOM-COMM", pii: "Internal", allow: ["sales", "admin"] },
+    { tbl: "gold.dim_date", owner: "DOM-PLAT", pii: "Public Reference", allow: ["sales", "admin"] },
+    { tbl: "gold.dim_customer", owner: "DOM-CRM", pii: "Restricted (Indirect PII)", allow: ["crm", "admin"] },
+    { tbl: "gold.dim_seller", owner: "DOM-OPS / DOM-MKT", pii: "Internal", allow: ["ops", "mkt", "admin"] },
+    { tbl: "silver.order_lifecycle_events", owner: "DOM-OPS", pii: "Operational", allow: ["ops", "admin"] },
+    { tbl: "gold.fact_marketing_funnel", owner: "DOM-MKT", pii: "Internal (B2B)", allow: ["mkt", "admin"] }
+  ];
+  const ROLE_META = {
+    sales: { title: "DomainCommercialSalesRO (Read-Only)", desc: "محلل المبيعات التجارية بيشوف الطلبات والأصناف والمنتجات والتقويم، لكن جدول dim_customer (بيانات العملاء) وجدول التسويق B2B محجوبين عنه تمامًا." },
+    crm: { title: "DomainCRMCustomerRO (PII Shield)", desc: "دور مخصص لفريق CRM وتجربة العملاء: بيقرأ gold.dim_customer فقط (عشان فيه Indirect PII زي customer_unique_id والـ ZIP)، ومعزول عن أرقام المبيعات والتسويق." },
+    ops: { title: "DomainOpsFulfillmentRO (Logistics + Stream)", desc: "فريق العمليات واللوجستيات بيشوف fact_orders و dim_seller وبث order_lifecycle_events الحي، بدون صلاحية على تفاصيل عملاء CRM أو قمع التسويق." },
+    mkt: { title: "DomainB2BMarketingRO (Growth & Sellers)", desc: "فريق التسويق B2B بيشوف fact_marketing_funnel و dim_seller بس، ومثالي للتجربة مع حساب زميل واخد Viewer (زي kg28006051302293@depi.eui.edu.eg)." },
+    admin: { title: "Workspace Admin / Contributor (write role)", desc: "صلاحيات Workspace كاملة (Admin / Member / Contributor) بتفتح كل الجداول وتكسر عزل القراءة — عشان كده الاختبار لازم يكون بحساب Viewer غير مضاف في DefaultReader!" }
+  };
+
+  function simulateRoleAccess(role, btn) {
+    if (btn) {
+      document.querySelectorAll("#roleSimMatrix .pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+    const meta = ROLE_META[role];
+    document.getElementById("roleSimInfo").innerHTML = `<strong style="color:#38BDF8;">${meta.title}:</strong> ${meta.desc}`;
+    document.getElementById("roleSimBody").innerHTML = ROLE_ASSETS.map(a => {
+      const ok = a.allow.includes(role);
+      const cls = ok ? "b-emerald" : "b-crimson";
+      const label = ok ? "✅ ALLOWED (Read)" : "⛔ BLOCKED / PII SHIELDED";
+      return `<tr><td class="mono">${a.tbl}</td><td>${a.owner}</td><td>${a.pii}</td><td><span class="badge ${cls}">${label}</span></td></tr>`;
+    }).join("");
+  }
+
+  const GLOSSARY_KPIS = [
+    { id: "GLS-001", domain: "DOM-COMM", ar: "إجمالي قيمة البضائع (GMV)", en: "Gross Merchandise Value", formula: "SUM(gold.fact_orders.items_gmv)", desc: "قيمة البضائع فقط بدون رسوم الشحن (13.59M أساس Kaggle / 14.18M مجمّعة مع Simulator) — حسمت خناقة المبيعات والمالية.", lineage: [["gold.fact_orders.items_gmv", "Measure"], ["silver.order_items.price", "Source Parity"]] },
+    { id: "GLS-002", domain: "DOM-COMM", ar: "إجمالي إيراد الشحن", en: "Freight Revenue", formula: "SUM(gold.fact_orders.freight_total)", desc: "مجموع تكلفة الشحن المفروضة على الأصناف (2.25M أساس / 2.35M مجمّعة).", lineage: [["gold.fact_orders.freight_total", "Measure"], ["silver.order_items.freight_value", "Source Parity"]] },
+    { id: "GLS-003", domain: "DOM-COMM", ar: "الإجمالي الشامل للطلب", en: "Order Gross Total", formula: "SUM(gold.fact_orders.order_gross_total)", desc: "إجمالي الفاتورة = قيمة البضائع + الشحن (15.84M أساس).", lineage: [["gold.fact_orders.order_gross_total", "Measure"], ["gold.fact_orders.items_gmv", "Numerator"], ["gold.fact_orders.freight_total", "Numerator"]] },
+    { id: "GLS-004", domain: "DOM-COMM", ar: "متوسط قيمة الطلب (AOV)", en: "Average Order Value", formula: "SUM(items_gmv) / COUNT(DISTINCT order_id WHERE has_items_flag = true)", desc: "يستبعد الـ 775 طلب اللي من غير أصناف عن طريق فلتر has_items_flag عشان المتوسط ما يتشوهش.", lineage: [["gold.fact_orders.items_gmv", "Numerator"], ["gold.fact_orders.order_id", "Denominator"], ["gold.fact_orders.has_items_flag", "Filter"]] },
+    { id: "GLS-015", domain: "DOM-OPS", ar: "معدل التوصيل في الموعد (OTD)", en: "On-Time Delivery Rate", formula: "COUNT(is_late_delivery = false) / COUNT(delivered)", desc: "نسبة الطلبات اللي وصلت قبل أو في الموعد المتوقع (91.89% = تقييم 4.294★).", lineage: [["gold.fact_orders.is_late_delivery", "Filter"], ["gold.fact_orders.order_status", "Filter"]] },
+    { id: "GLS-016", domain: "DOM-OPS", ar: "معدل التأخير اللوجستي", en: "Late Delivery Rate", formula: "COUNT(is_late_delivery = true) / COUNT(delivered)", desc: "أي تعديل في عمود is_late_delivery بيأثر فورًا على GLS-015 و GLS-016 (Impact Analysis بـ query واحدة).", lineage: [["gold.fact_orders.is_late_delivery", "Filter"], ["gold.fact_orders.order_delivered_customer_date", "Timestamp"]] },
+    { id: "GLS-010", domain: "DOM-CRM", ar: "معدل تكرار الشراء", en: "Customer Repeat Rate", formula: "Buyers(>1 Order) / COUNT(DISTINCT customer_unique_id)", desc: "بيفرق بين customer_id (لكل طلب) و customer_unique_id (الشخص الحقيقي: 96,096 عميل منهم 3.12% مكرر).", lineage: [["gold.dim_customer.customer_unique_id", "Dimension Key"], ["gold.fact_orders.order_id", "Measure"]] },
+    { id: "GLS-020", domain: "DOM-CRM", ar: "سلامة التاريخ SCD Type 2", en: "SCD2 Active Uniqueness", formula: "COUNT(WHERE is_current = true GROUP BY customer_unique_id HAVING COUNT(*) <> 1) = 0", desc: "بوابة جودة إجبارية (-25 نقطة في Health Score لو فشلت).", lineage: [["gold.dim_customer.is_current", "Filter"], ["gold.dim_customer.effective_from", "Timestamp"], ["gold.dim_customer.effective_to", "Timestamp"]] },
+    { id: "GLS-022", domain: "DOM-MKT", ar: "معدل تحويل العقود B2B", en: "MQL-to-Deal Conversion", formula: "COUNT(won_date IS NOT NULL) / COUNT(mql_id)", desc: "842 صفقة من 8,000 MQL بنسبة 10.53% وبوسيط زمني 14 يوم.", lineage: [["gold.fact_marketing_funnel.origin", "Dimension Key"], ["gold.fact_marketing_funnel.mql_id", "Denominator"]] },
+    { id: "GLS-025", domain: "DOM-PLAT", ar: "درجة صحة المنصة", en: "Platform Health Score", formula: "100 - Parity(25) - SCD2(25) - Err(15) - Bronze(10) - Quar(5)", desc: "المؤشر الجامع لصحة الـ Lakehouse في ops.fact_pipeline_run_audit و Power BI.", lineage: [["ops.fact_pipeline_run_audit.platform_health_score", "Measure"]] }
+  ];
+
+  let glossaryFilter = "ALL";
+  let selectedKpiId = "GLS-001";
+  function filterGlossary(dom, btn) {
+    glossaryFilter = dom;
+    if (btn) {
+      document.querySelectorAll("#glossaryExplorer .pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+    const items = GLOSSARY_KPIS.filter(k => glossaryFilter === "ALL" || k.domain === glossaryFilter);
+    if (items.length && !items.some(k => k.id === selectedKpiId)) selectedKpiId = items[0].id;
+    renderGlossary();
+  }
+  function selectKpi(id) { selectedKpiId = id; renderGlossary(); }
+  function renderGlossary() {
+    const items = GLOSSARY_KPIS.filter(k => glossaryFilter === "ALL" || k.domain === glossaryFilter);
+    document.getElementById("kpiList").innerHTML = items.map(k =>
+      `<button type="button" class="kpi-item ${k.id === selectedKpiId ? "active" : ""}" onclick="selectKpi('${k.id}')">
+        <div style="display:flex;justify-content:space-between;gap:6px;"><span class="mono" style="font-size:0.74rem;color:#38BDF8;">${k.id}</span><span class="badge b-sky">${k.domain}</span></div>
+        <strong style="display:block;font-size:0.86rem;margin-top:4px;">${k.ar}</strong>
+        <span style="font-size:0.75rem;color:var(--ink-muted);">${k.en}</span>
+      </button>`
+    ).join("");
+    const cur = GLOSSARY_KPIS.find(k => k.id === selectedKpiId) || items[0];
+    document.getElementById("kpiDetail").innerHTML = `
+      <span class="badge b-cobalt">${cur.id} · ${cur.domain}</span>
+      <h3 style="margin:8px 0 4px;">${cur.ar} <span style="font-size:0.85rem;color:var(--ink-muted);">(${cur.en})</span></h3>
+      <p style="margin:0 0 10px;font-size:0.85rem;color:var(--ink-soft);">${cur.desc}</p>
+      <pre class="code-box" style="margin-bottom:10px;">${cur.formula}</pre>
+      <strong style="font-size:0.8rem;">أعمدة الـ Lineage المربوطة في <span class="mono">bridge_glossary_column_lineage</span>:</strong>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
+        ${cur.lineage.map(l => `<span class="badge b-emerald"><span class="mono">${l[0]}</span> · ${l[1]}</span>`).join("")}
+      </div>`;
+  }
+
+  const GOV_SECTIONS = [
+    {
+      title: "Section 1: Pipeline Parameters & Read-Only Safety Lock",
+      desc: "الخلية التالتة موسومة بـ parameters لتقبل التشغيل من Fabric Pipeline. الأهم هو قفل الأمان APPLY_TABLE_COMMENTS = False الذي يمنع النوتبوك من لمس جداول bronze / silver / gold تمامًا.",
+      code: `WRITE_ENABLED = True\nGOV_SCHEMA = "gov"\nAPPLY_TABLE_COMMENTS = False  # 100% Read-Only on data layers\nEXCLUDED_SCHEMAS = ["information_schema", "sys"]`
+    },
+    {
+      title: "Section 2: gov.dim_business_domain (5 Domains)",
+      desc: "بنسجّل فيها الدومينات الخمسة ونربط كل Domain حرفيًا باسم الدور بتاعه في OneLake Security مع اسم الـ Data Owner و الـ Data Steward.",
+      code: `DOMAINS = [\n  ("DOM-COMM", "Commercial & Sales", "DomainCommercialSalesRO"),\n  ("DOM-CRM",  "Customer Experience & CRM", "DomainCRMCustomerRO"),\n  ("DOM-OPS",  "Operations & Fulfillment", "DomainOpsFulfillmentRO"),\n  ("DOM-MKT",  "B2B Growth & Marketing", "DomainB2BMarketingRO"),\n  ("DOM-PLAT", "Platform & Shared Reference", "DefaultReader"),\n]`
+    },
+    {
+      title: "Section 3: gov.dim_data_asset (Auto Discovery)",
+      desc: "تمسح السكيمات الحية بـ SHOW SCHEMAS / SHOW TABLES / SHOW VIEWS؛ وأي جدول جديد يتعمل في Gold ومش متوثق بيتكشف فورًا بـ is_documented = False.",
+      code: `for schema in schemas:\n    tables = spark.sql(f"SHOW TABLES IN {schema}").collect()\n    views  = spark.sql(f"SHOW VIEWS IN {schema}").collect()\n    # Maps Grain, PK, SCD Type, PII level & flags undocumented objects`
+    },
+    {
+      title: "Section 4: 25 Bilingual KPIs + 39 Column Lineage Links",
+      desc: "بتمنع تضارب الأرقام بين الأقسام وبتحدد دور كل عمود (Measure, Numerator, Denominator, Filter, Dimension Key, Timestamp, Source Parity) لعمل Impact Analysis.",
+      code: `# Bridge Table (Many-to-Many) linking 25 KPIs <-> 39 Columns\n("GLS-004", "gold.fact_orders", "items_gmv", "Numerator"),\n("GLS-004", "gold.fact_orders", "order_id", "Denominator"),\n("GLS-004", "gold.fact_orders", "has_items_flag", "Filter")`
+    },
+    {
+      title: "Section 5: gov.dim_column_catalog (PII & Key Flags)",
+      desc: "بتفحص كل عمود في الـ Lakehouse وتكشف المفاتيح (_id, _sk, _key) وأعمدة الـ Indirect PII عن طريق Regex وتعد كام مصطلح في القاموس مربوط بكل عمود.",
+      code: `PII_PATTERN = r"(customer_unique_id|zip_code|city|state|lat|lng|review_comment)"\nis_key_column = col_name.endswith(("_id", "_sk", "_key"))\nis_pii_candidate = bool(re.search(PII_PATTERN, col_name))`
+    },
+    {
+      title: "Section 6: 2 Spark Views (CTEs Preventing Fan-Out)",
+      desc: "بتبني gov.vw_domain_governance_summary و gov.vw_glossary_full_lineage باستخدام CTEs تجمّع كل جانب الأول عشان أرقام الجداول والأعمدة ما تتضاعفش.",
+      code: `CREATE OR REPLACE VIEW gov.vw_domain_governance_summary AS\nWITH assets_agg AS (...), cols_agg AS (...), gls_agg AS (...)\nSELECT d.domain_id, a.documented_assets, c.pii_columns, g.glossary_terms\nFROM gov.dim_business_domain d ...`
+    },
+    {
+      title: "Section 7: Verification Summary Printout",
+      desc: "بتطبع أعداد الصفوف لكل جداول gov.* وملخص الجداول والأعمدة والـ PII لكل Domain بعد ما تتأكد إن كل الكتابة نجحت.",
+      code: `spark.table("gov.vw_domain_governance_summary").orderBy("domain_id").show(truncate=False)`
+    }
+  ];
+
+  function setGovTab(idx, btn) {
+    if (btn) {
+      document.querySelectorAll("#govCellTabs .stage-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+    const s = GOV_SECTIONS[idx];
+    document.getElementById("govTabExplain").innerHTML = `<span class="badge b-cobalt">${s.title}</span><p style="margin:10px 0 0;font-size:0.88rem;color:var(--ink-soft);">${s.desc}</p>`;
+    document.getElementById("govTabCode").textContent = s.code;
+  }
+
+  function recalcHealthScore() {
+    let score = 100;
+    const notes = [];
+    if (!document.getElementById("chkParity").checked) { score -= 25; notes.push("Financial parity failed (-25)"); }
+    if (!document.getElementById("chkScd2").checked)   { score -= 25; notes.push("SCD2 uniqueness failed (-25)"); }
+    if (!document.getElementById("chkErr").checked)    { score -= 15; notes.push("Object inspection error (-15)"); }
+    if (!document.getElementById("chkBronze").checked) { score -= 10; notes.push("Bronze folder unreachable (-10)"); }
+    if (!document.getElementById("chkQuarZero").checked) { score -= 5; notes.push("Quarantined rows require triage (-5)"); }
+    const valEl = document.getElementById("healthScoreVal");
+    const badge = document.getElementById("healthStatusBadge");
+    valEl.textContent = `${score} / 100`;
+    if (score === 100) {
+      valEl.style.color = "#34D399"; badge.className = "badge b-emerald"; badge.textContent = "SUCCEEDED (100% Clean)";
+      document.getElementById("healthNotesText").textContent = "كل فحوصات التطابق و SCD2 و Bronze سليمة و 0 صفوف في Quarantine.";
+    } else if (score >= 85) {
+      valEl.style.color = "#34D399"; badge.className = "badge b-emerald"; badge.textContent = "SUCCEEDED_WITH_WARNINGS";
+      document.getElementById("healthNotesText").textContent = "النتيجة: " + notes.join(" · ");
+    } else {
+      valEl.style.color = "#FB7185"; badge.className = "badge b-crimson"; badge.textContent = "ACTION_REQUIRED";
+      document.getElementById("healthNotesText").textContent = "الخصومات الفعالة: " + notes.join(" · ");
+    }
+  }
+
+  function copySqlQuery() {
+    navigator.clipboard.writeText(document.getElementById("sqlVerifyBox").textContent).then(() => {
+      const btn = document.getElementById("copySqlBtn");
+      btn.textContent = "✅ تم النسخ!";
+      setTimeout(() => { btn.textContent = "📋 نسخ SQL"; }, 1800);
+    });
+  }
+
+  const PBIP_PAGES = [
+    { name: "1. Platform Overview", visuals: 13, desc: "صفحة الهبوط التنفيذية بهوية Olist: نظرة شاملة على حالة الـ Lakehouse وأزرار التنقل بين الـ 5 صفحات التانية + Bookmark الفلاتر." },
+    { name: "2. Executive Health & Layers", visuals: 35, desc: "مؤشر Platform Health Score (95/100) بـ TOPN(1)، التطابق المالي، وسلامة SCD2 وتوزيع الجداول والأحجام عبر طبقات Medallion." },
+    { name: "3. Inventory, Schema & Bronze", visuals: 25, desc: "جرد كل جدول وView، مراقبة Freshness SLA (Fresh <24h vs Warning vs Static)، واكتشاف Schema Drift ومراقبة الـ 11 مجلد خام في ADLS." },
+    { name: "4. Delta Tracing & Logs", visuals: 27, desc: "الخط الزمني لعمليات DESCRIBE HISTORY (Incremental Merge, Streaming Append, Overwrite)، عدد الصفوف المضافة/المحدثة، وزمن التنفيذ." },
+    { name: "5. Governance & Glossary", visuals: 27, desc: "ربط الـ 5 Domains بأدوار OneLake Security، فجوات التوثيق (is_documented)، أعمدة الـ PII، والبحث التفاعلي في الـ 25 KPI بالـ Lineage." },
+    { name: "6. Live Streaming Monitor", visuals: 28, desc: "متابعة حية لجدول gold.fact_live_orders وجدول عزل أحداث البث silver._quarantine_order_lifecycle_events لحظة بلحظة." }
+  ];
+  function selectPbipPage(idx, btn) {
+    if (btn) {
+      document.querySelectorAll("#pbipPageTabs .pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+    const p = PBIP_PAGES[idx];
+    document.getElementById("pbipPageDetail").innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;"><strong>${p.name}</strong><span class="badge b-sky">${p.visuals} Visuals</span></div><p style="margin:8px 0 0;font-size:0.87rem;color:var(--ink-soft);">${p.desc}</p>`;
+  }
+
+  const QA_ITEMS = [
+    ["1. ليه عملتوا gov.* و ops.* يدويًا بالـ PySpark وما اعتمدتوش على Fabric UI بس؟", "لأن في بيئة الـ Trial خصائص Tenant Domains و Tags و Certified مقفولة على Tenant Admin، وكمان الـ UI ما بيديش Column-Level KPI Lineage ولا Historical Schema Drift ولا Health Score في داشبورد واحد؛ فدمجنا OneLake Security + Promoted مع كتالوج ومراقب برمجي."],
+    ["2. إيه الفرق بين Append في fact_table_inventory_snapshot و MERGE INTO في fact_delta_operation_trace؟", "جدول الجرد بيسجل Time-Series Snapshot لنمو الداتا عبر الأيام، بينما DESCRIBE HISTORY بيرجع آخر 20 Commit مكررة فبنستخدم MERGE INTO على (full_name, delta_version) عشان Idempotency وعدم تكرار السجلات القديمة."],
+    ["3. إزاي بتضمنوا إن أي جدول جديد في Gold ما يضيعش من الحوكمة؟", "النوتبوكين بيكتشفوا الكائنات ديناميكيًا عبر SHOW SCHEMAS / SHOW TABLES / SHOW VIEWS، فالجدول الجديد بيتقاس تلقائيًا في ops.* ويظهر في gov.dim_data_asset بعلامة is_documented = False للـ Data Steward."],
+    ["4. إيه الفرق بين Data Owner و Data Steward؟", "الـ Data Owner صاحب القرار الإداري والملكية وصلاحيات الوصول على الدومين، بينما الـ Data Steward هو المسؤول التشغيلي اليومي عن جودة البيانات، توثيق الـ Glossary، ومراجعة الـ Quarantine والـ PII."],
+    ["5. ليه عزلتم dim_customer رغم إن Olist مافيهاش أسماء ولا أرقام تليفونات؟", "لأنها بتحتوي على Indirect / Quasi-PII (customer_unique_id + zip_code_prefix + إحداثيات جغرافية + تعليقات مفتوحة في التقييمات ممكن العميل يكتب فيها اسمه أو رقمه)، فطبقنا Least Privilege من بدري بعزلها في DomainCRMCustomerRO."]
+  ];
+
+  let opsChartInst = null, quarChartInst = null;
+  function syncCh5ThemeCharts() {
+    if (typeof Chart === "undefined") return;
+    const isLight = document.documentElement.getAttribute("data-theme") === "light";
+    const ink = isLight ? "#0B1F5C" : "#E2E8F0";
+    const grid = isLight ? "rgba(11,31,92,0.10)" : "rgba(148,163,184,0.14)";
+
+    const ctx1 = document.getElementById("opsLayerChart");
+    if (ctx1) {
+      if (opsChartInst) opsChartInst.destroy();
+      opsChartInst = new Chart(ctx1, {
+        type: "bar",
+        data: {
+          labels: ["Gov Tables (5)", "Gov Views (2)", "Ops Tables (5)", "Ops Views (4)", "Gold Views (3)", "Quarantine Tables (12)"],
+          datasets: [{
+            label: "عدد الكائنات في طبقة الحوكمة والمراقبة والعزل",
+            data: [5, 2, 5, 4, 3, 12],
+            backgroundColor: ["#1456F1", "#38BDF8", "#10B981", "#34D399", "#F59E0B", "#F43F5E"],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: ink } },
+            title: { display: true, text: "كائنات الحوكمة والمراقبة وجودة البيانات عبر الطبقات", color: ink }
+          },
+          scales: {
+            x: { ticks: { color: ink }, grid: { color: grid } },
+            y: { beginAtZero: true, ticks: { color: ink }, grid: { color: grid } }
+          }
+        }
+      });
+    }
+
+    const ctx2 = document.getElementById("quarantineChart");
+    if (ctx2) {
+      if (quarChartInst) quarChartInst.destroy();
+      quarChartInst = new Chart(ctx2, {
+        type: "bar",
+        data: {
+          labels: ["Parity Fail", "SCD2 Fail", "Object Error", "Bronze Down", "Quarantine Warn"],
+          datasets: [{
+            label: "الخصم من أصل 100 نقطة (Health Penalty Model)",
+            data: [25, 25, 15, 10, 5],
+            backgroundColor: ["#F43F5E", "#FB7185", "#F59E0B", "#0EA5E9", "#38BDF8"],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: ink } },
+            title: { display: true, text: "أوزان بوابات الجودة في معادلة Platform Health Score (0-100)", color: ink }
+          },
+          scales: {
+            x: { ticks: { color: ink }, grid: { color: grid } },
+            y: { beginAtZero: true, max: 30, ticks: { color: ink }, grid: { color: grid } }
+          }
+        }
+      });
+    }
+  }
+
+  function toggleTheme() {
+    const html = document.documentElement;
+    const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    html.setAttribute("data-theme", next);
+    document.getElementById("themeBtn").textContent = next === "dark" ? "Light Mode" : "Dark Mode";
+    syncCh5ThemeCharts();
+  }
+
+  let presIdx = 0;
+  function togglePresMode() { document.body.classList.toggle("pres-mode"); updatePresCounter(); }
+  function updatePresCounter() {
+    const acts = document.querySelectorAll("[data-act]");
+    document.getElementById("presCounter").textContent = `Act ${presIdx + 1} / ${acts.length}`;
+  }
+  function navAct(delta) {
+    const acts = Array.from(document.querySelectorAll("[data-act]"));
+    presIdx = Math.max(0, Math.min(acts.length - 1, presIdx + delta));
+    acts[presIdx].scrollIntoView({ behavior: "smooth", block: "start" });
+    updatePresCounter();
+  }
+
+  let mesh3dMode = "all";
+  function setMesh3D(mode) {
+    mesh3dMode = mode;
+    const notes = {
+      all: "الوضع الشامل: 5 Domains بتتشارك منصة Fabric & OneLake بحماية 4 أدوار OneLake Security.",
+      comm: "DOM-COMM (DomainCommercialSalesRO): fact_orders + fact_order_items + dim_product + dim_date فقط.",
+      crm:  "DOM-CRM (DomainCRMCustomerRO): عزل dim_customer لحماية Indirect PII (customer_unique_id + ZIP).",
+      ops:  "DOM-OPS (DomainOpsFulfillmentRO): تتبع الشحن والبث الحي order_lifecycle_events + dim_seller.",
+      mkt:  "DOM-MKT (DomainB2BMarketingRO): قمع استقطاب التجار fact_marketing_funnel + dim_seller."
+    };
+    document.getElementById("hero3dNote").textContent = notes[mode] || notes.all;
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    simulateRoleAccess("sales");
+    filterGlossary("ALL");
+    setGovTab(0);
+    recalcHealthScore();
+    document.getElementById("pbipPageTabs").innerHTML = PBIP_PAGES.map((p, i) => `<button type="button" class="pill ${i === 0 ? "active" : ""}" onclick="selectPbipPage(${i}, this)">${p.name}</button>`).join("");
+    selectPbipPage(0);
+    document.getElementById("qaAccordion").innerHTML = QA_ITEMS.map((q, i) =>
+      `<div class="qa-item ${i === 0 ? "open" : ""}">
+        <button type="button" class="qa-btn" onclick="this.parentElement.classList.toggle('open')"><span>${q[0]}</span><span class="mono">+/-</span></button>
+        <div class="qa-ans">${q[1]}</div>
+      </div>`
+    ).join("");
+    syncCh5ThemeCharts();
+
+    if (typeof gsap !== "undefined" && typeof ScrollTrigger !== "undefined") {
+      gsap.registerPlugin(ScrollTrigger);
+      document.querySelectorAll(".act").forEach(sec => {
+        gsap.from(sec, { opacity: 0.9, y: 18, duration: 0.55, scrollTrigger: { trigger: sec, start: "top 88%", once: true } });
+      });
+    }
+
+    const canvas = document.getElementById("ch5Three");
+    if (canvas && typeof THREE !== "undefined") {
+      try {
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(45, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
+        camera.position.set(0, 1.4, 10.6);
+
+        scene.add(new THREE.AmbientLight(0x93c5fd, 1.0));
+        const pLight = new THREE.PointLight(0x38bdf8, 2.3, 30); pLight.position.set(3, 5, 6); scene.add(pLight);
+
+        const group = new THREE.Group();
+        scene.add(group);
+
+        const mHub = new THREE.Mesh(
+          new THREE.OctahedronGeometry(1.15, 0),
+          new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.48, roughness: 0.18, emissive: 0x0284c7, emissiveIntensity: 0.42 })
+        );
+        mHub.position.set(0, 0, 0); group.add(mHub);
+
+        const mComm = new THREE.Mesh(
+          new THREE.BoxGeometry(0.95, 0.95, 0.95),
+          new THREE.MeshStandardMaterial({ color: 0x10b981, metalness: 0.4, roughness: 0.25, emissive: 0x059669, emissiveIntensity: 0.36 })
+        );
+        mComm.position.set(3.1, 1.35, 0.2); group.add(mComm);
+
+        const mCrm = new THREE.Mesh(
+          new THREE.IcosahedronGeometry(0.8, 0),
+          new THREE.MeshStandardMaterial({ color: 0xf43f5e, metalness: 0.4, roughness: 0.25, emissive: 0xbe123c, emissiveIntensity: 0.36 })
+        );
+        mCrm.position.set(-3.1, 1.35, 0.2); group.add(mCrm);
+
+        const mOps = new THREE.Mesh(
+          new THREE.TorusGeometry(0.68, 0.22, 16, 36),
+          new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.42, roughness: 0.24, emissive: 0xb45309, emissiveIntensity: 0.36 })
+        );
+        mOps.position.set(3.0, -1.4, -0.1); group.add(mOps);
+
+        const mMkt = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.65, 0.65, 1.05, 24),
+          new THREE.MeshStandardMaterial({ color: 0x1456f1, metalness: 0.45, roughness: 0.22, emissive: 0x1d4ed8, emissiveIntensity: 0.4 })
+        );
+        mMkt.position.set(-3.0, -1.4, -0.1); group.add(mMkt);
+
+        const mPlat = new THREE.Mesh(
+          new THREE.SphereGeometry(0.58, 20, 20),
+          new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.38, roughness: 0.25, emissive: 0x0369a1, emissiveIntensity: 0.38 })
+        );
+        mPlat.position.set(0, -2.35, 0.4); group.add(mPlat);
+
+        let targetRx = 0.08, targetRy = 0;
+        canvas.addEventListener("pointermove", e => {
+          const rect = canvas.getBoundingClientRect();
+          targetRy = ((e.clientX - rect.left) / rect.width - 0.5) * 0.65;
+          targetRx = ((e.clientY - rect.top) / rect.height - 0.5) * 0.4;
+        });
+
+        const pinsEl = document.getElementById("ch5ThreePins");
+        const labelsEl = document.getElementById("ch5ThreeLabels");
+        const nodes = [
+          { mesh: mHub,  dy: -56, ico: "🏛️", t1: "OneLake Shield", t2: "4 Roles + gov.*", col: "#38BDF8", actId: "act2" },
+          { mesh: mComm, dy: -50, ico: "💰", t1: "DOM-COMM",       t2: "Sales & GMV",     col: "#10B981", actId: "act3" },
+          { mesh: mCrm,  dy: -50, ico: "🛡️", t1: "DOM-CRM",        t2: "Customer PII",    col: "#F43F5E", actId: "act2" },
+          { mesh: mOps,  dy: 48,  ico: "🚚", t1: "DOM-OPS",        t2: "SLA & Stream",    col: "#F59E0B", actId: "act4" },
+          { mesh: mMkt,  dy: 48,  ico: "📣", t1: "DOM-MKT",        t2: "B2B Funnel",      col: "#1456F1", actId: "act1" },
+          { mesh: mPlat, dy: 44,  ico: "📊", t1: "DOM-PLAT",       t2: "ops.* & PBIP",    col: "#38BDF8", actId: "act6" }
+        ];
+        if (labelsEl) {
+          labelsEl.innerHTML = "";
+          nodes.forEach(n => {
+            const btn = document.createElement("button");
+            btn.type = "button"; btn.className = "ch5-3d-chip"; btn.style.setProperty("--chip-col", n.col);
+            btn.innerHTML = `<span style="font-size:0.84rem">${n.ico}</span><span><span class="t1">${n.t1}</span><span class="t2">${n.t2}</span></span>`;
+            btn.addEventListener("click", () => {
+              const sec = document.getElementById(n.actId);
+              if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+            });
+            labelsEl.appendChild(btn);
+            n.el = btn;
+          });
+        }
+        const projV = new THREE.Vector3();
+
+        function animate(t) {
+          const s = t * 0.001;
+          mHub.rotation.y = s * 0.65;
+          mComm.rotation.y = s * 0.55; mCrm.rotation.x = s * 0.5;
+          mOps.rotation.x = s * 0.7; mMkt.rotation.y = -s * 0.6;
+          mComm.scale.setScalar(mesh3dMode === "comm" ? 1.25 : 1.0);
+          mCrm.scale.setScalar(mesh3dMode === "crm" ? 1.25 : 1.0);
+          mOps.scale.setScalar(mesh3dMode === "ops" ? 1.25 : 1.0);
+          mMkt.scale.setScalar(mesh3dMode === "mkt" ? 1.25 : 1.0);
+          group.rotation.y += (targetRy - group.rotation.y) * 0.05;
+          group.rotation.x += (targetRx - group.rotation.x) * 0.05;
+          group.updateMatrixWorld();
+          renderer.render(scene, camera);
+
+          if (labelsEl) {
+            const w = canvas.clientWidth || 520, h = canvas.clientHeight || 430;
+            const placed = []; let pinsSvg = "";
+            nodes.forEach(n => {
+              if (!n.el) return;
+              n.mesh.getWorldPosition(projV); projV.project(camera);
+              const lx = Math.max(72, Math.min(w - 72, (projV.x * 0.5 + 0.5) * w));
+              const ly = Math.max(24, Math.min(h - 54, (-projV.y * 0.5 + 0.5) * h + n.dy));
+              placed.push({ n, ax: (projV.x * 0.5 + 0.5) * w, ay: (-projV.y * 0.5 + 0.5) * h, lx, ly });
+            });
+            placed.forEach(p => {
+              p.n.el.style.left = p.lx.toFixed(1) + "px"; p.n.el.style.top = p.ly.toFixed(1) + "px";
+              pinsSvg += `<line x1="${p.ax.toFixed(1)}" y1="${p.ay.toFixed(1)}" x2="${p.lx.toFixed(1)}" y2="${p.ly.toFixed(1)}" stroke="${p.n.col}" stroke-width="1.3" stroke-dasharray="3 3" stroke-opacity="0.72" />` +
+                         `<circle cx="${p.ax.toFixed(1)}" cy="${p.ay.toFixed(1)}" r="3.2" fill="${p.n.col}" stroke="#020B26" stroke-width="1.2" />`;
+            });
+            if (pinsEl) { pinsEl.setAttribute("viewBox", `0 0 ${w} ${h}`); pinsEl.innerHTML = pinsSvg; }
+          }
+          requestAnimationFrame(animate);
+        }
+        requestAnimationFrame(animate);
+      } catch (err) {}
+    }
+  });
+</script>
+</body>
+</html>
