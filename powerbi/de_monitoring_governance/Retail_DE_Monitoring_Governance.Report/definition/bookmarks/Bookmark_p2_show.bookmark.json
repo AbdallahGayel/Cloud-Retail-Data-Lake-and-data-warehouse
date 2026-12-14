@@ -1,0 +1,45 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.2.0/schema.json",
+  "displayName": "Inventory, Schema & Bronze - Show Filters",
+  "name": "Bookmark_p2_show",
+  "options": {
+    "targetVisualNames": [
+      "1e8d2583bef45dfeaaed",
+      "4d60b056f1535168aa0e",
+      "8aeea029ae965fcd8413",
+      "f9308eefb1005763b710",
+      "1a93c74c6309562b9668",
+      "c41f8ed5a8d05635a316"
+    ],
+    "suppressActiveSection": true,
+    "suppressData": true
+  },
+  "explorationState": {
+    "version": "1.0",
+    "activeSection": "1b4f9c17266e5f6da92a",
+    "sections": {
+      "1b4f9c17266e5f6da92a": {
+        "visualContainers": {
+          "1e8d2583bef45dfeaaed": {
+            "singleVisual": {}
+          },
+          "4d60b056f1535168aa0e": {
+            "singleVisual": {}
+          },
+          "8aeea029ae965fcd8413": {
+            "singleVisual": {}
+          },
+          "f9308eefb1005763b710": {
+            "singleVisual": {}
+          },
+          "1a93c74c6309562b9668": {
+            "singleVisual": {}
+          },
+          "c41f8ed5a8d05635a316": {
+            "singleVisual": {}
+          }
+        }
+      }
+    }
+  }
+}

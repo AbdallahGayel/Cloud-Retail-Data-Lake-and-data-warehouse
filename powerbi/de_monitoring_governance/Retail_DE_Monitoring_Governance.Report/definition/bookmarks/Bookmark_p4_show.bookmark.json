@@ -1,0 +1,45 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.2.0/schema.json",
+  "displayName": "Governance & Glossary - Show Filters",
+  "name": "Bookmark_p4_show",
+  "options": {
+    "targetVisualNames": [
+      "67b8f586504d541fa5a0",
+      "5d08771421e75dcb9260",
+      "8dff0a4595cb54ec9e75",
+      "4c42cd35ffda50d0bf70",
+      "689c17ba49a15a47910b",
+      "9fc381b028875abda08e"
+    ],
+    "suppressActiveSection": true,
+    "suppressData": true
+  },
+  "explorationState": {
+    "version": "1.0",
+    "activeSection": "640e6e18bff8513e96a1",
+    "sections": {
+      "640e6e18bff8513e96a1": {
+        "visualContainers": {
+          "67b8f586504d541fa5a0": {
+            "singleVisual": {}
+          },
+          "5d08771421e75dcb9260": {
+            "singleVisual": {}
+          },
+          "8dff0a4595cb54ec9e75": {
+            "singleVisual": {}
+          },
+          "4c42cd35ffda50d0bf70": {
+            "singleVisual": {}
+          },
+          "689c17ba49a15a47910b": {
+            "singleVisual": {}
+          },
+          "9fc381b028875abda08e": {
+            "singleVisual": {}
+          }
+        }
+      }
+    }
+  }
+}

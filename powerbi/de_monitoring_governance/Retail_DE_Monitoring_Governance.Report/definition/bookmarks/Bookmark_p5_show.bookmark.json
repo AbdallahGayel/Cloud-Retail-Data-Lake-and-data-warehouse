@@ -1,0 +1,45 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.2.0/schema.json",
+  "displayName": "Live Streaming Monitor - Show Filters",
+  "name": "Bookmark_p5_show",
+  "options": {
+    "targetVisualNames": [
+      "5f82d0cafbb05ff1b421",
+      "25e74923dd0f5b6a93ce",
+      "f230eb0fc22f5e5aa514",
+      "2a67c21808d5598981dd",
+      "35cfe06949525edc8d73",
+      "55ae2b8dc336526b89b3"
+    ],
+    "suppressActiveSection": true,
+    "suppressData": true
+  },
+  "explorationState": {
+    "version": "1.0",
+    "activeSection": "b128cc90039450409b1f",
+    "sections": {
+      "b128cc90039450409b1f": {
+        "visualContainers": {
+          "5f82d0cafbb05ff1b421": {
+            "singleVisual": {}
+          },
+          "25e74923dd0f5b6a93ce": {
+            "singleVisual": {}
+          },
+          "f230eb0fc22f5e5aa514": {
+            "singleVisual": {}
+          },
+          "2a67c21808d5598981dd": {
+            "singleVisual": {}
+          },
+          "35cfe06949525edc8d73": {
+            "singleVisual": {}
+          },
+          "55ae2b8dc336526b89b3": {
+            "singleVisual": {}
+          }
+        }
+      }
+    }
+  }
+}
