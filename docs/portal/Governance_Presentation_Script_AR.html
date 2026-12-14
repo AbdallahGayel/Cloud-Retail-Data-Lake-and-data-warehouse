@@ -314,11 +314,20 @@
 
     <div class="script-quote full-only" id="s3Text">
       "بعد الـ Layer الأولانية، نزلنا للـ <strong>Layer التانية بالـ PySpark</strong> وعملنا <strong>2 Notebooks</strong> محطوطين في آخر الـ Pipeline بتاعنا عشان يحاكوا الـ Catalog والمراقبة بشكل Automated بالكامل:<br><br>
-      1. <strong>نوتبوك الحوكمة والقاموس (<span class="mono">NB_Gov_Catalog_and_Glossary</span> &rarr; <span class="mono">gov.*</span>):</strong><br>
-         بتعرّف الـ <strong>Business Domains</strong> الـ 5 (4 تجارية + 1 منصة مشتركة)، وبتنزل للـ <strong>Business Glossary</strong> (<span class="mono">25 KPI</span>) اللي بيحدد كل رقم معناه إيه وبيتحسب إزاي! والحتة الذكية هنا إننا عملناه <strong>Bilingual (عربي وإنجليزي)</strong>؛ لأن ممكن أقسام الإدارة والبيزنس تتعامل بالعربي، بينما فرق الـ BI والـ Data Engineering بيكتبوا الـ Pipelines والـ Measures بالإنجليزي، فالاتنين بيتكلموا نفس اللغة!<br>
-         ومعاه جدول الـ <strong>Lineage Bridge (<span class="mono">39</span> رابط)</strong> وجدول الـ <strong>Column Catalog</strong> اللي بيلقط الـ PII بالـ Regex، وبقفل أمان <span class="mono">APPLY_TABLE_COMMENTS = False</span> عشان تبقى 100% Read-Only.<br><br>
-      2. <strong>نوتبوك المراقبة وجودة البيانات (<span class="mono">NB_Ops_Monitoring_Collector</span> &rarr; <span class="mono">ops.*</span>):</strong><br>
-         دي متوصلة في الـ Pipeline بسهم **`On completion`** الأزرق عشان تشتغل حتى لو فيه خطأ، وبتعمل مسح آلي بـ `SHOW SCHEMAS / TABLES / VIEWS`. يعني لو فيه **أي Table جديد دخل أو Schema جديدة دخلت**، النوتبوك بتلقطه **Automated**، وتفحص الـ **Schema Drift** والـ **Freshness SLA**، وتسجل تاريخ المعاملات بـ `MERGE INTO` على `DESCRIBE HISTORY`، وتفحص الـ Financial Parity و SCD2 والـ **12 جدول Quarantine** (`silver._quarantine_*`) عشان تطلّعهم على الداشبورد!"
+      1. <strong>نوتبوك الحوكمة والقاموس (<span class="mono">NB_Gov_Catalog_and_Glossary</span> &rarr; <span class="mono">gov.*</span> — 5 جداول Delta + 2 Views):</strong><br>
+         شغالة بقفل أمان <span class="mono">APPLY_TABLE_COMMENTS = False</span> (100% Read-Only)، وبتطلع الجداول دي:<br>
+         • <span class="mono">gov.dim_business_domain</span>: سجل الـ 5 Domains (4 تجارية + 1 منصة مشتركة) مربوطين بأدوار <span class="mono">OneLake Security</span> والـ Owner والـ Steward.<br>
+         • <span class="mono">gov.dim_data_asset</span>: جرد آلي لكل الجداول والـ Views عبر `SHOW SCHEMAS/TABLES/VIEWS` لتوثيق الـ Grain والـ PK وSCD Type.<br>
+         • <span class="mono">gov.dim_business_glossary</span>: قاموس الـ <strong>25 KPI</strong> ثنائي اللغة (**Bilingual عربي/إنجليزي**) بالمعادلة المعتمدة عشان الإدارة والبيزنس وفريق الـ BI يتكلموا نفس اللغة!<br>
+         • <span class="mono">gov.bridge_glossary_column_lineage</span>: جدول جسر `Many-to-Many` (**39 رابط**) يوضح كل KPI جاي من أي عمود بالظبط (Impact Analysis).<br>
+         • <span class="mono">gov.dim_column_catalog</span>: فحص على مستوى كل عمود لالتقاط المفاتيح (`_id`, `_sk`) واكتشاف أعمدة الـ PII بالـ Regex.<br><br>
+      2. <strong>نوتبوك المراقبة وجودة البيانات (<span class="mono">NB_Ops_Monitoring_Collector</span> &rarr; <span class="mono">ops.*</span> — 5 جداول Delta + 4 Views):</strong><br>
+         متوصلة في الـ Pipeline بسهم **`On completion`** الأزرق عشان تشتغل حتى لو فيه خطأ، ولو أي جدول أو Schema جديدة دخلت بتلقطها Automated في الجداول دي:<br>
+         • <span class="mono">ops.fact_table_inventory_snapshot</span>: لقطات `Append` لعدد الصفوف والأعمدة والحجم (`size_mb`) وحالة الـ **Freshness SLA**.<br>
+         • <span class="mono">ops.fact_column_schema_snapshot</span>: لقطات السكيما عبر الزمن لاكتشاف أي **Schema Drift** فورًا.<br>
+         • <span class="mono">ops.fact_bronze_file_inventory</span>: فحص أحجام وملفات الـ 11 مجلد خام تحت `Files/bronze/` في ADLS.<br>
+         • <span class="mono">ops.fact_delta_operation_trace</span>: تتبع معاملات `DESCRIBE HISTORY` بـ **`MERGE INTO`** (مع `Self-Loop Guard`) لتسجيل الصفوف وزمن التنفيذ من غير تكرار.<br>
+         • <span class="mono">ops.fact_pipeline_run_audit</span>: سجل التشغيل العام + نتائج **Financial Parity** و**SCD2** والـ **12 جدول Quarantine** (`silver._quarantine_*`) وحساب درجة صحة المنصة!"
     </div>
     <div class="script-quote cue-only">
       • Layer 2 في آخر الـ Pipeline: `Run_Gov_Catalog_and_Glossary` (`On success`) &rarr; `Run_Ops_Monitoring_Collector` (`On completion` + `@pipeline().RunId`).<br>

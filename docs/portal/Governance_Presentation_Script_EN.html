@@ -306,8 +306,18 @@
 
     <div class="script-quote full-only" id="s3Text">
       "In <strong>Layer 2 (PySpark)</strong>, we built two notebooks wired directly at the end of our Fabric Pipeline:<br><br>
-      1. <strong><span class="mono">NB_Gov_Catalog_and_Glossary</span> (<span class="mono">gov.*</span>):</strong> Registers the 5 Business Domains and drills down into a <strong>Bilingual AR/EN Business Glossary (<span class="mono">25 KPIs</span>)</strong> — crucial when business teams speak Arabic while BI/DE teams write pipelines in English — plus <strong>39 Column Lineage links</strong> and Regex PII detection, running strictly read-only (`APPLY_TABLE_COMMENTS = False`).<br><br>
-      2. <strong><span class="mono">NB_Ops_Monitoring_Collector</span> (<span class="mono">ops.*</span>):</strong> Connected via the blue **`On completion`** arrow (with `@pipeline().RunId`) so it always runs even on upstream errors. Using `SHOW SCHEMAS / TABLES / VIEWS`, any new table or schema is auto-discovered, checked for Schema Drift, merged idempotently from `DESCRIBE HISTORY`, and validated across Financial Parity, SCD2 Uniqueness, and 12 Quarantine tables."
+      1. <strong><span class="mono">NB_Gov_Catalog_and_Glossary</span> (<span class="mono">gov.*</span> — 5 Delta Tables + 2 Views):</strong> Runs strictly read-only (`APPLY_TABLE_COMMENTS = False`) and populates:<br>
+         • <span class="mono">gov.dim_business_domain</span>: Registers the 5 domains mapped to `OneLake Security` roles, Owners &amp; Stewards.<br>
+         • <span class="mono">gov.dim_data_asset</span>: Auto-discovers tables/views via `SHOW SCHEMAS/TABLES/VIEWS` with Grain, PK &amp; SCD type.<br>
+         • <span class="mono">gov.dim_business_glossary</span>: Stores <strong>25 bilingual AR/EN KPIs</strong> &amp; formulas so business and BI teams speak the same language.<br>
+         • <span class="mono">gov.bridge_glossary_column_lineage</span>: `Many-to-Many` bridge (<strong>39 links</strong>) mapping KPIs to exact columns for impact analysis.<br>
+         • <span class="mono">gov.dim_column_catalog</span>: Column-level key (`_id`, `_sk`) and Regex Indirect PII detection.<br><br>
+      2. <strong><span class="mono">NB_Ops_Monitoring_Collector</span> (<span class="mono">ops.*</span> — 5 Delta Tables + 4 Views):</strong> Connected via the blue **`On completion`** arrow (with `@pipeline().RunId`) so it always runs even on errors, populating:<br>
+         • <span class="mono">ops.fact_table_inventory_snapshot</span>: `Append` snapshots of row/column counts, `size_mb`, and **Freshness SLA**.<br>
+         • <span class="mono">ops.fact_column_schema_snapshot</span>: Column schema history to detect **Schema Drift** immediately.<br>
+         • <span class="mono">ops.fact_bronze_file_inventory</span>: File counts &amp; sizes across the 11 raw ADLS `Files/bronze/` folders.<br>
+         • <span class="mono">ops.fact_delta_operation_trace</span>: Idempotent **`MERGE INTO`** on `DESCRIBE HISTORY` (with `Self-Loop Guard`).<br>
+         • <span class="mono">ops.fact_pipeline_run_audit</span>: Run audit + Financial Parity, SCD2, <strong>12 Quarantine tables</strong> &amp; `platform_health_score`!"
     </div>
     <div class="script-quote cue-only">
       • Layer 2 Pipeline: `Run_Gov_Catalog_and_Glossary` (`On success`) &rarr; `Run_Ops_Monitoring_Collector` (`On completion` + `@pipeline().RunId`).<br>
