@@ -1,0 +1,181 @@
+table ops_fact_pipeline_run_audit
+	lineageTag: 80888ce3-4e0f-5327-afcf-de32f7175f4b
+
+	column snapshot_id
+		dataType: string
+		lineageTag: b94e311d-3b05-5f00-8de7-5341fe9833fd
+		summarizeBy: none
+		sourceColumn: snapshot_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column snapshot_date_key
+		dataType: int64
+		lineageTag: d9628fd3-db9f-5cea-898d-f861387636a3
+		summarizeBy: none
+		sourceColumn: snapshot_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column pipeline_run_id
+		dataType: string
+		lineageTag: a571663c-3d66-56e4-be90-d6d43cb771e5
+		summarizeBy: none
+		sourceColumn: pipeline_run_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column collection_trigger
+		dataType: string
+		lineageTag: 739ce219-a36a-579c-9483-d4b77def6cf9
+		summarizeBy: none
+		sourceColumn: collection_trigger
+
+		annotation SummarizationSetBy = Automatic
+
+	column run_started_at
+		dataType: dateTime
+		lineageTag: 983ed05b-efe0-5fdc-b90b-8a925b7c40b0
+		summarizeBy: none
+		sourceColumn: run_started_at
+
+		annotation SummarizationSetBy = Automatic
+
+	column run_finished_at
+		dataType: dateTime
+		lineageTag: c3cf37a2-4dea-594c-9653-d029e286a93c
+		summarizeBy: none
+		sourceColumn: run_finished_at
+
+		annotation SummarizationSetBy = Automatic
+
+	column duration_seconds
+		dataType: double
+		lineageTag: 9436b7ed-0407-5c69-9513-0bfde1dad808
+		summarizeBy: sum
+		sourceColumn: duration_seconds
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_tables
+		dataType: int64
+		lineageTag: eebeb239-fda5-50e2-8960-9a93ce21e56f
+		summarizeBy: sum
+		sourceColumn: total_tables
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_views
+		dataType: int64
+		lineageTag: ed3207b7-515b-505b-8255-3a28b04b13ca
+		summarizeBy: sum
+		sourceColumn: total_views
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_rows_all_tables
+		dataType: int64
+		lineageTag: d38a900c-15eb-598a-861a-66dca8c8fddc
+		summarizeBy: sum
+		sourceColumn: total_rows_all_tables
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_size_mb
+		dataType: double
+		lineageTag: db29a51f-e174-5d09-8720-ea2270a34ff2
+		summarizeBy: sum
+		sourceColumn: total_size_mb
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_quarantine_rows
+		dataType: int64
+		lineageTag: 526c9eb4-b1f5-582f-b5b5-3792bd193cf9
+		summarizeBy: sum
+		sourceColumn: total_quarantine_rows
+
+		annotation SummarizationSetBy = Automatic
+
+	column error_object_count
+		dataType: int64
+		lineageTag: fcf4df49-ea7f-5d92-a996-cb4621ccf067
+		summarizeBy: sum
+		sourceColumn: error_object_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column unreachable_bronze_folders
+		dataType: int64
+		lineageTag: 18288939-c422-52ec-a658-83d36ba476b3
+		summarizeBy: sum
+		sourceColumn: unreachable_bronze_folders
+
+		annotation SummarizationSetBy = Automatic
+
+	column financial_parity_passed
+		dataType: boolean
+		lineageTag: 63dc35ab-215e-509b-8f92-103b8b41f266
+		summarizeBy: none
+		sourceColumn: financial_parity_passed
+
+		annotation SummarizationSetBy = Automatic
+
+	column scd2_integrity_passed
+		dataType: boolean
+		lineageTag: 67a44346-95a0-5dc3-9c44-959cc36d26fd
+		summarizeBy: none
+		sourceColumn: scd2_integrity_passed
+
+		annotation SummarizationSetBy = Automatic
+
+	column silver_gmv
+		dataType: double
+		lineageTag: fa8652fe-2577-56ca-bf36-365b95cd548f
+		summarizeBy: sum
+		sourceColumn: silver_gmv
+
+		annotation SummarizationSetBy = Automatic
+
+	column gold_orders_gmv
+		dataType: double
+		lineageTag: 2695e43c-1819-5183-a06c-fc9cf8410b27
+		summarizeBy: sum
+		sourceColumn: gold_orders_gmv
+
+		annotation SummarizationSetBy = Automatic
+
+	column platform_health_score
+		dataType: int64
+		lineageTag: 69876b1c-e0eb-576b-958d-d330123ff4dd
+		summarizeBy: average
+		sourceColumn: platform_health_score
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: edcf2794-d5cc-5fd0-a247-317255f04ed0
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column summary_notes
+		dataType: string
+		lineageTag: 4a537501-84f8-5682-bb7e-58dd4afca6de
+		summarizeBy: none
+		sourceColumn: summary_notes
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ops_fact_pipeline_run_audit = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlEndpointServer, LakehouseDatabase),
+				    TargetTable = Source{[Schema="ops",Item="fact_pipeline_run_audit"]}[Data]
+				in
+				    TargetTable
+
+	annotation PBI_ResultType = Table

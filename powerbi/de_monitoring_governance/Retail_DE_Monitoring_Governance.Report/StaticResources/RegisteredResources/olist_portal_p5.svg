@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 296 276" width="296" height="276">
+  <defs>
+    <filter id="cardDrop" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#020B26" flood-opacity="0.08"/>
+    </filter>
+    <clipPath id="cardClip">
+      <rect x="2" y="2" width="292" height="272" rx="16"/>
+    </clipPath>
+  </defs>
+  <rect x="2" y="2" width="292" height="272" rx="16" fill="#FFFFFF" stroke="#D6E2F6" stroke-width="1.5" filter="url(#cardDrop)"/>
+  <g clip-path="url(#cardClip)">
+    <rect x="2" y="2" width="292" height="6" fill="#0891B2"/>
+  </g>
+
+  <!-- Tinted Vector Icon Badge -->
+  <rect x="20" y="24" width="44" height="44" rx="12" fill="#ECFEFF" stroke="#0891B2" stroke-opacity="0.25" stroke-width="1.2"/>
+  <g transform="translate(20, 24)" stroke="#0891B2" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="24,9 14,24 22,24 20,35 30,20 22,20" fill="none"/>
+  </g>
+
+  <!-- Dashboard Tag Pill -->
+  <rect x="164" y="34" width="112" height="24" rx="12" fill="#ECFEFF"/>
+  <text x="220" y="50" text-anchor="middle" fill="#0891B2" font-family="Segoe UI Semibold, Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" letter-spacing="0.4">DASHBOARD 05</text>
+
+  <!-- Card Title & Description -->
+  <text x="20" y="100" fill="#0B1F5C" font-family="Segoe UI Semibold, Segoe UI, Arial, sans-serif" font-size="16.5" font-weight="700">Live Streaming Monitor</text>
+  <text x="20" y="128" fill="#334E88" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">Eventstream live orders, real-time</text>
+  <text x="20" y="148" fill="#334E88" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">revenue &amp; chaos DQ quarantine.</text>
+
+  <!-- Divider & Metadata Pill -->
+  <line x1="20" y1="174" x2="276" y2="174" stroke="#E8EFFA" stroke-width="1.2"/>
+  <text x="20" y="198" fill="#475569" font-family="Segoe UI Semibold, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">5 KPIs · 2 Charts · 2 Live Tables</text>
+
+  <!-- Action CTA Pill -->
+  <rect x="20" y="218" width="256" height="36" rx="18" fill="#1456F1"/>
+  <text x="138" y="241" text-anchor="middle" fill="#FFFFFF" font-family="Segoe UI Semibold, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700">Open Dashboard</text>
+  <path d="M202 236 H216 M211 231 L216 236 L211 241" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

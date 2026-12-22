@@ -1,283 +1,161 @@
-# Project Blueprint — Retail Enterprise Lakehouse Platform
-
-**Version:** Draft v1.0  
-**Date:** 2026-11-07  
-**Status:** Planning baseline; requirements and compatibility gates remain open.
-
-## 1. Executive summary
-
-The project builds a small-scale but enterprise-inspired retail data platform combining Azure object storage with open-source data engineering technologies. It ingests structured data from SQL Server and PostgreSQL, semi-structured customer data from MongoDB, and business events emitted by a Python Retail Application Simulator.
-
-The platform supports three distinct ingestion patterns:
-
-- Batch ingestion using PySpark.
-- Database Change Data Capture (CDC) using Apache Flink CDC.
-- Business event streaming using Kafka and Apache Flink.
-
-All ingested data is organized into Bronze, Silver, and Gold Iceberg tables stored in ADLS Gen2. Gold contains the canonical dimensional model. ClickHouse is the only query engine. It first queries selected Gold Iceberg tables directly; a controlled benchmark then compares those queries with selected native ClickHouse MergeTree tables or aggregates.
-
-![Cloud Retail Data Lakehouse Architecture](docs/Cloud%20Retail%20Data%20Lakehouse%20Architecture.png)
-
-## 2. Business scenario
-
-A multi-channel retail organization operates separate systems for transactional sales, product/store reference data, and customer profiles. It also produces customer-interaction events through its digital retail channel. Business users need trusted, integrated analytics across sales, customers, products, stores, and time.
-
-The platform must retain source history where required, standardize heterogeneous data, preserve changes, produce a dimensional model, and expose analytical datasets without copying everything into another warehouse by default.
-
-## 3. Goals
-
-1. Demonstrate multi-source data ingestion from relational and document databases.
-2. Demonstrate batch, CDC, and event-driven streaming patterns.
-3. Build an open lakehouse on ADLS Gen2 using Apache Iceberg and a shared catalog.
-4. Implement Medallion layers with explicit data contracts and quality rules.
-5. Build a retail Star Schema: Fact Sales and Product, Customer, Store, and Date dimensions.
-6. Implement and test SCD Type 1 and Type 2 for selected dimensions.
-7. Use ClickHouse as the only SQL query engine.
-8. Compare direct Iceberg querying with selective MergeTree materialization using repeatable benchmarks.
-9. Orchestrate finite workflows and scheduled jobs with Airflow.
-10. Provide metadata discovery and lineage with DataHub.
-11. Demonstrate security, observability, recovery, and data reconciliation appropriate to a lab/portfolio platform.
-
-## 4. Non-goals
-
-- Building a complete customer-facing retail website.
-- Replacing the operational source databases.
-- Building a second warehouse platform such as Synapse Dedicated SQL Pool.
-- Running Trino in the MVP.
-- Replicating every Gold table into ClickHouse.
-- Claiming production HA, enterprise SLAs, or regulatory compliance from a small-scale lab.
-- Adding tools solely to increase the number of technologies in the stack.
-
-## 5. Users and use cases
-
-### Data Engineer
-- Inspect source schemas and ingestion status.
-- Run or backfill batch loads.
-- Monitor CDC lag and streaming checkpoints.
-- troubleshoot rejected records and schema drift.
-- Reprocess a Bronze range after fixing transformation logic.
-
-### Analytics Engineer
-- Review Gold dimensional tables.
-- Build ClickHouse marts with dbt.
-- Define data tests and model documentation.
-- Compare direct-Iceberg and MergeTree query performance.
-
-### Business Analyst / Retail Manager
-- Query sales by date, product, customer segment, and store.
-- Review revenue, units, discounts, profit, and order trends.
-- Analyze customer activity and conversion events.
-
-### Platform Operator
-- Review Airflow runs and Flink job health.
-- Inspect storage usage, job failures, and data freshness.
-- Manage credentials, roles, and retention policies.
-
-## 6. Source systems and provisional ownership
-
-| Source | Example entities | Provisional ingestion | Primary tool |
-|---|---|---|---|
-| Microsoft SQL Server | Orders, OrderItems, Payments | CDC for selected transactional tables; batch snapshot/backfill as needed | Flink CDC; PySpark JDBC for backfill if required |
-| PostgreSQL | Products, Stores, Categories, InventorySnapshots | Scheduled batch initially; CDC may be adopted for selected high-change tables | PySpark JDBC |
-| MongoDB | CustomerProfiles, Preferences, LoyaltyProfiles | CDC for selected collections | Flink CDC MongoDB source |
-| Python Retail Simulator | ProductViewed, CartItemAdded, CheckoutStarted, OrderPlaced (event contract to be finalized) | Event streaming | Python producer → Kafka → Flink |
-
-This is a design allocation, not a restriction of database capabilities. Ingestion mode is selected per dataset/table/collection based on freshness, volume, source capabilities, and operational cost. PostgreSQL supports CDC in Flink CDC as well; it is assigned batch only as a provisional project choice.
-
-## 7. Proposed technology stack
-
-| Concern | Proposed technology | Responsibility |
-|---|---|---|
-| Cloud object storage | Azure Data Lake Storage Gen2 | Physical storage for Iceberg data and metadata files |
-| File format | Apache Parquet | Columnar data files |
-| Table format | Apache Iceberg | Table metadata, snapshots, schema/partition evolution, atomic table commits |
-| Catalog | Apache Polaris | Shared Iceberg REST Catalog; verify compatibility and auth |
-| Batch processing | Apache Spark / PySpark | Batch extraction, standardization, Silver/Gold modeling, backfills |
-| Database CDC | Apache Flink CDC | Snapshot + continuous change capture for selected databases |
-| Event backbone | Apache Kafka | Durable event transport and consumer decoupling |
-| Stream processing | Apache Flink | Business-event validation, enrichment, windows, and Iceberg writes |
-| Query engine | ClickHouse | Direct Iceberg SQL and native OLAP serving |
-| Native serving storage | ClickHouse MergeTree | Selected performance-critical tables/aggregates only |
-| SQL modeling | dbt-clickhouse | Models, tests, docs and marts inside ClickHouse |
-| Orchestration | Apache Airflow | Scheduled batch, dbt, validation, reconciliation, maintenance workflows |
-| Governance | DataHub | Technical metadata, ownership, glossary, lineage and discovery |
-| Identity/secrets | Microsoft Entra ID + Azure Key Vault | Identity and secret management; actual access enforced at each service |
-| Monitoring | Prometheus/Grafana and/or Azure Monitor | Metrics, dashboards, logs and alerts; exact selection open |
-| BI | Superset or Power BI | Optional consumption layer; choose after requirements/cost review |
-
-## 8. Logical data architecture
-
-### 8.1 Bronze — source-aligned and replayable
-
-Purpose: preserve ingested source data and event context with minimal business transformation.
-
-Example tables:
-
-- `bronze.sqlserver_orders_cdc_events`
-- `bronze.sqlserver_order_items_cdc_events`
-- `bronze.mongodb_customer_profile_events`
-- `bronze.postgres_products_batch`
-- `bronze.retail_app_events`
-
-For CDC, preserve operation type, source position/offset where available, source timestamp, ingestion timestamp, source table/collection, and event key. Do not silently collapse all changes into a current-state table in Bronze. Define retention and privacy rules; Bronze is not automatically kept forever.
-
-### 8.2 Silver — validated and conformed
-
-Purpose: normalize types and schemas, deduplicate, handle deletes and late events, flatten selected MongoDB structures, apply quality rules, and create consistent entities.
-
-Example tables:
-
-- `silver.orders`
-- `silver.order_items`
-- `silver.products`
-- `silver.customers`
-- `silver.stores`
-- `silver.retail_events`
-
-Silver should have explicit keys, nullability, accepted values, event ordering rules, and current-state/history semantics. Separate append-only event history from current-state tables when both are needed.
-
-### 8.3 Gold — canonical analytical model
-
-Purpose: provide business-ready data with documented grain and definitions.
-
-Core model:
-
-- `gold.fact_sales` — proposed grain: one row per order line.
-- `gold.dim_product`
-- `gold.dim_customer`
-- `gold.dim_store`
-- `gold.dim_date`
-
-Optional aggregates are added only for a defined business query or benchmark. SCD Type 1 and Type 2 are applied per dimension attribute according to business semantics. Facts must reference the correct dimension surrogate key for the sale's business-effective time.
-
-Gold Iceberg tables are the canonical analytical source of truth. ClickHouse copies, when created, are derived serving representations and must be reproducible from Gold.
-
-## 9. ClickHouse query and serving design
-
-### Mode A — direct Iceberg querying
-
-- ClickHouse reads selected Gold Iceberg tables from ADLS.
-- No full table copy is created by this query path.
-- Use `icebergAzure()` / the Iceberg table engine for path-based access, or test `DataLakeCatalog` with Polaris for catalog discovery.
-- Record ClickHouse version, Iceberg format version, ADLS endpoint/auth method, catalog mode, and feature flags in POC evidence.
-
-### Mode B — selective native MergeTree materialization
-
-- Choose one bounded benchmark dataset (for example, a selected date range of `gold.fact_sales`) and one aggregate (for example, daily sales by store/category).
-- Load only those selected objects into ClickHouse MergeTree.
-- Use a documented load mechanism, watermark/checkpoint, and idempotent reload strategy.
-- Record freshness lag and reconciliation counts.
-- Do not mirror all Gold tables by default.
-
-### Benchmark dimensions
-
-Compare the same business query and equivalent data range across both modes:
-
-- p50/p95 query latency.
-- rows and bytes scanned/read.
-- ClickHouse CPU/memory and concurrency behavior.
-- ADLS read volume and network effects where measurable.
-- native storage consumed.
-- load/refresh duration and freshness lag.
-- operational complexity and failure recovery.
-
-No speedup is assumed in advance. A native table is retained only if measured benefit justifies storage and maintenance.
-
-## 10. Data quality and reliability
-
-Minimum checks:
-
-- Completeness: mandatory IDs and timestamps present.
-- Uniqueness: source business key and order-line grain unique where expected.
-- Validity: positive quantities; valid statuses; non-negative amounts where business rules require.
-- Referential integrity: fact dimension keys resolve to a dimension row or an explicit Unknown member.
-- Reconciliation: source/ingested/processed/Gold/ClickHouse counts and monetary totals reconcile within defined rules.
-- Freshness: ingestion and publication lag within agreed target.
-- CDC correctness: inserts, updates, deletes, snapshot-to-stream transition, restart and duplicate handling.
-- Streaming correctness: event ID deduplication, event-time handling, late events and DLQ behavior.
-
-Rejected records go to a quarantine area with a reason code and traceable source metadata. Quality results are published as run metadata, not mixed into business tables without a clear contract.
-
-## 11. SCD and dimensional modeling policy
-
-- Define grain and business keys before implementing dimensions.
-- Use surrogate keys in the Gold dimensional model.
-- Type 1 is used for attributes where only the latest corrected value matters.
-- Type 2 is used only for attributes whose historical values are analytically meaningful (e.g., customer segment or store region if business requires historical attribution).
-- Define `valid_from`, `valid_to`, `is_current`, and a deterministic change-detection strategy.
-- Handle late-arriving dimensions and unknown keys.
-- Ensure fact-to-dimension resolution uses the correct effective-time range.
-- Validate reprocessing and idempotency.
-
-## 12. Orchestration and runtime ownership
-
-Airflow manages finite workflows:
-- scheduled PySpark batch ingestion;
-- batch backfills;
-- Silver/Gold transformations when run as finite Spark jobs;
-- dbt runs/tests;
-- reconciliation;
-- Iceberg maintenance;
-- ClickHouse selective load/refresh and benchmark runs.
-
-Flink CDC and event-streaming jobs are long-running applications managed by Flink deployment/runtime (local lab initially; cloud orchestration later if required). Airflow may trigger deployment or verify job health, but it does not process individual Kafka events or replace Flink checkpointing/recovery.
-
-## 13. Security and governance
-
-- Use managed identity/service principals where supported; keep credentials in Key Vault or a development secret manager.
-- Apply least-privilege access to ADLS containers/paths, Polaris, Kafka, source databases, and ClickHouse independently.
-- Use TLS for network connections and avoid secrets in source control or logs.
-- Mask or synthesize personal customer data; the simulator should not use real personal information.
-- DataHub is the metadata/lineage catalog, not the enforcement point for object-store or database permissions.
-- Define retention, deletion, and backup policies for business data, logs, Kafka topics, and Iceberg snapshots.
-
-## 14. Deployment strategy
-
-Start with a reproducible development environment. Run local/open-source services in containers where practical, while using an Azure storage account for the lakehouse POC if budget and network access allow. A small Azure VM/container host may be used for a cloud-style deployment demonstration. AKS is not required in the MVP.
-
-Separate at least:
-- local development;
-- integration/QA environment;
-- Azure resource environment.
-
-A single-node environment is a learning lab, not an HA deployment. Document resource sizing, cost guardrails, shutdown/deallocation steps, and data cleanup.
-
-## 15. Project phases
-
-1. Discovery: dataset choice, source ownership, business rules, volumes, freshness, Azure budget, security constraints.
-2. Compatibility POCs: ADLS + Iceberg + Polaris; Spark and Flink catalog access; ClickHouse direct reads; ClickHouse native load; Flink CDC source versions.
-3. Foundation: repository, containers, source databases, storage, catalog, secrets, network.
-4. Source simulation and ingestion: Python simulator, Kafka topics, batch and CDC pipelines.
-5. Bronze: source-aligned Iceberg tables, checkpoints, metadata and replay.
-6. Silver: normalization, CDC state handling, data quality, quarantine.
-7. Gold: dimensional model, SCD1/SCD2, reconciliation.
-8. ClickHouse: direct Iceberg query benchmark and selective MergeTree benchmark.
-9. dbt and consumption: ClickHouse marts, tests, docs and BI demo.
-10. Governance and operations: DataHub, lineage, Airflow, monitoring, maintenance, access controls.
-11. Final hardening: failure recovery, backfills, performance and cost report.
-12. Portfolio delivery: architecture diagrams, demo, repository documentation and benchmark evidence.
-
-## 16. Definition of Done
-
-A phase is complete only when:
-- its deliverables exist in the repository;
-- acceptance tests are documented and executed;
-- data counts and business metrics reconcile;
-- failures and restart scenarios have been exercised where relevant;
-- secrets are not committed;
-- architecture and ADR documentation are updated;
-- actual versions and test evidence are recorded;
-- no unverified performance or reliability claim is made.
-
-![Blueprint Diagram](docs/Blueprint_Digram.png)
-
-## 17. Open questions
-
-- Which retail dataset will seed the three operational stores?
-- Which source tables/collections are CDC versus batch at table level?
-- Which SQL Server, PostgreSQL, and MongoDB versions will be used? Connector compatibility must drive this choice.
-- Which attributes require SCD2 history?
-- What are the target freshness/latency expectations for CDC and app events?
-- Which Azure region, account type, budget, and deployment host are available?
-- Is DataHub required in the MVP or added after the core ingestion/modeling path works?
-- Which BI client will consume ClickHouse?
+# Retail Lakehouse Platform — Hybrid Medallion Architecture
+
+[![SQL Server](https://img.shields.io/badge/SQL_Server-10_Tables-0F766E?style=flat-square)](sql/)
+[![MongoDB](https://img.shields.io/badge/MongoDB_8.3-99%2C224_BSON_Docs_(TLS)-059669?style=flat-square)](src/ingestion/mongodb_reviews_loader.py)
+[![Microsoft Fabric](https://img.shields.io/badge/Microsoft_Fabric-Spark_%2B_Data_Pipeline-2563EB?style=flat-square)](pipelines/)
+[![ADLS Gen2](https://img.shields.io/badge/ADLS_Gen2-Canonical_Bronze-065F46?style=flat-square)](docs/architecture/ARCHITECTURE_BASELINE.md)
+[![ClickHouse Cloud](https://img.shields.io/badge/ClickHouse_Cloud-Serving_Gate-D97706?style=flat-square)](docs/decisions/ADR-002-clickhouse-cloud.md)
+
+[![Live Portal EN](https://img.shields.io/badge/Live_Interactive_Portal-English-0C2340?style=for-the-badge&logo=githubpages&logoColor=white)](https://abdallahgayel.github.io/Cloud-Retail-Data-Lake-and-data-warehouse/)
+[![Live Portal AR](https://img.shields.io/badge/البوابة_التفاعلية-عربي_مصري-0A7E5C?style=for-the-badge)](https://abdallahgayel.github.io/Cloud-Retail-Data-Lake-and-data-warehouse/Retail_Lakehouse_Platform_Portal_AR.html)
+[![Source Datasets](https://img.shields.io/badge/Datasets_Release-Olist_ZIPs-FF6B00?style=for-the-badge&logo=github&logoColor=white)](https://github.com/AbdallahGayel/Cloud-Retail-Data-Lake-and-data-warehouse/releases/tag/datasets-v1.0)
+
+> **Quick Launch:** Explore the full 3D architecture walkthrough, SQL/MongoDB scripts, PySpark Medallion & SCD2 notebooks, streaming simulator, and governance story in the [**Live Interactive Portal (EN)**](https://abdallahgayel.github.io/Cloud-Retail-Data-Lake-and-data-warehouse/) or [**البوابة التفاعلية (AR)**](https://abdallahgayel.github.io/Cloud-Retail-Data-Lake-and-data-warehouse/Retail_Lakehouse_Platform_Portal_AR.html).
+
+An enterprise-inspired **Hybrid Retail Data Lakehouse** built on **Azure Data Lake Storage Gen2 (ADLS Gen2)** as the canonical physical store, **Microsoft Fabric** as the managed Spark/Pipeline/OneLake analytics lane, and **ClickHouse Cloud** (compatibility-gated) as the primary OLAP serving warehouse.
+
+> **Honest Engineering Boundaries ([`ADR-005`](docs/decisions/ADR-005-phased-delta-execution-and-iceberg-poc.md)):** This repository separates **Phase 1 Implemented MVP** (`SQL Server + MongoDB TLS + Simulator` -> `Fabric Gateway/Eventstream` -> **ADLS Gen2 Canonical Bronze (`Parquet/JSON`)** -> **OneLake Zero-Copy Shortcut** -> **Fabric Managed Delta Lake (`11/11` Silver + `Scenario 2` Gold SCD2 + `gov.*`/`ops.*` + `6-page / 155-visual` Power BI PBIP)**) from **Phase 2 Compatibility & Benchmark Gates** (`Apache Iceberg v2` on ADLS Gen2 Silver/Gold + `ClickHouse Cloud` direct Iceberg vs. selective `MergeTree` serving).
+
+---
+
+## Architecture Overview
+
+![Retail Lakehouse Hybrid Architecture](docs/architecture/diagrams/Retail_Lakehouse_Hybrid_Architecture_Visual.png)
+
+- Interactive documentation portals (EN/AR): [**Live GitHub Pages Portal**](https://abdallahgayel.github.io/Cloud-Retail-Data-Lake-and-data-warehouse/) · Source HTMLs: [`docs/portal/`](docs/portal/)
+- Detailed technical swimlane diagram: [`hybrid_lakehouse_architecture.png`](docs/architecture/diagrams/hybrid_lakehouse_architecture.png) · Editable sources: [`hybrid_lakehouse_architecture.svg`](docs/architecture/diagrams/hybrid_lakehouse_architecture.svg) · [`HYBRID_TARGET_ARCHITECTURE.mmd`](docs/architecture/diagrams/HYBRID_TARGET_ARCHITECTURE.mmd)
+- Architecture baseline & ADRs: [`ARCHITECTURE_BASELINE.md`](docs/architecture/ARCHITECTURE_BASELINE.md) · [`DECISION_PRECEDENCE.md`](docs/architecture/DECISION_PRECEDENCE.md) · [`docs/decisions/`](docs/decisions/)
+- Preserved legacy planning artifacts (7 Nov 2026): [`LEGACY_README_2026-11-07.md`](docs/reference/LEGACY_README_2026-11-07.md) · [`Blueprint_Digram.png`](docs/reference/diagrams/Blueprint_Digram.png) · [`Cloud Retail Data Lakehouse Architecture.png`](docs/reference/diagrams/Cloud%20Retail%20Data%20Lakehouse%20Architecture.png)
+
+### Non-Negotiable Platform Decisions
+- **ADLS Gen2 (`retail-lakehouse`) is canonical:** Bronze/Silver/Gold data lives on ADLS Gen2; OneLake shortcuts expose canonical ADLS paths inside Fabric without mirroring the full lakehouse.
+- **ClickHouse Cloud is the primary OLAP query engine:** Direct Iceberg reads come first; selective MergeTree tables are materialized only where benchmarks justify the storage cost ([`ADR-002`](docs/decisions/ADR-002-clickhouse-cloud.md)).
+- **Fabric Warehouse & Trino are excluded** from the MVP; **Flink, Airflow, and DataHub** remain deferred until justified ([`ADR-003`](docs/decisions/ADR-003-fabric-scope-and-bi.md), [`ADR-004`](docs/decisions/ADR-004-tool-disposition-and-modeling.md)).
+
+---
+
+## What Has Been Implemented & Verified
+
+1. **On-Premises Relational Store (`Cloud_Retail_Data_Lakehouse_v2`, SQL Server):**
+   - Created and loaded 10 tables covering Olist E-Commerce (`customers`, `orders`, `order_items`, `order_payments`, `products`, `sellers`, `product_category_name_translation`, `dim_geolocation`) and the Olist Marketing Funnel (`marketing_qualified_leads` + `closed_deals` via [`01_create_and_load_marketing_funnel.sql`](sql/ingestion/01_create_and_load_marketing_funnel.sql)).
+2. **Semi-Structured Document Store (`retail_reviews.order_reviews`, MongoDB 8.3):**
+   - Transformed `99,224` customer order reviews into nested BSON documents (`comment.*`, `timestamps.*`, `source_lineage.*`) using the idempotent loader [`mongodb_reviews_loader.py`](src/ingestion/mongodb_reviews_loader.py) (9/9 unit tests passing).
+   - Configured local self-signed TLS (`preferTLS` + `Cert:\LocalMachine\Root` via [`setup_mongodb_tls.ps1`](scripts/setup_mongodb_tls.ps1)) and `SCRAM-SHA-256` read credentials for Fabric Gateway connectivity.
+3. **Hybrid Metadata-Driven Fabric Pipeline -> ADLS Gen2 Bronze:**
+   - Registered an **On-Premises Data Gateway** in Microsoft Fabric (`dev_env` workspace) and enabled gateway usage on the destination ADLS Gen2 connection.
+   - Deployed [`PL_SQLServer_To_ADLS_Bronze_Metadata_Load`](pipelines/PL_SQLServer_To_ADLS_Bronze_Metadata_Load.template.json): sequential `Lookup` + `ForEach` loads all 10 SQL tables as Parquet (`snappy`, `VertiParquet`), followed by `Copy_MongoDB_Reviews_To_Bronze` exporting nested JSON (`setOfObjects`) to `retail-lakehouse/bronze/`.
+4. **OneLake Shortcut, Silver Delta Lake & Incremental Watermarking (`Retail_Analytics_Lakehouse`):**
+   - Linked ADLS Gen2 `bronze/` into Fabric Lakehouse via a zero-copy **OneLake Shortcut**.
+   - Authored **11/11** Bronze-to-Silver PySpark Delta notebooks ([`notebooks/silver/`](notebooks/silver/)) plus the full **Incremental Silver** suite ([`notebooks/silver/incremental/`](notebooks/silver/incremental/)): **7 True Incremental `Delta MERGE INTO` notebooks** + **4 Dynamic Snapshot notebooks**, coordinated by `NB_Orchestrate_Silver` (`CONCURRENCY = 2`) and SQL Server watermark metadata ([`sql/ingestion/etl_bronze_watermark.sql`](sql/ingestion/etl_bronze_watermark.sql)).
+5. **Gold Star Schema (Scenario 2: Batch + Incremental, SCD Type 2):**
+   - Implemented Gold Dimensions, Scenario-2 Facts (`4 Conformed Dimensions + 3 Core Facts + 2 Drill-Down Views`), Validation/Smoke Tests, and the E2E Acceptance Gate ([`04_NB_E2E_Reconciliation_Gate.ipynb`](notebooks/gold/04_NB_E2E_Reconciliation_Gate.ipynb)) plus Incremental Gold notebooks & orchestrator ([`notebooks/gold/incremental/`](notebooks/gold/incremental/)).
+6. **Real-Time Retail Event Simulator (`src/simulator/`):**
+   - Built [`retail_event_producer.py`](src/simulator/retail_event_producer.py) (`20/20` unit tests passing in [`tests/`](tests/)) generating Olist order-lifecycle events (`Event Contract v1.0`) to **Microsoft Fabric Eventstream** (Event Hubs protocol), local OLTP (**SQL Server + MongoDB**), or dual-path (`--target both`), with historical backfill (`2019–2026`) and `--chaos-rate` quarantine testing.
+7. **Data Governance, Observability & Power BI PBIP (`notebooks/governance/`, `powerbi/`):**
+   - Implemented [`NB_Gov_Catalog_and_Glossary.ipynb`](notebooks/governance/NB_Gov_Catalog_and_Glossary.ipynb) (`gov.*` domains, assets, column catalog, business glossary, lineage) and [`NB_Ops_Monitoring_Collector.ipynb`](notebooks/governance/NB_Ops_Monitoring_Collector.ipynb) (`ops.*` pipeline audit, table/column inventory, Bronze file monitor, Delta operation trace).
+   - Configured Fabric **OneLake Security** domain roles, **Promoted** endorsements, and a 7-stage **Medallion Task Flow**.
+   - Built the code-generated **Power BI Project (PBIP)** monitoring & governance dashboard ([`powerbi/de_monitoring_governance/`](powerbi/de_monitoring_governance/)): **`13` semantic tables, `48` DAX measures, `9` acyclic relationships, `6` report pages (`155` visuals, `0` overlaps)**, validated by [`validate_pbip.py`](powerbi/de_monitoring_governance/scripts/validate_pbip.py).
+
+---
+
+## Dataset Scope Reference (`Baseline 2016–2018` vs `Combined + Simulator 2016–2026`)
+
+Metrics across docs and portals belong to one of two explicitly bounded scopes (audited by [`04_NB_E2E_Reconciliation_Gate.ipynb`](notebooks/gold/04_NB_E2E_Reconciliation_Gate.ipynb)):
+
+| Dataset Scope | Period | Orders | Order Line Items | Product GMV | Gold `dim_customer` (SCD2) |
+|---|---|---:|---:|---:|---:|
+| **Olist Historical Baseline** | `2016–2018` | `99,441` | `112,650` | `R$ 13.59M` | `96,355` (`259` historical versions) |
+| **Combined Live + Simulator Backfill** | `2016–2026` | `103,446` | `117,386` | `R$ 14.18M` | `100,360` (`831` historical versions) |
+
+---
+
+## Silver Layer Inventory (11 Entities)
+
+Baseline table profile below reflects the **Olist Historical Baseline (`2016–2018`)** before simulator backfill increments; incremental notebooks add `2019–2026` simulator rows via `MERGE INTO`.
+
+| # | Target Silver Table | Source System | Bronze Format | Baseline Input Rows | Baseline Curated Rows | Incremental Mode & Quality Rules | Status |
+|---:|---|---|---|---:|---:|---|---|
+| 1 | `silver.geolocation_zip_reference` | SQL Server (`dbo.dim_geolocation`) | Parquet | 1,000,163 | 19,015 (+29 quar.) | Dynamic Snapshot · Brazil bbox + centroid dedup + `_quarantine` | Verified (Baseline + Incr. Suite) |
+| 2 | `silver.sellers` | SQL Server (`dbo.sellers`) | Parquet | 3,095 | 3,095 | Dynamic Snapshot · Normalized city/state & ZIP validation | Verified (Baseline + Incr. Suite) |
+| 3 | `silver.customers` | SQL Server (`dbo.customers`) | Parquet | 99,441 | 99,441 | **True `MERGE INTO`** (`customer_id`) + `customer_unique_id` (96,096) | Verified (`MERGE` + Baseline) |
+| 4 | `silver.orders` | SQL Server (`dbo.orders`) | Parquet | 99,441 | 99,441 | **True `MERGE INTO`** (`order_id`) · Native timestamps, SLA & chronology flags | Verified (`MERGE` + Baseline) |
+| 5 | `silver.order_items` | SQL Server (`dbo.order_items`) | Parquet | 112,650 | 112,650 | **True `MERGE INTO`** (`order_id, order_item_id`) · `DECIMAL(12,2)`, `line_total_amount` | Verified (`MERGE` + Baseline) |
+| 6 | `silver.products` | SQL Server (`dbo.products`) | Parquet | 32,951 | 32,951 | Dynamic Snapshot · Explicit `NULL` categories (610), null dim flags (6) | Verified (SQL Endpoint + Incr.) |
+| 7 | `silver.product_category_name_translation` | SQL Server (`dbo.product_category_name_translation`) | Parquet | 71 | 71 | Dynamic Snapshot · Trims keys; documents 2 unmapped categories (`73` vs `71`) | Verified (Baseline + Incr. Suite) |
+| 8 | `silver.marketing_qualified_leads` | SQL Server (`dbo.marketing_qualified_leads`) | Parquet | 8,000 | 8,000 | **True `MERGE INTO`** (`mql_id`) · Typed `first_contact_date`, `1,159` unknown origin | Verified (`MERGE` + Baseline) |
+| 9 | `silver.closed_deals` | SQL Server (`dbo.closed_deals`) | Parquet | 842 | 842 | **True `MERGE INTO`** (`mql_id`) · Active (380) vs onboarding (462) sellers | Verified (`MERGE` + Baseline) |
+| 10 | `silver.order_reviews` | MongoDB (`retail_reviews.order_reviews`) | JSON (BSON) | 99,224 | 99,224 | **True `MERGE INTO`** (`review_id, order_id`) · Nested BSON flatten + fan-out shield | Verified (`MERGE` + Baseline) |
+| 11 | `silver.order_payments` | SQL Server (`dbo.order_payments`) | Parquet | 103,886 | 103,886 | **True `MERGE INTO`** (`order_id, payment_sequential`) · `DECIMAL(12,2)`, anomaly flags | Verified (`MERGE` + Baseline) |
+
+Detailed cell & table notes: [`notebooks/silver/README.md`](notebooks/silver/README.md)
+
+---
+
+## Repository Structure
+
+```text
+Retail-Lakehouse-Platform/
+├── README.md                                  # Project overview & live implementation status
+├── .env.example                               # Safe environment variable placeholders (no secrets)
+├── .gitignore                                 # Excludes raw CSVs, secrets, certs, caches & local workspace
+├── .github/workflows/deploy-portal.yml        # Automated GitHub Pages deployment for docs/portal/
+├── requirements.txt                           # Python dependencies (pymongo)
+├── docs/
+│   ├── architecture/
+│   │   ├── ARCHITECTURE_BASELINE.md           # Authoritative hybrid lakehouse baseline
+│   │   ├── DECISION_PRECEDENCE.md             # Document precedence & diagram governance
+│   │   └── diagrams/                          # Architecture sources (.mmd, .svg, .png)
+│   ├── decisions/                             # Accepted ADRs (ADR-001 through ADR-004)
+│   ├── operations/                            # Fabric workspace & continuity register
+│   ├── portal/                                # Bilingual (EN/AR) Business & Project Journey web portals
+│   ├── reference/                             # Preserved blueprint, legacy 2026-11-07 README & diagrams/
+│   └── standards/                             # Naming, testing, DoD, and cost guardrails
+├── notebooks/
+│   ├── silver/                                # 11 Fabric PySpark Bronze -> Silver notebooks + incremental/
+│   ├── gold/                                  # Fabric Spark SQL Silver -> Gold Star Schema + incremental/
+│   └── governance/                            # Governance catalog/glossary & Ops observability notebooks
+├── pipelines/                                 # Sanitized Fabric Data Pipeline template + guide
+├── powerbi/de_monitoring_governance/          # Code-generated PBIP dashboard (13 tables, 48 DAX, 6 pages, 155 visuals)
+├── scripts/
+│   ├── setup_mongodb_tls.ps1                  # Local TLS setup helper for MongoDB <-> Fabric Gateway
+│   └── mongodb/                               # Idempotent MongoDB DDL, live-export & user mongosh scripts
+├── sql/                                       # SQL Server DDL, BULK INSERT & incremental watermark scripts
+├── src/
+│   ├── ingestion/                             # Python MongoDB nested-BSON reviews loader
+│   └── simulator/                             # Python Retail Event Producer (Eventstream + OLTP dual-path)
+└── tests/                                     # Unit tests for MongoDB loader & streaming simulator
+```
+
+---
+
+## Quickstart & Local Verification (Windows PowerShell)
+
+### 1. Python Environment & Unit Tests
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python -m unittest discover -s tests -v
+```
+
+### 2. Dry-Run MongoDB Reviews Loader (No Database Write Required)
+```powershell
+Copy-Item .env.example .env
+# Edit .env with local dataset paths and MongoDB URI (never commit .env)
+python -m src.ingestion.mongodb_reviews_loader --csv .\datasets\Olist-Store\olist_order_reviews_dataset.csv --dry-run
+```
+
+### 3. Fabric Pipeline Import & On-Premises MongoDB TLS
+- Follow [`pipelines/README.md`](pipelines/README.md) to replace connection GUID placeholders inside [`PL_SQLServer_To_ADLS_Bronze_Metadata_Load.template.json`](pipelines/PL_SQLServer_To_ADLS_Bronze_Metadata_Load.template.json).
+- If connecting local MongoDB 8.x through the Microsoft Fabric On-Premises Data Gateway, run [`scripts/setup_mongodb_tls.ps1`](scripts/setup_mongodb_tls.ps1) in an elevated PowerShell session.
+
+---
+
+## Roadmap
+
+- [x] Complete and verify **11/11 Silver coverage** + incremental Bronze/Silver/Gold pipelines & orchestrators.
+- [x] Build the **Gold Star Schema** (Dimensions, Facts Scenario 2, SCD Type 2, validation & smoke tests).
+- [x] Build the **Python Retail Event Simulator** (`Eventstream` + OLTP dual-path) and **Governance / Observability** lakehouse layer (`gov.*` & `ops.*`).
+- [x] Build the **Power BI DE Monitoring & Governance PBIP** dashboard (`6` pages, `155` visuals, `48` DAX measures, `13` tables, `validate_pbip.py`).
+- [ ] Run live execution & benchmark gate (`ADR-005` Phase 2): validate **Apache Iceberg v2** on ADLS Gen2 + **ClickHouse Cloud** direct Iceberg querying vs. selective native `MergeTree` materialization.
+- [ ] Publish executive retail & funnel **Power BI** business dashboards on top of the Gold Star Schema.

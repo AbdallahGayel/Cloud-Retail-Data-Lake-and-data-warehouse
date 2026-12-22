@@ -1,0 +1,61 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.2.0/schema.json",
+  "displayName": "Delta Tracing & Logs - Hide Filters",
+  "name": "Bookmark_p3_hide",
+  "options": {
+    "targetVisualNames": [
+      "310ef5ac380951ccb66b",
+      "66bb84b3e0ba5b3b9662",
+      "a245c92ddffc5ee6929b",
+      "8c766347389557bfa3b8",
+      "bbf96509b3ed52c5b080"
+    ],
+    "suppressActiveSection": true,
+    "suppressData": true
+  },
+  "explorationState": {
+    "version": "1.0",
+    "activeSection": "6b5b81ea37a154bdbcc3",
+    "sections": {
+      "6b5b81ea37a154bdbcc3": {
+        "visualContainers": {
+          "310ef5ac380951ccb66b": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "66bb84b3e0ba5b3b9662": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "a245c92ddffc5ee6929b": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "8c766347389557bfa3b8": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "bbf96509b3ed52c5b080": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

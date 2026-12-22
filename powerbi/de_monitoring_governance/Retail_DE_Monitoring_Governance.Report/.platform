@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Retail_DE_Monitoring_Governance"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "6a57ec9b-51f4-4ab0-8201-c3734a74f540"
+  }
+}

@@ -1,0 +1,2106 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>الفصل 4: محاكي الأحداث والبث الحي + Merge &amp; Incremental DAG — Retail Lakehouse Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+<style>
+  :root {
+    --bg: #020B26;
+    --bg-elev: #071742;
+    --bg-card: #0B1F5C;
+    --bg-glass: rgba(7, 23, 66, 0.78);
+    --ink: #F8FAFC;
+    --ink-soft: #CBD5E1;
+    --ink-muted: #93A8D1;
+    --line: rgba(56, 189, 248, 0.22);
+    --line-strong: rgba(56, 189, 248, 0.45);
+    --cobalt: #1456F1;
+    --sky: #0EA5E9;
+    --cyan: #38BDF8;
+    --emerald: #10B981;
+    --amber: #F59E0B;
+    --crimson: #F43F5E;
+    --code-bg: #010617;
+    --shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
+  }
+  [data-theme="light"] {
+    --bg: #F4F7FC;
+    --bg-elev: #FFFFFF;
+    --bg-card: #EDF2FA;
+    --bg-glass: rgba(255, 255, 255, 0.94);
+    --ink: #0B1F5C;
+    --ink-soft: #1E3A8A;
+    --ink-muted: #475569;
+    --line: #CBD9F0;
+    --line-strong: #93B4EC;
+    --code-bg: #020B26;
+    --shadow: 0 10px 30px rgba(11, 31, 92, 0.08);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; overflow-x: clip; max-width: 100%; }
+  body {
+    margin: 0; overflow-x: clip; max-width: 100%;
+    background: var(--bg);
+    background-image: radial-gradient(rgba(56,189,248,0.08) 1px, transparent 1px);
+    background-size: 26px 26px;
+    color: var(--ink);
+    font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+    line-height: 1.75;
+    font-variant-numeric: tabular-nums;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+  .mono { font-family: "IBM Plex Mono", Consolas, monospace; direction: ltr; unicode-bidi: embed; display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+
+  .series-bar {
+    position: sticky; top: 0; z-index: 150;
+    background: rgba(2, 11, 38, 0.94); backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.25); color: #F8FAFC;
+  }
+  .series-inner {
+    max-width: 1480px; margin: 0 auto; padding: 10px 22px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 0.95rem; }
+  .chapter-pills { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .ch-pill {
+    padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 600;
+    border: 1px solid rgba(147,197,253,0.22); color: #CBD5E1; text-decoration: none; transition: all 0.16s ease;
+  }
+  .ch-pill.link:hover { border-color: #38BDF8; color: #FFFFFF; background: rgba(20,86,241,0.25); }
+  .ch-pill.active { background: linear-gradient(135deg, #1456F1, #0EA5E9); color: #FFFFFF; border-color: transparent; box-shadow: 0 0 18px rgba(20,86,241,0.5); }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; border-radius: 999px;
+    border: 1px solid var(--line-strong); background: var(--bg-elev); color: var(--ink);
+    font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; text-decoration: none; transition: all 0.16s ease;
+  }
+  .btn:hover { transform: translateY(-1px); border-color: var(--cyan); }
+  .btn-top { background: rgba(255,255,255,0.08); border-color: rgba(147,197,253,0.3); color: #F8FAFC; }
+  .btn-cobalt { background: linear-gradient(135deg, #1456F1, #0EA5E9); border-color: transparent; color: #FFFFFF; }
+  .btn-emerald { background: #059669; border-color: #10B981; color: #FFFFFF; }
+  .btn-amber { background: #B45309; border-color: #F59E0B; color: #FFFFFF; }
+  .btn-crimson { background: #BE123C; border-color: #F43F5E; color: #FFFFFF; }
+
+  .page { max-width: 1480px; margin: 0 auto; padding: 22px 22px 84px; }
+
+  .subtrack-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    background: var(--bg-glass); border: 1px solid var(--line-strong); border-radius: 16px;
+    padding: 10px 18px; margin-bottom: 20px; box-shadow: 0 8px 24px rgba(0,0,0,0.16);
+  }
+  .subtrack-pills { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .sub-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
+    font-size: 0.78rem; font-weight: 700; text-decoration: none; border: 1px solid var(--line-strong);
+    color: var(--ink-soft); background: var(--bg-elev);
+  }
+  .sub-pill.current { background: linear-gradient(135deg, #1456F1, #0EA5E9); color: #FFFFFF; border-color: transparent; }
+
+  .act { margin-top: 38px; }
+  .card {
+    background: var(--bg-glass); backdrop-filter: blur(10px);
+    border: 1px solid var(--line); border-radius: 20px; padding: 26px; box-shadow: var(--shadow);
+    min-width: 0; max-width: 100%;
+  }
+  .act-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+  .act-head h2 { margin: 4px 0 4px; font-size: 1.48rem; }
+  .act-head p { margin: 0; color: var(--ink-muted); font-size: 0.92rem; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px; padding: 3px 11px; border-radius: 999px;
+    font-size: 0.74rem; font-weight: 700; white-space: nowrap;
+  }
+  .b-cobalt { background: rgba(20,86,241,0.20); color: #60A5FA; border: 1px solid rgba(59,130,246,0.4); }
+  .b-sky { background: rgba(14,165,233,0.18); color: #38BDF8; border: 1px solid rgba(56,189,248,0.35); }
+  .b-emerald { background: rgba(16,185,129,0.18); color: #34D399; border: 1px solid rgba(16,185,129,0.35); }
+  .b-amber { background: rgba(245,158,11,0.18); color: #FBBF24; border: 1px solid rgba(245,158,11,0.35); }
+  .b-crimson { background: rgba(244,63,94,0.18); color: #FB7185; border: 1px solid rgba(244,63,94,0.35); }
+  [data-theme="light"] .b-cobalt { color: #1456F1; } [data-theme="light"] .b-sky { color: #0284C7; }
+  [data-theme="light"] .b-emerald { color: #059669; } [data-theme="light"] .b-amber { color: #B45309; } [data-theme="light"] .b-crimson { color: #BE123C; }
+
+  .hero-stage {
+    position: relative; overflow: hidden; border-radius: 24px;
+    border: 1px solid rgba(56,189,248,0.35);
+    background: linear-gradient(135deg, #020B26 0%, #071742 52%, #0B1F5C 100%);
+    padding: 30px; display: grid; grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr); gap: 24px; align-items: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); color: #FFFFFF;
+  }
+  .hero-stage h1 { margin: 10px 0 12px; font-size: clamp(1.55rem, 2.5vw, 2.22rem); line-height: 1.3; }
+  .hero-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 20px; }
+  .hkpi { background: rgba(255,255,255,0.06); border: 1px solid rgba(56,189,248,0.25); border-radius: 14px; padding: 11px 13px; }
+  .hkpi .v { font-family: "IBM Plex Mono", monospace; font-size: 1.15rem; font-weight: 700; display: block; color: #FFFFFF; direction: ltr; unicode-bidi: embed; }
+  .hkpi .l { font-size: 0.74rem; color: #93C5FD; }
+
+  .three-wrap {
+    position: relative; height: 430px; border-radius: 18px; overflow: hidden;
+    background: radial-gradient(circle at center, rgba(20,86,241,0.24), rgba(2,11,38,0.94));
+    border: 1px solid rgba(56,189,248,0.32);
+  }
+  #ch4Three { width: 100%; height: 100%; display: block; cursor: grab; }
+  .ch4-3d-pins { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+  .ch4-3d-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 4; }
+  .ch4-3d-chip {
+    position: absolute; transform: translate(-50%, -50%); pointer-events: auto; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 9px;
+    background: rgba(2, 11, 38, 0.92); backdrop-filter: blur(8px);
+    border: 1px solid rgba(148, 163, 184, 0.36); border-inline-start: 3px solid var(--chip-col, #38BDF8);
+    color: #F8FAFC; font: inherit; text-align: start; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+    white-space: nowrap; transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .ch4-3d-chip:hover { border-color: #38BDF8; box-shadow: 0 0 18px rgba(56, 189, 248, 0.5); z-index: 20 !important; }
+  .ch4-3d-chip .t1 { font-size: 0.69rem; font-weight: 700; display: block; line-height: 1.15; color: #FFFFFF; }
+  .ch4-3d-chip .t2 { font-family: "IBM Plex Mono", monospace; font-size: 0.60rem; color: #93C5FD; display: block; direction: ltr; unicode-bidi: embed; }
+  .three-legend {
+    position: absolute; bottom: 10px; right: 12px; left: 12px; z-index: 6;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    font-size: 0.74rem; color: #CBD5E1; pointer-events: none;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .grid-2 > *, .grid-3 > *, .grid-4 > *, .hero-stage > * { min-width: 0; max-width: 100%; }
+
+  .mini-card { background: var(--bg-card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+  .mini-card .big { font-family: "IBM Plex Mono", monospace; font-size: 1.45rem; font-weight: 700; display: block; margin: 6px 0 4px; direction: ltr; unicode-bidi: embed; }
+
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line-strong);
+    background: var(--bg-elev); color: var(--ink-soft); font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .pill:hover { border-color: var(--cyan); color: var(--ink); }
+  .pill.active { background: #1456F1; color: #FFFFFF; border-color: #1456F1; box-shadow: 0 0 14px rgba(20,86,241,0.35); }
+
+  /* Evidence Artwork Cards & Zoom Lightbox */
+  .evidence-card {
+    margin-top: 20px; background: var(--bg-card); border: 1px solid var(--line-strong);
+    border-radius: 16px; overflow: hidden; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+  }
+  .evidence-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--bg-elev);
+  }
+  .evidence-head-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .evidence-body { background: #010617; padding: 14px; text-align: center; }
+  .evidence-img {
+    width: 100%; max-width: 1120px; height: auto; display: block; margin: 0 auto;
+    border-radius: 10px; border: 1px solid rgba(56,189,248,0.28); cursor: zoom-in;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45); transition: transform 0.18s ease, border-color 0.18s ease;
+  }
+  .evidence-img:hover { border-color: #38BDF8; transform: translateY(-1px); }
+  .evidence-cap {
+    padding: 11px 16px; font-size: 0.85rem; color: var(--ink-soft);
+    border-top: 1px solid var(--line); background: var(--bg-card);
+  }
+
+  .shot-lightbox {
+    position: fixed; inset: 0; z-index: 999; background: rgba(2, 11, 38, 0.95); backdrop-filter: blur(10px);
+    display: none; flex-direction: column; padding: 16px; gap: 12px; color: #F8FAFC;
+  }
+  .shot-lightbox.open { display: flex; }
+  .shot-bar {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    max-width: 1480px; width: 100%; margin: 0 auto;
+  }
+  .shot-stage {
+    flex: 1; overflow: auto; display: flex; align-items: flex-start; justify-content: center;
+    padding: 12px; border: 1px solid rgba(56,189,248,0.24); border-radius: 14px; background: #010617;
+  }
+  .shot-stage img { display: block; border-radius: 8px; box-shadow: 0 16px 46px rgba(0,0,0,0.65); transition: width 0.16s ease; }
+  .shot-stage img.zoom-fit { max-width: 100%; max-height: calc(100vh - 180px); width: auto; height: auto; margin: auto; }
+  .shot-stage img.zoom-native { width: 1180px; max-width: none; height: auto; }
+  .shot-stage img.zoom-150 { width: 1680px; max-width: none; height: auto; }
+  .shot-foot {
+    max-width: 1480px; width: 100%; margin: 0 auto; font-size: 0.86rem; color: #CBD5E1;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+  }
+
+  /* Interactive Stage Grid + Code Terminal */
+  .stage-tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+  .stage-btn {
+    text-align: start; background: var(--bg-card); border: 1.5px solid var(--line); border-radius: 12px;
+    padding: 10px 12px; cursor: pointer; font: inherit; color: var(--ink); transition: all 0.16s ease;
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  .stage-btn:hover { border-color: var(--cyan); transform: translateY(-2px); }
+  .stage-btn.active { border-color: #38BDF8; background: rgba(20,86,241,0.22); box-shadow: 0 0 16px rgba(56,189,248,0.24); }
+  [data-theme="light"] .stage-btn.active { background: rgba(20,86,241,0.10); }
+
+  .canvas-stage {
+    position: relative; background: #010617; border: 1px solid rgba(56,189,248,0.35);
+    border-radius: 16px; padding: 14px; overflow: hidden;
+  }
+  #simFlowCanvas { width: 100%; height: 295px; display: block; }
+
+  .code-box {
+    background: var(--code-bg); color: #E2E8F0; border: 1px solid rgba(56,189,248,0.28);
+    border-radius: 14px; padding: 14px 16px; font-family: "IBM Plex Mono", Consolas, monospace;
+    font-size: 0.78rem; line-height: 1.58; direction: ltr; text-align: left; overflow-x: auto; margin: 0; white-space: pre;
+  }
+
+  .slider-row { display: flex; flex-direction: column; gap: 4px; background: var(--bg-elev); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .slider-row label { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 600; color: var(--ink-soft); }
+  .slider-row input[type="range"] { width: 100%; accent-color: #1456F1; }
+
+  .cli-presets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .preset-btn {
+    text-align: start; background: var(--bg-card); border: 1.5px solid var(--line); border-radius: 14px;
+    padding: 12px 14px; cursor: pointer; font: inherit; color: var(--ink); transition: all 0.16s ease;
+  }
+  .preset-btn:hover { border-color: var(--cyan); }
+  .preset-btn.active { border-color: #38BDF8; background: rgba(20,86,241,0.22); box-shadow: 0 0 16px rgba(56,189,248,0.22); }
+  [data-theme="light"] .preset-btn.active { background: rgba(20,86,241,0.10); }
+
+  .cli-ctrl-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .ctrl-field { background: var(--bg-elev); border: 1px solid var(--line); border-radius: 12px; padding: 8px 11px; display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; }
+  .ctrl-field select, .ctrl-field input[type="number"], .ctrl-field input[type="text"] {
+    width: 100%; background: var(--bg-card); color: var(--ink); border: 1px solid var(--line-strong);
+    border-radius: 8px; padding: 5px 8px; font-family: "IBM Plex Mono", Consolas, monospace; font-size: 0.78rem;
+  }
+
+  .chart-box { background: var(--bg-card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; height: 340px; position: relative; }
+
+  .test-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .test-item {
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 12px; padding: 11px 14px;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+  }
+
+  .merge-tbl { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+  .merge-tbl th, .merge-tbl td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: start; }
+  .merge-tbl th { font-size: 0.74rem; color: var(--ink-muted); background: var(--bg-elev); }
+  .dag-lane { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .dag-stage { background: var(--bg-card); border: 1px solid var(--line-strong); border-radius: 14px; padding: 14px; }
+  @media (max-width: 1080px) { .dag-lane { grid-template-columns: minmax(0, 1fr); } }
+
+  .pres-bar {
+    display: none; position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 200;
+    background: rgba(2,11,38,0.94); border: 1px solid #38BDF8; border-radius: 999px;
+    padding: 8px 16px; gap: 10px; align-items: center; color: #FFF; box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+  }
+  body.pres-mode .pres-bar { display: flex; }
+  body.pres-mode .series-bar { display: none; }
+
+  footer {
+    margin-top: 44px; padding: 22px 26px; border-radius: 18px;
+    background: linear-gradient(135deg, #071742, #0B1F5C);
+    border: 1px solid rgba(56,189,248,0.35); color: #FFFFFF;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+  }
+
+  @media (max-width: 1080px) {
+    .hero-stage, .stage-tabs, .cli-presets, .cli-ctrl-grid, .test-grid, .grid-2, .grid-3, .grid-4 { grid-template-columns: minmax(0, 1fr); }
+    .hero-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+
+<header class="series-bar">
+  <div class="series-inner">
+    <div class="brand">
+      <svg width="68" height="24" viewBox="0 0 110 38" role="img" aria-label="olist logo">
+        <circle cx="14" cy="21" r="10" fill="none" stroke="#FFFFFF" stroke-width="5.5"/>
+        <rect x="31" y="6" width="5.5" height="25" rx="2.75" fill="#FFFFFF"/>
+        <rect x="43" y="13" width="5.5" height="18" rx="2.75" fill="#FFFFFF"/>
+        <circle cx="45.75" cy="7.5" r="3" fill="#38BDF8"/>
+        <path d="M55 17c0-3 2.5-5 6.5-5 3.6 0 6.2 1.6 6.4 4.4h-4.6c-.2-1-.9-1.5-2-1.5-1.1 0-1.8.4-1.8 1.1 0 2 8.7.9 8.7 6.3 0 3.3-2.9 5.3-7 5.3-4.1 0-6.8-1.9-7-4.8h4.8c.2 1.1 1 1.7 2.3 1.7 1.3 0 2-.5 2-1.2 0-2.1-8.3-1-8.3-6.3z" fill="#FFFFFF"/>
+        <rect x="73" y="8" width="5.5" height="23" rx="2.75" fill="#FFFFFF"/>
+        <circle cx="88" cy="26" r="5" fill="#1456F1"/>
+      </svg>
+      <span>سلسلة بناء المنصة للتيم</span>
+    </div>
+    <nav class="chapter-pills" aria-label="فصول السلسلة">
+      <a class="ch-pill link" href="Chapter_01_Sources_SQL_Mongo_AR.html">1. المصادر SQL+Mongo</a>
+      <a class="ch-pill link" href="Chapter_02_Azure_Fabric_Bronze_AR.html">2. Azure &amp; Fabric Bronze</a>
+      <a class="ch-pill link" href="Chapter_03_Silver_Solution_Story_AR.html">3. قصة Silver</a>
+      <a class="ch-pill active" href="#act0">4. الـ Simulator والبث الحي</a>
+      <a class="ch-pill link" href="Chapter_05_Governance_Observability_AR.html">5. الحوكمة و Power BI</a>
+      <a class="ch-pill link" href="Project_Journey_Status_AR.html">رحلة المشروع</a>
+      <a class="ch-pill link" href="Business_and_Gold_Blueprint_AR.html">مخطط Gold</a>
+      <a class="ch-pill link" href="Gold_SCD2_Master_Guide_AR.html">دليل SCD2</a>
+      <a class="ch-pill link" href="Team_End_to_End_Setup_Guide_AR.html">دليل التجهيز E2E</a>
+    </nav>
+    <div class="controls">
+      <a class="btn btn-top" href="Chapter_04_Streaming_Simulator_EN.html">🌐 English</a>
+      <a class="btn btn-top" href="index_AR.html">البوابة</a>
+      <button class="btn btn-top" type="button" onclick="togglePresMode()">وضع العرض 🎬</button>
+      <button class="btn btn-cobalt" type="button" onclick="toggleTheme()" id="themeBtn">Light Mode</button>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+
+  <div class="subtrack-bar">
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <span class="badge b-emerald">Chapter 4 · Dual-Path Streaming &amp; 2019–2026 Simulator</span>
+      <strong style="font-size:0.88rem;">من أحداث لحظية في Fabric Eventstream لحد Backfill تاريخي يغذّي Gold SCD Type 2 و Power BI:</strong>
+    </div>
+    <div class="subtrack-pills">
+      <a class="sub-pill" href="Chapter_03_Silver_Solution_Story_AR.html">&rarr; الفصل 3: مصفاة Silver</a>
+      <span class="sub-pill current">الفصل 4: الـ Simulator والبث الحي (أنت هنا)</span>
+      <a class="sub-pill" href="Chapter_05_Governance_Observability_AR.html">الفصل التالي: الحوكمة و Power BI &larr;</a>
+    </div>
+  </div>
+
+  <!-- ACT 0: HERO + THREE.JS 3D DUAL-PATH ARENA -->
+  <section class="hero-stage" id="act0" data-act="0">
+    <div>
+      <span class="badge b-sky">Dual-Path Retail Event Producer · Event Contract v1.0</span>
+      <h1>إزاي بنحاكي نبض متجر Olist الحي — ونشغّل مسار Speed ومسار Batch / OLTP من سكريبت بايثون واحد؟</h1>
+      <p style="color:#CBD5E1; margin:0; font-size:0.95rem;">
+        بيانات Kaggle الأصلية بتقف عند أكتوبر 2018. عشان المنصة تبقى حية قدام التيم وفي الـ Dashboards، بنينا <strong style="color:#38BDF8;">Dual-Path Python Producer</strong> يسحب منتجات وأسعار وولايات Olist الحقيقية ويطلع بيها خطين متوازيين: مسار <strong style="color:#10B981;">Real-Time Eventstream</strong> لحد <span class="mono">gold.fact_live_orders</span> في ثواني، ومسار <strong style="color:#FBBF24;">OLTP Backfill (2019–2026)</strong> جوه SQL Server و MongoDB لاختبار <span class="mono">Incremental Watermark</span> و <span class="mono">SCD Type 2</span> و <span class="mono">Quarantine Layer</span>.
+      </p>
+      <div class="hero-kpis">
+        <div class="hkpi"><span class="v">v1.0</span><span class="l">Event Contract ثابت</span></div>
+        <div class="hkpi"><span class="v">51a00000*</span><span class="l">Hex32 Prefix مميز للمحاكاة</span></div>
+        <div class="hkpi"><span class="v">11 / 20 OK</span><span class="l">Unit Tests (Simulator / All)</span></div>
+        <div class="hkpi"><span class="v">6 Scenarios</span><span class="l">Dry-Run · Live · Chaos · Backfill</span></div>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:18px;">
+        <button class="btn btn-cobalt" type="button" onclick="setStream3D('dual')">⚡ المسار المزدوج (Both)</button>
+        <button class="btn btn-emerald" type="button" onclick="setStream3D('speed')">🚀 Speed Layer (Eventstream)</button>
+        <button class="btn btn-amber" type="button" onclick="setStream3D('oltp')">🗄️ OLTP Backfill (2019–2026)</button>
+        <button class="btn btn-crimson" type="button" onclick="setStream3D('chaos')">🛡️ Chaos → Quarantine</button>
+      </div>
+      <div id="hero3dNote" style="margin-top:12px; font-size:0.83rem; color:#93C5FD;">
+        حرّك الماوس عشان تلف المشهد الـ 3D أو دوس على أي Node عشان ينقلك لشرحه بالتفصيل.
+      </div>
+    </div>
+
+    <div class="three-wrap">
+      <canvas id="ch4Three"></canvas>
+      <svg class="ch4-3d-pins" id="ch4ThreePins" aria-hidden="true"></svg>
+      <div class="ch4-3d-labels" id="ch4ThreeLabels"></div>
+      <div class="three-legend">
+        <span>مشهد 3D لمسار البث المزدوج وعزل Quarantine</span>
+        <span style="color:#38BDF8;">Three.js WebGL · Dual-Path Lab</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT 1: DUAL-PATH ARCHITECTURE + GENERATED ARTWORK 1 + 6-STAGE INSPECTOR -->
+  <section class="act card gsap-act" id="act1" data-act="1">
+    <div class="act-head">
+      <div>
+        <span class="badge b-cobalt">المشهد 1 · المعمارية المزدوجة (Lambda / Dual-Path Pattern)</span>
+        <h2>من قلب بايثون لمسارين متكاملين: إزاي حدث واحد بيختبر Streaming و Batch سوا؟</h2>
+        <p>اضغط على أي مرحلة من الـ 6 مراحل تحت الصورة عشان تشوف وظيفتها بالتفصيل، أو افتح الكود الفعلي من الـ Repo.</p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a class="btn btn-top" target="_blank" rel="noopener" href="../../src/simulator/retail_event_producer.py">🐍 retail_event_producer.py &nearr;</a>
+        <a class="btn btn-top" target="_blank" rel="noopener" href="../../tests/test_retail_event_producer.py">🧪 test_retail_event_producer.py &nearr;</a>
+        <a class="btn btn-cobalt" target="_blank" rel="noopener" href="../../notebooks/streaming/NB_Streaming_Order_Lifecycle_Silver_Gold.ipynb">📓 Fabric Streaming Notebook &nearr;</a>
+      </div>
+    </div>
+
+    <figure class="evidence-card" style="margin-top:0; margin-bottom:20px;">
+      <div class="evidence-head">
+        <div class="evidence-head-left">
+          <span class="badge b-sky">Architecture Visual 1 / 3</span>
+          <strong>مخطط الـ Dual-Path Architecture: من محرك بايثون لمسار Speed ومسار OLTP</strong>
+        </div>
+        <button type="button" class="btn btn-cobalt" onclick="openShot(0)">🔍 تكبير الدقة الكاملة (Lightbox)</button>
+      </div>
+      <div class="evidence-body">
+        <img class="evidence-img" src="assets/ch4_dual_path_architecture.png" alt="Dual-Path Retail Streaming Architecture — Python Producer splitting into Eventstream Speed Lane and SQL+MongoDB OLTP Batch Lane" loading="lazy" onclick="openShot(0)" />
+      </div>
+      <figcaption class="evidence-cap">
+        <strong>قراءة المخطط:</strong> قلب بايثون في الشمال بيولّد الأوردرات؛ المسار العلوي (<strong>Speed Lane</strong>) يطير لحظيًا على سحابة Eventstream ويعدّي من منشور Silver على داشبورد BI حي، والمسار السفلي (<strong>OLTP / Batch Lane</strong>) يحقن في SQL Server و MongoDB عشان يعدّي من بوابة Incremental Watermark والـ Data Lake لـ SCD Type 2.
+      </figcaption>
+    </figure>
+
+    <div class="stage-tabs" id="stageTabs">
+      <button type="button" class="stage-btn active" onclick="selectStage(0, this)">
+        <span class="badge b-sky" style="width:fit-content;">1. Sampler</span>
+        <strong style="font-size:0.84rem;">OlistReferenceCatalog</strong>
+      </button>
+      <button type="button" class="stage-btn" onclick="selectStage(1, this)">
+        <span class="badge b-cobalt" style="width:fit-content;">2. Engine</span>
+        <strong style="font-size:0.84rem;">Lifecycle + 2019–2026</strong>
+      </button>
+      <button type="button" class="stage-btn" onclick="selectStage(2, this)">
+        <span class="badge b-emerald" style="width:fit-content;">3. Speed</span>
+        <strong style="font-size:0.84rem;">EventStreamPublisher</strong>
+      </button>
+      <button type="button" class="stage-btn" onclick="selectStage(3, this)">
+        <span class="badge b-amber" style="width:fit-content;">4. OLTP</span>
+        <strong style="font-size:0.84rem;">OltpWriter + Mongo</strong>
+      </button>
+      <button type="button" class="stage-btn" onclick="selectStage(4, this)">
+        <span class="badge b-crimson" style="width:fit-content;">5. Shield</span>
+        <strong style="font-size:0.84rem;">Silver + Quarantine</strong>
+      </button>
+      <button type="button" class="stage-btn" onclick="selectStage(5, this)">
+        <span class="badge b-emerald" style="width:fit-content;">6. Gold BI</span>
+        <strong style="font-size:0.84rem;">fact_live_orders + SCD2</strong>
+      </button>
+    </div>
+    <div class="mini-card" id="stageInspector" style="background:var(--bg-elev);"></div>
+  </section>
+
+  <!-- ACT 2: LIVE ORDER LIFECYCLE & QUARANTINE PLAYGROUND + GENERATED ARTWORK 2 -->
+  <section class="act card gsap-act" id="act2" data-act="2">
+    <div class="act-head">
+      <div>
+        <span class="badge b-emerald">المشهد 2 · معمل محاكاة التوجيه المباشر (Interactive Simulation)</span>
+        <h2>جرّب بنفسك دورة حياة الـ Order — وشوف إزاي درع Silver بيعزل بيانات الـ Chaos فورًا</h2>
+        <p>اضبط نسب الإلغاء والأخطاء المتعمدة، أطلق أوردرات جوه المتصفح، وشاهد الـ JSON والـ SQL والـ Nested BSON بيتبنوا لحظيًا قدامك.</p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-cobalt" type="button" onclick="spawnSimOrders(1, false)">➕ ولّد 1 Order</button>
+        <button class="btn btn-emerald" type="button" onclick="spawnSimOrders(10, false)">⚡ Burst 10 Orders</button>
+        <button class="btn btn-crimson" type="button" onclick="spawnSimOrders(1, true)">🚨 احقن Chaos Order</button>
+        <button class="btn" type="button" onclick="resetSimLab()">🔄 تصفير</button>
+      </div>
+    </div>
+
+    <div class="grid-4" style="margin-bottom:14px;">
+      <div class="slider-row">
+        <label><span>نسبة الإلغاء (<span class="mono">--cancel-rate</span>)</span><span class="mono" id="cancelVal">10%</span></label>
+        <input type="range" id="simCancelSlider" min="0" max="50" value="10" oninput="document.getElementById('cancelVal').textContent=this.value+'%';" />
+      </div>
+      <div class="slider-row">
+        <label><span>نسبة حقن الأخطاء (<span class="mono">--chaos-rate</span>)</span><span class="mono" id="chaosVal">15%</span></label>
+        <input type="range" id="simChaosSlider" min="0" max="50" value="15" oninput="document.getElementById('chaosVal').textContent=this.value+'%';" />
+      </div>
+      <div class="slider-row">
+        <label><span>وجهة البث (<span class="mono">--target</span>)</span><span class="badge b-sky mono" id="simTargetBadge">both</span></label>
+        <div class="pills" style="margin-top:2px;">
+          <button type="button" class="pill" style="padding:3px 10px;font-size:0.74rem;" onclick="setLabTarget('eventstream', this)">eventstream</button>
+          <button type="button" class="pill" style="padding:3px 10px;font-size:0.74rem;" onclick="setLabTarget('oltp', this)">oltp</button>
+          <button type="button" class="pill active" style="padding:3px 10px;font-size:0.74rem;" onclick="setLabTarget('both', this)">both</button>
+        </div>
+      </div>
+      <div class="slider-row" style="justify-content:center;">
+        <label style="align-items:center; cursor:pointer; gap:8px;">
+          <span>تفعيل تقييمات MongoDB (<span class="mono">--with-reviews</span>)</span>
+          <input type="checkbox" id="simReviewsChk" checked style="width:18px;height:18px;accent-color:#10B981;" />
+        </label>
+        <span style="font-size:0.74rem; color:var(--ink-muted);">بيكتب Nested BSON لأي Order حالة <span class="mono">delivered</span></span>
+      </div>
+    </div>
+
+    <div class="grid-4" style="margin-bottom:14px;">
+      <div class="mini-card" style="padding:12px 16px;">
+        <span class="badge b-sky">Total Simulated Orders</span>
+        <span class="big" id="cntOrders">0</span>
+        <span style="font-size:0.75rem; color:var(--ink-muted);">كل المعرّفات تبدأ بـ <span class="mono">51a00000</span></span>
+      </div>
+      <div class="mini-card" style="padding:12px 16px;">
+        <span class="badge b-cobalt">Eventstream Events Sent</span>
+        <span class="big" id="cntEvents" style="color:var(--cyan);">0</span>
+        <span style="font-size:0.75rem; color:var(--ink-muted);">إجمالي أحداث <span class="mono">Event Contract v1.0</span></span>
+      </div>
+      <div class="mini-card" style="padding:12px 16px;">
+        <span class="badge b-emerald">Gold Live + Reviews</span>
+        <span class="big" id="cntGold" style="color:var(--emerald);">0</span>
+        <span style="font-size:0.75rem; color:var(--ink-muted);">أوردرات وصلت <span class="mono">gold.fact_live_orders</span></span>
+      </div>
+      <div class="mini-card" style="padding:12px 16px;">
+        <span class="badge b-crimson">Quarantine Intercepted</span>
+        <span class="big" id="cntQuar" style="color:var(--crimson);">0</span>
+        <span style="font-size:0.75rem; color:var(--ink-muted);">حالات <span class="mono">unit_price &lt;= 0</span> / Chaos</span>
+      </div>
+    </div>
+
+    <div class="canvas-stage" style="margin-bottom:16px;">
+      <canvas id="simFlowCanvas"></canvas>
+    </div>
+
+    <div class="grid-2">
+      <div class="mini-card" style="background:var(--bg-elev);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <strong>معاينة أحدث Payload خارج من المحاكي:</strong>
+          <div class="pills">
+            <button type="button" class="pill active" onclick="setPayloadTab('json', this)">Eventstream JSON</button>
+            <button type="button" class="pill" onclick="setPayloadTab('sql', this)">SQL 4-Table TX</button>
+            <button type="button" class="pill" onclick="setPayloadTab('mongo', this)">MongoDB BSON</button>
+          </div>
+        </div>
+        <pre class="code-box" id="payloadViewer" style="max-height:290px;"></pre>
+      </div>
+
+      <figure class="evidence-card" style="margin-top:0;">
+        <div class="evidence-head">
+          <div class="evidence-head-left">
+            <span class="badge b-crimson">Architecture Visual 2 / 3</span>
+            <strong>درع Silver وعزل أحداث Chaos</strong>
+          </div>
+          <button type="button" class="btn btn-cobalt" onclick="openShot(1)">🔍 تكبير</button>
+        </div>
+        <div class="evidence-body" style="padding:10px;">
+          <img class="evidence-img" src="assets/ch4_order_lifecycle_quarantine.png" alt="Order Lifecycle Stations and Silver Quarantine Shield intercepting defective chaos parcels" loading="lazy" onclick="openShot(1)" />
+        </div>
+        <figcaption class="evidence-cap" style="font-size:0.8rem;">
+          الأحداث السليمة بتعدي الـ 4 محطات (<span class="mono">created &rarr; paid &rarr; shipped &rarr; delivered</span>) وتوصل للكريستالة الخضرا، بينما الحدث اللي سعره بالسالب بيصطدم بالدرع ويتحوّل أوتوماتيك لجدول الـ Quarantine.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ACT 3: PYTHON CODE WALKTHROUGH (7 MODULES) -->
+  <section class="act card gsap-act" id="act3" data-act="3">
+    <div class="act-head">
+      <div>
+        <span class="badge b-amber">المشهد 3 · تشريح كود البايثون سطر بسطر (Code Walkthrough)</span>
+        <h2>الـ 7 وحدات جوه <span class="mono">retail_event_producer.py</span> — ليه اتكتبت كده وإزاي تحمي الداتا؟</h2>
+        <p>اختار أي Module عشان تشوف الكود الفعلي بتاعه، الفكرة الهندسية وراه بالمصري، والـ Unit Test اللي بيضمن إنه شغّال صح.</p>
+      </div>
+      <span class="badge b-sky mono">1,266 Lines · 0 External Secrets</span>
+    </div>
+
+    <div class="pills" id="codeModTabs" style="margin-bottom:14px;"></div>
+
+    <div class="grid-2">
+      <div class="mini-card" id="codeModExplain" style="background:var(--bg-elev);"></div>
+      <div>
+        <pre class="code-box" id="codeModSource" style="max-height:390px;"></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT 4: HISTORICAL BACKFILL (2019-2026) ANALYTICS + CHART.JS + ARTWORK 3 -->
+  <section class="act card gsap-act" id="act4" data-act="4">
+    <div class="act-head">
+      <div>
+        <span class="badge b-cobalt">المشهد 4 · الـ Historical Backfill (2019–2026) وتكامل SCD Type 2</span>
+        <h2>إزاي مدّينا داتا Olist 8 سنين قدام بنمو واقعي وربطنا النجوم بتأخير الشحن؟</h2>
+        <p>تحليل بصري لأوزان النمو والموسمية، وتوزيع تقييمات MongoDB اللي بيطلعه المحاكي، ومقارنة الـ Dataset Scope الموثقة.</p>
+      </div>
+      <div class="pills">
+        <button type="button" class="pill active" onclick="toggleWeightChart('years', this)">أوزان السنين (2019–2026)</button>
+        <button type="button" class="pill" onclick="toggleWeightChart('months', this)">موسمية الشهور (Black Friday)</button>
+      </div>
+    </div>
+
+    <figure class="evidence-card" style="margin-top:0; margin-bottom:20px;">
+      <div class="evidence-head">
+        <div class="evidence-head-left">
+          <span class="badge b-amber">Architecture Visual 3 / 3</span>
+          <strong>بانوراما الـ Historical Backfill 2019–2026 + حركة العملاء على خريطة البرازيل (SCD Type 2)</strong>
+        </div>
+        <button type="button" class="btn btn-cobalt" onclick="openShot(2)">🔍 تكبير الدقة الكاملة</button>
+      </div>
+      <div class="evidence-body">
+        <img class="evidence-img" src="assets/ch4_backfill_timeline_2019_2026.png" alt="8-step 2019-2026 growth horizon, seasonal ribbons, Brazil SCD2 migration map, split payment tokens and review stars" loading="lazy" onclick="openShot(2)" />
+      </div>
+      <figcaption class="evidence-cap">
+        <strong>اللي بيحصل فعليًا في <span class="mono">generate_historical_order()</span>:</strong> سلم النمو من 2019 لـ 2026 بموجات Black Friday في نوفمبر، عملاء متكررين (<span class="mono">14%</span>) منهم <span class="mono">30%</span> بيغيروا ولايتهم في البرازيل لتشغيل <strong>SCD Type 2</strong> في Gold، مع <span class="mono">5%</span> Split Payments وتقييمات نجوم مرتبطة بالتوصيل.
+      </figcaption>
+    </figure>
+
+    <div class="grid-2" style="margin-bottom:18px;">
+      <div class="chart-box"><canvas id="chartWeights"></canvas></div>
+      <div class="chart-box"><canvas id="chartReviewSla"></canvas></div>
+    </div>
+
+    <div class="mini-card" style="background:var(--bg-elev);">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <strong>Dataset Scope: الأرقام الموثقة قبل وبعد الـ Simulator Backfill</strong>
+        <span class="badge b-emerald">0.00 BRL Variance Verified</span>
+      </div>
+      <div class="grid-3">
+        <div class="mini-card">
+          <span class="badge b-cobalt">Olist Baseline (2016–2018)</span>
+          <span class="big">99,441 Orders</span>
+          <span style="font-size:0.82rem; color:var(--ink-soft);"><span class="mono">112,650</span> Line Items · <span class="mono">R$ 13.59M</span> GMV · <span class="mono">96,096</span> Unique Customers</span>
+        </div>
+        <div class="mini-card">
+          <span class="badge b-emerald">Combined + Backfill (2016–2026)</span>
+          <span class="big" style="color:var(--emerald);">103,446 Orders</span>
+          <span style="font-size:0.82rem; color:var(--ink-soft);"><span class="mono">117,386</span> Line Items · <span class="mono">R$ 14.18M</span> GMV · <span class="mono">831</span> SCD2 Historical Versions</span>
+        </div>
+        <div class="mini-card">
+          <span class="badge b-amber">SCD2 + Split Payment Logic</span>
+          <span class="big" style="color:var(--amber);">30% Geo Move</span>
+          <span style="font-size:0.82rem; color:var(--ink-soft);">كل عميل متكرر (14%) عنده فرصة 30% يغيّر المدينة/الولاية عشان يفتح Version جديدة في <span class="mono">gold.dim_customer</span></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT 5: INTERACTIVE 6-SCENARIO POWERSHELL CLI BUILDER -->
+  <section class="act card gsap-act" id="act5" data-act="5">
+    <div class="act-head">
+      <div>
+        <span class="badge b-emerald">المشهد 5 · مصنع أوامر التشغيل (Interactive 6-Scenario CLI Builder)</span>
+        <h2>اختار السيناريو واضبط المعاملات — وخد أمر Windows PowerShell جاهز للتنفيذ فورًا</h2>
+        <p>الـ 6 سيناريوهات الرسمية اللي جربناها: من Dry Run آمن لحد البث المزدوج والـ Historical Backfill (2019–2026) وتنظيف داتا التجارب.</p>
+      </div>
+      <button type="button" class="btn btn-cobalt" id="copyCliBtn" onclick="copyCliCmd()">📋 نسخ أمر PowerShell</button>
+    </div>
+
+    <div class="cli-presets" id="cliPresets"></div>
+
+    <div class="cli-ctrl-grid">
+      <div class="ctrl-field">
+        <label>--target</label>
+        <select id="cliTarget" onchange="rebuildCli()">
+          <option value="eventstream">eventstream (Speed)</option>
+          <option value="oltp">oltp (SQL + Mongo)</option>
+          <option value="both">both (Dual-Path)</option>
+        </select>
+      </div>
+      <div class="ctrl-field">
+        <label>--mode</label>
+        <select id="cliMode" onchange="rebuildCli()">
+          <option value="burst">burst</option>
+          <option value="live">live</option>
+        </select>
+      </div>
+      <div class="ctrl-field">
+        <label>--orders (0 = Loop في live)</label>
+        <input type="number" id="cliOrders" value="20" min="0" max="50000" oninput="rebuildCli()" />
+      </div>
+      <div class="ctrl-field">
+        <label>--chaos-rate / --cancel-rate</label>
+        <div style="display:flex; gap:6px;">
+          <input type="number" id="cliChaos" value="0.0" min="0" max="1" step="0.05" oninput="rebuildCli()" title="chaos-rate" />
+          <input type="number" id="cliCancel" value="0.10" min="0" max="1" step="0.05" oninput="rebuildCli()" title="cancel-rate" />
+        </div>
+      </div>
+      <div class="ctrl-field">
+        <label>--start-date (اختياري للـ Backfill)</label>
+        <input type="text" id="cliStart" placeholder="2019-01-01" oninput="rebuildCli()" />
+      </div>
+      <div class="ctrl-field">
+        <label>--end-date</label>
+        <input type="text" id="cliEnd" placeholder="2026-12-12" oninput="rebuildCli()" />
+      </div>
+      <div class="ctrl-field">
+        <label>--batch-size / --seed</label>
+        <div style="display:flex; gap:6px;">
+          <input type="number" id="cliBatch" value="500" min="1" max="5000" oninput="rebuildCli()" title="batch-size" />
+          <input type="text" id="cliSeed" placeholder="42" oninput="rebuildCli()" title="seed" />
+        </div>
+      </div>
+      <div class="ctrl-field" style="justify-content:center;">
+        <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+          <input type="checkbox" id="cliReviews" onchange="rebuildCli()" /> --with-reviews
+        </label>
+        <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+          <input type="checkbox" id="cliDry" onchange="rebuildCli()" /> --dry-run (آمن)
+        </label>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <div style="margin-bottom:6px; font-size:0.82rem; color:var(--ink-muted);">أمر التشغيل المباشر (Windows PowerShell من جذر الـ Repo):</div>
+        <pre class="code-box" id="cliOutput" style="white-space:pre-wrap; word-break:break-word; min-height:115px;"></pre>
+        <div class="mini-card" id="cliDescBox" style="margin-top:12px; background:var(--bg-elev); font-size:0.86rem;"></div>
+      </div>
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span style="font-size:0.82rem; color:var(--ink-muted);">تنظيف بيانات التجارب (<span class="mono">51a00000*</span> بس — من غير لمس Olist الأصلية):</span>
+          <span class="badge b-amber">Safe Cleanup SQL + Mongo</span>
+        </div>
+        <pre class="code-box">-- SQL Server (Cloud_Retail_Data_Lakehouse_v2):
+DELETE FROM dbo.order_payments WHERE order_id    LIKE '51a00000%';
+DELETE FROM dbo.order_items    WHERE order_id    LIKE '51a00000%';
+DELETE FROM dbo.orders         WHERE order_id    LIKE '51a00000%';
+DELETE FROM dbo.customers      WHERE customer_id LIKE '51a00000%';
+
+// MongoDB Compass / mongosh (retail_reviews):
+db.order_reviews.deleteMany({ order_id: /^51a00000/ });</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT 6: FABRIC EVENTSTREAM + VERIFIED SQL TABS + 11/11 UNIT TESTS -->
+  <section class="act card gsap-act" id="act6" data-act="6">
+    <div class="act-head">
+      <div>
+        <span class="badge b-sky">المشهد 6 · ربط Fabric Eventstream ومعالجة Silver / Gold + الاختبارات</span>
+        <h2>من ساعة ما الحدث يوصل <span class="mono">ES_Retail_Order_Lifecycle</span> لحد ظهوره في Power BI Live Monitor</h2>
+        <p>الخطوات المعتمدة في Microsoft Fabric، والـ <span class="mono">%%sql</span> الفعلي من نوتبوك الـ Streaming، وقائمة الـ 11 Unit Test اللي بتحرس الكود.</p>
+      </div>
+      <span class="badge b-emerald">20 / 20 Unit Tests Passing (1.31s)</span>
+    </div>
+
+    <div class="grid-4" style="margin-bottom:18px;">
+      <div class="mini-card">
+        <span class="badge b-sky">1. Fabric Item</span>
+        <h3 style="margin:8px 0 4px; font-size:0.96rem;">ES_Retail_Order_Lifecycle</h3>
+        <p style="margin:0; font-size:0.8rem; color:var(--ink-soft);">في Workspace <span class="mono">dev_env</span> بنعمل Eventstream جديد ونسيب <span class="mono">Schema-aware</span> مقفول عشان مرونة JSON v1.0.</p>
+      </div>
+      <div class="mini-card">
+        <span class="badge b-cobalt">2. Custom Endpoint</span>
+        <h3 style="margin:8px 0 4px; font-size:0.96rem;">Python_Retail_Producer</h3>
+        <p style="margin:0; font-size:0.8rem; color:var(--ink-soft);">نعمل Publish ونسحب <span class="mono">Connection string–primary key</span> من تبويب <strong>Event Hub</strong> (مش Kafka) ونحطه في <span class="mono">.env</span> بس.</p>
+      </div>
+      <div class="mini-card">
+        <span class="badge b-emerald">3. Destination Table</span>
+        <h3 style="margin:8px 0 4px; font-size:0.96rem;">bronze_stream.order_lifecycle_events</h3>
+        <p style="margin:0; font-size:0.8rem; color:var(--ink-soft);">Direct Ingestion بصيغة <strong>JSON</strong> جوه <span class="mono">Retail_Analytics_Lakehouse</span> مع تقليل Minimum rows لوصول أسرع.</p>
+      </div>
+      <div class="mini-card">
+        <span class="badge b-amber">4. Power BI Direct</span>
+        <h3 style="margin:8px 0 4px; font-size:0.96rem;">gold.fact_live_orders</h3>
+        <p style="margin:0; font-size:0.8rem; color:var(--ink-soft);">Delta Table مبني في Silver/Gold وبيغذّي صفحة <strong>Live Streaming Monitor</strong> في PBIP بـ 4 DAX KPIs.</p>
+      </div>
+    </div>
+
+    <div style="margin-bottom:18px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <div class="pills" id="sqlTabs">
+          <button type="button" class="pill active" onclick="setSqlTab('quar', this)">1. Silver Quarantine (%%sql)</button>
+          <button type="button" class="pill" onclick="setSqlTab('silver', this)">2. Silver Dedup &amp; Typing (%%sql)</button>
+          <button type="button" class="pill" onclick="setSqlTab('gold', this)">3. Gold fact_live_orders (%%sql)</button>
+          <button type="button" class="pill" onclick="setSqlTab('check', this)">4. View &amp; Counts Check (%%sql)</button>
+        </div>
+        <button type="button" class="btn btn-top" id="copySqlBtn" onclick="copySqlTab()">📋 نسخ كود %%sql</button>
+      </div>
+      <pre class="code-box" id="sqlCodeViewer" style="max-height:330px;"></pre>
+    </div>
+
+    <div>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <strong>الـ 11 Unit Tests الخاصة بالـ Simulator في <span class="mono">tests/test_retail_event_producer.py</span></strong>
+        <span class="mono" style="font-size:0.78rem; color:var(--emerald);">python -m unittest discover -s tests -v &rarr; Ran 20 tests OK</span>
+      </div>
+      <div class="test-grid" id="unitTestGrid"></div>
+    </div>
+  </section>
+
+  <!-- ACT 7: INCREMENTAL WATERMARK, DELTA MERGE INTO & FABRIC DAG ORCHESTRATION -->
+  <section class="act card gsap-act" id="act7" data-act="7">
+    <div class="act-head">
+      <div>
+        <span class="badge b-emerald">المشهد 7 · Incremental Watermark &amp; Delta MERGE INTO &amp; DAG Orchestration</span>
+        <h2>من <span class="mono">etl_bronze_watermark</span> لـ <span class="mono">Delta MERGE INTO</span> في Silver و Gold مع بوابة Quality Gate</h2>
+        <p>إزاي الـ Pipeline بتسحب بس الصفوف الجديدة، تدمجها بـ Null-Safe <span class="mono">&lt;=&gt;</span> من غير إعادة كتابة 112K صف، وتضمن <span class="mono">Idempotency</span> 100%.</p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a class="btn btn-top" target="_blank" rel="noopener" href="../../sql/ingestion/etl_bronze_watermark.sql">🗄️ etl_bronze_watermark.sql &nearr;</a>
+        <a class="btn btn-top" target="_blank" rel="noopener" href="../../notebooks/silver/incremental/NB_Orchestrate_Silver.ipynb">🔗 NB_Orchestrate_Silver &nearr;</a>
+        <a class="btn btn-cobalt" target="_blank" rel="noopener" href="../../notebooks/gold/incremental/NB_Orchestrate_Gold.ipynb">🛡️ NB_Orchestrate_Gold &nearr;</a>
+      </div>
+    </div>
+
+    <figure class="evidence-card" style="margin-top:0; margin-bottom:20px;">
+      <div class="evidence-head">
+        <div class="evidence-head-left">
+          <span class="badge b-amber">Architecture Visual 4 / 4</span>
+          <strong>مخطط دورة Incremental: ساعة Watermark ← DAG من 3 مراحل ← منشور Delta MERGE ← درع Quality Gate</strong>
+        </div>
+        <button type="button" class="btn btn-cobalt" onclick="openShot(3)">🔍 تكبير الدقة الكاملة (Lightbox)</button>
+      </div>
+      <div class="evidence-body">
+        <img class="evidence-img" src="assets/ch4_incremental_merge_dag.png" alt="Incremental Watermark ring feeding a 3-stage DAG, Delta MERGE prism splitting inserted/updated/skipped rows, and Emerald Quality Gate protecting Gold Star Schema" loading="lazy" onclick="openShot(3)" />
+      </div>
+      <figcaption class="evidence-cap">
+        <strong>المسار الكامل في التشغيل المتكرر:</strong> ساعة <span class="mono">loaded_at</span> بتعدّي الجديد بس؛ الـ DAG بيشغّل الجداول الآباء قبل الأبناء؛ منشور <span class="mono">Delta MERGE INTO</span> بيفصل الصفوف لـ <strong>Insert</strong> (أخضر) و <strong>Update</strong> (أصفر) ويتجاهل المكرر (<strong>Skip / Idempotent</strong>)؛ وأخيرًا بوابة <strong>9 Checks + Financial Parity</strong> بتحمي الـ Star Schema قبل تحديث Power BI.
+      </figcaption>
+    </figure>
+
+    <!-- Interactive Delta MERGE INTO Simulator -->
+    <div class="mini-card" style="background:var(--bg-elev); margin-bottom:18px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <div>
+          <span class="badge b-cobalt">Interactive Lab · Delta MERGE INTO &amp; Idempotency</span>
+          <h3 style="margin:6px 0 2px; font-size:1.12rem;">محاكي دمج دفعات الـ Simulator جوه <span class="mono">silver.order_items</span> و <span class="mono">gold.fact_order_items</span></h3>
+          <span style="font-size:0.82rem; color:var(--ink-muted);">جرّب تدخل دفعة جديدة، وبعدين شغّل نفس الدفعة تاني عشان تثبت الـ Idempotency (صفر تكرار!)، أو قارن بالـ Overwrite القديم.</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-cobalt" onclick="runMergeSim('batch')">⚡ شغّل دفعة (+7 New · +2 Update · +3 Identical)</button>
+          <button type="button" class="btn btn-emerald" onclick="runMergeSim('rerun')">🔁 أعد تشغيل نفس الدفعة (Idempotency)</button>
+          <button type="button" class="btn btn-crimson" onclick="runMergeSim('trap')">💥 فخ الـ Overwrite والـ assert ==</button>
+          <button type="button" class="btn" onclick="runMergeSim('reset')">🔄 تصفير</button>
+        </div>
+      </div>
+
+      <div class="grid-4" style="margin-bottom:14px;">
+        <div class="mini-card" style="padding:12px 14px;">
+          <span class="badge b-sky">Target Delta Rows</span>
+          <span class="big" id="mergeTotalRows">112,650</span>
+          <span style="font-size:0.75rem; color:var(--ink-muted);">نقطة البداية: Olist Baseline</span>
+        </div>
+        <div class="mini-card" style="padding:12px 14px;">
+          <span class="badge b-emerald">WHEN NOT MATCHED (Insert)</span>
+          <span class="big" id="mergeIns" style="color:var(--emerald);">0</span>
+          <span style="font-size:0.75rem; color:var(--ink-muted);">صفوف <span class="mono">51a00000*</span> جديدة</span>
+        </div>
+        <div class="mini-card" style="padding:12px 14px;">
+          <span class="badge b-amber">MATCHED &amp; Changed (Update)</span>
+          <span class="big" id="mergeUpd" style="color:var(--amber);">0</span>
+          <span style="font-size:0.75rem; color:var(--ink-muted);">تعدّلت بـ Null-Safe <span class="mono">&lt;=&gt;</span></span>
+        </div>
+        <div class="mini-card" style="padding:12px 14px;">
+          <span class="badge b-cobalt">Skipped (0 Write I/O)</span>
+          <span class="big" id="mergeSkip" style="color:var(--cyan);">0</span>
+          <span style="font-size:0.75rem; color:var(--ink-muted);">Watermark: <span class="mono" id="mergeWm">2026-12-12 00:00</span></span>
+        </div>
+      </div>
+
+      <div id="mergeVerdictBox" style="padding:11px 14px; border-radius:12px; background:var(--bg-card); border:1px solid var(--line-strong); font-size:0.86rem; margin-bottom:12px;"></div>
+
+      <div style="overflow-x:auto;">
+        <table class="merge-tbl">
+          <thead>
+            <tr><th>order_id (PK)</th><th>order_item_id</th><th>Old Price</th><th>Incoming Price</th><th>Matched Condition</th><th>Action Executed</th></tr>
+          </thead>
+          <tbody id="mergeDiffBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 3-Tier Incremental Architecture & Verbatim Repo Code -->
+    <div>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <div class="pills" id="incTierTabs">
+          <button type="button" class="pill active" onclick="setIncTab('watermark', this)">1. Bronze Watermark (SQL Server)</button>
+          <button type="button" class="pill" onclick="setIncTab('silver_dag', this)">2. Silver DAG &amp; Null-Safe MERGE</button>
+          <button type="button" class="pill" onclick="setIncTab('gold_dag', this)">3. Gold DAG, Point-in-Time SCD2 &amp; Quality Gate</button>
+        </div>
+        <span class="badge b-sky mono">- INTERVAL 1 HOUR Safety Overlap</span>
+      </div>
+      <div class="grid-2">
+        <div class="mini-card" id="incTierVisual" style="background:var(--bg-elev);"></div>
+        <pre class="code-box" id="incTierCode" style="max-height:390px;"></pre>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>الفصل 4: محاكي الأحداث والبث الحي + Merge &amp; Incremental (`retail_event_producer.py` + `NB_Orchestrate_Silver/Gold`) — Olist Retail Lakehouse</span>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a class="btn btn-top" href="Chapter_03_Silver_Solution_Story_AR.html">&rarr; الفصل 3: Silver Story</a>
+      <a class="btn btn-cobalt" href="Business_and_Gold_Blueprint_AR.html">التالي: مخطط Gold &larr;</a>
+      <a class="btn btn-top" href="index_AR.html">رجوع للبوابة 3D</a>
+    </div>
+  </footer>
+</main>
+
+<div class="pres-bar">
+  <button class="btn btn-top" type="button" onclick="jumpAct(-1)">&rarr; المشهد السابق</button>
+  <span class="mono" id="presLabel">Act 0 / 7</span>
+  <button class="btn btn-top" type="button" onclick="jumpAct(1)">المشهد التالي &larr;</button>
+  <button class="btn btn-crimson" type="button" onclick="togglePresMode()">خروج (Esc)</button>
+</div>
+
+<!-- Lightbox Modal for the 4 Chapter 4 Architecture Visuals -->
+<div class="shot-lightbox" id="shotLightbox" role="dialog" aria-modal="true" aria-label="Architecture Visual Viewer">
+  <div class="shot-bar">
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <span class="badge b-sky mono" id="shotCounter">1 / 4</span>
+      <strong id="shotTitle" style="font-size:0.96rem;"></strong>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn btn-top" type="button" onclick="stepShot(-1)">&rarr; السابقة</button>
+      <button class="btn btn-top" type="button" onclick="stepShot(1)">التالية &larr;</button>
+      <button class="btn btn-top" type="button" onclick="setShotZoom('fit')">ملء الشاشة</button>
+      <button class="btn btn-top" type="button" onclick="setShotZoom('native')">100% الحجم الأصلي</button>
+      <button class="btn btn-top" type="button" onclick="setShotZoom('150')">150% تكبير</button>
+      <button class="btn btn-crimson" type="button" onclick="closeShot()">إغلاق ✕</button>
+    </div>
+  </div>
+  <div class="shot-stage" id="shotStage" onclick="if(event.target===this) closeShot()">
+    <img id="shotModalImg" class="zoom-fit" alt="" />
+  </div>
+  <div class="shot-foot">
+    <span id="shotCaption"></span>
+    <span class="mono" id="shotResPill"></span>
+  </div>
+</div>
+
+<script>
+  function escHtml(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  /* 1. Lightbox metadata for the 3 bespoke Chapter 4 visuals */
+  const CH4_SHOTS = [
+    {
+      src: 'assets/ch4_dual_path_architecture.png',
+      title: '1. المعمارية المزدوجة (Dual-Path Architecture)',
+      cap: 'سكريبت واحد (retail_event_producer.py) بيغذي مسار Speed (Fabric Eventstream) ومسار Batch / OLTP (SQL Server + MongoDB) بالتوازي.',
+      res: '1344 x 756 PNG'
+    },
+    {
+      src: 'assets/ch4_order_lifecycle_quarantine.png',
+      title: '2. دورة حياة الطلب ودرع Silver Quarantine Shield',
+      cap: 'الأحداث الصالحة بتعدّي للجدول النضيف، والأحداث المكسورة (--chaos-rate: unit_price <= 0) بتتحوّل فورًا لـ silver._quarantine_order_lifecycle_events.',
+      res: '1344 x 756 PNG'
+    },
+    {
+      src: 'assets/ch4_backfill_timeline_2019_2026.png',
+      title: '3. بانوراما الـ Historical Backfill 2019–2026 + حركة العملاء (SCD Type 2)',
+      cap: 'نمو متدرج 8 سنين بمواسم Black Friday + عملاء مكررين 14% (30% بيغيروا ولايتهم في البرازيل لتشغيل SCD2) + تقييمات مرتبطة بالتأخير.',
+      res: '1344 x 756 PNG'
+    },
+    {
+      src: 'assets/ch4_incremental_merge_dag.png',
+      title: '4. مسار Incremental Watermark & Delta MERGE INTO & Quality Gate',
+      cap: 'فلترة التوقيت عبر loaded_at ← تشغيل الـ DAG بالترتيب ← منشور Delta MERGE (Insert / Update / Skip) ← بوابة 9 Checks تحمي الـ Star Schema.',
+      res: '1344 x 756 PNG'
+    }
+  ];
+  let curShotIdx = 0;
+  let curShotZoom = 'fit';
+
+  function setShotZoom(mode) {
+    curShotZoom = mode;
+    const img = document.getElementById('shotModalImg');
+    if (img) img.className = mode === 'fit' ? 'zoom-fit' : (mode === '150' ? 'zoom-150' : 'zoom-native');
+  }
+  function openShot(idx) {
+    curShotIdx = Math.max(0, Math.min(CH4_SHOTS.length - 1, idx));
+    const m = CH4_SHOTS[curShotIdx];
+    const modal = document.getElementById('shotLightbox');
+    const modalImg = document.getElementById('shotModalImg');
+    if (!modal || !modalImg) return;
+    modalImg.src = m.src;
+    modalImg.alt = m.title;
+    document.getElementById('shotCounter').textContent = (curShotIdx + 1) + ' / ' + CH4_SHOTS.length;
+    document.getElementById('shotTitle').textContent = m.title;
+    document.getElementById('shotCaption').textContent = m.cap;
+    document.getElementById('shotResPill').textContent = m.res;
+    setShotZoom(curShotZoom);
+    modal.classList.add('open');
+  }
+  function closeShot() {
+    const modal = document.getElementById('shotLightbox');
+    if (modal) modal.classList.remove('open');
+  }
+  function stepShot(delta) { openShot((curShotIdx + delta + CH4_SHOTS.length) % CH4_SHOTS.length); }
+
+  /* 2. Act 1 — 6-Stage Architecture Inspector */
+  const STAGES = [
+    {
+      badge: 'Stage 1 · Real Reference Sampling',
+      title: 'OlistReferenceCatalog.load() — استخدام كتالوج Olist الحقيقي بدل أرقام وهمية',
+      why: 'بدل ما المحاكي يألف IDs عشوائية تكسر الـ Joins في Gold، بيسحب لحد 5,000 صف حقيقي من olist_order_items_dataset.csv و olist_customers_dataset.csv (مع وجود FALLBACK_ITEMS لو الملفات مش موجودة وقت الـ Unit Tests).',
+      contract: 'كل product_id و seller_id بيتفحص إنه 32 حرف hex وسعره > 0؛ وكده أي Order جديد بيربط أوتوماتيك مع gold.dim_product و gold.dim_seller.',
+      io: 'Input: datasets/Olist-Store/*.csv | Output: In-memory items + Brazil zip/city/state pool'
+    },
+    {
+      badge: 'Stage 2 · Lifecycle + 2019–2026 Generator',
+      title: 'generate_order_lifecycle() & generate_historical_order()',
+      why: 'دالتين حسب الاحتياج: الأولى بتولّد أحداث لحظية بالثواني للبث الحي (مع دعم --chaos-rate لحقن أسعار سالبة)، والتانية بتولّد أوردرات تاريخية من 2019 لـ 2026 بأوزان نمو سنوي ومواسم Black Friday و 5% Split Payments.',
+      contract: 'كل order_id و customer_id بيبدأ بـ SIM_HEX_PREFIX = "51a00000" + 24 حرف hex عشوائي (32 حرف بالظبط) عشان يعدّي Silver Regex ويفضل سهل العزل والمسح.',
+      io: 'Invariants: SUM(item price + freight) == SUM(payments) بفرق 0.00، وترتيب زمني صارم t_purchase <= t_approved <= t_carrier <= t_delivered'
+    },
+    {
+      badge: 'Stage 3 · Speed Layer Cloud Publisher',
+      title: 'EventStreamPublisher — البث لـ Fabric Eventstream عبر Event Hubs Protocol',
+      why: 'بيستخدم مكتبة azure-eventhub (EventHubProducerClient) ويتصل بـ Custom Endpoint بتاع Fabric Eventstream عبر TLS ومفتاح SAS.',
+      contract: 'لو Batch واحدة اتمَلَت وطلع ValueError (حد 1 MB)، الدالة بتبعت الـ Batch الحالية فورًا وتفتح Batch جديدة من غير ما تضيع Event واحد.',
+      io: 'Protocol: AMQPS / Event Hubs | Env Var: FABRIC_EVENTSTREAM_CONNECTION_STRING'
+    },
+    {
+      badge: 'Stage 4 · OLTP + MongoDB Dual-Path Writer',
+      title: 'OltpWriter + build_mongo_review_doc() — حقن SQL Server و MongoDB',
+      why: 'بيكتب في SQL Server بالترتيب (customers -> orders -> order_items -> order_payments) جوه Transaction واحدة بـ rollback لو حصل أي خطأ، وفي وضع البث المجمع بيستخدم fast_executemany و insert_many كل 500 صف.',
+      contract: 'لو معاه --with-reviews، بيبني Nested BSON Document في MongoDB بتقييم مرتبط فعليًا بتأخير الشحن (is_late_delivery) ومستوفي لكل حقول $jsonSchema.',
+      io: 'SQL: pyodbc (1433) | MongoDB: pymongo + timestamps.loaded_at للـ Incremental Watermark'
+    },
+    {
+      badge: 'Stage 5 · Silver Refinery & Quarantine Shield',
+      title: 'NB_Streaming_Order_Lifecycle_Silver_Gold — تنقية ومنع تكرار وعزل',
+      why: 'عمرنا ما نطلع داتا Streaming من Bronze للـ Dashboard مباشرة! النوتبوك بتقرأ من bronze_stream.order_lifecycle_events وتفصل أي حدث معطوب لـ Quarantine.',
+      contract: 'بتعمل Deduplication بـ ROW_NUMBER() على event_id، وتحوّل الأسعار لـ DECIMAL(12,2)، وتعزل أي unit_price <= 0 أو hex32 بايظ أو is_chaos_injected = true.',
+      io: 'Outputs: silver.order_lifecycle_events + silver._quarantine_order_lifecycle_events'
+    },
+    {
+      badge: 'Stage 6 · Gold Live Fact Table & SCD Type 2 Integration',
+      title: 'gold.fact_live_orders + vw_live_order_current_state + SCD2',
+      why: 'أحداث الـ Eventstream بتنزل في Delta Table حقيقي اسمه gold.fact_live_orders مربوط بـ dim_product و dim_seller عشان صفحة Live Streaming Monitor في Power BI تقرأه لحظيًا، وكمان الـ Backfill في OLTP بيشغّل NB_Orchestrate_Gold ويضيف تاريخ انتقال العملاء لـ SCD Type 2.',
+      contract: 'حساب first_event_utc و last_event_utc و lifecycle_events_count و product_sk و seller_sk لكل طلب فريد.',
+      io: 'Power BI PBIP Live Page (Page 6) + SCD2 Historical Tracking (831 Versions)'
+    }
+  ];
+  function selectStage(idx, btn) {
+    if (btn) { document.querySelectorAll('#stageTabs .stage-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+    const s = STAGES[idx];
+    document.getElementById('stageInspector').innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+        <span class="badge b-sky">${s.badge}</span>
+        <span class="mono" style="font-size:0.76rem; color:var(--ink-muted);">${s.io}</span>
+      </div>
+      <h3 style="margin:0 0 8px; font-size:1.12rem;">${s.title}</h3>
+      <p style="margin:0 0 8px; font-size:0.9rem; color:var(--ink-soft);"><strong>ليه اتعمل بالشكل ده؟</strong> ${s.why}</p>
+      <div style="padding:10px 13px; border-radius:12px; background:var(--bg-card); border:1px solid var(--line); font-size:0.86rem;">
+        <strong style="color:var(--emerald);">الـ Contract والحماية:</strong> ${s.contract}
+      </div>
+    `;
+  }
+
+  /* 3. Act 2 — Interactive Browser Simulator & 60FPS Canvas 2D Flow */
+  let labTarget = 'both';
+  let labStats = { orders: 0, events: 0, gold: 0, quar: 0 };
+  let lastOrderBundle = null;
+  let curPayloadTab = 'json';
+  const simParticles = [];
+
+  function randHex(n) {
+    const chars = '0123456789abcdef';
+    let out = '';
+    for (let i = 0; i < n; i++) out += chars[Math.floor(Math.random() * 16)];
+    return out;
+  }
+  function setLabTarget(t, btn) {
+    labTarget = t;
+    document.getElementById('simTargetBadge').textContent = t;
+    btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  function resetSimLab() {
+    labStats = { orders: 0, events: 0, gold: 0, quar: 0 };
+    simParticles.length = 0;
+    lastOrderBundle = null;
+    updateLabCounters();
+    spawnSimOrders(1, false);
+  }
+  function updateLabCounters() {
+    document.getElementById('cntOrders').textContent = labStats.orders.toLocaleString('en-US');
+    document.getElementById('cntEvents').textContent = labStats.events.toLocaleString('en-US');
+    document.getElementById('cntGold').textContent = labStats.gold.toLocaleString('en-US');
+    document.getElementById('cntQuar').textContent = labStats.quar.toLocaleString('en-US');
+  }
+
+  const SAMPLE_CITIES = [
+    { state: 'SP', city: 'sao paulo', prod: '4244733e06e7ecb4970a6e2683c13e61', price: 119.90, freight: 14.50 },
+    { state: 'RJ', city: 'rio de janeiro', prod: 'e5f2d52b802189ee658865ca93d83a8f', price: 239.90, freight: 19.93 },
+    { state: 'MG', city: 'belo horizonte', prod: 'c777355d18b72b67abbeef9df44fd0fd', price: 199.00, freight: 17.87 }
+  ];
+
+  function spawnSimOrders(count, forceChaos) {
+    const cancelRate = Number(document.getElementById('simCancelSlider').value) / 100;
+    const chaosRate = forceChaos ? 1.0 : Number(document.getElementById('simChaosSlider').value) / 100;
+    const withRev = document.getElementById('simReviewsChk').checked;
+
+    for (let i = 0; i < count; i++) {
+      const pick = SAMPLE_CITIES[Math.floor(Math.random() * SAMPLE_CITIES.length)];
+      const isChaos = forceChaos || (Math.random() < chaosRate);
+      const isCanceled = !isChaos && (Math.random() < cancelRate);
+      const oid = '51a00000' + randHex(24);
+      const cid = '51a00000' + randHex(24);
+      const seq = labStats.orders + 1;
+      const nowIso = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+      const simTag = `SIM-${nowIso.slice(0,10).replace(/-/g,'')}-${String(seq).padStart(5,'0')}`;
+      const unitPrice = isChaos ? -Math.abs(pick.price) : pick.price;
+      const total = Number(((unitPrice + pick.freight) * 1).toFixed(2));
+      const status = isCanceled ? 'canceled' : 'delivered';
+      const evTypes = isCanceled
+        ? ['order_created', 'order_canceled']
+        : ['order_created', 'payment_authorized', 'order_shipped', 'order_delivered'];
+
+      labStats.orders += 1;
+      if (labTarget === 'eventstream' || labTarget === 'both') labStats.events += evTypes.length;
+      if (isChaos) labStats.quar += evTypes.length;
+      else labStats.gold += 1;
+
+      const lane = isChaos ? 'chaos' : (labTarget === 'oltp' ? 'oltp' : (labTarget === 'eventstream' ? 'speed' : (i % 2 === 0 ? 'speed' : 'oltp')));
+      simParticles.push({ p: 0, speed: 0.008 + Math.random() * 0.005, lane });
+      if (labTarget === 'both' && !isChaos) {
+        simParticles.push({ p: 0.04, speed: 0.007 + Math.random() * 0.004, lane: 'oltp' });
+      }
+
+      lastOrderBundle = {
+        eventJson: {
+          event_id: randHex(8)+'-'+randHex(4)+'-4'+randHex(3)+'-a'+randHex(3)+'-'+randHex(12),
+          event_version: '1.0',
+          event_type: isChaos ? 'order_created' : evTypes[evTypes.length - 1],
+          event_timestamp: nowIso,
+          order_id: oid,
+          sim_tag: simTag,
+          customer_id: cid,
+          customer_state: pick.state,
+          customer_city: pick.city,
+          product_id: pick.prod,
+          seller_id: '48436dade18ac8b2bce089ec2a041202',
+          item_qty: 1,
+          unit_price: unitPrice,
+          freight_value: pick.freight,
+          total_amount: total,
+          payment_type: 'credit_card',
+          payment_installments: 3,
+          cancel_reason: isCanceled ? 'customer_changed_mind' : null,
+          is_synthetic: true,
+          is_chaos_injected: isChaos
+        },
+        sqlTx: `-- Atomic SQL Server TX (--target ${labTarget})\nBEGIN TRANSACTION;\nINSERT INTO dbo.customers VALUES ('${cid}', '...', '01310', '${pick.city}', '${pick.state}');\nINSERT INTO dbo.orders VALUES ('${oid}', '${cid}', '${status}', '${nowIso.slice(0,19).replace('T',' ')}', ...);\nINSERT INTO dbo.order_items VALUES ('${oid}', 1, '${pick.prod}', '48436dade18...', ..., ${unitPrice}, ${pick.freight});\nINSERT INTO dbo.order_payments VALUES ('${oid}', 1, 'credit_card', 3, ${total});\nCOMMIT;`,
+        mongoDoc: withRev && !isChaos ? {
+          _id: `${'51a00000' + randHex(24)}::${oid}`,
+          order_id: oid,
+          review_score: status === 'delivered' ? 5 : 1,
+          comment: { title: status === 'delivered' ? 'Fast Simulated Delivery' : 'Canceled Order Feedback', message: `Synthetic review for ${simTag} (${pick.state}, late=False)` },
+          timestamps: { review_creation_date_raw: nowIso.slice(0,19).replace('T',' '), loaded_at: nowIso, source_timezone_note: 'utc_simulated_event' },
+          source_lineage: { source_system: 'python_retail_simulator', source_file: `simulator://${simTag}`, ingestion_run_id: simTag, schema_version: '1.0' }
+        } : { info: isChaos ? 'Skipped/Quarantined due to unit_price <= 0 (Chaos Mode)' : 'Enable --with-reviews checkbox to generate Nested BSON review doc' }
+      };
+    }
+    updateLabCounters();
+    renderPayload();
+  }
+
+  function setPayloadTab(tab, btn) {
+    curPayloadTab = tab;
+    if (btn) { btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active')); btn.classList.add('active'); }
+    renderPayload();
+  }
+  function renderPayload() {
+    if (!lastOrderBundle) return;
+    const v = document.getElementById('payloadViewer');
+    if (curPayloadTab === 'json') v.textContent = JSON.stringify(lastOrderBundle.eventJson, null, 2);
+    else if (curPayloadTab === 'sql') v.textContent = lastOrderBundle.sqlTx;
+    else v.textContent = JSON.stringify(lastOrderBundle.mongoDoc, null, 2);
+  }
+
+  function startSimFlowCanvas() {
+    const canvas = document.getElementById('simFlowCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    function draw() {
+      const w = canvas.clientWidth || 920;
+      const h = canvas.clientHeight || 295;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+        canvas.width = w * dpr; canvas.height = h * dpr;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const xProd = w * 0.13, yMid = h * 0.50;
+      const xMid1 = w * 0.38, yTop = h * 0.25, yBot = h * 0.76;
+      const xShield = w * 0.62, xGold = w * 0.87, yQuar = h * 0.78;
+
+      function pipe(x1, y1, x2, y2, col, dashed) {
+        ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 2.4;
+        if (dashed) ctx.setLineDash([6, 5]);
+        ctx.beginPath(); ctx.moveTo(x1, y1);
+        ctx.bezierCurveTo((x1+x2)/2, y1, (x1+x2)/2, y2, x2, y2);
+        ctx.stroke(); ctx.restore();
+      }
+      pipe(xProd, yMid, xMid1, yTop, 'rgba(56,189,248,0.45)', false);
+      pipe(xMid1, yTop, xShield, yTop, 'rgba(56,189,248,0.45)', false);
+      pipe(xShield, yTop, xGold, yTop, 'rgba(16,185,129,0.55)', false);
+      pipe(xProd, yMid, xMid1, yBot, 'rgba(245,158,11,0.42)', true);
+      pipe(xMid1, yBot, xGold, yBot, 'rgba(14,165,233,0.45)', false);
+      pipe(xShield, yTop, xShield + w * 0.10, yQuar, 'rgba(244,63,94,0.55)', true);
+
+      function box(cx, cy, bw, bh, border, title, sub) {
+        ctx.save();
+        ctx.fillStyle = '#071742'; ctx.strokeStyle = border; ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.roundRect(cx - bw/2, cy - bh/2, bw, bh, 10);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#F8FAFC'; ctx.font = 'bold 11.5px "IBM Plex Sans Arabic", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(title, cx, cy - 3);
+        ctx.fillStyle = '#93C5FD'; ctx.font = '10px "IBM Plex Mono", monospace';
+        ctx.fillText(sub, cx, cy + 14);
+        ctx.restore();
+      }
+      box(xProd, yMid, 148, 56, '#38BDF8', 'Python Producer', '51a00000* · v1.0');
+      box(xMid1, yTop, 152, 52, '#0EA5E9', 'Fabric Eventstream', 'Event Hubs SAS');
+      box(xShield, yTop, 154, 52, '#1456F1', 'Silver DQ Shield', 'Dedup + hex32 + price>0');
+      box(xGold, yTop, 150, 52, '#10B981', 'gold.fact_live_orders', 'Power BI Live Page');
+      box(xMid1, yBot, 152, 52, '#F59E0B', 'SQL Server + MongoDB', 'fast_executemany + BSON');
+      box(xGold, yBot, 152, 52, '#38BDF8', 'Gold SCD2 + Watermark', 'dim_customer History');
+      box(xShield + w * 0.10, yQuar, 146, 46, '#F43F5E', 'Quarantine Vault', 'unit_price <= 0 / Chaos');
+
+      for (let i = simParticles.length - 1; i >= 0; i--) {
+        const pt = simParticles[i];
+        pt.p += pt.speed;
+        if (pt.p >= 1) { simParticles.splice(i, 1); continue; }
+        let px, py, col;
+        if (pt.lane === 'speed') {
+          col = '#10B981';
+          if (pt.p < 0.34) { const k = pt.p / 0.34; px = xProd + (xMid1 - xProd)*k; py = yMid + (yTop - yMid)*k; }
+          else if (pt.p < 0.68) { const k = (pt.p - 0.34)/0.34; px = xMid1 + (xShield - xMid1)*k; py = yTop; }
+          else { const k = (pt.p - 0.68)/0.32; px = xShield + (xGold - xShield)*k; py = yTop; }
+        } else if (pt.lane === 'oltp') {
+          col = '#F59E0B';
+          if (pt.p < 0.45) { const k = pt.p / 0.45; px = xProd + (xMid1 - xProd)*k; py = yMid + (yBot - yMid)*k; }
+          else { const k = (pt.p - 0.45)/0.55; px = xMid1 + (xGold - xMid1)*k; py = yBot; }
+        } else {
+          col = '#F43F5E';
+          if (pt.p < 0.34) { const k = pt.p / 0.34; px = xProd + (xMid1 - xProd)*k; py = yMid + (yTop - yMid)*k; }
+          else if (pt.p < 0.68) { const k = (pt.p - 0.34)/0.34; px = xMid1 + (xShield - xMid1)*k; py = yTop; }
+          else { const k = (pt.p - 0.68)/0.32; px = xShield + (w * 0.10)*k; py = yTop + (yQuar - yTop)*k; }
+        }
+        ctx.save(); ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      }
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  }
+
+  /* 4. Act 3 — 7-Module Python Code Walkthrough */
+  const CODE_MODULES = [
+    {
+      pill: '1. Contract & Prefix',
+      badge: 'SIM_HEX_PREFIX + HEX32_RE',
+      title: 'عقد البيانات الموحّد Event Contract v1.0 والبادئة 51a00000',
+      why: 'Silver في الـ Lakehouse بترفض أي order_id أو customer_id طوله مش 32 حرف hexadecimal (^[0-9a-f]{32}$). عشان كده عملنا Prefix طوله 8 حروف hex صالحة ("51a00000") + 24 حرف عشوائي: يعني يعدّي فحص Silver بسلام، وفي نفس الوقت نقدر نعزله أو نمسحه بسطر SQL واحد (LIKE \'51a00000%\').',
+      test: 'test_delivered_order_contract_and_hex32_compliance',
+      code: `EVENT_VERSION = "1.0"
+SIM_HEX_PREFIX = "51a00000"  # 8 hex + 24 hex = 32-char hex32 ID
+HEX32_RE = re.compile(r"^[0-9a-f]{32}$")
+
+def make_sim_hex32(rng: random.Random, prefix: str = SIM_HEX_PREFIX) -> str:
+    """Generate a deterministic 32-char lowercase hex ID."""
+    rem = 32 - len(prefix)
+    tail = "".join(rng.choices("0123456789abcdef", k=rem))
+    return f"{prefix}{tail}"`
+    },
+    {
+      pill: '2. OlistReferenceCatalog',
+      badge: 'Real Catalog Sampler + Fallback',
+      title: 'تحميل عينة منتجات وبائعين حقيقية من CSVs بتاعة Olist',
+      why: 'لو المحاكي اخترع product_id أو seller_id مش موجود في الأبعاد بتاعة Gold، كل Joins التقارير هتطلع Null! الكلاس ده بيقرأ لحد 5,000 صنف وعميل من ملفات Olist الأصلية بأسعارها الحقيقية، ولو شغّال في CI/CD من غير CSVs بيقلب أوتوماتيك على FALLBACK_ITEMS.',
+      test: 'setUp() -> OlistReferenceCatalog.load(Path(...))',
+      code: `class OlistReferenceCatalog:
+    @classmethod
+    def load(cls, dataset_dir: Path, max_rows: int = 5000):
+        # Reads real product_id, seller_id, price, freight, and zip/city/state
+        if items_csv.exists():
+            ...
+            if HEX32_RE.match(pid) and HEX32_RE.match(sid) and price > 0:
+                items.append({"product_id": pid, "seller_id": sid, ...})
+        if items and customers:
+            return cls(items=items, customers=customers, source=str(dataset_dir))
+        return cls(items=list(FALLBACK_ITEMS), customers=list(FALLBACK_CUSTOMERS), source="fallback_embedded")`
+    },
+    {
+      pill: '3. Live Lifecycle',
+      badge: 'generate_order_lifecycle()',
+      title: 'مولّد الأحداث اللحظية وحقن أخطاء --chaos-rate',
+      why: 'بيرسم قصة الطلب بالترتيب الزمني المنطقي (created -> paid -> shipped -> delivered أو canceled). ولو عاوزين نختبر إن Silver Shield شغّال، --chaos-rate بتقلب unit_price بالسالب وتعلم الحدث بـ is_chaos_injected = True.',
+      test: 'test_canceled_order_emits_cancel_reason · test_chaos_injection_flags_negative_price',
+      code: `is_chaos = chaos_rate > 0.0 and rng.random() < chaos_rate
+if is_chaos:
+    # Deliberate anomaly for quarantine testing (negative price)
+    unit_price = _q2(-abs(unit_price))
+
+total_amount = _q2((unit_price + freight_value) * item_qty)
+steps = [("order_created", t0, None)]
+if canceled:
+    steps.append(("order_canceled", t0 + timedelta(seconds=rng.randint(5, 45)), cancel_reason))
+else:
+    steps.extend([("payment_authorized", t_auth, None), ("order_shipped", t_ship, None), ("order_delivered", t_deliv, None)])`
+    },
+    {
+      pill: '4. Backfill 2019–2026',
+      badge: 'generate_historical_order()',
+      title: 'محرك الـ Historical Backfill (2019–2026) لاختبار SCD Type 2',
+      why: 'بيوزّع الأوردرات على 8 سنين بأوزان نمو ومواسم Black Friday، وبيحفظ حوض عملاء متكررين (repeat_customer_rate = 14%). لما عميل قديم يشتري تاني، فيه احتمال 30% يغيّر المدينة/الولاية عشان يفتح نسخة جديدة في SCD Type 2 في gold.dim_customer، مع 5% Split Payments وتطابق مالي كامل.',
+      test: 'test_sample_historical_timestamp_bounds_and_year_coverage · test_historical_order_invariants_financial_parity_and_repeat_customers',
+      code: `if repeat_customer_pool and rng.random() < repeat_customer_rate:
+    customer_unique_id = rng.choice(repeat_customer_pool)
+    # 30% chance a returning customer moved/ordered to a new city/state (exercises SCD2)
+    if rng.random() < 0.30:
+        geo = rng.choice(catalog.customers)
+else:
+    customer_unique_id = make_sim_hex32(rng)
+    if repeat_customer_pool is not None and len(repeat_customer_pool) < 2500:
+        repeat_customer_pool.append(customer_unique_id)`
+    },
+    {
+      pill: '5. MongoDB Reviews',
+      badge: 'build_mongo_review_doc()',
+      title: 'بناء Nested BSON Document مطابق 100% لـ $jsonSchema في MongoDB',
+      why: 'النسخة الأولى كانت بتتصفى من الـ Validator عشان حقول source_lineage كانت ناقصة. دلوقتي الدالة بتبني الـ 3 Nested Objects بالكامل (comment و timestamps.loaded_at و source_lineage كاملة بـ SHA-256 placeholder) وبتربط التقييم بتأخير الشحن.',
+      test: 'test_mongo_review_lineage_matches_json_schema · test_build_mongo_review_doc_schema_and_late_score_correlation',
+      code: `return {
+    "_id": f"{review_id}::{order.order_id}",
+    "review_id": review_id, "order_id": order.order_id, "review_score": review_score,
+    "comment": {"title": title_good if review_score >= 4 else title_bad, "message": ...},
+    "timestamps": {"review_creation_date_raw": ..., "loaded_at": now_utc, "source_timezone_note": "utc_simulated_event"},
+    "source_lineage": {
+        "source_system": "python_retail_simulator", "source_file": f"simulator://{order.sim_tag}",
+        "source_file_sha256": "0" * 64, "source_row_number": 1, "ingestion_run_id": order.sim_tag,
+        "sim_tag": order.sim_tag, "ingested_at_utc": now_utc, "schema_version": EVENT_VERSION,
+    },
+}`
+    },
+    {
+      pill: '6. Eventstream Batching',
+      badge: 'EventStreamPublisher',
+      title: 'الإرسال بالـ Event Hubs Protocol وإدارة حجم الـ Batch تلقائيًا',
+      why: 'بدل ما نفتح HTTP Connection لكل حدث أو نخاطر بتجاوز حد الـ 1 MB للرسالة في Event Hubs، بنجمع الأحداث جوه create_batch(). لو الـ Batch اتملت وطلع ValueError، بتتبعت فورًا وتتفتح Batch جديدة.',
+      test: 'test_eventstream_publisher_batches_cleanly',
+      code: `batch = client.create_batch()
+batch_count = 0
+for ev in events:
+    payload = EventData(json.dumps(ev, ensure_ascii=False))
+    try:
+        batch.add(payload)
+        batch_count += 1
+    except ValueError:
+        if batch_count > 0:
+            client.send_batch(batch); sent += batch_count
+        batch = client.create_batch(); batch.add(payload); batch_count = 1`
+    },
+    {
+      pill: '7. OLTP Batch & Redact',
+      badge: 'OltpWriter & redact_secret()',
+      title: 'حقن الـ 4000 طلب في ثواني بـ fast_executemany + إخفاء الأسرار',
+      why: 'في وضع البث الحي write_order بتحقن Order واحد في SQL Server + MongoDB، لكن في الـ Backfill لو عملنا 4000 commit منفرد هياخد وقت طويل؛ فـ write_orders_batch بتجمع كل 500 طلب (fast_executemany=True + insert_many). وكمان redact_secret بتخفي أي SharedAccessKey أو Pwd أو MongoDB URI Password.',
+      test: 'test_oltp_writer_batch_and_historical_dry_run_cli · test_redact_secret_masks_all_credential_formats',
+      code: `cur = self._sql_conn.cursor()
+if hasattr(cur, "fast_executemany"):
+    cur.fast_executemany = True
+try:
+    cur.executemany(self._SQL_INSERT_CUSTOMER, customer_rows)
+    cur.executemany(self._SQL_INSERT_ORDER, order_rows)
+    cur.executemany(self._SQL_INSERT_ITEM, item_rows)
+    cur.executemany(self._SQL_INSERT_PAYMENT, payment_rows)
+    self._sql_conn.commit()
+except Exception:
+    self._sql_conn.rollback(); raise`
+    }
+  ];
+
+  function selectCodeMod(idx, btn) {
+    if (btn) { document.querySelectorAll('#codeModTabs .pill').forEach(p => p.classList.remove('active')); btn.classList.add('active'); }
+    const m = CODE_MODULES[idx];
+    document.getElementById('codeModExplain').innerHTML = `
+      <span class="badge b-amber">${m.badge}</span>
+      <h3 style="margin:10px 0 8px; font-size:1.08rem;">${m.title}</h3>
+      <p style="margin:0 0 12px; font-size:0.9rem; color:var(--ink-soft);">${m.why}</p>
+      <div style="padding:10px 12px; border-radius:12px; background:var(--bg-card); border:1px solid var(--line); font-size:0.82rem;">
+        <strong style="color:var(--emerald);">الاختبار الحامي للوحدة:</strong><br/>
+        <span class="mono" style="color:#38BDF8;">${m.test}</span>
+      </div>
+    `;
+    document.getElementById('codeModSource').textContent = m.code;
+  }
+
+  /* 5. Act 4 — Chart.js Backfill Analytics + Light/Dark Sync */
+  const YEAR_DATA = {
+    labels: ['2019', '2020', '2021', '2022', '2023', '2024', '2025', '2026'],
+    values: [0.72, 0.95, 1.10, 1.00, 1.08, 1.18, 1.30, 1.42],
+    title: 'أوزان النمو السنوي في Backfill (YEAR_GROWTH_WEIGHTS: 2019–2026)'
+  };
+  const MONTH_DATA = {
+    labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov (BF)','Dec'],
+    values: [0.85, 0.82, 0.95, 0.92, 1.12, 0.96, 0.94, 1.02, 0.95, 1.04, 1.55, 1.32],
+    title: 'أوزان الموسمية الشهرية (MONTH_SEASONALITY_WEIGHTS — ذروة Black Friday)'
+  };
+  function toggleWeightChart(mode, btn) {
+    if (btn) { btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active')); btn.classList.add('active'); }
+    if (!window._ch4Charts || !window._ch4Charts.weights) return;
+    const ch = window._ch4Charts.weights;
+    const src = mode === 'months' ? MONTH_DATA : YEAR_DATA;
+    ch.data.labels = src.labels;
+    ch.data.datasets[0].data = src.values;
+    ch.data.datasets[0].backgroundColor = src.values.map(v => v >= 1.3 ? '#F59E0B' : (v >= 1.1 ? '#10B981' : '#1456F1'));
+    ch.options.plugins.title.text = src.title;
+    ch.update();
+  }
+
+  function syncCh4ThemeCharts() {
+    if (!window._ch4Charts) return;
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    const titleCol = isLight ? '#0B1F5C' : '#93C5FD';
+    const tickCol = isLight ? '#1E3A8A' : '#E2E8F0';
+    const gridCol = isLight ? 'rgba(11,31,92,0.10)' : 'rgba(148,163,184,0.14)';
+
+    ['weights', 'reviews'].forEach(k => {
+      const ch = window._ch4Charts[k];
+      if (!ch) return;
+      ch.options.plugins.title.color = titleCol;
+      if (ch.options.plugins.legend) ch.options.plugins.legend.labels.color = tickCol;
+      if (ch.options.scales.x) { ch.options.scales.x.ticks.color = tickCol; ch.options.scales.x.grid.color = gridCol; }
+      if (ch.options.scales.y) { ch.options.scales.y.ticks.color = tickCol; ch.options.scales.y.grid.color = gridCol; }
+      ch.update('none');
+    });
+  }
+
+  /* 6. Act 5 — 6-Scenario PowerShell CLI Builder */
+  const CLI_PRESETS = [
+    {
+      name: '1. Dry Run محلي آمن',
+      tag: 'No Network / No DB',
+      desc: 'بيولّد 5 أوردرات (18 Event) محليًا ببذرة --seed 42 من غير ما يتصل بـ Fabric أو SQL Server أو MongoDB.',
+      cfg: { target:'both', mode:'burst', orders:5, chaos:0, cancel:0.10, start:'', end:'', batch:500, seed:'42', reviews:false, dry:true }
+    },
+    {
+      name: '2. Eventstream Burst (20)',
+      tag: 'Speed Lane (~75 Events)',
+      desc: 'بيبعت 20 طلب دفعة واحدة عبر Event Hubs Protocol مباشرة لجدول bronze_stream.order_lifecycle_events.',
+      cfg: { target:'eventstream', mode:'burst', orders:20, chaos:0, cancel:0.10, start:'', end:'', batch:500, seed:'', reviews:false, dry:false }
+    },
+    {
+      name: '3. Live Demo مستمر',
+      tag: 'orders=0 (Ctrl+C)',
+      desc: 'بيفتح بث حيّ حقيقي يبعت Order جديد كل ثانيتين لحد ما تقفله بـ Ctrl+C؛ ممتاز للعرض اللايف مع الداشبورد.',
+      cfg: { target:'eventstream', mode:'live', orders:0, chaos:0, cancel:0.10, start:'', end:'', batch:500, seed:'', reviews:false, dry:false }
+    },
+    {
+      name: '4. Chaos 10% Quarantine',
+      tag: 'Test DQ Shield',
+      desc: 'بيحقن 10% أخطاء متعمدة (unit_price بالسالب + is_chaos_injected: true) عشان نختبر عزل Quarantine في Silver.',
+      cfg: { target:'eventstream', mode:'burst', orders:20, chaos:0.10, cancel:0.10, start:'', end:'', batch:500, seed:'', reviews:false, dry:false }
+    },
+    {
+      name: '5. Dual-Path (Both)',
+      tag: 'Eventstream + SQL + Mongo',
+      desc: 'بيبعت لـ Fabric Eventstream وفي نفس الوقت بيكتب في SQL Server وتقييمات MongoDB لاختبار الـ Incremental Watermark.',
+      cfg: { target:'both', mode:'live', orders:10, chaos:0, cancel:0.10, start:'', end:'', batch:500, seed:'', reviews:true, dry:false }
+    },
+    {
+      name: '6. Backfill 2019–2026',
+      tag: '4,000 Orders · SCD2',
+      desc: 'بيملى 4,000 طلب في SQL Server + MongoDB عبر 2019–2026 بدفعات 500 طلب وتكرار عملاء 14% لاختبار Gold SCD Type 2.',
+      cfg: { target:'oltp', mode:'burst', orders:4000, chaos:0, cancel:0.03, start:'2019-01-01', end:'2026-12-12', batch:500, seed:'2026', reviews:true, dry:false }
+    }
+  ];
+  let curPresetDesc = CLI_PRESETS[5].desc;
+
+  function applyCliPreset(idx, btn) {
+    if (btn) { document.querySelectorAll('#cliPresets .preset-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+    const p = CLI_PRESETS[idx];
+    const c = p.cfg;
+    document.getElementById('cliTarget').value = c.target;
+    document.getElementById('cliMode').value = c.mode;
+    document.getElementById('cliOrders').value = c.orders;
+    document.getElementById('cliChaos').value = c.chaos;
+    document.getElementById('cliCancel').value = c.cancel;
+    document.getElementById('cliStart').value = c.start;
+    document.getElementById('cliEnd').value = c.end;
+    document.getElementById('cliBatch').value = c.batch;
+    document.getElementById('cliSeed').value = c.seed;
+    document.getElementById('cliReviews').checked = c.reviews;
+    document.getElementById('cliDry').checked = c.dry;
+    curPresetDesc = p.desc;
+    rebuildCli();
+  }
+
+  function rebuildCli() {
+    const t = document.getElementById('cliTarget').value;
+    const m = document.getElementById('cliMode').value;
+    const orders = document.getElementById('cliOrders').value;
+    const chaos = Number(document.getElementById('cliChaos').value);
+    const cancel = Number(document.getElementById('cliCancel').value);
+    const start = document.getElementById('cliStart').value.trim();
+    const end = document.getElementById('cliEnd').value.trim();
+    const batch = document.getElementById('cliBatch').value;
+    const seed = document.getElementById('cliSeed').value.trim();
+    const rev = document.getElementById('cliReviews').checked;
+    const dry = document.getElementById('cliDry').checked;
+
+    const parts = [
+      'python -m src.simulator.retail_event_producer',
+      '--target ' + t,
+      '--mode ' + m,
+      '--orders ' + orders
+    ];
+    if (m === 'live') parts.push('--interval-sec 2');
+    if (start && end) {
+      parts.push('--start-date ' + start, '--end-date ' + end, '--batch-size ' + batch, '--late-delivery-rate 0.09', '--repeat-customer-rate 0.14');
+    }
+    if (cancel !== 0.10) parts.push('--cancel-rate ' + cancel.toFixed(2));
+    if (chaos > 0) parts.push('--chaos-rate ' + chaos.toFixed(2));
+    if (rev) parts.push('--with-reviews');
+    if (seed) parts.push('--seed ' + seed);
+    if (dry) parts.push('--dry-run');
+
+    document.getElementById('cliOutput').textContent = parts.join(' ');
+    const warn = ((start && !end) || (!start && end))
+      ? ' ⚠️ ملحوظة: لازم تحط --start-date و --end-date سوا لتشغيل Backfill.'
+      : '';
+    document.getElementById('cliDescBox').innerHTML = `<strong>شرح الأمر المختار:</strong> ${escHtml(curPresetDesc)}${warn}`;
+  }
+
+  async function copyCliCmd() {
+    const text = document.getElementById('cliOutput').textContent;
+    const btn = document.getElementById('copyCliBtn');
+    try { await navigator.clipboard.writeText(text); btn.textContent = '✅ تم النسخ!'; setTimeout(() => { btn.textContent = '📋 نسخ أمر PowerShell'; }, 1600); }
+    catch { btn.textContent = 'انسخ بـ Ctrl+C'; }
+  }
+
+  /* 7. Act 6 — Verified %%sql Tabs + 11 Unit Tests */
+  const SQL_TABS = {
+    quar: `%%sql
+-- عزل أحداث الجودة المرفوضة و --chaos-rate إلى Silver Quarantine Layer
+CREATE OR REPLACE TABLE silver._quarantine_order_lifecycle_events
+USING DELTA AS
+SELECT
+    *,
+    CONCAT_WS(' | ',
+        CASE WHEN event_id IS NULL OR LENGTH(TRIM(event_id)) = 0 THEN 'MISSING_EVENT_ID' END,
+        CASE WHEN NOT order_id   RLIKE '^[0-9a-f]{32}$' THEN 'INVALID_ORDER_ID_HEX32' END,
+        CASE WHEN NOT product_id RLIKE '^[0-9a-f]{32}$' THEN 'INVALID_PRODUCT_ID_HEX32' END,
+        CASE WHEN NOT seller_id  RLIKE '^[0-9a-f]{32}$' THEN 'INVALID_SELLER_ID_HEX32' END,
+        CASE WHEN CAST(unit_price AS DECIMAL(12,2)) <= 0 THEN 'NON_POSITIVE_UNIT_PRICE' END,
+        CASE WHEN is_chaos_injected = true THEN 'CHAOS_INJECTED_FLAG' END,
+        CASE WHEN event_type NOT IN ('order_created','payment_authorized','order_shipped','order_delivered','order_canceled') THEN 'INVALID_EVENT_TYPE' END
+    ) AS dq_rejection_reason,
+    current_timestamp() AS quarantined_at
+FROM bronze_stream.order_lifecycle_events
+WHERE event_id IS NULL OR LENGTH(TRIM(event_id)) = 0
+   OR NOT order_id   RLIKE '^[0-9a-f]{32}$'
+   OR NOT product_id RLIKE '^[0-9a-f]{32}$'
+   OR NOT seller_id  RLIKE '^[0-9a-f]{32}$'
+   OR CAST(unit_price AS DECIMAL(12,2)) <= 0
+   OR is_chaos_injected = true
+   OR event_type NOT IN ('order_created','payment_authorized','order_shipped','order_delivered','order_canceled');`,
+    silver: `%%sql
+-- منع تكرار event_id وتثبيت DECIMAL(12,2) + TIMESTAMP داخل silver.order_lifecycle_events
+CREATE OR REPLACE TABLE silver.order_lifecycle_events
+USING DELTA AS
+WITH deduped AS (
+    SELECT *, ROW_NUMBER() OVER (PARTITION BY event_id ORDER BY CAST(event_timestamp AS TIMESTAMP) DESC) AS _rn
+    FROM bronze_stream.order_lifecycle_events
+    WHERE event_id IS NOT NULL AND LENGTH(TRIM(event_id)) > 0
+      AND order_id RLIKE '^[0-9a-f]{32}$' AND product_id RLIKE '^[0-9a-f]{32}$' AND seller_id RLIKE '^[0-9a-f]{32}$'
+      AND CAST(unit_price AS DECIMAL(12,2)) > 0 AND COALESCE(is_chaos_injected, false) = false
+      AND event_type IN ('order_created','payment_authorized','order_shipped','order_delivered','order_canceled')
+)
+SELECT
+    TRIM(event_id) AS event_id, TRIM(event_type) AS event_type,
+    CAST(event_timestamp AS TIMESTAMP) AS event_timestamp,
+    LOWER(TRIM(order_id)) AS order_id, TRIM(sim_tag) AS sim_tag,
+    LOWER(TRIM(product_id)) AS product_id, LOWER(TRIM(seller_id)) AS seller_id,
+    CAST(item_qty AS INT) AS item_qty,
+    CAST(unit_price AS DECIMAL(12,2)) AS unit_price,
+    CAST(freight_value AS DECIMAL(12,2)) AS freight_value,
+    CAST(total_amount AS DECIMAL(12,2)) AS total_amount,
+    CAST(is_synthetic AS BOOLEAN) AS is_synthetic,
+    'fabric_eventstream' AS source_system, current_timestamp() AS silver_processed_at
+FROM deduped WHERE _rn = 1;`,
+    gold: `%%sql
+-- بناء جدول الحقيقة الحي gold.fact_live_orders (يقرأه SQL Endpoint & Power BI)
+CREATE OR REPLACE TABLE gold.fact_live_orders
+USING DELTA AS
+WITH order_stats AS (
+    SELECT order_id, COUNT(*) AS lifecycle_events_count,
+           MIN(event_timestamp) AS first_event_utc, MAX(event_timestamp) AS last_event_utc
+    FROM silver.order_lifecycle_events WHERE is_synthetic = true GROUP BY order_id
+),
+ranked AS (
+    SELECT *, ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY event_timestamp DESC) AS rn
+    FROM silver.order_lifecycle_events WHERE is_synthetic = true
+)
+SELECT
+    r.order_id, r.sim_tag, p.product_sk, s.seller_sk,
+    CAST(date_format(r.event_timestamp, 'yyyyMMdd') AS INT) AS event_date_key,
+    r.event_type AS current_event_status, st.lifecycle_events_count,
+    st.first_event_utc, r.event_timestamp AS last_event_utc,
+    r.customer_state, r.product_id, p.product_category_name_english,
+    r.seller_id, s.seller_state, r.total_amount, r.payment_type,
+    (r.event_type = 'order_canceled') AS is_canceled,
+    (r.event_type = 'order_delivered') AS is_delivered,
+    current_timestamp() AS gold_updated_at
+FROM ranked r
+INNER JOIN order_stats st ON r.order_id = st.order_id
+LEFT JOIN gold.dim_product p ON r.product_id = p.product_id
+LEFT JOIN gold.dim_seller  s ON r.seller_id  = s.seller_id
+WHERE r.rn = 1;`,
+    check: `%%sql
+CREATE OR REPLACE VIEW gold.vw_live_order_current_state AS
+SELECT order_id, sim_tag, current_event_status, last_event_utc,
+       customer_state, product_id, product_category_name_english,
+       seller_id, seller_state, item_qty, total_amount, payment_type, cancel_reason
+FROM gold.fact_live_orders;
+
+SELECT 'bronze_stream.order_lifecycle_events' AS layer_obj, COUNT(*) AS row_cnt FROM bronze_stream.order_lifecycle_events
+UNION ALL SELECT 'silver.order_lifecycle_events', COUNT(*) FROM silver.order_lifecycle_events
+UNION ALL SELECT 'silver._quarantine_order_lifecycle_events', COUNT(*) FROM silver._quarantine_order_lifecycle_events
+UNION ALL SELECT 'gold.fact_live_orders', COUNT(*) FROM gold.fact_live_orders
+UNION ALL SELECT 'gold.vw_live_order_current_state', COUNT(*) FROM gold.vw_live_order_current_state;`
+  };
+  function setSqlTab(key, btn) {
+    if (btn) { document.querySelectorAll('#sqlTabs .pill').forEach(p => p.classList.remove('active')); btn.classList.add('active'); }
+    document.getElementById('sqlCodeViewer').textContent = SQL_TABS[key];
+  }
+  async function copySqlTab() {
+    const btn = document.getElementById('copySqlBtn');
+    try { await navigator.clipboard.writeText(document.getElementById('sqlCodeViewer').textContent); btn.textContent = '✅ تم النسخ'; setTimeout(() => { btn.textContent = '📋 نسخ كود %%sql'; }, 1500); }
+    catch { btn.textContent = 'انسخ بـ Ctrl+C'; }
+  }
+
+  const UNIT_TESTS = [
+    ['test_delivered_order_contract_and_hex32_compliance', 'يتأكد إن كل ID 32 حرف hex ويبدأ بـ 51a00000 وتسلسل التواريخ سليم'],
+    ['test_canceled_order_emits_cancel_reason', 'يضمن إن الطلب الملغى بينتهي بـ order_canceled مع cancel_reason'],
+    ['test_chaos_injection_flags_negative_price', 'يتحقق إن --chaos-rate 1.0 بيطلع unit_price < 0 وعلم is_chaos_injected'],
+    ['test_redact_secret_masks_all_credential_formats', 'يضمن إخفاء SharedAccessKey و ODBC Pwd وباسورد MongoDB'],
+    ['test_eventstream_publisher_batches_cleanly', 'يختبر تقسيم الـ Batches وتفادي حد الـ 1 MB وإغلاق العميل'],
+    ['test_dry_run_and_jsonl_output', 'يتأكد إن --dry-run ما بيكتبش في أي داتابيز وبيحفظ JSONL سليم'],
+    ['test_mongo_review_lineage_matches_json_schema', 'يضمن وجود كل حقول source_lineage المطلوبة في $jsonSchema'],
+    ['test_sample_historical_timestamp_bounds_and_year_coverage', 'يتحقق إن عيّنات 2019–2026 بتغطي كل الـ 8 سنين جوه النطاق'],
+    ['test_historical_order_invariants_financial_parity_and_repeat_customers', 'يضمن SUM(price+freight)==SUM(payments) وتكرار العملاء وتأخير الشحن'],
+    ['test_build_mongo_review_doc_schema_and_late_score_correlation', 'يثبت إن متوسط تقييم الطلب في الموعد أعلى من المتأخر'],
+    ['test_oltp_writer_batch_and_historical_dry_run_cli', 'يختبر fast_executemany و write_orders_batch وCLI الـ Backfill']
+  ];
+
+  /* Theme + Presentation Mode + Three.js 3D Dual-Path Arena */
+  function toggleTheme() {
+    const el = document.documentElement;
+    const next = el.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    el.setAttribute('data-theme', next);
+    try { localStorage.setItem('olist_portal_theme', next); } catch (e) {}
+    document.getElementById('themeBtn').textContent = next === 'dark' ? 'Light Mode' : 'Dark Mode';
+    syncCh4ThemeCharts();
+  }
+
+  /* 8. Act 7 — Interactive Delta MERGE INTO Simulator + 3-Tier Incremental DAG */
+  let mergeState = { rows: 112650, ins: 0, upd: 0, skip: 0, hasBatch: false, wm: '2026-12-12 00:00' };
+  const MERGE_SAMPLE_ROWS = [
+    { oid: '51a000007a1c...e910', seq: 1, oldP: '—', newP: '149.90', cond: 'NOT MATCHED (new PK)', act: 'INSERT' },
+    { oid: '51a000009b42...31af', seq: 1, oldP: '—', newP: '89.50',  cond: 'NOT MATCHED (new PK)', act: 'INSERT' },
+    { oid: '51a0000018cd...77b2', seq: 1, oldP: '59.90', newP: '64.90', cond: 'MATCHED AND NOT (59.90 <=> 64.90)', act: 'UPDATE' },
+    { oid: '51a0000044fe...90aa', seq: 2, oldP: '120.00', newP: '135.00', cond: 'MATCHED AND NOT (120.00 <=> 135.00)', act: 'UPDATE' },
+    { oid: '4244733e06e7...3e61', seq: 1, oldP: '58.90', newP: '58.90', cond: 'MATCHED AND (58.90 <=> 58.90)', act: 'SKIP (0 I/O)' }
+  ];
+
+  function renderMergeStats(verdictHtml, rows) {
+    document.getElementById('mergeTotalRows').textContent = mergeState.rows.toLocaleString('en-US');
+    document.getElementById('mergeIns').textContent = mergeState.ins;
+    document.getElementById('mergeUpd').textContent = mergeState.upd;
+    document.getElementById('mergeSkip').textContent = mergeState.skip;
+    document.getElementById('mergeWm').textContent = mergeState.wm;
+    document.getElementById('mergeVerdictBox').innerHTML = verdictHtml;
+    document.getElementById('mergeDiffBody').innerHTML = rows.map(r => {
+      const bCls = r.act === 'INSERT' ? 'b-emerald' : (r.act === 'UPDATE' ? 'b-amber' : 'b-sky');
+      return `<tr>
+        <td class="mono">${r.oid}</td>
+        <td class="mono">${r.seq}</td>
+        <td class="mono">${r.oldP}</td>
+        <td class="mono">${r.newP}</td>
+        <td class="mono" style="font-size:0.75rem;">${r.cond}</td>
+        <td><span class="badge ${bCls} mono">${r.act}</span></td>
+      </tr>`;
+    }).join('');
+  }
+
+  function runMergeSim(mode) {
+    if (mode === 'reset') {
+      mergeState = { rows: 112650, ins: 0, upd: 0, skip: 0, hasBatch: false, wm: '2026-12-12 00:00' };
+      renderMergeStats(
+        '<strong>حالة البداية:</strong> جدول <span class="mono">silver.order_items</span> فيه <span class="mono">112,650</span> صف من Olist Baseline. اضغط "شغّل دفعة" لتجربة دمج طلبات الـ Simulator الجديدة.',
+        MERGE_SAMPLE_ROWS
+      );
+      return;
+    }
+    if (mode === 'batch') {
+      if (!mergeState.hasBatch) {
+        mergeState.rows += 7; mergeState.ins += 7; mergeState.upd += 2; mergeState.skip += 3;
+        mergeState.hasBatch = true; mergeState.wm = '2026-12-13 19:15';
+        renderMergeStats(
+          '<strong style="color:var(--emerald);">✅ نجح Delta MERGE INTO:</strong> دخلوا <strong>7 صفوف جداد</strong>، واتحدّث <strong>صفين</strong> بس اتغيّر سعرهم بفضل <span class="mono">&lt;=&gt;</span>، وتجاهل <strong>3 صفوف</strong> متطابقة — من غير إعادة كتابة الـ 112,650 صف القدام!',
+          MERGE_SAMPLE_ROWS
+        );
+      } else {
+        mergeState.rows += 7; mergeState.ins += 7; mergeState.wm = '2026-12-13 19:20';
+        renderMergeStats(
+          '<strong style="color:var(--emerald);">✅ دفعة جديدة دخلت:</strong> اتضاف 7 صفوف جديدة بأمان وبنفس الفحص التلقائي (<span class="mono">SUM(price+freight) == SUM(line_total_amount)</span>).',
+          MERGE_SAMPLE_ROWS
+        );
+      }
+      return;
+    }
+    if (mode === 'rerun') {
+      const skippedCount = 12;
+      mergeState.skip += skippedCount;
+      const rerunRows = MERGE_SAMPLE_ROWS.map(r => ({
+        oid: r.oid, seq: r.seq, oldP: r.newP, newP: r.newP,
+        cond: `MATCHED AND (${r.newP} <=> ${r.newP})`, act: 'SKIP (Idempotent)'
+      }));
+      renderMergeStats(
+        '<strong style="color:var(--cyan);">🔁 إثبات Idempotency (100% آمن عند إعادة التشغيل):</strong> لو نفس الـ Batch اتشغّلت مرتين (بسبب Retry أو نافذة <span class="mono">- INTERVAL 1 HOUR</span>)، شرط <span class="mono">NOT (target &lt;=&gt; source)</span> بيرجع False؛ فـ <strong>Insert = 0</strong> و <strong>Update = 0</strong> ومستحيل يحصل تكرار مالي!',
+        rerunRows
+      );
+      return;
+    }
+    if (mode === 'trap') {
+      renderMergeStats(
+        '<strong style="color:var(--crimson);">💥 إيه اللي كان بيبوظ قبل الترقية؟</strong> النسخة القديمة في <span class="mono">NB_Silver_Order_Items</span> كانت حاطة <span class="mono">assert sum_price == 13591643.70</span> ثابت و <span class="mono">mode("overwrite")</span>؛ فأول ما دخلت طلبات الـ Simulator ضربت <span class="mono">AssertionError</span>! الحل كان تحويلها لـ <span class="mono">MERGE INTO</span> وفحص <span class="mono">&gt;= Baseline</span>.',
+        MERGE_SAMPLE_ROWS
+      );
+    }
+  }
+
+  const INC_TABS = {
+    watermark: {
+      visual: `
+        <span class="badge b-amber">Tier 1 · SQL Server Source Control</span>
+        <h3 style="margin:8px 0 8px; font-size:1.06rem;">جدول <span class="mono">dbo.etl_bronze_watermark</span> + <span class="mono">usp_update_bronze_watermark</span></h3>
+        <p style="margin:0 0 10px; font-size:0.86rem; color:var(--ink-soft);">كل جدول بيتنقل حسب نظامه من غير ما نسحب مليون صف جغرافيا كل يوم:</p>
+        <div class="grid-3" style="gap:8px; margin-bottom:10px;">
+          <div class="mini-card" style="padding:10px;"><span class="badge b-cobalt">6 INCREMENTAL</span><div style="font-size:0.78rem; margin-top:4px;">customers, orders, order_items, payments, mql, closed_deals عبر <span class="mono">loaded_at</span></div></div>
+          <div class="mini-card" style="padding:10px;"><span class="badge b-emerald">3 FULL Active</span><div style="font-size:0.78rem; margin-top:4px;">products, sellers, translation (أحجام صغيرة Snapshot)</div></div>
+          <div class="mini-card" style="padding:10px;"><span class="badge b-crimson">1 FULL IsActive=0</span><div style="font-size:0.78rem; margin-top:4px;"><span class="mono">dim_geolocation</span> (1,000,163 صف ثابتة موقوفة يوميًا)</div></div>
+        </div>
+        <div style="font-size:0.82rem; color:var(--ink-muted);">حساب التشغيل <span class="mono">retail_fabric_ro</span> معاه <span class="mono">db_datareader + EXECUTE</span> على الـ Stored Procedure فقط (Least Privilege).</div>
+      `,
+      code: `-- From sql/ingestion/etl_bronze_watermark.sql
+CREATE OR ALTER PROCEDURE dbo.usp_update_bronze_watermark
+    @SchemaName        SYSNAME,
+    @TableName         SYSNAME,
+    @NewWatermarkValue DATETIME2(3)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    UPDATE dbo.etl_bronze_watermark
+    SET LastWatermarkValue = CASE
+                                 WHEN LoadMode = 'INCREMENTAL' THEN @NewWatermarkValue
+                                 ELSE LastWatermarkValue
+                             END,
+        LastRunAt          = SYSUTCDATETIME()
+    WHERE SchemaName = @SchemaName AND TableName = @TableName;
+END;
+GO
+GRANT EXECUTE ON OBJECT::dbo.usp_update_bronze_watermark TO [retail_fabric_ro];`
+    },
+    silver_dag: {
+      visual: `
+        <span class="badge b-sky">Tier 2 · Automated Silver DAG (CONCURRENCY = 2)</span>
+        <h3 style="margin:8px 0 8px; font-size:1.06rem;"><span class="mono">NB_Orchestrate_Silver</span> — 3 Stages بترتيب الـ Foreign Keys</h3>
+        <div class="dag-lane">
+          <div class="dag-stage"><strong style="color:var(--cyan);">Stage 1 (Roots)</strong><div style="font-size:0.76rem; margin-top:4px;">Customers · Translation · MQL *(+ Geo لو اتفعلت)*</div></div>
+          <div class="dag-stage"><strong style="color:var(--cobalt);">Stage 2 (Mid)</strong><div style="font-size:0.76rem; margin-top:4px;">Orders · Products · Sellers</div></div>
+          <div class="dag-stage"><strong style="color:var(--emerald);">Stage 3 (Facts)</strong><div style="font-size:0.76rem; margin-top:4px;">Order_Items · Payments · Reviews · Closed_Deals</div></div>
+        </div>
+        <div style="font-size:0.82rem; color:var(--ink-soft);">ليه <span class="mono">CONCURRENCY = 2</span>؟ عشان سعة Microsoft Fabric Trial ما تضربش خطأ <span class="mono">HTTP 430 CU Throttling</span> لو فتحت 11 جلسة Spark مع بعض!</div>
+      `,
+      code: `# From notebooks/silver/incremental/NB_Silver_Order_Items.ipynb
+df_silver.createOrReplaceTempView("_stg_silver_order_items")
+spark.sql(f"""
+    MERGE INTO {SILVER_TARGET_TABLE} AS target
+    USING _stg_silver_order_items AS source
+    ON target.order_id = source.order_id
+   AND target.order_item_id = source.order_item_id
+    WHEN MATCHED AND (
+        NOT (target.price <=> source.price)
+        OR NOT (target.freight_value <=> source.freight_value)
+        OR NOT (target.shipping_limit_date <=> source.shipping_limit_date)
+        OR NOT (target.product_id <=> source.product_id)
+        OR NOT (target.seller_id <=> source.seller_id)
+    ) THEN UPDATE SET *
+    WHEN NOT MATCHED THEN INSERT *
+""")`
+    },
+    gold_dag: {
+      visual: `
+        <span class="badge b-emerald">Tier 3 · Gold DAG + 9-Check Quality Gate (CONCURRENCY = 1)</span>
+        <h3 style="margin:8px 0 8px; font-size:1.06rem;"><span class="mono">NB_Orchestrate_Gold</span> — Dimensions &rarr; Facts &rarr; Parity Gate</h3>
+        <p style="margin:0 0 8px; font-size:0.84rem; color:var(--ink-soft);">
+          1) <strong>Gold_Dimensions:</strong> نوتبوك الأبعاد بتعمل 1-Pass SCD Type 0 + Type 2 MERGE على <span class="mono">dim_customer</span>.<br/>
+          2) <strong>Gold_Facts (تنتظر الأبعاد):</strong> تستخدم <span class="mono">- INTERVAL 1 HOUR</span> + Point-in-Time Join (<span class="mono">purchase_ts &gt;= effective_from AND &lt; effective_to</span>) وتعيد حساب <span class="mono">affected_orders</span> لو وصل payment أو review متأخر.<br/>
+          3) <strong>Quality Gate:</strong> لو أي من الـ 9 فحوصات (أو تطابق Silver مع Gold) رجع فرق واحد، بترفع <span class="mono">RuntimeError</span> وتوقف تحديث Power BI فورًا!
+        </p>
+      `,
+      code: `-- From notebooks/gold/incremental/NB_Orchestrate_Gold.ipynb (Quality Gate)
+-- Guard 1: Every unique customer has exactly 1 active row
+SELECT 'scd2_multi_active_customer' AS check_name, COUNT(*) AS issue_count
+FROM (SELECT customer_unique_id FROM gold.dim_customer WHERE is_current = true
+      GROUP BY customer_unique_id HAVING COUNT(*) <> 1)
+UNION ALL
+-- Guard 2: Zero overlapping [effective_from, effective_to) windows
+SELECT 'scd2_overlapping_windows', COUNT(*)
+FROM (SELECT effective_from, LAG(effective_to) OVER (
+        PARTITION BY customer_unique_id ORDER BY effective_from ASC) AS prev_to
+      FROM gold.dim_customer) t
+WHERE prev_to IS NOT NULL AND effective_from < prev_to;
+-- Followed by UNION ALL Financial Parity: silver.order_items == gold.fact_order_items == gold.fact_orders`
+    }
+  };
+  function setIncTab(key, btn) {
+    if (btn) { document.querySelectorAll('#incTierTabs .pill').forEach(p => p.classList.remove('active')); btn.classList.add('active'); }
+    const d = INC_TABS[key];
+    document.getElementById('incTierVisual').innerHTML = d.visual;
+    document.getElementById('incTierCode').textContent = d.code;
+  }
+
+  let curAct = 0;
+  function jumpAct(delta) {
+    curAct = Math.max(0, Math.min(7, curAct + delta));
+    const t = document.getElementById('act' + curAct);
+    if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('presLabel').textContent = 'Act ' + curAct + ' / 7';
+  }
+  function togglePresMode() {
+    document.body.classList.toggle('pres-mode');
+    document.getElementById('presLabel').textContent = 'Act ' + curAct + ' / 7';
+  }
+  window.addEventListener('keydown', e => {
+    const lb = document.getElementById('shotLightbox');
+    if (lb && lb.classList.contains('open')) {
+      if (e.key === 'Escape') { closeShot(); e.stopImmediatePropagation(); }
+      if (e.key === 'ArrowRight') { stepShot(-1); e.stopImmediatePropagation(); }
+      if (e.key === 'ArrowLeft') { stepShot(1); e.stopImmediatePropagation(); }
+      return;
+    }
+    if (!document.body.classList.contains('pres-mode')) return;
+    if (e.key === 'ArrowRight') jumpAct(-1);
+    if (e.key === 'ArrowLeft') jumpAct(1);
+    if (e.key === 'Escape') togglePresMode();
+  }, true);
+
+  let stream3dMode = 'dual';
+  function setStream3D(mode) {
+    stream3dMode = mode;
+    const notes = {
+      dual: '⚡ المسار المزدوج (--target both): حدث واحد يغذي Fabric Eventstream لحظيًا + SQL & MongoDB لتجربة Incremental و SCD2.',
+      speed: '🚀 مسار Speed Layer: الأحداث تطير مباشرة من Python لـ Eventstream -> Silver Dedup -> gold.fact_live_orders في ثواني.',
+      oltp: '🗄️ مسار OLTP Backfill (2019–2026): دفع 500 طلب بالدفعة في SQL Server + Nested BSON في MongoDB مع fast_executemany.',
+      chaos: '🛡️ وضع الـ Chaos Quarantine: الأسعار السالبة بتنحرف عن خط Gold وتنزل فورًا في Quarantine Vault الحمرا.'
+    };
+    document.getElementById('hero3dNote').textContent = notes[mode];
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    try {
+      const savedTheme = localStorage.getItem('olist_portal_theme');
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        document.getElementById('themeBtn').textContent = savedTheme === 'light' ? 'Dark Mode' : 'Light Mode';
+      }
+    } catch (e) {}
+
+    selectStage(0);
+    spawnSimOrders(2, false);
+    startSimFlowCanvas();
+
+    const modTabs = document.getElementById('codeModTabs');
+    CODE_MODULES.forEach((m, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'pill' + (i === 0 ? ' active' : '');
+      b.textContent = m.pill;
+      b.onclick = () => selectCodeMod(i, b);
+      modTabs.appendChild(b);
+    });
+    selectCodeMod(0);
+
+    const presetsEl = document.getElementById('cliPresets');
+    CLI_PRESETS.forEach((p, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'preset-btn' + (i === 5 ? ' active' : '');
+      b.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><strong style="font-size:0.86rem;">${p.name}</strong><span class="badge b-sky" style="font-size:0.68rem;">${p.tag}</span></div>`;
+      b.onclick = () => applyCliPreset(i, b);
+      presetsEl.appendChild(b);
+    });
+    applyCliPreset(5);
+
+    setSqlTab('quar');
+    runMergeSim('reset');
+    setIncTab('watermark');
+
+    document.getElementById('unitTestGrid').innerHTML = UNIT_TESTS.map(([name, desc]) => `
+      <div class="test-item">
+        <div>
+          <div class="mono" style="font-size:0.76rem; font-weight:700; color:var(--cyan);">${name}</div>
+          <div style="font-size:0.8rem; color:var(--ink-soft); margin-top:2px;">${desc}</div>
+        </div>
+        <span class="badge b-emerald mono">OK</span>
+      </div>
+    `).join('');
+
+    if (typeof Chart !== 'undefined') {
+      const wChart = new Chart(document.getElementById('chartWeights'), {
+        type: 'bar',
+        data: {
+          labels: YEAR_DATA.labels,
+          datasets: [{
+            label: 'Weight Multiplier',
+            data: YEAR_DATA.values,
+            backgroundColor: YEAR_DATA.values.map(v => v >= 1.3 ? '#F59E0B' : (v >= 1.1 ? '#10B981' : '#1456F1')),
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false }, title: { display: true, text: YEAR_DATA.title, color: '#93C5FD', font: { size: 13, weight: '700' } } },
+          scales: { x: { ticks: { color: '#E2E8F0' }, grid: { color: 'rgba(148,163,184,0.14)' } }, y: { beginAtZero: true, ticks: { color: '#E2E8F0' }, grid: { color: 'rgba(148,163,184,0.14)' } } }
+        }
+      });
+
+      const rChart = new Chart(document.getElementById('chartReviewSla'), {
+        type: 'bar',
+        data: {
+          labels: ['1 ★', '2 ★', '3 ★', '4 ★', '5 ★'],
+          datasets: [
+            { label: 'On-Time Delivered (%)', data: [4, 4, 8, 22, 62], backgroundColor: '#10B981', borderRadius: 4 },
+            { label: 'Late Delivery (%)', data: [40, 25, 17, 10, 8], backgroundColor: '#F59E0B', borderRadius: 4 },
+            { label: 'Canceled Order (%)', data: [65, 20, 10, 3, 2], backgroundColor: '#F43F5E', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { color: '#E2E8F0', font: { size: 11 } } },
+            title: { display: true, text: 'أوزان تقييمات MongoDB في build_mongo_review_doc() حسب حالة الشحن', color: '#93C5FD', font: { size: 13, weight: '700' } }
+          },
+          scales: { x: { ticks: { color: '#E2E8F0' }, grid: { color: 'rgba(148,163,184,0.14)' } }, y: { beginAtZero: true, max: 70, ticks: { color: '#E2E8F0' }, grid: { color: 'rgba(148,163,184,0.14)' } } }
+        }
+      });
+      window._ch4Charts = { weights: wChart, reviews: rChart };
+      syncCh4ThemeCharts();
+    }
+
+    if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+      gsap.registerPlugin(ScrollTrigger);
+      document.querySelectorAll('.gsap-act').forEach(sec => {
+        gsap.from(sec, { y: 26, opacity: 0, duration: 0.7, ease: 'power3.out', scrollTrigger: { trigger: sec, start: 'top 86%', once: true } });
+      });
+    }
+
+    if (typeof THREE !== 'undefined') {
+      try {
+        const canvas = document.getElementById('ch4Three');
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(46, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
+        camera.position.set(0, 1.35, 10.6);
+
+        scene.add(new THREE.AmbientLight(0x93c5fd, 0.95));
+        const pLight = new THREE.PointLight(0x38bdf8, 2.3, 30); pLight.position.set(3, 5, 6); scene.add(pLight);
+
+        const group = new THREE.Group();
+        scene.add(group);
+
+        const mProd = new THREE.Mesh(
+          new THREE.IcosahedronGeometry(0.95, 0),
+          new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.45, roughness: 0.22, emissive: 0x0284c7, emissiveIntensity: 0.35 })
+        );
+        mProd.position.set(-3.3, 0.2, 0); group.add(mProd);
+
+        const mSpeed = new THREE.Mesh(
+          new THREE.TorusGeometry(0.75, 0.24, 16, 40),
+          new THREE.MeshStandardMaterial({ color: 0x10b981, metalness: 0.45, roughness: 0.2, emissive: 0x059669, emissiveIntensity: 0.38 })
+        );
+        mSpeed.position.set(-0.1, 1.4, 0.1); group.add(mSpeed);
+
+        const mOltp = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.75, 0.75, 1.2, 24),
+          new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.38, roughness: 0.28, emissive: 0xb45309, emissiveIntensity: 0.35 })
+        );
+        mOltp.position.set(-0.1, -1.25, 0.1); group.add(mOltp);
+
+        const mGold = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.98, 0),
+          new THREE.MeshStandardMaterial({ color: 0x1456f1, metalness: 0.5, roughness: 0.18, emissive: 0x1d4ed8, emissiveIntensity: 0.42 })
+        );
+        mGold.position.set(3.2, 1.0, 0); group.add(mGold);
+
+        const mQuar = new THREE.Mesh(
+          new THREE.BoxGeometry(0.95, 0.75, 0.85),
+          new THREE.MeshStandardMaterial({ color: 0xf43f5e, metalness: 0.35, roughness: 0.3, emissive: 0x9f1239, emissiveIntensity: 0.38 })
+        );
+        mQuar.position.set(2.9, -1.4, 0.2); group.add(mQuar);
+
+        const pCount = 54;
+        const pPos = new Float32Array(pCount * 3);
+        const pGeo = new THREE.BufferGeometry();
+        pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+        group.add(new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0x38bdf8, size: 0.16 })));
+
+        let targetRx = 0.08, targetRy = 0;
+        canvas.addEventListener('pointermove', e => {
+          const rect = canvas.getBoundingClientRect();
+          targetRy = ((e.clientX - rect.left) / rect.width - 0.5) * 0.65;
+          targetRx = ((e.clientY - rect.top) / rect.height - 0.5) * 0.4;
+        });
+
+        const pinsEl = document.getElementById('ch4ThreePins');
+        const labelsEl = document.getElementById('ch4ThreeLabels');
+        const nodes = [
+          { mesh: mProd, dy: -56, ico: '🐍', t1: 'Python Producer', t2: '51a00000* · v1.0', col: '#38BDF8', actId: 'act3' },
+          { mesh: mSpeed, dy: -52, ico: '🚀', t1: 'Eventstream (Speed)', t2: 'Event Hubs SAS', col: '#10B981', actId: 'act6' },
+          { mesh: mOltp, dy: 52, ico: '🗄️', t1: 'SQL + Mongo (OLTP)', t2: '2019–2026 Backfill', col: '#F59E0B', actId: 'act4' },
+          { mesh: mGold, dy: -54, ico: '💎', t1: 'Gold Live + SCD2', t2: 'fact_live_orders', col: '#1456F1', actId: 'act2' },
+          { mesh: mQuar, dy: 50, ico: '🛡️', t1: 'Quarantine Vault', t2: 'unit_price <= 0', col: '#F43F5E', actId: 'act2' }
+        ];
+        if (labelsEl) {
+          labelsEl.innerHTML = '';
+          nodes.forEach(n => {
+            const btn = document.createElement('button');
+            btn.type = 'button'; btn.className = 'ch4-3d-chip'; btn.style.setProperty('--chip-col', n.col);
+            btn.innerHTML = `<span style="font-size:0.84rem">${n.ico}</span><span><span class="t1">${n.t1}</span><span class="t2">${n.t2}</span></span>`;
+            btn.addEventListener('click', () => {
+              const sec = document.getElementById(n.actId);
+              if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+            labelsEl.appendChild(btn);
+            n.el = btn;
+          });
+        }
+        const projV = new THREE.Vector3();
+
+        function animate(t) {
+          const s = t * 0.001;
+          mProd.rotation.y = s * 0.7; mProd.rotation.x = s * 0.3;
+          mSpeed.rotation.x = s * 0.8; mSpeed.rotation.y = s * 0.5;
+          mOltp.rotation.y = -s * 0.6;
+          mGold.rotation.y = s * 0.75; mQuar.rotation.y = -s * 0.5;
+          group.rotation.y += (targetRy - group.rotation.y) * 0.05;
+          group.rotation.x += (targetRx - group.rotation.x) * 0.05;
+
+          const arr = pGeo.attributes.position.array;
+          for (let i = 0; i < pCount; i++) {
+            const prog = (s * 0.44 + i / pCount) % 1;
+            const useUpper = stream3dMode === 'speed' ? true : (stream3dMode === 'oltp' ? false : (i % 2 === 0));
+            const toQuar = stream3dMode === 'chaos' ? (i % 2 === 0) : (i % 9 === 0);
+            if (prog < 0.5) {
+              const k = prog * 2;
+              arr[i*3] = -3.3 + k * 3.2;
+              arr[i*3+1] = useUpper ? (0.2 + k * 1.2) : (0.2 - k * 1.45);
+            } else {
+              const k = (prog - 0.5) * 2;
+              arr[i*3] = -0.1 + k * (toQuar ? 3.0 : 3.3);
+              if (toQuar) arr[i*3+1] = (useUpper ? 1.4 : -1.25) * (1 - k) - 1.4 * k;
+              else arr[i*3+1] = (useUpper ? 1.4 : -1.25) * (1 - k) + 1.0 * k;
+            }
+            arr[i*3+2] = Math.sin(prog * Math.PI * 2 + i) * 0.28;
+          }
+          pGeo.attributes.position.needsUpdate = true;
+          group.updateMatrixWorld();
+          renderer.render(scene, camera);
+
+          if (labelsEl) {
+            const w = canvas.clientWidth || 520, h = canvas.clientHeight || 430;
+            const placed = []; let pinsSvg = '';
+            nodes.forEach(n => {
+              if (!n.el) return;
+              n.mesh.getWorldPosition(projV); projV.project(camera);
+              const lx = Math.max(72, Math.min(w - 72, (projV.x * 0.5 + 0.5) * w));
+              const ly = Math.max(24, Math.min(h - 54, (-projV.y * 0.5 + 0.5) * h + n.dy));
+              placed.push({ n, ax: (projV.x * 0.5 + 0.5) * w, ay: (-projV.y * 0.5 + 0.5) * h, lx, ly });
+            });
+            for (let pass = 0; pass < 2; pass++) {
+              for (let i = 0; i < placed.length; i++) {
+                for (let j = i + 1; j < placed.length; j++) {
+                  const a = placed[i], b = placed[j];
+                  if (Math.abs(a.lx - b.lx) < 118 && Math.abs(a.ly - b.ly) < 34) {
+                    if (a.ly <= b.ly) { a.ly -= 14; b.ly += 14; } else { a.ly += 14; b.ly -= 14; }
+                  }
+                }
+              }
+            }
+            placed.forEach(p => {
+              p.ly = Math.max(22, Math.min(h - 52, p.ly));
+              p.n.el.style.left = p.lx.toFixed(1) + 'px'; p.n.el.style.top = p.ly.toFixed(1) + 'px';
+              pinsSvg += `<line x1="${p.ax.toFixed(1)}" y1="${p.ay.toFixed(1)}" x2="${p.lx.toFixed(1)}" y2="${p.ly.toFixed(1)}" stroke="${p.n.col}" stroke-width="1.3" stroke-dasharray="3 3" stroke-opacity="0.72" />` +
+                         `<circle cx="${p.ax.toFixed(1)}" cy="${p.ay.toFixed(1)}" r="3.2" fill="${p.n.col}" stroke="#020B26" stroke-width="1.2" />`;
+            });
+            if (pinsEl) { pinsEl.setAttribute('viewBox', `0 0 ${w} ${h}`); pinsEl.innerHTML = pinsSvg; }
+          }
+          requestAnimationFrame(animate);
+        }
+        requestAnimationFrame(animate);
+      } catch (err) {}
+    }
+  });
+</script>
+</body>
+</html>

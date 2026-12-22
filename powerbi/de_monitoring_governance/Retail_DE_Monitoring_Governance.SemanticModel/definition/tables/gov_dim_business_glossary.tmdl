@@ -1,0 +1,133 @@
+table gov_dim_business_glossary
+	lineageTag: 87ffb870-160f-581f-820f-849cdb769fdb
+
+	column term_id
+		dataType: string
+		lineageTag: 80e09618-2508-5460-a01f-ebe5777d8988
+		summarizeBy: none
+		sourceColumn: term_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column term_name
+		dataType: string
+		lineageTag: 0c7944a2-11bc-5ca4-be6b-2e01f8967f51
+		summarizeBy: none
+		sourceColumn: term_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column term_name_ar
+		dataType: string
+		lineageTag: 82b7ec8f-8f28-5f88-bd57-3538aac3a4ea
+		summarizeBy: none
+		sourceColumn: term_name_ar
+
+		annotation SummarizationSetBy = Automatic
+
+	column domain_id
+		dataType: string
+		lineageTag: 7a22c67f-0bd6-5c4d-8b0f-823c057c17f0
+		summarizeBy: none
+		sourceColumn: domain_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column category
+		dataType: string
+		lineageTag: c1f9a9e2-44d7-589c-b1a7-e0152a479a8c
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = Automatic
+
+	column business_definition
+		dataType: string
+		lineageTag: ef0097b0-59f6-56d1-8154-17e9a7cc1921
+		summarizeBy: none
+		sourceColumn: business_definition
+
+		annotation SummarizationSetBy = Automatic
+
+	column business_definition_ar
+		dataType: string
+		lineageTag: 7a250cd4-de31-5b78-b247-3fe9d7312cfd
+		summarizeBy: none
+		sourceColumn: business_definition_ar
+
+		annotation SummarizationSetBy = Automatic
+
+	column calculation_formula
+		dataType: string
+		lineageTag: 410eefac-d201-5309-9a82-1a86283cacdb
+		summarizeBy: none
+		sourceColumn: calculation_formula
+
+		annotation SummarizationSetBy = Automatic
+
+	column canonical_table
+		dataType: string
+		lineageTag: 9165403e-9d61-5fe4-a375-fea5a562d433
+		summarizeBy: none
+		sourceColumn: canonical_table
+
+		annotation SummarizationSetBy = Automatic
+
+	column canonical_column
+		dataType: string
+		lineageTag: 2c9958dd-5f11-52d4-b372-5ac65fe110de
+		summarizeBy: none
+		sourceColumn: canonical_column
+
+		annotation SummarizationSetBy = Automatic
+
+	column unit_of_measure
+		dataType: string
+		lineageTag: c51459f5-5ba9-55e6-9525-ca1e46c40362
+		summarizeBy: none
+		sourceColumn: unit_of_measure
+
+		annotation SummarizationSetBy = Automatic
+
+	column approval_status
+		dataType: string
+		lineageTag: cb677015-b4ac-53a8-8f1c-e5edcbb1c787
+		summarizeBy: none
+		sourceColumn: approval_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column sensitivity_label
+		dataType: string
+		lineageTag: 344e219a-a7d0-5c1e-a5b7-3569a9002eff
+		summarizeBy: none
+		sourceColumn: sensitivity_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column steward_domain
+		dataType: string
+		lineageTag: 56285b9b-3ebd-5cb4-b24d-8c4512c46751
+		summarizeBy: none
+		sourceColumn: steward_domain
+
+		annotation SummarizationSetBy = Automatic
+
+	column glossary_updated_at
+		dataType: dateTime
+		lineageTag: c032e986-ce82-5855-aaee-57f9daad6478
+		summarizeBy: none
+		sourceColumn: glossary_updated_at
+
+		annotation SummarizationSetBy = Automatic
+
+	partition gov_dim_business_glossary = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlEndpointServer, LakehouseDatabase),
+				    TargetTable = Source{[Schema="gov",Item="dim_business_glossary"]}[Data]
+				in
+				    TargetTable
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.2.0/schema.json",
+  "displayName": "Executive Health & Layers - Show Filters",
+  "name": "Bookmark_p1_show",
+  "options": {
+    "targetVisualNames": [
+      "8d80ddcd5efe58c3830a",
+      "a510dc7db0a65211a13c",
+      "4eeb6a3e8d4e50bfae62",
+      "57d66fe35cf458f2b5eb",
+      "0c41bc0ff0135e2eaa7e"
+    ],
+    "suppressActiveSection": true,
+    "suppressData": true
+  },
+  "explorationState": {
+    "version": "1.0",
+    "activeSection": "d199f16625a6530a9b1c",
+    "sections": {
+      "d199f16625a6530a9b1c": {
+        "visualContainers": {
+          "8d80ddcd5efe58c3830a": {
+            "singleVisual": {}
+          },
+          "a510dc7db0a65211a13c": {
+            "singleVisual": {}
+          },
+          "4eeb6a3e8d4e50bfae62": {
+            "singleVisual": {}
+          },
+          "57d66fe35cf458f2b5eb": {
+            "singleVisual": {}
+          },
+          "0c41bc0ff0135e2eaa7e": {
+            "singleVisual": {}
+          }
+        }
+      }
+    }
+  }
+}

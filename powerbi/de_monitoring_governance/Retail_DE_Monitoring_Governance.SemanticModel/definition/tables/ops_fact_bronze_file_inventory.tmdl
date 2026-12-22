@@ -1,0 +1,133 @@
+table ops_fact_bronze_file_inventory
+	lineageTag: 8baef7a0-17f6-51bb-aa9f-483703dfb971
+
+	column snapshot_id
+		dataType: string
+		lineageTag: aaf8b158-b978-5ab8-85c3-7e7a75f0e53e
+		summarizeBy: none
+		sourceColumn: snapshot_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column snapshot_ts
+		dataType: dateTime
+		lineageTag: 9644aad1-949c-5ff9-9600-5b66051c458f
+		summarizeBy: none
+		sourceColumn: snapshot_ts
+
+		annotation SummarizationSetBy = Automatic
+
+	column snapshot_date_key
+		dataType: int64
+		lineageTag: 57d5e3cd-c097-5fee-bcc7-faa69263afcb
+		summarizeBy: none
+		sourceColumn: snapshot_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column bronze_domain
+		dataType: string
+		lineageTag: 02b2d2a6-3cf6-5c98-924e-4bcef6e3816a
+		summarizeBy: none
+		sourceColumn: bronze_domain
+
+		annotation SummarizationSetBy = Automatic
+
+	column entity_name
+		dataType: string
+		lineageTag: 11e35bf7-a2b5-5983-b2ff-638722051b4f
+		summarizeBy: none
+		sourceColumn: entity_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column folder_path
+		dataType: string
+		lineageTag: 0a8d559d-5e23-50fd-b6aa-e0ea531ae8c2
+		summarizeBy: none
+		sourceColumn: folder_path
+
+		annotation SummarizationSetBy = Automatic
+
+	column file_format
+		dataType: string
+		lineageTag: 1c69f8c4-c073-5787-af33-abf70dbc6864
+		summarizeBy: none
+		sourceColumn: file_format
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_object
+		dataType: string
+		lineageTag: 5cc9bc30-20d5-5b80-83f1-596453cfdaad
+		summarizeBy: none
+		sourceColumn: source_object
+
+		annotation SummarizationSetBy = Automatic
+
+	column file_count
+		dataType: int64
+		lineageTag: c7ba72f9-60d5-5f36-bfeb-6f76d61964dc
+		summarizeBy: sum
+		sourceColumn: file_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_size_bytes
+		dataType: int64
+		lineageTag: 1a8a7503-6ac5-57cf-943c-a4bd7a6db7b7
+		summarizeBy: sum
+		sourceColumn: total_size_bytes
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_size_mb
+		dataType: double
+		lineageTag: c9556a0a-bbe4-5c58-b203-e9728a08c209
+		summarizeBy: sum
+		sourceColumn: total_size_mb
+
+		annotation SummarizationSetBy = Automatic
+
+	column latest_file_name
+		dataType: string
+		lineageTag: daeecebb-af2a-521b-8dd1-d4e37852fcd1
+		summarizeBy: none
+		sourceColumn: latest_file_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column latest_file_modified_ts
+		dataType: dateTime
+		lineageTag: 02ad3019-6160-534a-ab8b-f7bbf8017ecb
+		summarizeBy: none
+		sourceColumn: latest_file_modified_ts
+
+		annotation SummarizationSetBy = Automatic
+
+	column folder_status
+		dataType: string
+		lineageTag: ea5f13b7-f55e-5846-a114-b730684f1361
+		summarizeBy: none
+		sourceColumn: folder_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column error_message
+		dataType: string
+		lineageTag: 794e79e0-c16c-5937-b8a2-cac44b985be7
+		summarizeBy: none
+		sourceColumn: error_message
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ops_fact_bronze_file_inventory = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlEndpointServer, LakehouseDatabase),
+				    TargetTable = Source{[Schema="ops",Item="fact_bronze_file_inventory"]}[Data]
+				in
+				    TargetTable
+
+	annotation PBI_ResultType = Table

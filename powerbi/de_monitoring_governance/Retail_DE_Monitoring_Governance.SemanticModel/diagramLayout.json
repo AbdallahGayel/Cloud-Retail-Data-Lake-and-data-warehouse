@@ -1,0 +1,165 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 37.922427565250544,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1783.5560107726124,
+            "y": 303.52250781346436
+          },
+          "nodeIndex": "_Metrics",
+          "nodeLineageTag": "204ce757-1947-50bf-bcc6-43576328bea4",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 258.30070670756152
+          },
+          "nodeIndex": "gov_bridge_glossary_column_lineage",
+          "nodeLineageTag": "b8c1e7e7-d9fb-522e-bf88-8a7456c0ac1b",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 335.37768212470564,
+            "y": 428.39596015240465
+          },
+          "nodeIndex": "gov_dim_business_domain",
+          "nodeLineageTag": "30316ccc-82e3-5f99-bc27-79c2f0c90a38",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50.966192434982588,
+            "y": 557.04501562692872
+          },
+          "nodeIndex": "gov_dim_business_glossary",
+          "nodeLineageTag": "87ffb870-160f-581f-820f-849cdb769fdb",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 891.67164614810508,
+            "y": 51.1013816553434
+          },
+          "nodeIndex": "gov_dim_column_catalog",
+          "nodeLineageTag": "e1302935-6a1d-5ec9-be83-af7ed0fb881d",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 770.69087889342291,
+            "y": 404.82516502767419
+          },
+          "nodeIndex": "gov_dim_data_asset",
+          "nodeLineageTag": "0566c758-4d23-534c-af2d-e779bebcfeb2",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1549.5560107726121,
+            "y": -50
+          },
+          "nodeIndex": "ops_fact_bronze_file_inventory",
+          "nodeLineageTag": "8baef7a0-17f6-51bb-aa9f-483703dfb971",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1466.6385534183573,
+            "y": 303.76040483326233
+          },
+          "nodeIndex": "ops_fact_column_schema_snapshot",
+          "nodeLineageTag": "98be8473-4dbe-56f9-bf9a-9d09eb1e0543",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 483.68808072464128,
+            "y": 74.56388802180436
+          },
+          "nodeIndex": "ops_fact_delta_operation_trace",
+          "nodeLineageTag": "bbb2d6b3-898e-508e-ad63-f4882619d077",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1179.6240986593345,
+            "y": 30.416274307477238
+          },
+          "nodeIndex": "ops_fact_pipeline_run_audit",
+          "nodeLineageTag": "80888ce3-4e0f-5327-afcf-de32f7175f4b",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1178.7638972339389,
+            "y": 381.64706388452646
+          },
+          "nodeIndex": "ops_fact_table_inventory_snapshot",
+          "nodeLineageTag": "7e177879-9418-5d08-8ea0-79d021aa8853",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 63.287087723234038,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

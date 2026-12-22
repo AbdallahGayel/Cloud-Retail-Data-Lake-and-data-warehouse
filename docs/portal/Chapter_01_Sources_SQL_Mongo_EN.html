@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Chapter 1: Business &amp; Polyglot Sources (SQL Server + MongoDB TLS) — Retail Lakehouse Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+<style>
+  :root {
+    --bg: #020B26;
+    --bg-elev: #071742;
+    --bg-card: #0B1F5C;
+    --bg-glass: rgba(7, 23, 66, 0.72);
+    --ink: #F8FAFC;
+    --ink-soft: #CBD5E1;
+    --ink-muted: #93A8D1;
+    --line: rgba(56, 189, 248, 0.22);
+    --line-strong: rgba(56, 189, 248, 0.45);
+    --cobalt: #1456F1;
+    --sky: #0EA5E9;
+    --cyan: #38BDF8;
+    --emerald: #10B981;
+    --amber: #F59E0B;
+    --crimson: #F43F5E;
+    --code-bg: #010617;
+    --shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
+  }
+  [data-theme="light"] {
+    --bg: #F4F7FC;
+    --bg-elev: #FFFFFF;
+    --bg-card: #EDF2FA;
+    --bg-glass: rgba(255, 255, 255, 0.92);
+    --ink: #0B1F5C;
+    --ink-soft: #1E3A8A;
+    --ink-muted: #475569;
+    --line: #CBD9F0;
+    --line-strong: #93B4EC;
+    --code-bg: #020B26;
+    --shadow: 0 10px 30px rgba(11, 31, 92, 0.08);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; overflow-x: clip; max-width: 100%; }
+  body {
+    margin: 0; overflow-x: clip; max-width: 100%;
+    background: var(--bg);
+    background-image: radial-gradient(rgba(56,189,248,0.08) 1px, transparent 1px);
+    background-size: 26px 26px;
+    color: var(--ink);
+    font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+    line-height: 1.72;
+    font-variant-numeric: tabular-nums;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+  .mono { font-family: "IBM Plex Mono", Consolas, monospace; direction: ltr; unicode-bidi: embed; display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+  svg { direction: ltr; unicode-bidi: isolate; }
+  svg text { direction: ltr; unicode-bidi: embed; }
+
+  .series-bar {
+    position: sticky; top: 0; z-index: 150;
+    background: rgba(2, 11, 38, 0.92); backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.25); color: #F8FAFC;
+  }
+  .series-inner {
+    max-width: 1480px; margin: 0 auto; padding: 10px 22px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 0.95rem; }
+  .chapter-pills { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .ch-pill {
+    padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 600;
+    border: 1px solid rgba(147,197,253,0.22); color: #94A3B8; text-decoration: none;
+  }
+  .ch-pill.active { background: linear-gradient(135deg, #1456F1, #0EA5E9); color: #FFFFFF; border-color: transparent; box-shadow: 0 0 18px rgba(20,86,241,0.5); }
+  .ch-pill.link { color: #E2E8F0; transition: border-color 0.16s, background 0.16s; }
+  .ch-pill.link:hover { border-color: #38BDF8; background: rgba(20,86,241,0.28); color: #FFFFFF; }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; border-radius: 999px;
+    border: 1px solid var(--line-strong); background: var(--bg-elev); color: var(--ink);
+    font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; text-decoration: none; transition: all 0.16s ease;
+  }
+  .btn:hover { transform: translateY(-1px); border-color: var(--cyan); }
+  .btn-top { background: rgba(255,255,255,0.08); border-color: rgba(147,197,253,0.3); color: #F8FAFC; }
+  .btn-cobalt { background: linear-gradient(135deg, #1456F1, #0EA5E9); border-color: transparent; color: #FFFFFF; }
+  .btn-emerald { background: #059669; border-color: #10B981; color: #FFFFFF; }
+  .btn-crimson { background: #BE123C; border-color: #F43F5E; color: #FFFFFF; }
+
+  .page { max-width: 1480px; margin: 0 auto; padding: 24px 22px 84px; }
+  .act { margin-top: 38px; }
+  .card {
+    background: var(--bg-glass); backdrop-filter: blur(10px);
+    border: 1px solid var(--line); border-radius: 20px; padding: 26px; box-shadow: var(--shadow);
+    min-width: 0; max-width: 100%;
+  }
+  .act-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+  .act-head h2 { margin: 4px 0 4px; font-size: 1.48rem; }
+  .act-head p { margin: 0; color: var(--ink-muted); font-size: 0.92rem; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px; padding: 3px 11px; border-radius: 999px;
+    font-size: 0.74rem; font-weight: 700; white-space: nowrap;
+  }
+  .b-cobalt { background: rgba(20,86,241,0.20); color: #60A5FA; border: 1px solid rgba(59,130,246,0.4); }
+  .b-sky { background: rgba(14,165,233,0.18); color: #38BDF8; border: 1px solid rgba(56,189,248,0.35); }
+  .b-emerald { background: rgba(16,185,129,0.18); color: #34D399; border: 1px solid rgba(16,185,129,0.35); }
+  .b-amber { background: rgba(245,158,11,0.18); color: #FBBF24; border: 1px solid rgba(245,158,11,0.35); }
+  .b-crimson { background: rgba(244,63,94,0.18); color: #FB7185; border: 1px solid rgba(244,63,94,0.35); }
+  [data-theme="light"] .b-cobalt { color: #1456F1; } [data-theme="light"] .b-sky { color: #0284C7; }
+  [data-theme="light"] .b-emerald { color: #059669; } [data-theme="light"] .b-amber { color: #B45309; } [data-theme="light"] .b-crimson { color: #BE123C; }
+
+  .hero-stage {
+    position: relative; overflow: hidden; border-radius: 24px;
+    border: 1px solid rgba(56,189,248,0.35);
+    background: linear-gradient(135deg, #020B26 0%, #071742 52%, #0B1F5C 100%);
+    padding: 30px; display: grid; grid-template-columns: 1.05fr 1fr; gap: 24px; align-items: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); color: #FFFFFF;
+  }
+  .hero-stage h1 { margin: 10px 0 12px; font-size: clamp(1.55rem, 2.5vw, 2.22rem); line-height: 1.28; }
+  .hero-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 20px; }
+  .hkpi {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(56,189,248,0.25); border-radius: 14px; padding: 11px 13px;
+  }
+  .hkpi .v { font-family: "IBM Plex Mono", monospace; font-size: 1.24rem; font-weight: 700; display: block; color: #FFFFFF; }
+  .hkpi .l { font-size: 0.74rem; color: #93C5FD; }
+
+  .three-wrap {
+    position: relative; height: 410px; border-radius: 18px; overflow: hidden;
+    background: radial-gradient(circle at center, rgba(20,86,241,0.22), rgba(2,11,38,0.92));
+    border: 1px solid rgba(56,189,248,0.32);
+  }
+  #threeHero { width: 100%; height: 100%; display: block; cursor: grab; }
+  .ch1-3d-pins { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+  .ch1-3d-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 4; }
+  .ch1-3d-chip {
+    position: absolute; transform: translate(-50%, -50%); pointer-events: auto; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 9px;
+    background: rgba(2, 11, 38, 0.90); backdrop-filter: blur(8px);
+    border: 1px solid rgba(148, 163, 184, 0.36); border-inline-start: 3px solid var(--chip-col, #38BDF8);
+    color: #F8FAFC; font: inherit; text-align: left; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+    white-space: nowrap; transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .ch1-3d-chip:hover { border-color: #38BDF8; box-shadow: 0 0 18px rgba(56, 189, 248, 0.5); z-index: 20 !important; }
+  .ch1-3d-chip .t1 { font-size: 0.69rem; font-weight: 700; display: block; line-height: 1.15; color: #FFFFFF; }
+  .ch1-3d-chip .t2 { font-family: "IBM Plex Mono", monospace; font-size: 0.60rem; color: #93C5FD; display: block; }
+  .three-legend {
+    position: absolute; bottom: 10px; right: 12px; left: 12px; z-index: 6;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    font-size: 0.74rem; color: #CBD5E1; pointer-events: none;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .grid-2 > *, .grid-3 > *, .grid-4 > *, .hero-stage > * { min-width: 0; max-width: 100%; }
+
+  .mini-card {
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 16px; padding: 16px;
+  }
+  .mini-card .big { font-family: "IBM Plex Mono", monospace; font-size: 1.55rem; font-weight: 700; display: block; margin: 4px 0; }
+
+  .erd-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: stretch; }
+  .erd-layout > * { min-width: 0; max-width: 100%; }
+  .erd-canvas {
+    background: #020B26; border: 1px solid rgba(56,189,248,0.3); border-radius: 16px; padding: 18px;
+    display: flex; flex-direction: column; gap: 14px; overflow-x: auto;
+  }
+  .erd-canvas svg { width: 100%; max-width: 980px; height: auto; margin: 0 auto; display: block; }
+  .erd-pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .erd-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px;
+    background: rgba(11, 31, 92, 0.85); border: 1px solid rgba(56, 189, 248, 0.30);
+    color: #E2E8F0; font-family: "IBM Plex Mono", Consolas, monospace; font-size: 0.74rem; font-weight: 600;
+    cursor: pointer; transition: all 0.16s ease; white-space: nowrap;
+  }
+  .erd-pill:hover { border-color: #38BDF8; color: #FFFFFF; background: rgba(20, 86, 241, 0.35); transform: translateY(-1px); }
+  .erd-pill.active {
+    background: #1456F1; border-color: #38BDF8; color: #FFFFFF;
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+  }
+  .erd-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  .z-b2c { background: #38BDF8; }
+  .z-cat { background: #0EA5E9; }
+  .z-b2b { background: #F59E0B; }
+  .z-mongo { background: #10B981; }
+  .erd-legend {
+    display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: center;
+    padding-top: 10px; border-top: 1px solid rgba(148, 163, 184, 0.20);
+    font-size: 0.74rem; color: #CBD5E1;
+  }
+  .erd-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .erd-line { width: 20px; height: 0; border-top: 2px solid #38BDF8; display: inline-block; }
+  .erd-line.warn { border-top: 2px dashed #F59E0B; }
+  .erd-line.nofk { border-top: 2px dashed #F43F5E; }
+  .erd-line.mongo { border-top: 2px dashed #10B981; }
+  .erd-node { cursor: pointer; transition: filter 0.16s ease; }
+  .erd-node:hover { filter: brightness(1.18); }
+  .erd-node.active rect { stroke: #38BDF8 !important; stroke-width: 3; filter: drop-shadow(0 0 10px rgba(56,189,248,0.65)); }
+  .erd-lab {
+    min-width: 0; max-width: 100%;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 16px; padding: 18px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .tbl-scroll { max-width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--code-bg); }
+  table.sample-tbl { width: 100%; border-collapse: collapse; font-family: "IBM Plex Mono", monospace; font-size: 0.72rem; direction: ltr; text-align: left; color: #E2E8F0; }
+  table.sample-tbl th { background: #0B1F5C; padding: 7px 9px; border-bottom: 1px solid #1E3A8A; color: #7DD3FC; white-space: nowrap; }
+  table.sample-tbl td { padding: 6px 9px; border-bottom: 1px solid rgba(30,58,138,0.45); white-space: nowrap; }
+
+  .code-box {
+    background: var(--code-bg); color: #E2E8F0; border: 1px solid rgba(56,189,248,0.28);
+    border-radius: 12px; padding: 12px 14px; direction: ltr; text-align: left;
+    font-family: "IBM Plex Mono", monospace; font-size: 0.76rem; line-height: 1.55; overflow-x: auto; white-space: pre;
+  }
+
+  .tier-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .tier-btn {
+    text-align: left; background: var(--bg-card); border: 1.5px solid var(--line); border-radius: 14px;
+    padding: 12px; cursor: pointer; font: inherit; color: var(--ink); transition: all 0.16s ease;
+  }
+  .tier-btn.active { border-color: var(--cyan); background: rgba(20,86,241,0.18); box-shadow: 0 0 20px rgba(20,86,241,0.22); }
+
+  .sim-canvas-wrap {
+    position: relative; border-radius: 16px; overflow: hidden; border: 1px solid rgba(56,189,248,0.35);
+    background: linear-gradient(180deg, #010617 0%, #071742 100%);
+  }
+  #bulkCanvas { width: 100%; height: 290px; display: block; }
+  .sim-hud {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    padding: 12px 16px; background: rgba(2,11,38,0.88); border-top: 1px solid rgba(56,189,248,0.22);
+    font-size: 0.84rem; color: #F8FAFC;
+  }
+
+  .pres-bar {
+    display: none; position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 200;
+    background: rgba(2,11,38,0.95); border: 1px solid #38BDF8; border-radius: 999px; padding: 8px 16px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.6); align-items: center; gap: 12px; color: #FFFFFF;
+  }
+  body.pres-mode .pres-bar { display: flex; }
+  body.pres-mode .series-bar { display: none; }
+
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    border: 1px solid var(--line-strong); background: var(--bg-card); color: var(--ink-soft);
+    padding: 5px 12px; border-radius: 999px; font: inherit; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+  }
+  .pill.active { background: var(--cobalt); border-color: var(--cobalt); color: #FFFFFF; }
+
+  footer {
+    margin-top: 44px; padding: 24px; border-radius: 20px;
+    background: linear-gradient(135deg, #071742, #0B1F5C); border: 1px solid rgba(56,189,248,0.3);
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; color: #FFFFFF;
+  }
+
+  @media (max-width: 1080px) {
+    .hero-stage, .erd-layout, .grid-2, .grid-3, .grid-4, .tier-row { grid-template-columns: 1fr; }
+    .hero-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+
+<header class="series-bar">
+  <div class="series-inner">
+    <div class="brand">
+      <svg width="64" height="22" viewBox="0 0 110 38" role="img" aria-label="olist logo">
+        <text x="2" y="29" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="30" font-weight="800" letter-spacing="-1">olist</text>
+        <circle cx="80" cy="24" r="6" fill="#1456F1"/>
+        <circle cx="80" cy="24" r="9.5" fill="none" stroke="#38BDF8" stroke-width="1.5" opacity="0.65"/>
+      </svg>
+      <span>Platform Build Series</span>
+    </div>
+    <nav class="chapter-pills" aria-label="Portal Navigation">
+      <a class="ch-pill link" href="index.html">Portal 3D</a>
+      <a class="ch-pill active" href="#act0">Ch.1 Sources (SQL + Mongo)</a>
+      <a class="ch-pill link" href="Chapter_02_Azure_Fabric_Bronze_EN.html">Ch.2 Azure &amp; Bronze</a>
+      <a class="ch-pill link" href="Chapter_03_Silver_Solution_Story_EN.html">Ch.3 Silver Story</a>
+      <a class="ch-pill link" href="Chapter_04_Streaming_Simulator_EN.html">Ch.4 Streaming &amp; Sim</a>
+      <a class="ch-pill link" href="Chapter_05_Governance_Observability_EN.html">Ch.5 Gov &amp; BI</a>
+      <a class="ch-pill link" href="Business_and_Gold_Blueprint_EN.html">Blueprint</a>
+      <a class="ch-pill link" href="Project_Journey_Status_EN.html">Journey</a>
+      <a class="ch-pill link" href="Gold_SCD2_Master_Guide_EN.html">SCD2 Guide</a>
+      <a class="ch-pill link" href="Team_End_to_End_Setup_Guide_EN.html">Team Setup</a>
+    </nav>
+    <div class="controls">
+      <a class="btn btn-top" href="Chapter_01_Sources_SQL_Mongo_AR.html">🌐 العربية</a>
+      <a class="btn btn-top" href="Team_End_to_End_Setup_Guide_EN.html">Full Runbook</a>
+      <button class="btn btn-top" type="button" onclick="togglePresMode()">Present 🎬</button>
+      <button class="btn btn-cobalt" type="button" onclick="toggleTheme()" id="themeBtn">Light Mode</button>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+
+  <!-- HERO + THREE.JS 3D HUB -->
+  <section class="hero-stage" id="act0" data-act="0">
+    <div>
+      <span class="badge b-sky">Chapter 1 (Interactive 3D Storytelling) · Kaggle to SQL Server &amp; MongoDB TLS</span>
+      <h1>The Complete Story: From Olist Business Discovery to Polyglot Sources</h1>
+      <p style="color:#CBD5E1; margin:0; font-size:0.95rem;">
+        Before writing a single cloud pipeline, data engineering starts with <strong>business semantics and entity grain</strong>, choosing the right persistence engine per workload (<strong>SQL Server</strong> for relational OLTP + <strong>MongoDB 8.3</strong> for semi-structured BSON reviews + <strong>Python Simulator</strong> for live streaming &amp; 2019–2026 backfill), and solving real-world DDL, Bulk Insert, and TLS challenges.
+      </p>
+    <div class="act-head">
+      <div>
+        <span class="badge b-sky">Chapter 1 · Olist Baseline Scope (2016–2018)</span>
+        <span class="badge b-emerald" style="margin-left:6px;">Combined Live + Simulator (2016–2026): 103,446 Orders · 117,386 Items</span>
+        <p style="margin:6px 0 0;font-size:0.8rem;color:var(--muted);">Baseline historical counts below reflect the initial Kaggle Olist export (<span class="mono">2016–2018</span>) loaded into SQL Server &amp; MongoDB before 2019–2026 synthetic streaming events.</p>
+      </div>
+    </div>
+      <div class="hero-kpis">
+        <div class="hkpi"><span class="v count-up" data-target="1659764">1,659,764</span><span class="l">Historical Rows (11 CSVs)</span></div>
+        <div class="hkpi"><span class="v count-up" data-target="10">10</span><span class="l">SQL Tables + 2 Control</span></div>
+        <div class="hkpi"><span class="v count-up" data-target="99224">99,224</span><span class="l">Baseline BSON Docs</span></div>
+        <div class="hkpi"><span class="v count-up" data-target="3">3</span><span class="l">Polyglot Engines</span></div>
+      </div>
+      <div style="margin-top:18px; display:flex; gap:10px; flex-wrap:wrap;">
+        <a class="btn btn-cobalt" href="#act1">Start Interactive Story ↓</a>
+        <a class="btn btn-top" href="#act2">Inspect ERD &amp; Live Samples</a>
+      </div>
+    </div>
+
+    <div class="three-wrap">
+      <canvas id="threeHero"></canvas>
+      <svg class="ch1-3d-pins" id="ch1ThreePins" aria-hidden="true"></svg>
+      <div class="ch1-3d-labels" id="ch1ThreeLabels"></div>
+      <div class="three-legend">
+        <span><span class="badge b-cobalt">SQL Server (OLTP)</span> <span class="badge b-emerald">MongoDB (BSON)</span> <span class="badge b-sky">Python Stream</span></span>
+        <span class="mono" style="font-size:0.7rem; color:#93C5FD;">Click Node / Drag 3D</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT 1: KAGGLE BUSINESS & CHART.JS -->
+  <section class="act card gsap-act" id="act1" data-act="1">
+    <div class="act-head">
+      <div>
+        <span class="badge b-sky">Act 1 · Business &amp; Domain Discovery</span>
+        <h2>Why Retail &amp; the Kaggle Olist Store Dataset?</h2>
+        <p>We combined two real Kaggle datasets: <strong>Olist Brazilian E-Commerce</strong> (9 B2C files) + <strong>Marketing Funnel</strong> (2 B2B seller acquisition files) to simulate an end-to-end marketplace company.</p>
+      </div>
+      <span class="badge b-cobalt">Chart.js Footprint</span>
+    </div>
+
+    <div class="grid-4" style="margin-bottom:18px;">
+      <div class="mini-card"><span class="badge b-cobalt">Order Volume</span><span class="big">99,441</span><span style="font-size:0.82rem; color:var(--ink-muted);">Baseline Brazilian orders (2016–2018) + 2019–2026 sim backfill</span></div>
+      <div class="mini-card"><span class="badge b-emerald">Unique Buyers</span><span class="big">96,096</span><span style="font-size:0.82rem; color:var(--ink-muted);">Only 3.12% baseline repeat rate (classic Retention &amp; SCD2 case)</span></div>
+      <div class="mini-card"><span class="badge b-sky">Payment Mix</span><span class="big">78.34%</span><span style="font-size:0.82rem; color:var(--ink-muted);">Installment Credit Cards + Boleto (17.92%) + Split Vouchers</span></div>
+      <div class="mini-card"><span class="badge b-amber">B2B Conversion</span><span class="big">10.53%</span><span style="font-size:0.82rem; color:var(--ink-muted);">8,000 MQLs → 842 Closed Deals (380 active sellers in store)</span></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="mini-card" style="height:310px;"><canvas id="chartVolume"></canvas></div>
+      <div class="mini-card" style="height:310px;"><canvas id="chartDomain"></canvas></div>
+    </div>
+  </section>
+
+  <!-- ACT 2: INTERACTIVE ERD + REAL 3-ROW OLIST SAMPLES -->
+  <section class="act card gsap-act" id="act2" data-act="2">
+    <div class="act-head">
+      <div>
+        <span class="badge b-cobalt">Act 2 · Interactive ERD &amp; Real Olist CSV Samples</span>
+        <h2>Click Any Entity in the ERD to Inspect Keys + Real 3-Row Source Samples</h2>
+        <p>Before writing a single <span class="mono">CREATE TABLE</span>, we mapped grains and foreign keys—and intentionally omitted unsafe FKs where business reality forbids them.</p>
+      </div>
+      <span class="badge b-amber">11 Entities · 4 Zones</span>
+    </div>
+
+    <div class="erd-layout">
+      <div class="erd-canvas">
+        <div class="erd-pills" role="tablist" aria-label="Select table to inspect sample and DDL">
+          <button type="button" class="erd-pill active" id="erd-pill-orders" onclick="selectEntity('orders')"><span class="erd-dot z-b2c"></span>orders</button>
+          <button type="button" class="erd-pill" id="erd-pill-customers" onclick="selectEntity('customers')"><span class="erd-dot z-b2c"></span>customers</button>
+          <button type="button" class="erd-pill" id="erd-pill-order_items" onclick="selectEntity('order_items')"><span class="erd-dot z-b2c"></span>order_items</button>
+          <button type="button" class="erd-pill" id="erd-pill-order_payments" onclick="selectEntity('order_payments')"><span class="erd-dot z-b2c"></span>order_payments</button>
+          <button type="button" class="erd-pill" id="erd-pill-products" onclick="selectEntity('products')"><span class="erd-dot z-cat"></span>products</button>
+          <button type="button" class="erd-pill" id="erd-pill-translation" onclick="selectEntity('translation')"><span class="erd-dot z-cat"></span>translation</button>
+          <button type="button" class="erd-pill" id="erd-pill-sellers" onclick="selectEntity('sellers')"><span class="erd-dot z-cat"></span>sellers</button>
+          <button type="button" class="erd-pill" id="erd-pill-geolocation" onclick="selectEntity('geolocation')"><span class="erd-dot z-cat"></span>geolocation</button>
+          <button type="button" class="erd-pill" id="erd-pill-mql" onclick="selectEntity('mql')"><span class="erd-dot z-b2b"></span>marketing_leads</button>
+          <button type="button" class="erd-pill" id="erd-pill-closed_deals" onclick="selectEntity('closed_deals')"><span class="erd-dot z-b2b"></span>closed_deals</button>
+          <button type="button" class="erd-pill" id="erd-pill-order_reviews" onclick="selectEntity('order_reviews')"><span class="erd-dot z-mongo"></span>order_reviews (BSON)</button>
+        </div>
+        <svg viewBox="0 0 700 410" width="100%" role="img" aria-label="Interactive Olist ERD">
+          <defs>
+            <marker id="fkSolid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#38BDF8"/></marker>
+            <marker id="fkWarn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#F59E0B"/></marker>
+          </defs>
+          <rect x="8" y="8" width="420" height="235" rx="12" fill="rgba(20,86,241,0.08)" stroke="rgba(56,189,248,0.28)"/>
+          <text x="20" y="26" fill="#93C5FD" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="700">B2C E-COMMERCE CORE (SQL SERVER)</text>
+
+          <rect x="442" y="8" width="250" height="235" rx="12" fill="rgba(14,165,233,0.08)" stroke="rgba(56,189,248,0.28)"/>
+          <text x="454" y="26" fill="#7DD3FC" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="700">CATALOG &amp; GEO REFERENCE</text>
+
+          <rect x="8" y="255" width="420" height="145" rx="12" fill="rgba(245,158,11,0.08)" stroke="rgba(245,158,11,0.32)"/>
+          <text x="20" y="274" fill="#FDE68A" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="700">B2B SELLER FUNNEL (SQL SERVER)</text>
+
+          <rect x="442" y="255" width="250" height="145" rx="12" fill="rgba(16,185,129,0.10)" stroke="rgba(16,185,129,0.4)"/>
+          <text x="454" y="274" fill="#6EE7B7" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="700">SEMI-STRUCTURED (MONGODB 8.3)</text>
+
+          <path d="M 150 75 L 220 75" stroke="#F59E0B" stroke-width="2" stroke-dasharray="4 3" fill="none" marker-end="url(#fkWarn)"/>
+          <path d="M 290 104 L 290 142" stroke="#38BDF8" stroke-width="2" fill="none" marker-end="url(#fkSolid)"/>
+          <path d="M 220 88 L 125 142" stroke="#38BDF8" stroke-width="2" fill="none" marker-end="url(#fkSolid)"/>
+          <path d="M 465 82 L 365 82" stroke="#38BDF8" stroke-width="1.8" stroke-dasharray="3 3" fill="none"/>
+          <path d="M 565 104 L 565 142" stroke="#F59E0B" stroke-width="2" stroke-dasharray="4 3" fill="none" marker-end="url(#fkWarn)"/>
+          <path d="M 185 335 L 235 335" stroke="#38BDF8" stroke-width="2" fill="none" marker-end="url(#fkSolid)"/>
+          <path d="M 385 335 L 485 225" stroke="#F43F5E" stroke-width="1.8" stroke-dasharray="5 4" fill="none"/>
+          <text x="415" y="290" fill="#FB7185" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="700">NO FK (462 inactive)</text>
+          <path d="M 365 92 C 420 140, 420 330, 468 330" stroke="#10B981" stroke-width="2" stroke-dasharray="4 3" fill="none"/>
+
+          <g class="erd-node" id="erd-customers" onclick="selectEntity('customers')">
+            <rect x="22" y="46" width="128" height="58" rx="9" fill="#0B1F5C" stroke="#1456F1" stroke-width="2"/>
+            <text x="86" y="70" text-anchor="middle" fill="#FFF" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700">customers</text>
+            <text x="86" y="89" text-anchor="middle" fill="#93C5FD" font-family="IBM Plex Mono, monospace" font-size="9.5">99,441 rows</text>
+          </g>
+          <g class="erd-node active" id="erd-orders" onclick="selectEntity('orders')">
+            <rect x="220" y="46" width="145" height="58" rx="9" fill="#0B1F5C" stroke="#38BDF8" stroke-width="2"/>
+            <text x="292" y="70" text-anchor="middle" fill="#FFF" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700">orders</text>
+            <text x="292" y="89" text-anchor="middle" fill="#7DD3FC" font-family="IBM Plex Mono, monospace" font-size="9.5">99,441 · PK order_id</text>
+          </g>
+          <g class="erd-node" id="erd-order_payments" onclick="selectEntity('order_payments')">
+            <rect x="22" y="142" width="150" height="58" rx="9" fill="#0B1F5C" stroke="#1456F1" stroke-width="2"/>
+            <text x="97" y="166" text-anchor="middle" fill="#FFF" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700">order_payments</text>
+            <text x="97" y="185" text-anchor="middle" fill="#93C5FD" font-family="IBM Plex Mono, monospace" font-size="9.5">103,886 (split pay)</text>
+          </g>
+          <g class="erd-node" id="erd-order_items" onclick="selectEntity('order_items')">
+            <rect x="220" y="142" width="145" height="58" rx="9" fill="#0B1F5C" stroke="#1456F1" stroke-width="2"/>
+            <text x="292" y="166" text-anchor="middle" fill="#FFF" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700">order_items</text>
+            <text x="292" y="185" text-anchor="middle" fill="#93C5FD" font-family="IBM Plex Mono, monospace" font-size="9.5">112,650 (Composite)</text>
+          </g>
+
+          <g class="erd-node" id="erd-products" onclick="selectEntity('products')">
+            <rect x="465" y="46" width="210" height="58" rx="9" fill="#0B1F5C" stroke="#0EA5E9" stroke-width="2"/>
+            <text x="570" y="70" text-anchor="middle" fill="#FFF" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700">products (32,951)</text>
+            <text x="570" y="89" text-anchor="middle" fill="#FBBF24" font-family="IBM Plex Mono, monospace" font-size="9">FK WITH NOCHECK</text>
+          </g>
+          <g class="erd-node" id="erd-translation" onclick="selectEntity('translation')">
+            <rect x="465" y="142" width="110" height="54" rx="9" fill="#0B1F5C" stroke="#0EA5E9" stroke-width="2"/>
+            <text x="520" y="166" text-anchor="middle" fill="#FFF" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="700">translation</text>
+            <text x="520" y="183" text-anchor="middle" fill="#7DD3FC" font-family="IBM Plex Mono, monospace" font-size="9">71 (CRLF)</text>
+          </g>
+          <g class="erd-node" id="erd-sellers" onclick="selectEntity('sellers')">
+            <rect x="585" y="142" width="98" height="54" rx="9" fill="#0B1F5C" stroke="#0EA5E9" stroke-width="2"/>
+            <text x="634" y="166" text-anchor="middle" fill="#FFF" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="700">sellers</text>
+            <text x="634" y="183" text-anchor="middle" fill="#7DD3FC" font-family="IBM Plex Mono, monospace" font-size="9">3,095 rows</text>
+          </g>
+          <g class="erd-node" id="erd-geolocation" onclick="selectEntity('geolocation')">
+            <rect x="465" y="204" width="218" height="32" rx="7" fill="#0B1F5C" stroke="#6366F1" stroke-width="1.5"/>
+            <text x="574" y="224" text-anchor="middle" fill="#C7D2FE" font-family="IBM Plex Mono, monospace" font-size="9.5">dim_geolocation (1,000,163 raw)</text>
+          </g>
+
+          <g class="erd-node" id="erd-mql" onclick="selectEntity('mql')">
+            <rect x="22" y="302" width="163" height="68" rx="9" fill="#0B1F5C" stroke="#F59E0B" stroke-width="2"/>
+            <text x="103" y="330" text-anchor="middle" fill="#FFF" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="700">marketing_leads</text>
+            <text x="103" y="350" text-anchor="middle" fill="#FDE68A" font-family="IBM Plex Mono, monospace" font-size="9.5">8,000 MQLs</text>
+          </g>
+          <g class="erd-node" id="erd-closed_deals" onclick="selectEntity('closed_deals')">
+            <rect x="235" y="302" width="160" height="68" rx="9" fill="#0B1F5C" stroke="#F59E0B" stroke-width="2"/>
+            <text x="315" y="330" text-anchor="middle" fill="#FFF" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="700">closed_deals</text>
+            <text x="315" y="350" text-anchor="middle" fill="#FDE68A" font-family="IBM Plex Mono, monospace" font-size="9.5">842 deals (Staging)</text>
+          </g>
+
+          <g class="erd-node" id="erd-order_reviews" onclick="selectEntity('order_reviews')">
+            <rect x="468" y="298" width="208" height="76" rx="11" fill="#064E3B" stroke="#10B981" stroke-width="2"/>
+            <text x="572" y="328" text-anchor="middle" fill="#FFF" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700">order_reviews (BSON)</text>
+            <text x="572" y="348" text-anchor="middle" fill="#A7F3D0" font-family="IBM Plex Mono, monospace" font-size="9.5">99,224 Docs · MongoDB 8.3</text>
+          </g>
+        </svg>
+        <div class="erd-legend">
+          <span class="erd-legend-item"><span class="erd-line"></span>Strict FK</span>
+          <span class="erd-legend-item"><span class="erd-line warn"></span>FK WITH NOCHECK</span>
+          <span class="erd-legend-item"><span class="erd-line nofk"></span>NO FK (462 inactive)</span>
+          <span class="erd-legend-item"><span class="erd-line mongo"></span>Logical Link (MongoDB BSON)</span>
+        </div>
+      </div>
+
+      <div class="erd-lab" id="erdLab"></div>
+    </div>
+  </section>
+
+  <!-- ACT 3: POLYGLOT DECISION -->
+  <section class="act card gsap-act" id="act3" data-act="3">
+    <div class="act-head">
+      <div>
+        <span class="badge b-emerald">Act 3 · Polyglot Persistence Architecture</span>
+        <h2>Why Split Data Across 3 Engines Instead of One Monolith?</h2>
+        <p>Mirroring real enterprise Retail architectures: relational OLTP transactions, nested semi-structured feedback documents, and real-time event streams.</p>
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="mini-card" style="border-top:4px solid #1456F1;">
+        <span class="badge b-cobalt">Structured OLTP · 10 Tables</span>
+        <h3 style="margin:8px 0 6px;">Microsoft SQL Server</h3>
+        <p style="font-size:0.87rem; color:var(--ink-soft); margin:0;">Enforces composite keys <span class="mono">(order_id, order_item_id)</span>, trusted foreign keys, exact financial <span class="mono">DECIMAL(12,2)</span> columns, and <span class="mono">loaded_at</span> watermarks.</p>
+      </div>
+      <div class="mini-card" style="border-top:4px solid #10B981;">
+        <span class="badge b-emerald">Semi-Structured BSON · 99,224+ Docs</span>
+        <h3 style="margin:8px 0 6px;">MongoDB 8.3 (TLS)</h3>
+        <p style="font-size:0.87rem; color:var(--ink-soft); margin:0;">Customer reviews contain multiline Portuguese text and nested lineage metadata (<span class="mono">comment, timestamps, source_lineage</span>) validated by strict <span class="mono">$jsonSchema</span>.</p>
+      </div>
+      <div class="mini-card" style="border-top:4px solid #0EA5E9;">
+        <span class="badge b-sky">Real-Time Dual-Path · Python</span>
+        <h3 style="margin:8px 0 6px;">Python Event Simulator</h3>
+        <p style="font-size:0.87rem; color:var(--ink-soft); margin:0;">Powers both live Fabric Eventstream lifecycle events AND 2019–2026 historical OLTP+MongoDB backfills to test Batch &amp; Streaming paths end to end.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT 4: SQL DDL & DEPENDENCY ORDER -->
+  <section class="act card gsap-act" id="act4" data-act="4">
+    <div class="act-head">
+      <div>
+        <span class="badge b-cobalt">Act 4 · SQL DDL Dependency Engineering</span>
+        <h2>Why <span class="mono">CREATE TABLE</span> Order Matters &amp; How We Solved FK &amp; Type Edge Cases</h2>
+        <p>Inspect each creation tier (<span class="mono">Tier 1 → Tier 4</span>) or test what happens when creating a child table before its parent.</p>
+      </div>
+      <div class="pills" style="margin:0;">
+        <button class="pill active" onclick="toggleOrderSim('good', this)">✅ Correct Order</button>
+        <button class="pill" onclick="toggleOrderSim('bad', this)">💥 Wrong Order</button>
+      </div>
+    </div>
+
+    <div class="tier-row" id="tierButtons"></div>
+    <div class="grid-2">
+      <div class="mini-card" id="tierDetail"></div>
+      <div class="code-box" id="tierCode"></div>
+    </div>
+  </section>
+
+  <!-- ACT 5: HTML5 CANVAS 2D BULK INSERT SIMULATOR -->
+  <section class="act card gsap-act" id="act5" data-act="5">
+    <div class="act-head">
+      <div>
+        <span class="badge b-amber">Act 5 · Live Bulk Insert Simulator (Canvas 2D Engine)</span> <span class="badge b-sky" style="margin-left:6px;">Interactive Simulation</span>
+        <h2>Compare Naive Direct Load ❌ vs. <span class="mono">#stg_* + 0x0a</span> Staging Engine ✅</h2>
+        <p>Watch CSV rows stream into SQL Server—switch between raw failure mode and production staging coercion.</p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-crimson" type="button" onclick="setBulkMode('fail')">💥 Raw Mode (LF &amp; BIT Crash)</button>
+        <button class="btn btn-emerald" type="button" onclick="setBulkMode('pass')">✅ Fixed Mode (0x0a + #stg_*)</button>
+      </div>
+    </div>
+
+    <div class="sim-canvas-wrap">
+      <canvas id="bulkCanvas" width="1100" height="290"></canvas>
+      <div class="sim-hud">
+        <div id="bulkStatusText"></div>
+        <div class="mono" style="color:#38BDF8;">Inserted: <strong id="bulkCounter">0</strong> | Rejected: <strong id="bulkReject" style="color:#FB7185;">0</strong></div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:16px; align-items:center;">
+      <div class="code-box" style="margin:0;">-- Production Fix: LF line endings (0x0a) + #stg_closed_deals BIT/INT coercion
+BULK INSERT #stg_closed_deals
+FROM 'D:\Retail-Lakehouse-Platform\datasets\Olist_Marketing_funnel\olist_closed_deals_dataset.csv'
+WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDQUOTE = '"', ROWTERMINATOR = '0x0a', CODEPAGE = '65001', TABLOCK);
+
+INSERT INTO dbo.closed_deals (..., has_company, declared_product_catalog_size, declared_monthly_revenue)
+SELECT ...,
+  CASE WHEN LOWER(LTRIM(RTRIM(has_company))) = 'true' THEN CAST(1 AS BIT)
+       WHEN LOWER(LTRIM(RTRIM(has_company))) = 'false' THEN CAST(0 AS BIT) END,
+  CAST(TRY_CAST(NULLIF(LTRIM(RTRIM(declared_product_catalog_size)), '') AS DECIMAL(10,1)) AS INT),
+  CAST(declared_monthly_revenue AS DECIMAL(14, 2))
+FROM #stg_closed_deals;</div>
+      <div class="mini-card" style="display:grid; gap:10px;">
+        <h3 style="margin:0; font-size:1rem;">Top 3 Engineering Lessons from Bulk Insert</h3>
+        <div><span class="badge b-sky">1. LF vs CRLF</span> 9 Olist CSVs end with <span class="mono">0x0a</span> (LF), while <span class="mono">translation</span> &amp; <span class="mono">order_reviews</span> end with <span class="mono">\r\n</span>.</div>
+        <div><span class="badge b-amber">2. Staging #stg_*</span> Cleanly coerces <span class="mono">'True' &rarr; BIT</span> and <span class="mono">'2000.0' &rarr; INT</span> while auto-populating <span class="mono">loaded_at</span>.</div>
+        <div><a class="btn btn-cobalt" href="../../sql/ingestion/02_bulk_insert_all_olist_tables.sql" target="_blank" rel="noopener noreferrer">Open Full BULK INSERT Script (11 Tables) ↗</a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT 6: MONGODB BSON + TLS MASTERCLASS -->
+  <section class="act card gsap-act" id="act6" data-act="6">
+    <div class="act-head">
+      <div>
+        <span class="badge b-emerald">Act 6 · Complete Educational Deep-Dive: MongoDB 8.3 + BSON + $jsonSchema + Python + TLS</span>
+        <h2>Why <span class="mono">order_reviews</span> Lives in MongoDB: Architecture, Technical Glossary, Python Loader &amp; Real Challenges</h2>
+        <p>A full learning walkthrough explaining why customer reviews do not belong in a flat SQL table, what <span class="mono">BSON / TLS / X.509 / SCRAM / Idempotency</span> mean in practice, and how we connected local MongoDB 8.3 to Fabric Gateway.</p>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <span class="badge b-sky">99,224 Baseline Docs</span>
+        <span class="badge b-emerald">102,971 Silver w/ Simulator</span>
+        <span class="badge b-amber">MongoDB 8.3.11 + TLS 1.3</span>
+      </div>
+    </div>
+
+    <!-- 6.1 WHY ORDER_REVIEWS IS SEMI-STRUCTURED & IN MONGODB -->
+    <div class="mini-card" style="margin-bottom:18px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <h3 style="margin:0; font-size:1.06rem;">1. Why Put <span class="mono">order_reviews</span> Specifically in MongoDB as Semi-Structured Documents?</h3>
+        <span class="badge b-cobalt">Polyglot Architecture</span>
+      </div>
+      <div class="grid-4" style="margin-bottom:14px;">
+        <div style="background:var(--bg-elev); border:1px solid var(--line); border-radius:12px; padding:12px;">
+          <span class="badge b-amber" style="margin-bottom:6px;">Sparse Multiline Text</span>
+          <strong style="display:block; font-size:0.88rem; margin-bottom:4px;">Mostly Empty Free Text</strong>
+          <p style="margin:0; font-size:0.8rem; color:var(--ink-soft);">In Olist, <span class="mono">87,656</span> reviews lack a title (<span class="mono">88.3%</span>) and <span class="mono">58,247</span> lack a message (<span class="mono">58.7%</span>), while comments contain multiline <span class="mono">\r\n</span> breaks and UTF-8 Portuguese accents/emojis.</p>
+        </div>
+        <div style="background:var(--bg-elev); border:1px solid var(--line); border-radius:12px; padding:12px;">
+          <span class="badge b-sky" style="margin-bottom:6px;">Schema Evolution</span>
+          <strong style="display:block; font-size:0.88rem; margin-bottom:4px;">Zero-Downtime Extensibility</strong>
+          <p style="margin:0; font-size:0.8rem; color:var(--ink-soft);">E-commerce reviews naturally evolve (<span class="mono">photos[]</span>, <span class="mono">sentiment_tags</span>, seller replies) without blocking production tables via SQL <span class="mono">ALTER TABLE</span> migrations.</p>
+        </div>
+        <div style="background:var(--bg-elev); border:1px solid var(--line); border-radius:12px; padding:12px;">
+          <span class="badge b-emerald" style="margin-bottom:6px;">True Polyglot Sourcing</span>
+          <strong style="display:block; font-size:0.88rem; margin-bottom:4px;">Separating Ledger vs UGC</strong>
+          <p style="margin:0; font-size:0.8rem; color:var(--ink-soft);">ACID financial tables live in SQL Server, whereas customer feedback lives as nested documents grouping <span class="mono">comment</span>, <span class="mono">timestamps</span>, and <span class="mono">source_lineage</span> cleanly.</p>
+        </div>
+        <div style="background:var(--bg-elev); border:1px solid var(--line); border-radius:12px; padding:12px;">
+          <span class="badge b-crimson" style="margin-bottom:6px;">Grain Isolation</span>
+          <strong style="display:block; font-size:0.88rem; margin-bottom:4px;">Preventing +664 Fan-Out</strong>
+          <p style="margin:0; font-size:0.8rem; color:var(--ink-soft);">One <span class="mono">review_id</span> can span multiple orders, and one order can receive multiple reviews. Enforcing <span class="mono">_id = "{review_id}::{order_id}"</span> prevents key loss and downstream GMV inflation.</p>
+        </div>
+      </div>
+      <div class="tbl-scroll">
+        <table class="sample-tbl">
+          <thead>
+            <tr>
+              <th>Design Dimension</th>
+              <th>Flat SQL Table (Why Avoided)</th>
+              <th>MongoDB Nested BSON (Implemented)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Text Structure &amp; Nulls</td>
+              <td>Nullable wide columns + multiline CSV CRLF parser breaks</td>
+              <td>Nested comment.{title, message} + explicit BSON null mapping</td>
+            </tr>
+            <tr>
+              <td>Identity &amp; Lineage</td>
+              <td>Requires extra operational audit columns on every row</td>
+              <td>Composite _id = "{review_id}::{order_id}" + embedded source_lineage{sha256, run_id, row}</td>
+            </tr>
+            <tr>
+              <td>Schema Governance</td>
+              <td>Rigid DDL locks for new optional metadata</td>
+              <td>$jsonSchema (strict / error) enforces types + bounds (1..5) with nested flexibility</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 6.2 INTERACTIVE TECHNICAL GLOSSARY -->
+    <div class="mini-card" style="margin-bottom:18px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <div>
+          <h3 style="margin:0; font-size:1.06rem;">2. Interactive Technical Glossary: What Each Protocol &amp; Term Means in Our Platform</h3>
+          <p style="margin:2px 0 0; font-size:0.82rem; color:var(--ink-muted);">Click any concept pill to inspect the exact engineering definition and how we applied it in Olist.</p>
+        </div>
+        <span class="badge b-sky">8 Core Concepts for the Team</span>
+      </div>
+      <div class="pills" style="margin-bottom:12px;">
+        <button class="pill active" type="button" onclick="showMongoConcept('bson', this)">BSON vs JSON</button>
+        <button class="pill" type="button" onclick="showMongoConcept('schema', this)">Semi-Structured &amp; $jsonSchema</button>
+        <button class="pill" type="button" onclick="showMongoConcept('keys', this)">Composite _id &amp; Indexes</button>
+        <button class="pill" type="button" onclick="showMongoConcept('tls', this)">TLS &amp; preferTLS</button>
+        <button class="pill" type="button" onclick="showMongoConcept('cert', this)">X.509 Cert / SAN / PEM</button>
+        <button class="pill" type="button" onclick="showMongoConcept('auth', this)">SCRAM-SHA-256 &amp; authSource</button>
+        <button class="pill" type="button" onclick="showMongoConcept('idem', this)">Idempotency &amp; Code 11000</button>
+        <button class="pill" type="button" onclick="showMongoConcept('lineage', this)">SHA-256 &amp; Data Lineage</button>
+      </div>
+      <div id="mongoConceptBox" style="background:var(--bg-elev); border:1px solid var(--line); border-radius:14px; padding:15px;"></div>
+    </div>
+
+    <!-- 6.3 PYTHON LOADER DEEP-DIVE -->
+    <div class="mini-card" style="margin-bottom:18px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <div>
+          <h3 style="margin:0; font-size:1.06rem;">3. Inside the Python Loader: <span class="mono">src/ingestion/mongodb_reviews_loader.py</span></h3>
+          <p style="margin:2px 0 0; font-size:0.82rem; color:var(--ink-muted);">Why we built a custom validated Python loader instead of blind <span class="mono">mongoimport</span>, and every Python module inside it.</p>
+        </div>
+        <a class="btn btn-cobalt" href="../../src/ingestion/mongodb_reviews_loader.py" target="_blank" rel="noopener noreferrer">Open Python Loader Source ↗</a>
+      </div>
+      <div class="grid-3">
+        <div style="background:var(--bg-elev); border:1px solid var(--line); border-radius:12px; padding:12px;">
+          <span class="badge b-sky mono" style="margin-bottom:6px;">csv.DictReader + UTF-8-SIG</span>
+          <strong style="display:block; font-size:0.86rem; margin-bottom:4px;">RFC-4180 Multiline CSV Safety</strong>
+          <p style="margin:0; font-size:0.8rem; color:var(--ink-soft);">Opens CSV with <span class="mono">encoding="utf-8-sig"</span> (strips BOM) and <span class="mono">newline=""</span> so embedded comment newlines stay intact inside one logical row, while asserting exact <span class="mono">EXPECTED_COLUMNS</span>.</p>
+        </div>
+        <div style="background:var(--bg-elev); border:1px solid var(--line); border-radius:12px; padding:12px;">
+          <span class="badge b-emerald mono" style="margin-bottom:6px;">re + datetime.strptime</span>
+          <strong style="display:block; font-size:0.86rem; margin-bottom:4px;">Pre-Insert Contract Guards</strong>
+          <p style="margin:0; font-size:0.8rem; color:var(--ink-soft);">Validates <span class="mono">HEX32_RE</span> on <span class="mono">review_id</span>/<span class="mono">order_id</span>, <span class="mono">int (1..5)</span> scores, and <span class="mono">YYYY-MM-DD HH:MM:SS</span> timestamps while mapping empty comment strings cleanly to BSON <span class="mono">null</span>.</p>
+        </div>
+        <div style="background:var(--bg-elev); border:1px solid var(--line); border-radius:12px; padding:12px;">
+          <span class="badge b-cobalt mono" style="margin-bottom:6px;">pymongo BulkWrite (ordered=False)</span>
+          <strong style="display:block; font-size:0.86rem; margin-bottom:4px;">Batch 1,000 + Zero Overwrite</strong>
+          <p style="margin:0; font-size:0.8rem; color:var(--ink-soft);">Uses <span class="mono">InsertOne</span> in 1,000-doc batches. On <span class="mono">11000</span> duplicate key errors, fetches existing docs and checks <span class="mono">STABLE_COMPARE_FIELDS</span>: identical -> <span class="mono">matched</span>; different -> <span class="mono">DUPLICATE_KEY_CONTENT_MISMATCH</span>.</p>
+        </div>
+        <div style="background:var(--bg-elev); border:1px solid var(--line); border-radius:12px; padding:12px;">
+          <span class="badge b-amber mono" style="margin-bottom:6px;">hashlib.sha256 + uuid4</span>
+          <strong style="display:block; font-size:0.86rem; margin-bottom:4px;">Cryptographic File Lineage</strong>
+          <p style="margin:0; font-size:0.8rem; color:var(--ink-soft);">Streams 64KB chunks to compute exact <span class="mono">SHA-256</span> of the source CSV, stamping <span class="mono">source_row_number</span> and <span class="mono">ingestion_run_id</span> inside every document for end-to-end auditability.</p>
+        </div>
+        <div style="background:var(--bg-elev); border:1px solid var(--line); border-radius:12px; padding:12px;">
+          <span class="badge b-crimson mono" style="margin-bottom:6px;">JSONL Quarantine + Exit Codes</span>
+          <strong style="display:block; font-size:0.86rem; margin-bottom:4px;">Transparent Rejection Trail</strong>
+          <p style="margin:0; font-size:0.8rem; color:var(--ink-soft);">Every rejected or mismatched row writes structured diagnostics to <span class="mono">logs/reviews_quarantine.jsonl</span> and exits with semantic status codes (<span class="mono">0</span> clean, <span class="mono">2</span> quarantined rows, <span class="mono">1</span> fatal error).</p>
+        </div>
+        <div style="background:var(--bg-elev); border:1px solid var(--line); border-radius:12px; padding:12px;">
+          <span class="badge b-sky mono" style="margin-bottom:6px;">urllib.parse + argparse + unittest</span>
+          <strong style="display:block; font-size:0.86rem; margin-bottom:4px;">Credential Masking &amp; 9 Tests</strong>
+          <p style="margin:0; font-size:0.8rem; color:var(--ink-soft);"><span class="mono">redact_mongo_uri</span> strips passwords from logs, <span class="mono">--dry-run</span> verifies builds without DB writes, and <span class="mono">tests/test_mongodb_reviews_loader.py</span> runs 9 automated unit tests.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6.4 7-STEP RUNBOOK + 6.5 REAL CHALLENGES -->
+    <div class="grid-2" style="margin-bottom:18px;">
+      <div class="mini-card">
+        <h3 style="margin:0 0 10px; font-size:1.05rem;">4. Chronological Execution Steps (Local MongoDB &rarr; Fabric Bronze)</h3>
+        <div style="display:grid; gap:8px; font-size:0.83rem; color:var(--ink-soft);">
+          <div><span class="badge b-sky">Step 1</span> Verify Windows service <span class="mono">MongoDB 8.3.11</span> running on <span class="mono">127.0.0.1:27017</span>.</div>
+          <div><span class="badge b-sky">Step 2</span> Execute DDL (<span class="mono">01_create_order_reviews_collection.mongosh.js</span>) to create <span class="mono">retail_reviews.order_reviews</span> with strict <span class="mono">$jsonSchema</span> and non-unique lookup indexes (<span class="mono">review_id_1</span>, <span class="mono">order_id_1</span>).</div>
+          <div><span class="badge b-cobalt">Step 3</span> Run unit tests (<span class="mono">test_mongodb_reviews_loader</span>) and <span class="mono">--dry-run</span> against the Olist reviews CSV.</div>
+          <div><span class="badge b-emerald">Step 4</span> Run live idempotent bulk insert (<span class="mono">mongodb_reviews_loader.py --batch-size 1000</span>) writing <span class="mono">99,224</span> nested BSON docs (plus <span class="mono">3,747</span> simulator reviews downstream = <span class="mono">102,971</span> in Silver).</div>
+          <div><span class="badge b-amber">Step 5</span> Create read-only user <span class="mono">fabric_reader</span> across BOTH <span class="mono">admin</span> &amp; <span class="mono">retail_reviews</span> via <span class="mono">02_create_fabric_reader_user.mongosh.js</span>.</div>
+          <div><span class="badge b-amber">Step 6</span> Run elevated <span class="mono">setup_mongodb_tls.ps1</span> to generate X.509 cert, trust in <span class="mono">LocalMachine\Root</span>, enable <span class="mono">preferTLS</span>, and apply the <span class="mono">SERVER-72839</span> fix.</div>
+          <div><span class="badge b-emerald">Step 7</span> Wire Fabric On-Premises Gateway (<span class="mono">127.0.0.1:27017</span>) &rarr; <span class="mono">Copy_MongoDB_Reviews_To_Bronze</span> (<span class="mono">batchSize: 10000</span>) &rarr; <span class="mono">ADLS bronze/reviews/order_reviews/*.jsonl</span>.</div>
+        </div>
+      </div>
+
+      <div class="mini-card">
+        <h3 style="margin:0 0 10px; font-size:1.05rem;">5. Real Engineering Challenges Solved (Exact Root Causes &amp; Fixes)</h3>
+        <div style="display:grid; gap:8px; font-size:0.83rem; color:var(--ink-soft);">
+          <div style="border-left:3px solid var(--crimson); padding-left:9px;">
+            <strong>1) MongoDB 8.3 <span class="mono">SERVER-72839</span> TLS Bug:</strong> Server TLS failed when only <span class="mono">certificateKeyFile</span> was present. <em>Fix:</em> Added <span class="mono">CAFile: mongodb.crt</span> and <span class="mono">allowConnectionsWithoutCertificates: true</span> in <span class="mono">mongod.cfg</span>.
+          </div>
+          <div style="border-left:3px solid var(--amber); padding-left:9px;">
+            <strong>2) <span class="mono">SCRAM-SHA-256</span> Special-Character Rejection:</strong> Passwords containing <span class="mono">@</span> and <span class="mono">$</span> failed Fabric SASL auth. <em>Fix:</em> Alphanumeric <span class="mono">&ge;12</span>-char password + identical <span class="mono">fabric_reader</span> in <span class="mono">admin</span> &amp; <span class="mono">retail_reviews</span>.
+          </div>
+          <div style="border-left:3px solid var(--sky); padding-left:9px;">
+            <strong>3) Gateway Self-Signed Cert Verification:</strong> Untrusted certs or hostname mismatch broke Gateway connectivity. <em>Fix:</em> Embedded <span class="mono">SAN (DNS=localhost, IP=127.0.0.1)</span>, imported to <span class="mono">LocalMachine\Root</span>, and targeted <span class="mono">127.0.0.1:27017</span>.
+          </div>
+          <div style="border-left:3px solid var(--emerald); padding-left:9px;">
+            <strong>4) Multiline CSV &amp; Naive Timestamps:</strong> Comments with newlines broke naive parsers and had no TZ. <em>Fix:</em> RFC-4180 <span class="mono">utf-8-sig</span> reader + raw strings (<span class="mono">*_raw</span>) with <span class="mono">unspecified_naive_source_string</span> parsed in Silver.
+          </div>
+          <div style="border-left:3px solid var(--cobalt); padding-left:9px;">
+            <strong>5) Duplicate <span class="mono">review_id</span>s &amp; Safe Re-runs:</strong> <em>Fix:</em> Composite <span class="mono">_id = "{review_id}::{order_id}"</span> + <span class="mono">InsertOne(ordered=False)</span> + payload comparison on <span class="mono">11000</span>.
+          </div>
+          <div style="border-left:3px solid var(--amber); padding-left:9px;">
+            <strong>6) Security &amp; Simulator Gaps (<span class="mono">Runbook §8</span>):</strong> Localhost-only server currently runs <span class="mono">authorization: disabled</span>; create <span class="mono">mongo_admin</span> before enabling auth, and note simulator <span class="mono">--with-reviews</span> needs matching <span class="mono">source_lineage</span> fields for strict mode.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6.6 INTERACTIVE LAB & REPO SCRIPTS -->
+    <div class="act-head" style="margin-top:6px; margin-bottom:12px;">
+      <div>
+        <span class="badge b-sky">6. Interactive Lab &amp; Production Snippets · Interactive Simulation</span>
+        <h3 style="margin:4px 0 0; font-size:1.12rem;">Test <span class="mono">$jsonSchema</span>, Duplicate Error <span class="mono">11000</span>, and Real Repo Scripts</h3>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="mini-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <strong><span class="mono">$jsonSchema &amp; BulkWriteError</span> Simulator</strong>
+          <div class="pills">
+            <button class="pill active" type="button" onclick="setMongoSim('valid', this)">✅ Valid Doc</button>
+            <button class="pill" type="button" onclick="setMongoSim('bad', this)">❌ Rejected ($jsonSchema)</button>
+            <button class="pill" type="button" onclick="setMongoSim('dup', this)">🔄 Duplicate (Code 11000)</button>
+          </div>
+        </div>
+        <div class="code-box" id="mongoSimCode" style="margin-bottom:10px;"></div>
+        <div id="mongoSimStatus" style="font-size:0.86rem;"></div>
+      </div>
+
+      <div class="mini-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <strong>Real Execution Snippets (Click to Switch)</strong>
+          <div class="pills">
+            <button class="pill active" type="button" onclick="showMongoTab('schema', this)">$jsonSchema DDL</button>
+            <button class="pill" type="button" onclick="showMongoTab('loader', this)">Python Loader</button>
+            <button class="pill" type="button" onclick="showMongoTab('verify', this)">mongosh Verify</button>
+            <button class="pill" type="button" onclick="showMongoTab('user', this)">fabric_reader</button>
+            <button class="pill" type="button" onclick="showMongoTab('tls', this)">TLS 8.3 + Fix</button>
+            <button class="pill" type="button" onclick="showMongoTab('fabric', this)">Fabric Copy</button>
+          </div>
+        </div>
+        <div class="code-box" id="mongoCodeBox" style="max-height:250px; overflow:auto;"></div>
+        <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+          <a class="btn" href="../../scripts/mongodb/01_create_order_reviews_collection.mongosh.js" target="_blank" rel="noopener noreferrer">DDL Script ↗</a>
+          <a class="btn" href="../../src/ingestion/mongodb_reviews_loader.py" target="_blank" rel="noopener noreferrer">Python Loader ↗</a>
+          <a class="btn" href="../../scripts/mongodb/02_create_fabric_reader_user.mongosh.js" target="_blank" rel="noopener noreferrer">User Script ↗</a>
+          <a class="btn" href="../../scripts/setup_mongodb_tls.ps1" target="_blank" rel="noopener noreferrer">TLS PowerShell ↗</a>
+          <a class="btn btn-emerald" href="../../docs/operations/MONGODB_SETUP_RUNBOOK.md" target="_blank" rel="noopener noreferrer">Full Runbook ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div>
+      <span class="badge b-sky">End of Chapter 1 · Polyglot Sources 100% Operational</span>
+      <h3 style="margin:6px 0 4px;">Next Stop (Ch.2): Azure ADLS Gen2, Gateway &amp; Fabric Bronze Shortcut</h3>
+      <p style="margin:0; font-size:0.86rem; color:#CBD5E1;">Follow the data from local SQL &amp; MongoDB across the Gateway into ADLS Gen2 domains and OneLake Zero-Copy Shortcuts.</p>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a class="btn btn-emerald" href="Chapter_02_Azure_Fabric_Bronze_EN.html">Continue to Ch.2: Azure &amp; Fabric Bronze →</a>
+      <a class="btn btn-cobalt" href="Team_End_to_End_Setup_Guide_EN.html">Full Setup Runbook →</a>
+      <a class="btn btn-top" href="Business_and_Gold_Blueprint_EN.html">Gold Blueprint →</a>
+      <a class="btn btn-top" href="index.html">Back to 3D Portal</a>
+    </div>
+  </footer>
+
+</main>
+
+<div class="pres-bar" id="presBar">
+  <button class="btn btn-top" type="button" onclick="jumpAct(-1)">◀ Prev</button>
+  <span class="mono" id="presLabel">Act 0 / 6</span>
+  <button class="btn btn-top" type="button" onclick="jumpAct(1)">Next ▶</button>
+  <button class="btn btn-cobalt" type="button" onclick="togglePresMode()">Exit</button>
+</div>
+
+<script>
+  const ENTITIES = {
+    "customers": {
+      "name": "dbo.customers", "zone": "B2C Store Core", "engine": "SQL Server", "rows": "99,441+ (103,446 w/ Sim)",
+      "pk": "customer_id", "fk": "Referenced by dbo.orders", "grain": "One customer record per order (Order-Level Customer Key)",
+      "role": "Distinguishes ephemeral customer_id from true account customer_unique_id (96,096 baseline buyers, 3.12% repeat rate).",
+      "ddl": "CREATE TABLE dbo.customers (\n    customer_id              VARCHAR(100)  NOT NULL,\n    customer_unique_id       VARCHAR(100)  NOT NULL,\n    customer_zip_code_prefix VARCHAR(5)    NULL,\n    customer_city            NVARCHAR(100) NULL,\n    customer_state           CHAR(2)       NULL,\n    loaded_at                DATETIME2(3)  NOT NULL DEFAULT SYSUTCDATETIME(),\n    CONSTRAINT PK_customers PRIMARY KEY (customer_id)\n);",
+      "script": "../../sql/ingestion/00_create_all_sqlserver_tables_ddl.sql",
+      "sample": {"cols": ["customer_id", "customer_unique_id", "customer_zip_code_prefix", "customer_city", "customer_state"], "rows": [["06b8999e2fba1a1fbc8...", "861eff4711a542e4b93...", "14409", "franca", "SP"], ["18955e83d337fd6b2de...", "290c77bc529b7ac935b...", "09790", "sao bernardo do campo", "SP"], ["4e7b3e00288586ebd08...", "060e732b5b29e8181a1...", "01151", "sao paulo", "SP"]]}
+    },
+    "orders": {
+      "name": "dbo.orders", "zone": "B2C Store Core", "engine": "SQL Server", "rows": "99,441+ (103,446 w/ Sim)",
+      "pk": "order_id", "fk": "FK_orders_customers (WITH NOCHECK)", "grain": "One row per order header",
+      "role": "Backbone of order lifecycle: purchase, approval, carrier handoff, customer delivery, and estimated SLA (5 timestamps + loaded_at).",
+      "ddl": "CREATE TABLE dbo.orders (\n    order_id                      VARCHAR(100) NOT NULL,\n    customer_id                   VARCHAR(100) NOT NULL,\n    order_status                  VARCHAR(30)  NOT NULL,\n    order_purchase_timestamp      DATETIME2(3) NOT NULL,\n    order_approved_at             DATETIME2(3) NULL,\n    loaded_at                     DATETIME2(3) NOT NULL DEFAULT SYSUTCDATETIME(),\n    CONSTRAINT PK_orders PRIMARY KEY (order_id)\n);",
+      "script": "../../sql/ingestion/00_create_all_sqlserver_tables_ddl.sql",
+      "sample": {"cols": ["order_id", "customer_id", "order_status", "order_purchase_timestamp", "order_approved_at", "order_delivered_carrier_date", "order_delivered_customer_date", "order_estimated_delivery_date"], "rows": [["e481f51cbdc54678b7c...", "9ef432eb6251297304e...", "delivered", "2017-10-02 10:56:33", "2017-10-02 11:07:15", "2017-10-04 19:55:00", "2017-10-10 21:25:13", "2017-10-18 00:00:00"], ["53cdb2fc8bc7dce0b67...", "b0830fb4747a6c6d20d...", "delivered", "2018-07-24 20:41:37", "2018-07-26 03:24:27", "2018-07-26 14:31:00", "2018-08-07 15:27:45", "2018-08-13 00:00:00"], ["47770eb9100c2d0c449...", "41ce2a54c0b03bf3443...", "delivered", "2018-08-08 08:38:49", "2018-08-08 08:55:23", "2018-08-08 13:50:00", "2018-08-17 18:06:29", "2018-09-04 00:00:00"]]}
+    },
+    "order_items": {
+      "name": "dbo.order_items", "zone": "B2C Store Core", "engine": "SQL Server", "rows": "112,650+ (117,386 w/ Sim)",
+      "pk": "(order_id, order_item_id)", "fk": "Joins order + product + seller", "grain": "One line item within an order",
+      "role": "Primary GMV & freight ledger (14.18M R$ GMV + 2.35M R$ freight across 2016–2026). Composite PK preserves multi-unit quantities cleanly.",
+      "ddl": "CREATE TABLE dbo.order_items (\n    order_id            VARCHAR(32)    NOT NULL,\n    order_item_id       INT            NOT NULL,\n    product_id          VARCHAR(32)    NOT NULL,\n    seller_id           VARCHAR(32)    NOT NULL,\n    price               DECIMAL(12, 2) NOT NULL,\n    freight_value       DECIMAL(12, 2) NOT NULL,\n    CONSTRAINT PK_order_items PRIMARY KEY (order_id, order_item_id)\n);",
+      "script": "../../sql/ingestion/00_create_all_sqlserver_tables_ddl.sql",
+      "sample": {"cols": ["order_id", "order_item_id", "product_id", "seller_id", "shipping_limit_date", "price", "freight_value"], "rows": [["00010242fe8c5a6d1ba...", "1", "4244733e06e7ecb4970...", "48436dade18ac8b2bce...", "2017-09-19 09:45:35", "58.90", "13.29"], ["00018f77f2f0320c557...", "1", "e5f2d52b802189ee658...", "dd7ddc04e1b6c2c6143...", "2017-05-03 11:05:13", "239.90", "19.93"], ["000229ec398224ef6ca...", "1", "c777355d18b72b67abb...", "5b51032eddd242adc84...", "2018-01-18 14:48:30", "199.00", "17.87"]]}
+    },
+    "order_payments": {
+      "name": "dbo.order_payments", "zone": "B2C Store Core", "engine": "SQL Server", "rows": "103,886+ (108,110 w/ Sim)",
+      "pk": "(order_id, payment_sequential)", "fk": "FK_order_payments_orders -> dbo.orders", "grain": "One payment instrument / attempt per order",
+      "role": "Captures split payments (credit_card 78.34% installments, boleto 17.92%, split vouchers) reconciling to the cent against order_items.",
+      "ddl": "CREATE TABLE dbo.order_payments (\n    order_id             VARCHAR(100)   NOT NULL,\n    payment_sequential   INT            NOT NULL,\n    payment_type         VARCHAR(30)    NOT NULL,\n    payment_installments INT            NOT NULL,\n    payment_value        DECIMAL(12, 2) NOT NULL,\n    CONSTRAINT PK_order_payments PRIMARY KEY (order_id, payment_sequential)\n);",
+      "script": "../../sql/ingestion/00_create_all_sqlserver_tables_ddl.sql",
+      "sample": {"cols": ["order_id", "payment_sequential", "payment_type", "payment_installments", "payment_value"], "rows": [["b81ef226f3fe1789b1e...", "1", "credit_card", "8", "99.33"], ["a9810da82917af2d9ae...", "1", "credit_card", "1", "24.39"], ["25e8ea4e93396b6fa0d...", "1", "credit_card", "1", "65.71"]]}
+    },
+    "products": {
+      "name": "dbo.products", "zone": "Catalog & Geo", "engine": "SQL Server", "rows": "32,951",
+      "pk": "product_id", "fk": "FK_products_category (WITH NOCHECK)", "grain": "One product SKU per row",
+      "role": "Stores weights, dimensions, and category names (73 categories). Preserves source spelling in Bronze (lenght) and uses WITH NOCHECK for 2 untranslated categories.",
+      "ddl": "CREATE TABLE dbo.products (\n    product_id                 VARCHAR(100)   NOT NULL,\n    product_category_name      VARCHAR(100)   NULL,\n    product_name_lenght        INT            NULL,\n    product_weight_g           DECIMAL(12, 2) NULL,\n    CONSTRAINT PK_products PRIMARY KEY (product_id)\n);\nALTER TABLE dbo.products WITH NOCHECK ADD CONSTRAINT FK_products_category ...",
+      "script": "../../sql/ingestion/00_create_all_sqlserver_tables_ddl.sql",
+      "sample": {"cols": ["product_id", "product_category_name", "product_name_lenght", "product_description_lenght", "product_photos_qty", "product_weight_g", "product_length_cm", "product_height_cm", "product_width_cm"], "rows": [["1e9e8ef04dbcff4541e...", "perfumaria", "40", "287", "1", "225", "16", "10", "14"], ["3aa071139cb16b67ca9...", "artes", "44", "276", "1", "1000", "30", "18", "20"], ["96bd76ec8810374ed1b...", "esporte_lazer", "46", "250", "1", "154", "18", "9", "15"]]}
+    },
+    "translation": {
+      "name": "dbo.product_category_name_translation", "zone": "Catalog & Geo", "engine": "SQL Server", "rows": "71",
+      "pk": "product_category_name", "fk": "Category Lookup Table", "grain": "One Portuguese category mapped to English",
+      "role": "Translates the 71 Portuguese categories into English. Its CSV uses CRLF (\\r\\n) unlike the other 9 Olist LF files.",
+      "ddl": "BULK INSERT dbo.product_category_name_translation\nFROM '...\\product_category_name_translation.csv'\nWITH (\n    FORMAT = 'CSV', FIRSTROW = 2,\n    ROWTERMINATOR = '\\r\\n', CODEPAGE = '65001'\n);",
+      "script": "../../sql/ingestion/02_bulk_insert_all_olist_tables.sql",
+      "sample": {"cols": ["product_category_name", "product_category_name_english"], "rows": [["beleza_saude", "health_beauty"], ["informatica_acessorios", "computers_accessories"], ["automotivo", "auto"]]}
+    },
+    "sellers": {
+      "name": "dbo.sellers", "zone": "Catalog & Geo", "engine": "SQL Server", "rows": "3,095",
+      "pk": "seller_id", "fk": "Active Storefront Sellers", "grain": "One active marketplace seller per row",
+      "role": "Represents the 3,095 sellers who fulfilled storefront orders (59.7% concentrated in Sao Paulo SP).",
+      "ddl": "CREATE TABLE dbo.sellers (\n    seller_id              VARCHAR(50)   NOT NULL,\n    seller_zip_code_prefix VARCHAR(5)    NULL,\n    seller_city            NVARCHAR(100) NULL,\n    seller_state           CHAR(2)       NULL,\n    CONSTRAINT PK_sellers PRIMARY KEY (seller_id)\n);",
+      "script": "../../sql/ingestion/00_create_all_sqlserver_tables_ddl.sql",
+      "sample": {"cols": ["seller_id", "seller_zip_code_prefix", "seller_city", "seller_state"], "rows": [["3442f8959a84dea7ee1...", "13023", "campinas", "SP"], ["d1b65fc7debc3361ea8...", "13844", "mogi guacu", "SP"], ["ce3ad9de960102d0677...", "20031", "rio de janeiro", "RJ"]]}
+    },
+    "geolocation": {
+      "name": "dbo.dim_geolocation", "zone": "Catalog & Geo", "engine": "SQL Server", "rows": "1,000,163",
+      "pk": "No PK (Raw 1M+ Multi-Point Coordinates)", "fk": "Joined by 5-digit ZIP Prefix", "grain": "Raw lat/lng samples (repeats per ZIP prefix)",
+      "role": "Largest source table (1M+ rows). Loaded raw without a PK to prevent duplicates crashing BULK INSERT, then aggregated to 19,015 centroids in Silver.",
+      "ddl": "CREATE TABLE dbo.dim_geolocation (\n    geolocation_zip_code_prefix CHAR(5)       NOT NULL,\n    geolocation_lat             FLOAT         NOT NULL,\n    geolocation_lng             FLOAT         NOT NULL,\n    geolocation_city            NVARCHAR(100) NOT NULL,\n    geolocation_state           CHAR(2)       NOT NULL\n);",
+      "script": "../../sql/ingestion/00_create_all_sqlserver_tables_ddl.sql",
+      "sample": {"cols": ["geolocation_zip_code_prefix", "geolocation_lat", "geolocation_lng", "geolocation_city", "geolocation_state"], "rows": [["01037", "-23.54562128115268", "-46.63929204800168", "sao paulo", "SP"], ["01046", "-23.546081127035535", "-46.64482029837157", "sao paulo", "SP"], ["01046", "-23.54612896641469", "-46.64295148361138", "sao paulo", "SP"]]}
+    },
+    "mql": {
+      "name": "dbo.marketing_qualified_leads", "zone": "B2B Acquisition Funnel", "engine": "SQL Server", "rows": "8,000",
+      "pk": "mql_id", "fk": "Top of B2B Seller Funnel", "grain": "One Marketing Qualified Lead (MQL) per row",
+      "role": "Tracks B2B merchant signup leads, landing pages, and attribution channels (organic / paid_search / social).",
+      "ddl": "CREATE TABLE dbo.marketing_qualified_leads (\n    mql_id             CHAR(32)     NOT NULL,\n    first_contact_date DATE         NOT NULL,\n    landing_page_id    CHAR(32)     NOT NULL,\n    origin             VARCHAR(30)  NULL,\n    CONSTRAINT PK_marketing_qualified_leads PRIMARY KEY (mql_id)\n);",
+      "script": "../../sql/ingestion/01_create_and_load_marketing_funnel.sql",
+      "sample": {"cols": ["mql_id", "first_contact_date", "landing_page_id", "origin"], "rows": [["dac32acd4db4c29c230...", "2018-02-01", "88740e65d5d6b056e0c...", "social"], ["8c18d1de7f67e60dbd6...", "2017-10-20", "007f9098284a86ee80d...", "paid_search"], ["b4bc852d233dfefc513...", "2018-03-22", "a7982125ff7aa3b2054...", "organic_search"]]}
+    },
+    "closed_deals": {
+      "name": "dbo.closed_deals", "zone": "B2B Acquisition Funnel", "engine": "SQL Server", "rows": "842",
+      "pk": "mql_id (UNIQUE seller_id)", "fk": "FK -> MQL | Intentionally no FK -> sellers", "grain": "One won B2B merchant onboarding contract",
+      "role": "Bottom of B2B funnel (10.53% conversion). Omitted FK to dbo.sellers intentionally because 462 signed sellers have zero storefront orders yet.",
+      "ddl": "-- Loaded via #stg_closed_deals to coerce 'True'->BIT & '2000.0'->INT\nhas_company = CASE WHEN LOWER(has_company)='true' THEN 1 WHEN ... END,\ndeclared_product_catalog_size = CAST(TRY_CAST(val AS DECIMAL(10,1)) AS INT)",
+      "script": "../../sql/ingestion/01_create_and_load_marketing_funnel.sql",
+      "sample": {"cols": ["mql_id", "seller_id", "sdr_id", "sr_id", "won_date", "business_segment", "lead_type", "lead_behaviour_profile", "has_company", "has_gtin", "average_stock", "business_type", "declared_product_catalog_size", "declared_monthly_revenue"], "rows": [["5420aad7fec3549a858...", "2c43fb513632d29b3b5...", "a8387c01a09e99ce014...", "4ef15afb4b2723d8f3d...", "2018-02-26 19:58:54", "pet", "online_medium", "cat", "NULL", "NULL", "NULL", "reseller", "NULL", "0.0"], ["a555fb36b9368110ede...", "bbb7d7893a450660432...", "09285259593c61296ee...", "d3d1e91a157ea7f9054...", "2018-05-08 20:17:59", "car_accessories", "industry", "eagle", "NULL", "NULL", "NULL", "reseller", "NULL", "0.0"], ["327174d3648a2d047e8...", "612170e34b97004b3ba...", "b90f87164b5f8c2cfa5...", "6565aa9ce3178a5caf6...", "2018-06-05 17:27:23", "home_appliances", "online_big", "cat", "NULL", "NULL", "NULL", "reseller", "NULL", "0.0"]]}
+    },
+    "order_reviews": {
+      "name": "retail_reviews.order_reviews", "zone": "Semi-Structured NoSQL", "engine": "MongoDB 8.3 (TLS)", "rows": "99,224+ (102,971 w/ Sim)",
+      "pk": "_id = review_id::order_id", "fk": "Logical reference to order_id", "grain": "One nested BSON document per order review",
+      "role": "Lives in MongoDB to reflect semi-structured feedback workloads: multiline comments, nested structs, and strict $jsonSchema validation.",
+      "ddl": "{\n  _id: \"<review_id>::<order_id>\",\n  review_score: 4,\n  comment: { title: \"...\", message: \"...\" },\n  timestamps: { review_creation_date_raw: \"...\", ... },\n  source_lineage: { schema_version: \"1.0\", ingested_at_utc: ISODate }\n}",
+      "script": "../../scripts/mongodb/01_create_order_reviews_collection.mongosh.js",
+      "sample": {"cols": ["review_id", "order_id", "review_score", "review_comment_title", "review_comment_message", "review_creation_date", "review_answer_timestamp"], "rows": [["7bc2406110b926393aa...", "73fc7af87114b39712e...", "4", "NULL", "NULL", "2018-01-18 00:00:00", "2018-01-18 21:46:59"], ["80e641a11e56f04c1ad...", "a548910a1c6147796b9...", "5", "NULL", "NULL", "2018-03-10 00:00:00", "2018-03-11 03:05:13"], ["228ce5500dc1d8e020d...", "f9e4b658b201a9f2ecd...", "5", "NULL", "NULL", "2018-02-17 00:00:00", "2018-02-18 14:36:24"]]}
+    }
+  };
+
+  const DDL_TIERS = [
+    {"tier": "Tier 1 — Independent Lookup Tables (0 FKs)", "tables": ["dbo.dim_geolocation", "dbo.product_category_name_translation", "dbo.sellers"], "why": "Base tables with zero upstream dependencies—must be created first before any referencing entity.", "code": "-- Created first (zero Foreign Key dependencies):\nCREATE TABLE dbo.dim_geolocation (...);\nCREATE TABLE dbo.product_category_name_translation ( ... PRIMARY KEY (product_category_name) );\nCREATE TABLE dbo.sellers ( ... PRIMARY KEY (seller_id) );"},
+    {"tier": "Tier 2 — Master Entities", "tables": ["dbo.products (WITH NOCHECK -> translation)", "dbo.customers (loaded_at)"], "why": "products references translation via WITH NOCHECK because 2 source categories lack translations; customers carries loaded_at.", "code": "ALTER TABLE dbo.products WITH NOCHECK\n  ADD CONSTRAINT FK_products_category FOREIGN KEY (product_category_name)\n  REFERENCES dbo.product_category_name_translation (product_category_name);"},
+    {"tier": "Tier 3 — Transactional Order Core", "tables": ["dbo.orders (-> customers)", "dbo.order_items (Composite PK)", "dbo.order_payments (-> orders)"], "why": "orders depends on customers, payments depends on orders, and items enforces the composite (order_id, order_item_id) PK.", "code": "CONSTRAINT PK_order_items PRIMARY KEY (order_id, order_item_id),\nCONSTRAINT FK_order_payments_orders FOREIGN KEY (order_id) REFERENCES dbo.orders (order_id)"},
+    {"tier": "Tier 4 — B2B Funnel & Watermark Control", "tables": ["dbo.marketing_qualified_leads", "dbo.closed_deals (-> MQL only)", "dbo.etl_bronze_watermark"], "why": "closed_deals points only to MQL (no FK to sellers), while etl_bronze_watermark tracks incremental watermarks.", "code": "CONSTRAINT FK_closed_deals_mql FOREIGN KEY (mql_id)\n  REFERENCES dbo.marketing_qualified_leads (mql_id);\n-- Intentional: NO FK on seller_id because 462 signed sellers have 0 store orders!"}
+  ];
+
+  const MONGO_CONCEPTS_INIT = true;
+
+  function escHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function syncCh1ThemeCharts() {
+    if (!window._ch1Charts) return;
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    const titleCol = isLight ? '#0B1F5C' : '#93C5FD';
+    const tickX = isLight ? '#1E3A8A' : '#CBD5E1';
+    const tickY = isLight ? '#0B1F5C' : '#E2E8F0';
+    const gridCol = isLight ? 'rgba(11, 31, 92, 0.12)' : 'rgba(148, 163, 184, 0.14)';
+    const donutBorder = isLight ? '#EDF2FA' : '#020B26';
+
+    const vol = window._ch1Charts.vol;
+    if (vol) {
+      vol.options.plugins.title.color = titleCol;
+      vol.options.scales.x.ticks.color = tickX;
+      vol.options.scales.x.grid.color = gridCol;
+      vol.options.scales.y.ticks.color = tickY;
+      vol.update('none');
+    }
+    const dom = window._ch1Charts.dom;
+    if (dom) {
+      dom.options.plugins.title.color = titleCol;
+      dom.options.plugins.legend.labels.color = tickY;
+      dom.data.datasets[0].borderColor = donutBorder;
+      dom.update('none');
+    }
+  }
+
+  function toggleTheme() {
+    const el = document.documentElement;
+    const isDark = el.getAttribute('data-theme') === 'dark';
+    const next = isDark ? 'light' : 'dark';
+    el.setAttribute('data-theme', next);
+    try { localStorage.setItem('olist_portal_theme', next); } catch (e) {}
+    document.getElementById('themeBtn').textContent = isDark ? 'Dark Mode' : 'Light Mode';
+    syncCh1ThemeCharts();
+  }
+
+  let curAct = 0;
+  function jumpAct(delta) {
+    curAct = Math.max(0, Math.min(6, curAct + delta));
+    const target = document.getElementById('act' + curAct);
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('presLabel').textContent = 'Act ' + curAct + ' / 6';
+  }
+  function togglePresMode() {
+    document.body.classList.toggle('pres-mode');
+    document.getElementById('presLabel').textContent = 'Act ' + curAct + ' / 6';
+  }
+  window.addEventListener('keydown', e => {
+    if (!document.body.classList.contains('pres-mode')) return;
+    if (e.key === 'ArrowRight') jumpAct(1);
+    if (e.key === 'ArrowLeft') jumpAct(-1);
+  });
+
+  document.querySelectorAll('.count-up').forEach(el => {
+    const target = Number(el.getAttribute('data-target'));
+    const t0 = performance.now();
+    function step(now) {
+      const p = Math.min(1, (now - t0) / 1000);
+      el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))).toLocaleString('en-US');
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
+
+  function selectEntity(key) {
+    const ent = ENTITIES[key];
+    if (!ent) return;
+    document.querySelectorAll('.erd-node').forEach(n => n.classList.remove('active'));
+    const node = document.getElementById('erd-' + key);
+    if (node) node.classList.add('active');
+    document.querySelectorAll('.erd-pill').forEach(p => p.classList.remove('active'));
+    const pill = document.getElementById('erd-pill-' + key);
+    if (pill) pill.classList.add('active');
+    const hdrs = ent.sample.cols.map(c => `<th>${escHtml(c)}</th>`).join('');
+    const rows = ent.sample.rows.map(r => `<tr>${r.map(v => `<td>${escHtml(v)}</td>`).join('')}</tr>`).join('');
+    document.getElementById('erdLab').innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+        <span class="badge b-sky">${ent.zone}</span>
+        <span class="badge b-emerald">${ent.engine} &middot; ${ent.rows}</span>
+      </div>
+      <h3 class="mono" style="margin:0; font-size:1.05rem;">${ent.name}</h3>
+      <div style="font-size:0.83rem; color:var(--ink-soft);">
+        <strong>PK:</strong> <span class="mono">${ent.pk}</span> &middot; <strong>FK:</strong> <span class="mono">${ent.fk}</span><br/>
+        <strong>Grain:</strong> ${ent.grain}<br/>
+        ${ent.role}
+      </div>
+      <div>
+        <div style="font-size:0.78rem; font-weight:700; color:var(--ink-muted); margin-bottom:4px;">Real Data Sample (First 3 Rows):</div>
+        <div class="tbl-scroll"><table class="sample-tbl"><thead><tr>${hdrs}</tr></thead><tbody>${rows}</tbody></table></div>
+      </div>
+      <div class="code-box" style="margin:0;">${escHtml(ent.ddl)}</div>
+      <div><a class="btn btn-cobalt" href="${ent.script}" target="_blank" rel="noopener noreferrer">Open Full Script in Repo ↗</a></div>
+    `;
+  }
+
+  let curTier = 0;
+  function renderTierButtons() {
+    document.getElementById('tierButtons').innerHTML = DDL_TIERS.map((t, idx) => `
+      <button class="tier-btn ${idx === curTier ? 'active' : ''}" onclick="selectTier(${idx})">
+        <div style="font-weight:700; font-size:0.86rem;">${t.tier}</div>
+        <div class="mono" style="font-size:0.72rem; color:var(--ink-muted); margin-top:4px;">${t.tables.join(' · ')}</div>
+      </button>
+    `).join('');
+  }
+  function selectTier(idx) {
+    curTier = idx;
+    renderTierButtons();
+    const t = DDL_TIERS[idx];
+    document.getElementById('tierDetail').innerHTML = `
+      <span class="badge b-cobalt">${t.tier}</span>
+      <h3 style="margin:8px 0 6px; font-size:1.02rem;">Dependencies &amp; Engineering Rationale</h3>
+      <p style="margin:0; font-size:0.88rem; color:var(--ink-soft);">${t.why}</p>
+      <div style="margin-top:10px;"><a class="btn" href="../../sql/ingestion/00_create_all_sqlserver_tables_ddl.sql" target="_blank" rel="noopener noreferrer">View Full DDL (12 Tables) ↗</a></div>
+    `;
+    document.getElementById('tierCode').textContent = t.code;
+  }
+  function toggleOrderSim(mode, btn) {
+    btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    if (mode === 'bad') {
+      document.getElementById('tierDetail').innerHTML = `
+        <span class="badge b-crimson">💥 SQL Server Error 1767 (FK Ordering Error)</span>
+        <h3 style="margin:8px 0 6px; font-size:1.02rem;">What happens if <span class="mono">order_payments</span> is created before <span class="mono">orders</span>?</h3>
+        <p style="margin:0; font-size:0.88rem; color:var(--ink-soft);">SQL Server rejects execution immediately because the referenced parent table does not exist yet. Our script executes reverse DROP (children first) followed by ascending CREATE (Tier 1 &rarr; Tier 4).</p>
+      `;
+      document.getElementById('tierCode').textContent = "Msg 1767, Level 16: Foreign key 'FK_order_payments_orders' references invalid table 'dbo.orders'.\n-- Fix: DROP child tables first, then CREATE parent-to-child (Tier 1 -> Tier 4)";
+    } else {
+      selectTier(curTier);
+    }
+  }
+
+  let bulkMode = 'pass';
+  let bulkParticles = [];
+  let insertedCount = 0;
+  let rejectedCount = 0;
+  function setBulkMode(mode) {
+    bulkMode = mode;
+    insertedCount = 0;
+    rejectedCount = 0;
+    bulkParticles = [];
+    document.getElementById('bulkStatusText').innerHTML = mode === 'pass'
+      ? '<span class="badge b-emerald">✅ ROWTERMINATOR=0x0a + #stg_*</span> Batches flow smoothly, coercing True/False to BIT and 2000.0 to INT with loaded_at.'
+      : '<span class="badge b-crimson">💥 Without #stg_* or 0x0a</span> String values True, 2000.0, and LF endings hit SQL Server type errors!';
+  }
+  function startBulkCanvas() {
+    const canvas = document.getElementById('bulkCanvas');
+    const ctx = canvas.getContext('2d');
+    const labels = ["'True'->BIT", "'2000.0'->INT", "LF 0x0a", "CRLF \\r\\n", "''->NULL", "UTF-8"];
+    function spawn() {
+      if (bulkParticles.length < 36) {
+        bulkParticles.push({
+          x: 60 + Math.random() * 40,
+          y: 45 + Math.random() * 200,
+          vx: 2.2 + Math.random() * 1.6,
+          vy: (Math.random() - 0.5) * 0.4,
+          label: labels[Math.floor(Math.random() * labels.length)],
+          state: 'moving'
+        });
+      }
+    }
+    function tick() {
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = 'rgba(56,189,248,0.22)'; ctx.lineWidth = 1.5;
+      ctx.fillStyle = '#0B1F5C'; ctx.fillRect(20, 30, 145, h - 60); ctx.strokeRect(20, 30, 145, h - 60);
+      ctx.fillStyle = '#93C5FD'; ctx.font = 'bold 13px sans-serif'; ctx.fillText('11 CSV Files', 46, 56);
+      ctx.font = '11px monospace'; ctx.fillStyle = '#CBD5E1'; ctx.fillText('LF (0x0a) / CRLF', 34, 78);
+
+      const gateX = 460;
+      ctx.fillStyle = bulkMode === 'pass' ? 'rgba(16,185,129,0.18)' : 'rgba(244,63,94,0.18)';
+      ctx.fillRect(gateX, 30, 185, h - 60);
+      ctx.strokeStyle = bulkMode === 'pass' ? '#10B981' : '#F43F5E';
+      ctx.strokeRect(gateX, 30, 185, h - 60);
+      ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 13px monospace';
+      ctx.fillText(bulkMode === 'pass' ? '#stg_* + 0x0a' : 'Direct BULK INSERT', gateX + 20, 56);
+      ctx.font = '11px sans-serif'; ctx.fillStyle = '#CBD5E1';
+      ctx.fillText(bulkMode === 'pass' ? 'TRY_CAST & BIT Coercion' : 'Strict Schema Wall', gateX + 22, 78);
+
+      ctx.fillStyle = 'rgba(20,86,241,0.25)'; ctx.fillRect(w - 195, 30, 175, h - 60);
+      ctx.strokeStyle = '#38BDF8'; ctx.strokeRect(w - 195, 30, 175, h - 60);
+      ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 13px sans-serif'; ctx.fillText('SQL Server Tables', w - 175, 56);
+      ctx.font = '11px monospace'; ctx.fillStyle = '#7DD3FC'; ctx.fillText('10 dbo + loaded_at', w - 175, 78);
+
+      spawn();
+      for (let i = bulkParticles.length - 1; i >= 0; i--) {
+        const p = bulkParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        if (bulkMode === 'fail' && p.x >= gateX - 6 && p.state === 'moving') {
+          p.state = 'bounced';
+          p.vx = -2.0;
+          p.vy = (Math.random() - 0.5) * 3.0;
+          rejectedCount += 120;
+        }
+        if (bulkMode === 'pass' && p.x >= w - 195 && p.state === 'moving') {
+          insertedCount += 450;
+          bulkParticles.splice(i, 1);
+          continue;
+        }
+        if (p.x < 10 || p.y < 10 || p.y > h - 10) {
+          bulkParticles.splice(i, 1);
+          continue;
+        }
+        ctx.fillStyle = p.state === 'bounced' ? '#F43F5E' : (p.x > gateX ? '#10B981' : '#38BDF8');
+        ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.font = '10px monospace'; ctx.fillStyle = '#E2E8F0';
+        ctx.fillText(p.label, p.x + 8, p.y + 3);
+      }
+      document.getElementById('bulkCounter').textContent = insertedCount.toLocaleString('en-US');
+      document.getElementById('bulkReject').textContent = rejectedCount.toLocaleString('en-US');
+      requestAnimationFrame(tick);
+    }
+    tick();
+  }
+
+  const MONGO_SNIPPETS = {
+    "schema": "db.getSiblingDB(\"retail_reviews\").createCollection(\"order_reviews\", {\n  validator: { $jsonSchema: {\n    bsonType: \"object\",\n    required: [\"_id\",\"review_id\",\"order_id\",\"review_score\",\"comment\",\"timestamps\",\"source_lineage\"],\n    properties: {\n      _id:          { bsonType: \"string\" }, // \"{review_id}::{order_id}\"\n      review_score: { bsonType: \"int\", minimum: 1, maximum: 5 },\n      comment:      { bsonType: \"object\", required: [\"title\",\"message\"], properties: {\n        title:   { bsonType: [\"string\",\"null\"] },\n        message: { bsonType: [\"string\",\"null\"] }\n      }},\n      timestamps:   { bsonType: \"object\", required: [\"review_creation_date_raw\",\"review_answer_timestamp_raw\",\"source_timezone_note\"] },\n      source_lineage: { bsonType: \"object\", required: [\"source_system\",\"source_file\",\"source_file_sha256\",\"source_row_number\",\"ingestion_run_id\",\"ingested_at_utc\",\"schema_version\"] }\n    }\n  }},\n  validationLevel: \"strict\",\n  validationAction: \"error\"\n});\ndb.order_reviews.createIndex({ review_id: 1 }, { name: \"review_id_1\" });\ndb.order_reviews.createIndex({ order_id: 1 },  { name: \"order_id_1\" });",
+    "loader": "# 1) Run 9 automated Python unit tests\npython -m unittest tests.test_mongodb_reviews_loader -v\n\n# 2) Dry run (no MongoDB connection)\npython -m src.ingestion.mongodb_reviews_loader `\n  --csv-path .\\datasets\\Olist-Store\\olist_order_reviews_dataset.csv --dry-run\n\n# 3) Live idempotent bulk insert (1,000 docs/batch)\n$env:MONGODB_URI = \"mongodb://127.0.0.1:27017\"\npython -m src.ingestion.mongodb_reviews_loader `\n  --csv-path .\\datasets\\Olist-Store\\olist_order_reviews_dataset.csv `\n  --database retail_reviews --collection order_reviews --batch-size 1000",
+    "verify": "use retail_reviews\ndb.order_reviews.estimatedDocumentCount()                  // 99224 (Baseline)\ndb.order_reviews.countDocuments({ \"comment.title\": null })    // 87656 (88.3%)\ndb.order_reviews.countDocuments({ \"comment.message\": null })  // 58247 (58.7%)\ndb.order_reviews.findOne({}, { \"source_lineage.source_file_sha256\": 1, review_score: 1 })",
+    "user": "// Create identical read-only credentials in BOTH admin & retail_reviews\n// Rule: Alphanumeric password >= 12 chars ONLY (avoid @ and $ for Fabric SCRAM)\n[\"admin\", \"retail_reviews\"].forEach(authDb => {\n  db.getSiblingDB(authDb).createUser({\n    user: \"fabric_reader\",\n    pwd: passwordPrompt(),\n    roles: [{ role: \"read\", db: \"retail_reviews\" }],\n    mechanisms: [\"SCRAM-SHA-256\", \"SCRAM-SHA-1\"]\n  });\n});",
+    "tls": "# Elevated PowerShell: .\\scripts\\setup_mongodb_tls.ps1\n# 1) OpenSSL x509 cert (CN=localhost, SAN=localhost + 127.0.0.1, 825 days)\n# 2) Import into Cert:\\LocalMachine\\Root (Trusted Root CA for Fabric Gateway)\n# 3) mongod.cfg (including MongoDB 8.3 SERVER-72839 fix):\nnet:\n  port: 27017\n  bindIp: 127.0.0.1\n  tls:\n    mode: preferTLS\n    certificateKeyFile: C:\\Program Files\\MongoDB\\Server\\8.3\\bin\\mongodb.pem\n    CAFile: C:\\Program Files\\MongoDB\\Server\\8.3\\bin\\mongodb.crt\n    allowConnectionsWithoutCertificates: true",
+    "fabric": "// Fabric On-Premises Gateway -> MongoDB Connection Settings:\n//   Server   : 127.0.0.1:27017 (use IP rather than localhost)\n//   Auth     : Basic (fabric_reader / alphanumeric pwd)\n//   TLS      : Server preferTLS (trusted in LocalMachine\\Root)\n// Pipeline Activity: Copy_MongoDB_Reviews_To_Bronze\n//   Source   : MongoDbV2Source (batchSize: 10000)\n//   Sink     : ADLS Gen2 (retail-lakehouse/bronze/reviews/order_reviews/*.jsonl, Set of objects)"
+  };
+
+  const MONGO_CONCEPTS = {
+    "bson": {
+      badge: "BSON (Binary JSON)",
+      title: "What Is BSON and How Does It Differ from Plain JSON?",
+      what: "BSON (Binary JSON) is MongoDB's binary storage and wire-protocol format. Unlike text JSON, BSON encodes rich concrete types such as 32-bit integers (int), true UTC timestamps (ISODate), and binary payloads (BinData) for fast traversal and strict type fidelity.",
+      project: "In order_reviews, review_score is enforced as bsonType: \"int\" (1..5), ingested_at_utc as bsonType: \"date\", and blank CSV comments as explicit BSON null so downstream Fabric Spark reads exact types cleanly."
+    },
+    "schema": {
+      badge: "Semi-Structured + $jsonSchema",
+      title: "Semi-Structured Flexibility Without Giving Up Write Contracts",
+      what: "Semi-structured means documents carry nested objects and optional/evolving fields instead of rigid flat SQL rows. Schema-on-write governance via $jsonSchema with validationLevel: \"strict\" and validationAction: \"error\" rejects malformed writes before persistence.",
+      project: "Every document embeds 3 nested sub-objects (comment, timestamps, source_lineage) and automatically blocks out-of-range scores or missing audit metadata right inside MongoDB."
+    },
+    "keys": {
+      badge: "Composite _id & Non-Unique Indexes",
+      title: "Why Composite _id and Non-Unique Secondary Indexes?",
+      what: "Every MongoDB document requires a unique _id primary key index. Letting MongoDB generate random ObjectIds on every run creates duplicates on reruns, while secondary B-tree indexes accelerate lookups without enforcing uniqueness.",
+      project: "Because Olist has review_id values shared across multiple orders, we built _id = \"{review_id}::{order_id}\" as the unique key and kept review_id_1 and order_id_1 as non-unique lookup indexes."
+    },
+    "tls": {
+      badge: "TLS 1.3 & preferTLS",
+      title: "Transport Layer Security (TLS) and Why preferTLS Was Chosen",
+      what: "TLS encrypts credentials and BSON payloads in transit between clients (Fabric On-Premises Gateway) and MongoDB. Setting mode: preferTLS allows encrypted TLS connections while gracefully supporting local maintenance tools.",
+      project: "Fabric's MongoDB connector mandates a trusted TLS channel over the On-Premises Gateway, which led us to configure preferTLS in mongod.cfg alongside the MongoDB 8.3 SERVER-72839 CAFile workaround."
+    },
+    "cert": {
+      badge: "X.509 Certificate & SAN & Windows Store",
+      title: "Demystifying X.509 Certs, .crt / .key / .pem Bundles, and SAN",
+      what: "An X.509 certificate binds server identity to a public key: .key holds the private secret key, .crt holds the public certificate, and .pem concatenates both for mongod. SAN (Subject Alternative Name) lists every DNS/IP identity valid for the cert.",
+      project: "Our setup_mongodb_tls.ps1 generates an 825-day self-signed X.509 cert via OpenSSL with SAN (DNS=localhost, IP=127.0.0.1) and imports .crt into Windows Cert:\\LocalMachine\\Root so the Gateway trusts it automatically."
+    },
+    "auth": {
+      badge: "SCRAM-SHA-256 & authSource & Least Privilege",
+      title: "SCRAM Authentication, authSource Behavior, and fabric_reader",
+      what: "SCRAM-SHA-256 authenticates passwords via salted challenge-response hashes without sending plaintext secrets. MongoDB scopes users to an authentication database (authSource), while least privilege restricts Fabric to role: \"read\".",
+      project: "Special symbols (@, $) broke Fabric's SCRAM handshake, so we standardized on >=12-char alphanumeric passwords and provisioned fabric_reader identically in both admin and retail_reviews."
+    },
+    "idem": {
+      badge: "Idempotency + BulkWriteError 11000 + Quarantine",
+      title: "Safe Re-Runs (Idempotency) and Handling Error Code 11000",
+      what: "Idempotency means running a pipeline multiple times yields the exact same state without duplicate rows or silent overwrites. In MongoDB, BulkWriteError code 11000 signals a duplicate _id already stored in the collection.",
+      project: "Instead of overwrite/upsert, mongodb_reviews_loader.py sends InsertOne batches and checks 11000 collisions against STABLE_COMPARE_FIELDS: identical rows count as matched, while conflicting updates go to logs/reviews_quarantine.jsonl."
+    },
+    "lineage": {
+      badge: "Data Lineage + SHA-256 Fingerprint",
+      title: "Cryptographic File Fingerprints (SHA-256) and Row Lineage",
+      what: "Data lineage records exact provenance (file name, row number, run UUID, schema version). A SHA-256 hash acts as a tamper-evident fingerprint of the exact CSV byte stream ingested.",
+      project: "Every BSON document embeds source_lineage.source_file_sha256, source_row_number, and ingestion_run_id so every downstream Silver/Gold record traces back to its exact origin line."
+    }
+  };
+
+  function showMongoConcept(key, btn) {
+    if (btn) {
+      btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    const c = MONGO_CONCEPTS[key];
+    document.getElementById('mongoConceptBox').innerHTML = `
+      <span class="badge b-cobalt" style="margin-bottom:6px;">${escHtml(c.badge)}</span>
+      <h4 style="margin:0 0 6px; font-size:1rem; color:var(--ink);">${escHtml(c.title)}</h4>
+      <p style="margin:0 0 8px; font-size:0.86rem; color:var(--ink-soft);"><strong>Engineering Definition:</strong> ${escHtml(c.what)}</p>
+      <p style="margin:0; font-size:0.86rem; color:var(--ink-soft);"><strong style="color:var(--emerald);">How We Used It in Olist:</strong> ${escHtml(c.project)}</p>
+    `;
+  }
+
+  function setMongoSim(mode, btn) {
+    if (btn) { btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active')); btn.classList.add('active'); }
+    const box = document.getElementById('mongoSimCode');
+    const st = document.getElementById('mongoSimStatus');
+    if (mode === 'valid') {
+      box.style.borderColor = '#10B981';
+      box.textContent = '{\n  "_id": "7bc2406110b926393aa024::73fc7af87114b39712e6",\n  "review_id": "7bc2406110b926393aa024",\n  "order_id": "73fc7af87114b39712e6",\n  "review_score": 4,\n  "comment": { "title": "Fast", "message": "Great product & packaging!" },\n  "timestamps": {\n    "review_creation_date_raw": "2018-01-18 00:00:00",\n    "review_answer_timestamp_raw": "2018-01-18 21:46:59",\n    "source_timezone_note": "unspecified_naive_source_string"\n  },\n  "source_lineage": {\n    "source_system": "olist_csv", "source_row_number": 1,\n    "source_file_sha256": "a91f...e3b2", "schema_version": "1.0.0",\n    "ingested_at_utc": ISODate("2026-11-24T02:38:00Z")\n  }\n}';
+      st.innerHTML = '<span class="badge b-emerald">✅ Accepted ($jsonSchema passed)</span> Persisted in MongoDB and extracted downstream to ADLS Bronze via Gateway.';
+    } else if (mode === 'dup') {
+      box.style.borderColor = '#38BDF8';
+      box.textContent = '// On Loader rerun: BulkWriteError code 11000 on matching _id\n// 1) Compares _stable_payload(existing) == _stable_payload(incoming)\n//    -> Identical payload: stats.matched += 1 (zero duplicate rows!)\n// 2) Mutated payload for existing _id:\n{\n  "reason_code": "DUPLICATE_KEY_CONTENT_MISMATCH",\n  "_id": "7bc2406110b926393aa024::73fc7af87114b39712e6",\n  "action": "Quarantined to logs/reviews_quarantine.jsonl — NO silent overwrite!"\n}';
+      st.innerHTML = '<span class="badge b-sky">🔄 Idempotency Guard (Code 11000)</span> Never overwrites history; matches identical reruns or quarantines payload drift.';
+    } else {
+      box.style.borderColor = '#F43F5E';
+      box.textContent = '{\n  "_id": "bad_doc",\n  "review_score": 9, // ❌ Out of range (minimum: 1, maximum: 5)\n  "source_lineage": { /* ❌ schema_version & source_file_sha256 missing */ }\n}';
+      st.innerHTML = '<span class="badge b-crimson">❌ Rejected (validationAction: error)</span> Caught by mongodb_reviews_loader.py and isolated to logs/reviews_quarantine.jsonl (exit code 2).';
+    }
+  }
+  function showMongoTab(key, btn) {
+    if (btn) { btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active')); btn.classList.add('active'); }
+    document.getElementById('mongoCodeBox').textContent = MONGO_SNIPPETS[key];
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    try {
+      const savedTheme = localStorage.getItem('olist_portal_theme');
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        document.getElementById('themeBtn').textContent = savedTheme === 'light' ? 'Dark Mode' : 'Light Mode';
+      }
+    } catch (e) {}
+
+    selectEntity('orders');
+    selectTier(0);
+    setBulkMode('pass');
+    startBulkCanvas();
+    setMongoSim('valid');
+    showMongoTab('schema');
+    showMongoConcept('bson');
+
+    if (typeof Chart !== 'undefined') {
+      const ctxVol = document.getElementById('chartVolume');
+      const volChart = new Chart(ctxVol, {
+        type: 'bar',
+        data: {
+          labels: ['geolocation', 'order_items', 'order_payments', 'orders', 'customers', 'order_reviews', 'products', 'MQLs', 'sellers', 'closed_deals', 'translation'],
+          datasets: [{ label: 'Row Count (Log scale)', data: [1000163, 112650, 103886, 99441, 99441, 99224, 32951, 8000, 3095, 842, 71], backgroundColor: ['#6366F1','#1456F1','#1456F1','#1456F1','#1456F1','#10B981','#0EA5E9','#F59E0B','#0EA5E9','#F59E0B','#0EA5E9'], borderRadius: 6 }]
+        },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false }, title: { display: true, text: 'Source Data Volume Across 11 Olist + Funnel Datasets', color: '#93C5FD', font: { size: 13, weight: '700' } } },
+          scales: {
+            x: { type: 'logarithmic', ticks: { color: '#CBD5E1', font: { family: 'IBM Plex Mono', size: 11 } }, grid: { color: 'rgba(148,163,184,0.14)' } },
+            y: { ticks: { color: '#E2E8F0', font: { family: 'IBM Plex Mono', size: 11, weight: '600' } }, grid: { display: false } }
+          }
+        }
+      });
+
+      const ctxDom = document.getElementById('chartDomain');
+      const domChart = new Chart(ctxDom, {
+        type: 'doughnut',
+        data: {
+          labels: ['SQL Server B2C Core (8 Tables)', 'MongoDB Reviews BSON (99.2K+)', 'SQL Server B2B Funnel (8.8K)'],
+          datasets: [{ data: [1551698, 99224, 8842], backgroundColor: ['#1456F1', '#10B981', '#F59E0B'], borderColor: '#020B26', borderWidth: 3 }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { color: '#E2E8F0', font: { size: 11.5, weight: '600' } } },
+            title: { display: true, text: 'Baseline Record Share by Engine (1.66M Total)', color: '#93C5FD', font: { size: 13, weight: '700' } }
+          }
+        }
+      });
+      window._ch1Charts = { vol: volChart, dom: domChart };
+      syncCh1ThemeCharts();
+    }
+
+    if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+      gsap.registerPlugin(ScrollTrigger);
+      document.querySelectorAll('.gsap-act').forEach(sec => {
+        gsap.from(sec, {
+          y: 22, duration: 0.55, ease: 'power2.out', clearProps: 'transform',
+          scrollTrigger: { trigger: sec, start: 'top 90%', once: true }
+        });
+      });
+    }
+
+    if (typeof THREE !== 'undefined') {
+      try {
+        const canvas = document.getElementById('threeHero');
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(46, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
+        camera.position.set(0, 1.3, 9.6);
+
+        scene.add(new THREE.AmbientLight(0x93c5fd, 0.9));
+        const pLight = new THREE.PointLight(0x38bdf8, 2.2, 30); pLight.position.set(4, 5, 6); scene.add(pLight);
+
+        const group = new THREE.Group();
+        scene.add(group);
+
+        const csvMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(1.15, 1.15, 1.15),
+          new THREE.MeshStandardMaterial({ color: 0x0ea5e9, metalness: 0.35, roughness: 0.25, emissive: 0x0369a1, emissiveIntensity: 0.35 })
+        );
+        csvMesh.position.set(-2.9, 0.2, 0);
+        group.add(csvMesh);
+
+        const sqlGroup = new THREE.Group();
+        for (let i = 0; i < 3; i++) {
+          const disc = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.78, 0.78, 0.34, 28),
+            new THREE.MeshStandardMaterial({ color: 0x1456f1, metalness: 0.45, roughness: 0.2, emissive: 0x1d4ed8, emissiveIntensity: 0.3 })
+          );
+          disc.position.y = (i - 1) * 0.45;
+          sqlGroup.add(disc);
+        }
+        sqlGroup.position.set(2.5, 1.15, 0);
+        group.add(sqlGroup);
+
+        const mongoMesh = new THREE.Mesh(
+          new THREE.IcosahedronGeometry(0.88, 0),
+          new THREE.MeshStandardMaterial({ color: 0x10b981, wireframe: false, metalness: 0.3, roughness: 0.25, emissive: 0x047857, emissiveIntensity: 0.4 })
+        );
+        mongoMesh.position.set(2.5, -1.15, 0);
+        group.add(mongoMesh);
+
+        const pyRing = new THREE.Mesh(
+          new THREE.TorusGeometry(0.65, 0.14, 14, 40),
+          new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xb45309, emissiveIntensity: 0.45 })
+        );
+        pyRing.position.set(0, -1.35, 0.8);
+        group.add(pyRing);
+
+        const pCount = 44;
+        const pPos = new Float32Array(pCount * 3);
+        const pGeo = new THREE.BufferGeometry();
+        pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+        const pMat = new THREE.PointsMaterial({ color: 0x38bdf8, size: 0.14 });
+        const points = new THREE.Points(pGeo, pMat);
+        group.add(points);
+
+        let targetRx = 0.08, targetRy = 0;
+        canvas.addEventListener('pointermove', e => {
+          const rect = canvas.getBoundingClientRect();
+          targetRy = ((e.clientX - rect.left) / rect.width - 0.5) * 0.7;
+          targetRx = ((e.clientY - rect.top) / rect.height - 0.5) * 0.4;
+        });
+
+        const ch1PinsEl = document.getElementById('ch1ThreePins');
+        const ch1LabelsEl = document.getElementById('ch1ThreeLabels');
+        const ch1Nodes = [
+          { mesh: csvMesh, dy: -66, ico: '📦', t1: 'Kaggle Olist', t2: '11 CSVs (1.66M)', col: '#0EA5E9', actId: 'act1' },
+          { mesh: sqlGroup, dy: -64, ico: '🗄️', t1: 'SQL Server', t2: '12 Tables · PK/FK', col: '#1456F1', actId: 'act3' },
+          { mesh: mongoMesh, dy: 58, ico: '🍃', t1: 'MongoDB TLS', t2: '99,224+ BSON', col: '#10B981', actId: 'act5' },
+          { mesh: pyRing, dy: 52, ico: '🐍', t1: 'Python Sim', t2: 'Batch & Stream', col: '#F59E0B', actId: 'act2' }
+        ];
+        if (ch1LabelsEl) {
+          ch1LabelsEl.innerHTML = '';
+          ch1Nodes.forEach(n => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'ch1-3d-chip';
+            btn.style.setProperty('--chip-col', n.col);
+            btn.innerHTML = `<span style="font-size:0.86rem">${n.ico}</span><span><span class="t1">${n.t1}</span><span class="t2">${n.t2}</span></span>`;
+            btn.addEventListener('click', () => {
+              const sec = document.getElementById(n.actId);
+              if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+            ch1LabelsEl.appendChild(btn);
+            n.el = btn;
+          });
+        }
+        const projV = new THREE.Vector3();
+
+        function animate3D(t) {
+          const s = t * 0.001;
+          csvMesh.rotation.y = s * 0.7; csvMesh.rotation.x = s * 0.3;
+          mongoMesh.rotation.y = -s * 0.8; mongoMesh.rotation.z = s * 0.4;
+          sqlGroup.rotation.y = s * 0.4;
+          pyRing.rotation.x = s * 1.1; pyRing.rotation.y = s * 0.6;
+          group.rotation.y += (targetRy - group.rotation.y) * 0.05;
+          group.rotation.x += (targetRx - group.rotation.x) * 0.05;
+
+          const arr = pGeo.attributes.position.array;
+          for (let i = 0; i < pCount; i++) {
+            const prog = ((s * 0.45 + i / pCount) % 1);
+            const toSql = i % 2 === 0;
+            arr[i * 3] = -2.7 + prog * 5.2;
+            arr[i * 3 + 1] = 0.2 + prog * (toSql ? 0.95 : -1.35) + Math.sin(prog * Math.PI) * (toSql ? 0.45 : -0.45);
+            arr[i * 3 + 2] = Math.sin(prog * Math.PI * 2 + i) * 0.35;
+          }
+          pGeo.attributes.position.needsUpdate = true;
+          group.updateMatrixWorld();
+          renderer.render(scene, camera);
+
+          if (ch1LabelsEl) {
+            const w = canvas.clientWidth || 500;
+            const h = canvas.clientHeight || 410;
+            let pinsSvg = '';
+            ch1Nodes.forEach(n => {
+              if (!n.el) return;
+              n.mesh.getWorldPosition(projV);
+              projV.project(camera);
+              const ax = (projV.x * 0.5 + 0.5) * w;
+              const ay = (-projV.y * 0.5 + 0.5) * h;
+              const lx = Math.max(66, Math.min(w - 66, ax));
+              const ly = Math.max(24, Math.min(h - 60, ay + n.dy));
+              n.el.style.left = lx.toFixed(1) + 'px';
+              n.el.style.top = ly.toFixed(1) + 'px';
+              pinsSvg += `<line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${lx.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="${n.col}" stroke-width="1.3" stroke-dasharray="3 3" stroke-opacity="0.72" />` +
+                         `<circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="3.2" fill="${n.col}" stroke="#020B26" stroke-width="1.2" />`;
+            });
+            if (ch1PinsEl) {
+              ch1PinsEl.setAttribute('viewBox', `0 0 ${w} ${h}`);
+              ch1PinsEl.innerHTML = pinsSvg;
+            }
+          }
+          requestAnimationFrame(animate3D);
+        }
+        requestAnimationFrame(animate3D);
+      } catch (err) {}
+    }
+  });
+</script>
+</body>
+</html>

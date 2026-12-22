@@ -1,0 +1,101 @@
+table gov_dim_business_domain
+	lineageTag: 30316ccc-82e3-5f99-bc27-79c2f0c90a38
+
+	column domain_id
+		dataType: string
+		lineageTag: 86a91828-3522-59ef-b5d0-4a8760024a6f
+		summarizeBy: none
+		sourceColumn: domain_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column domain_name
+		dataType: string
+		lineageTag: 91897e5b-8a19-585b-812d-8b1f17f4b07e
+		summarizeBy: none
+		sourceColumn: domain_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column domain_name_ar
+		dataType: string
+		lineageTag: fb0cf1ec-9d89-5e61-a4d9-211b3d5365a0
+		summarizeBy: none
+		sourceColumn: domain_name_ar
+
+		annotation SummarizationSetBy = Automatic
+
+	column onelake_security_role
+		dataType: string
+		lineageTag: e219950c-d8bc-5d89-9a8c-a360c43b5fb0
+		summarizeBy: none
+		sourceColumn: onelake_security_role
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_owner
+		dataType: string
+		lineageTag: 6fb7919e-4caa-56b1-9b30-35ed68e4521c
+		summarizeBy: none
+		sourceColumn: data_owner
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_steward
+		dataType: string
+		lineageTag: 2d1c8ebd-0055-54a6-ab55-cb55ab71abbc
+		summarizeBy: none
+		sourceColumn: data_steward
+
+		annotation SummarizationSetBy = Automatic
+
+	column endorsement_tier
+		dataType: string
+		lineageTag: bd74b6ef-2499-51fe-bdc2-5708d826d3a5
+		summarizeBy: none
+		sourceColumn: endorsement_tier
+
+		annotation SummarizationSetBy = Automatic
+
+	column default_sensitivity
+		dataType: string
+		lineageTag: 6b8aed4c-b19c-503c-a72b-c8f08da3ded4
+		summarizeBy: none
+		sourceColumn: default_sensitivity
+
+		annotation SummarizationSetBy = Automatic
+
+	column domain_description
+		dataType: string
+		lineageTag: c1d87af7-c19b-5daf-a0a6-898418ab3e8c
+		summarizeBy: none
+		sourceColumn: domain_description
+
+		annotation SummarizationSetBy = Automatic
+
+	column core_assets
+		dataType: string
+		lineageTag: 190ab7d6-dcd2-5ae8-9d7d-4ee3e28da50c
+		summarizeBy: none
+		sourceColumn: core_assets
+
+		annotation SummarizationSetBy = Automatic
+
+	column updated_at
+		dataType: dateTime
+		lineageTag: 8966d973-ea9c-5077-8559-0f19681ead8f
+		summarizeBy: none
+		sourceColumn: updated_at
+
+		annotation SummarizationSetBy = Automatic
+
+	partition gov_dim_business_domain = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlEndpointServer, LakehouseDatabase),
+				    TargetTable = Source{[Schema="gov",Item="dim_business_domain"]}[Data]
+				in
+				    TargetTable
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,690 @@
+/* ==========================================================================
+   Olist Store Unified 3D Brand System — Retail Lakehouse Documentation Portal
+   Dark-First (#020B26 -> #071742 -> #0B1F5C | Cobalt #1456F1 | Cyan #38BDF8)
+   + Crisp Light Mode Toggle ([data-theme="light"])
+   ========================================================================== */
+
+:root,
+html[data-theme="dark"] {
+  --olist-abyss: #020B26;
+  --olist-navy: #071742;
+  --olist-card-navy: #0B1F5C;
+  --olist-cobalt: #1456F1;
+  --olist-sky: #0EA5E9;
+  --olist-cyan: #38BDF8;
+  --olist-emerald: #10B981;
+  --olist-amber: #F59E0B;
+  --olist-crimson: #F43F5E;
+  --olist-violet: #8B5CF6;
+
+  /* Map both Blueprint & Journey legacy variable names to Olist Dark */
+  --bg: #020B26;
+  --bg-elev: #071742;
+  --bg-card: #0B1F5C;
+  --bg-glass: rgba(7, 23, 66, 0.78);
+  --canvas: #020B26;
+  --surface: #071742;
+  --surface-alt: #0B1F5C;
+  --ink: #F8FAFC;
+  --ink-soft: #CBD5E1;
+  --ink-muted: #93A8D1;
+  --line: rgba(56, 189, 248, 0.22);
+  --line-strong: rgba(56, 189, 248, 0.45);
+  --teal: #10B981;
+  --teal-soft: rgba(16, 185, 129, 0.16);
+  --cobalt: #38BDF8;
+  --cobalt-soft: rgba(20, 86, 241, 0.22);
+  --emerald: #10B981;
+  --emerald-soft: rgba(16, 185, 129, 0.16);
+  --amber: #FBBF24;
+  --amber-soft: rgba(245, 158, 11, 0.17);
+  --crimson: #FB7185;
+  --crimson-soft: rgba(244, 63, 94, 0.17);
+  --violet: #A78BFA;
+  --violet-soft: rgba(139, 92, 246, 0.18);
+  --code-bg: #010617;
+  --code-ink: #E2E8F0;
+  --dot-color: rgba(56, 189, 248, 0.10);
+  --shadow: 0 18px 46px rgba(0, 0, 0, 0.46);
+  --shadow-sm: 0 6px 20px rgba(0, 0, 0, 0.34);
+}
+
+html[data-theme="light"] {
+  --bg: #F4F7FC;
+  --bg-elev: #FFFFFF;
+  --bg-card: #EDF2FA;
+  --bg-glass: rgba(255, 255, 255, 0.94);
+  --canvas: #F4F7FC;
+  --surface: #FFFFFF;
+  --surface-alt: #EDF2FA;
+  --ink: #0B1F5C;
+  --ink-soft: #1E3A8A;
+  --ink-muted: #475569;
+  --line: #CBD9F0;
+  --line-strong: #93B4EC;
+  --teal: #059669;
+  --teal-soft: rgba(5, 150, 105, 0.12);
+  --cobalt: #1456F1;
+  --cobalt-soft: rgba(20, 86, 241, 0.12);
+  --emerald: #059669;
+  --emerald-soft: rgba(5, 150, 105, 0.12);
+  --amber: #B45309;
+  --amber-soft: rgba(180, 83, 9, 0.12);
+  --crimson: #BE123C;
+  --crimson-soft: rgba(190, 18, 60, 0.12);
+  --violet: #6D28D9;
+  --violet-soft: rgba(109, 40, 217, 0.12);
+  --code-bg: #020B26;
+  --code-ink: #E2E8F0;
+  --dot-color: rgba(20, 86, 241, 0.09);
+  --shadow: 0 12px 32px rgba(11, 31, 92, 0.08);
+  --shadow-sm: 0 4px 14px rgba(11, 31, 92, 0.06);
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+body {
+  background-color: var(--bg) !important;
+  background-image:
+    radial-gradient(circle at 12% 0%, rgba(20, 86, 241, 0.14), transparent 36%),
+    radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.11), transparent 34%),
+    radial-gradient(var(--dot-color) 1px, transparent 1px) !important;
+  background-size: 100% 100%, 100% 100%, 24px 24px !important;
+  color: var(--ink) !important;
+  overflow-x: clip;
+  max-width: 100%;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+html[data-theme="light"] body {
+  background-image:
+    radial-gradient(circle at 12% 0%, rgba(20, 86, 241, 0.06), transparent 38%),
+    radial-gradient(circle at 88% 12%, rgba(14, 165, 233, 0.06), transparent 36%),
+    radial-gradient(var(--dot-color) 1px, transparent 1px) !important;
+}
+
+svg { direction: ltr; unicode-bidi: isolate; max-width: 100%; }
+svg text { direction: ltr; unicode-bidi: embed; }
+.mono, code, pre { direction: ltr; unicode-bidi: embed; }
+
+/* Unified Sticky Glass Topbar */
+.topbar {
+  background: rgba(2, 11, 38, 0.90) !important;
+  backdrop-filter: blur(14px) !important;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.26) !important;
+  color: #F8FAFC !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+}
+html[data-theme="light"] .topbar {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border-bottom: 1px solid #D6E2F6 !important;
+  color: #0B1F5C !important;
+  box-shadow: 0 6px 22px rgba(11, 31, 92, 0.06);
+}
+.topbar .brand-mark {
+  background: linear-gradient(135deg, #1456F1, #0EA5E9) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 0 16px rgba(20, 86, 241, 0.45);
+}
+.topbar .nav-link { color: #CBD5E1 !important; border-radius: 999px !important; transition: all 0.16s ease; }
+.topbar .nav-link:hover { background: rgba(56, 189, 248, 0.16) !important; color: #FFFFFF !important; }
+html[data-theme="light"] .topbar .nav-link { color: #334E88 !important; }
+html[data-theme="light"] .topbar .nav-link:hover { background: #EDF2FA !important; color: #1456F1 !important; }
+.topbar .btn {
+  border-color: rgba(56, 189, 248, 0.35) !important;
+  background: rgba(11, 31, 92, 0.65) !important;
+  color: #F8FAFC !important;
+  border-radius: 999px !important;
+}
+html[data-theme="light"] .topbar .btn {
+  border-color: #C7D7F2 !important;
+  background: #FFFFFF !important;
+  color: #0B1F5C !important;
+}
+.topbar .btn:hover { border-color: #38BDF8 !important; transform: translateY(-1px); }
+
+/* Portal Strip Bar injected cleanly inside topbar or right below it */
+.olist-portal-strip {
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 7px 24px 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  border-top: 1px solid rgba(56, 189, 248, 0.14);
+  font-size: 0.76rem;
+}
+html[data-theme="light"] .olist-portal-strip {
+  border-top-color: #E5EDF9;
+}
+.olist-strip-links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.olist-strip-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  background: rgba(11, 31, 92, 0.55);
+  color: #CBD5E1;
+  text-decoration: none;
+  font-weight: 600;
+  transition: all 0.16s ease;
+}
+.olist-strip-pill:hover {
+  border-color: #38BDF8;
+  color: #FFFFFF;
+  background: rgba(20, 86, 241, 0.32);
+}
+.olist-strip-pill.active {
+  background: linear-gradient(135deg, #1456F1, #0EA5E9);
+  border-color: transparent;
+  color: #FFFFFF;
+  box-shadow: 0 0 14px rgba(20, 86, 241, 0.45);
+}
+html[data-theme="light"] .olist-strip-pill {
+  background: #F4F7FC;
+  border-color: #D6E2F6;
+  color: #334E88;
+}
+html[data-theme="light"] .olist-strip-pill:hover {
+  background: #E0ECFF;
+  border-color: #1456F1;
+  color: #1456F1;
+}
+html[data-theme="light"] .olist-strip-pill.active {
+  background: linear-gradient(135deg, #1456F1, #0EA5E9);
+  color: #FFFFFF;
+}
+
+.olist-strip-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.olist-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  background: rgba(20, 86, 241, 0.18);
+  color: #E2E8F0;
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.olist-mini-btn:hover { background: rgba(20, 86, 241, 0.38); border-color: #38BDF8; color: #FFFFFF; }
+html[data-theme="light"] .olist-mini-btn {
+  background: #EDF2FA;
+  border-color: #B9CCF0;
+  color: #0B1F5C;
+}
+html[data-theme="light"] .olist-mini-btn:hover { background: #DCE7FA; border-color: #1456F1; color: #1456F1; }
+
+/* Upgrade Legacy Cards, Hero & Code Contrast inside Olist Dark */
+.card, .hero, .kpi, .step-card, .diagram-wrap, .callout, .metric-box {
+  border-color: var(--line) !important;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .hero,
+html[data-theme="dark"] .kpi,
+html[data-theme="dark"] .step-card,
+html[data-theme="dark"] .diagram-wrap {
+  background: rgba(7, 23, 66, 0.78) !important;
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow) !important;
+}
+.card:hover, .kpi:hover, .step-card:hover {
+  border-color: var(--line-strong) !important;
+}
+html[data-theme="dark"] pre,
+html[data-theme="dark"] .code-block,
+html[data-theme="dark"] .sql-box {
+  background: #010617 !important;
+  color: #E2E8F0 !important;
+  border: 1px solid rgba(56, 189, 248, 0.22) !important;
+}
+html[data-theme="dark"] th {
+  background: #0B1F5C !important;
+  color: #F8FAFC !important;
+}
+html[data-theme="dark"] tr:hover td {
+  background: rgba(20, 86, 241, 0.12) !important;
+}
+
+/* ==========================================================================
+   3D Interactive Stage Component (#olist3dMount)
+   ========================================================================== */
+.olist-3d-shell {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  background: linear-gradient(135deg, #020B26 0%, #071742 54%, #0B1F5C 100%);
+  color: #F8FAFC;
+  padding: 26px;
+  margin-bottom: 26px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.50);
+}
+.olist-3d-shell::before {
+  content: "";
+  position: absolute;
+  inset: -40% auto auto -10%;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(20, 86, 241, 0.30), transparent 70%);
+  pointer-events: none;
+}
+.olist-3d-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.02fr 1fr;
+  gap: 22px;
+  align-items: center;
+}
+.olist-3d-badge-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.olist-3d-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  background: rgba(20, 86, 241, 0.24);
+  color: #93C5FD;
+}
+.olist-3d-pill.emerald {
+  border-color: rgba(16, 185, 129, 0.42);
+  background: rgba(16, 185, 129, 0.18);
+  color: #6EE7B7;
+}
+.olist-3d-copy h2 {
+  margin: 4px 0 10px;
+  font-size: clamp(1.38rem, 2.3vw, 2.02rem);
+  line-height: 1.32;
+  color: #FFFFFF;
+}
+.olist-3d-copy p {
+  margin: 0 0 16px;
+  color: #CBD5E1;
+  font-size: 0.94rem;
+}
+.olist-3d-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.olist-3d-kpi {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+.olist-3d-kpi .v {
+  display: block;
+  font-family: "IBM Plex Mono", Consolas, monospace;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  direction: ltr;
+  unicode-bidi: embed;
+}
+.olist-3d-kpi .l {
+  display: block;
+  font-size: 0.72rem;
+  color: #93C5FD;
+  margin-top: 2px;
+}
+.olist-3d-toolbar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.olist-3d-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  background: rgba(11, 31, 92, 0.78);
+  color: #F8FAFC;
+  font: inherit;
+  font-size: 0.80rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.olist-3d-btn:hover { transform: translateY(-1px); border-color: #38BDF8; background: rgba(20, 86, 241, 0.45); }
+.olist-3d-btn.primary { background: linear-gradient(135deg, #1456F1, #0EA5E9); border-color: transparent; box-shadow: 0 0 18px rgba(20, 86, 241, 0.45); }
+.olist-3d-btn.emerald { background: linear-gradient(135deg, #059669, #10B981); border-color: transparent; }
+.olist-3d-btn.crimson { background: linear-gradient(135deg, #BE123C, #F43F5E); border-color: transparent; }
+
+.olist-3d-inspector {
+  margin-top: 12px;
+  padding: 12px 15px;
+  border-radius: 14px;
+  background: rgba(1, 6, 23, 0.80);
+  border: 1px solid rgba(56, 189, 248, 0.30);
+  font-size: 0.83rem;
+  color: #E2E8F0;
+  line-height: 1.6;
+}
+.olist-3d-inspector strong { color: #38BDF8; }
+.olist-jump-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(20, 86, 241, 0.25);
+  color: #F8FAFC;
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.olist-jump-btn:hover { background: #1456F1; border-color: #38BDF8; transform: translateY(-1px); }
+
+/* Light Mode Contrast Override for 3D Shell (keeps 3D Viewport dark-space for crisp WebGL glow) */
+html[data-theme="light"] .olist-3d-shell {
+  background: linear-gradient(135deg, #EEF4FF 0%, #FFFFFF 55%, #E6EFFD 100%);
+  border-color: #B9CCF0;
+  color: #0B1F5C;
+  box-shadow: 0 16px 40px rgba(11, 31, 92, 0.10);
+}
+html[data-theme="light"] .olist-3d-pill {
+  background: rgba(20, 86, 241, 0.10);
+  border-color: rgba(20, 86, 241, 0.30);
+  color: #1456F1;
+}
+html[data-theme="light"] .olist-3d-pill.emerald {
+  background: rgba(5, 150, 105, 0.10);
+  border-color: rgba(5, 150, 105, 0.32);
+  color: #047857;
+}
+html[data-theme="light"] .olist-3d-copy h2 { color: #0B1F5C; }
+html[data-theme="light"] .olist-3d-copy p { color: #1E3A8A; }
+html[data-theme="light"] .olist-3d-kpi {
+  background: #FFFFFF;
+  border-color: #CBD9F0;
+  box-shadow: 0 4px 12px rgba(11, 31, 92, 0.05);
+}
+html[data-theme="light"] .olist-3d-kpi .v { color: #1456F1; }
+html[data-theme="light"] .olist-3d-kpi .l { color: #475569; }
+html[data-theme="light"] .olist-3d-btn {
+  background: #EEF4FF;
+  border-color: #93B4EC;
+  color: #0B1F5C;
+}
+html[data-theme="light"] .olist-3d-btn:hover {
+  background: #DCE8FF;
+  border-color: #1456F1;
+  color: #1456F1;
+}
+html[data-theme="light"] .olist-3d-btn.primary {
+  background: linear-gradient(135deg, #1456F1, #0EA5E9);
+  border-color: transparent;
+  color: #FFFFFF;
+}
+html[data-theme="light"] .olist-3d-btn.primary:hover {
+  background: linear-gradient(135deg, #0F46C8, #0284C7);
+  color: #FFFFFF;
+}
+html[data-theme="light"] .olist-3d-btn.emerald {
+  background: linear-gradient(135deg, #059669, #10B981);
+  border-color: transparent;
+  color: #FFFFFF;
+}
+html[data-theme="light"] .olist-3d-btn.emerald:hover {
+  background: linear-gradient(135deg, #047857, #059669);
+  color: #FFFFFF;
+}
+html[data-theme="light"] .olist-3d-btn.crimson {
+  background: linear-gradient(135deg, #BE123C, #F43F5E);
+  border-color: transparent;
+  color: #FFFFFF;
+}
+html[data-theme="light"] .olist-3d-btn.crimson:hover {
+  background: linear-gradient(135deg, #9F1239, #E11D48);
+  color: #FFFFFF;
+}
+html[data-theme="light"] .olist-3d-inspector {
+  background: #F4F8FF;
+  border-color: #B9CCF0;
+  color: #0B1F5C;
+}
+html[data-theme="light"] .olist-3d-inspector strong { color: #1456F1; }
+html[data-theme="light"] .olist-jump-btn {
+  background: #1456F1;
+  border-color: transparent;
+  color: #FFFFFF;
+}
+
+/* Safe contrast for legacy colored buttons/pills across all portal pages in Light & Dark modes */
+.btn.primary,
+.btn-primary,
+.btn-cobalt { background: linear-gradient(135deg, #1456F1, #0EA5E9) !important; border-color: transparent !important; color: #FFFFFF !important; }
+.btn-emerald { background: linear-gradient(135deg, #059669, #10B981) !important; border-color: transparent !important; color: #FFFFFF !important; }
+.btn-crimson { background: linear-gradient(135deg, #BE123C, #F43F5E) !important; border-color: transparent !important; color: #FFFFFF !important; }
+html[data-theme="light"] .btn:not(.primary):not(.btn-primary):not(.btn-cobalt):not(.btn-emerald):not(.btn-crimson):not(.olist-3d-btn) {
+  color: #0B1F5C;
+  border-color: #B9CCF0;
+}
+
+/* Fix Crushed Stepper Layout in Project Journey (Stage 13 & all milestones) */
+.journey-layout {
+  grid-template-columns: 410px minmax(0, 1fr) !important;
+}
+@media (max-width: 1020px) {
+  .journey-layout { grid-template-columns: 1fr !important; }
+}
+.step-item {
+  grid-template-columns: 32px minmax(0, 1fr) !important;
+  align-items: start !important;
+  row-gap: 6px !important;
+  column-gap: 10px !important;
+}
+.step-item .step-num {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  margin-top: 2px;
+}
+.step-item > span:nth-child(2) {
+  grid-column: 2;
+  min-width: 0;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+}
+.step-item .step-name {
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+}
+.step-item .badge {
+  grid-column: 2;
+  justify-self: start;
+  white-space: normal !important;
+  font-size: 0.72rem !important;
+}
+
+.olist-3d-viewport {
+  position: relative;
+  height: 430px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: radial-gradient(circle at center, rgba(20, 86, 241, 0.24), rgba(1, 6, 23, 0.96));
+  border: 1px solid rgba(56, 189, 248, 0.34);
+}
+.olist-3d-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+.olist-3d-canvas:active { cursor: grabbing; }
+.olist-3d-pins {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Projected Screen-Space Interactive Labels over 3D Meshes */
+.olist-3d-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 4;
+}
+.olist-3d-chip {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 9px;
+  background: rgba(2, 11, 38, 0.88);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(148, 163, 184, 0.36);
+  border-inline-start: 3px solid var(--chip-col, #38BDF8);
+  color: #F8FAFC;
+  font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  text-align: start;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+  white-space: nowrap;
+}
+.olist-3d-chip:hover,
+.olist-3d-chip.active {
+  background: rgba(11, 31, 92, 0.96);
+  border-color: #38BDF8;
+  box-shadow: 0 0 20px rgba(56, 189, 248, 0.50);
+  z-index: 30 !important;
+}
+.olist-3d-chip .ch-ico { font-size: 0.85rem; line-height: 1; }
+.olist-3d-chip .ch-txt { display: flex; flex-direction: column; line-height: 1.14; }
+.olist-3d-chip .ch-title { font-size: 0.68rem; font-weight: 700; color: #FFFFFF; }
+.olist-3d-chip .ch-sub {
+  font-family: "IBM Plex Mono", Consolas, monospace;
+  font-size: 0.59rem;
+  color: #93C5FD;
+  direction: ltr;
+  unicode-bidi: embed;
+}
+.olist-3d-edge-tag {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(1, 6, 23, 0.76);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  font-family: "IBM Plex Mono", Consolas, monospace;
+  font-size: 0.60rem;
+  font-weight: 600;
+  color: #7DD3FC;
+  white-space: nowrap;
+  direction: ltr;
+  unicode-bidi: embed;
+}
+
+.olist-3d-hud {
+  z-index: 6;
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: rgba(2, 11, 38, 0.84);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  font-size: 0.74rem;
+  color: #CBD5E1;
+  pointer-events: none;
+}
+.olist-3d-hud code {
+  color: #38BDF8;
+  font-family: "IBM Plex Mono", Consolas, monospace;
+  background: transparent;
+  padding: 0;
+}
+
+/* Presentation Mode (<- / -> navigation) */
+.olist-pres-bar {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 999;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(2, 11, 38, 0.94);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #F8FAFC;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+body.olist-pres-mode .olist-pres-bar { display: flex; }
+.olist-pres-highlight {
+  outline: 2px solid #38BDF8 !important;
+  outline-offset: 6px;
+  box-shadow: 0 0 36px rgba(56, 189, 248, 0.25) !important;
+}
+
+@media (max-width: 1020px) {
+  .olist-3d-grid { grid-template-columns: 1fr; }
+  .olist-3d-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .olist-3d-viewport { height: 340px; }
+}
+@media (max-width: 560px) {
+  .olist-3d-shell { padding: 16px; border-radius: 18px; }
+  .olist-3d-kpis { grid-template-columns: 1fr 1fr; }
+}

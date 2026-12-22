@@ -1,0 +1,9 @@
+expression SqlEndpointServer = "<YOUR_FABRIC_SQL_ENDPOINT>.datawarehouse.fabric.microsoft.com" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: eca819fe-9122-527f-bb5c-a02c9e046cd9
+
+	annotation PBI_NavigationStepName = Navigation
+
+expression LakehouseDatabase = "Retail_Analytics_Lakehouse" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 195f4806-6947-5c9e-8f4e-0856c5687182
+
+	annotation PBI_NavigationStepName = Navigation

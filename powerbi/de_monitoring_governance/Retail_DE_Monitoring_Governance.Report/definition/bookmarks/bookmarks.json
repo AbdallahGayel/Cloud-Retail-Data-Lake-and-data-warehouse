@@ -1,0 +1,35 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmarksMetadata/1.0.0/schema.json",
+  "items": [
+    {
+      "name": "Bookmark_p1_show"
+    },
+    {
+      "name": "Bookmark_p1_hide"
+    },
+    {
+      "name": "Bookmark_p2_show"
+    },
+    {
+      "name": "Bookmark_p2_hide"
+    },
+    {
+      "name": "Bookmark_p3_show"
+    },
+    {
+      "name": "Bookmark_p3_hide"
+    },
+    {
+      "name": "Bookmark_p4_show"
+    },
+    {
+      "name": "Bookmark_p4_hide"
+    },
+    {
+      "name": "Bookmark_p5_show"
+    },
+    {
+      "name": "Bookmark_p5_hide"
+    }
+  ]
+}

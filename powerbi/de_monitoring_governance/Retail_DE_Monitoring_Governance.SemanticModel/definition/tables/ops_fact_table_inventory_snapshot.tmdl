@@ -1,0 +1,189 @@
+table ops_fact_table_inventory_snapshot
+	lineageTag: 7e177879-9418-5d08-8ea0-79d021aa8853
+
+	column snapshot_id
+		dataType: string
+		lineageTag: 34fe1f91-b260-550d-a723-2213bff24230
+		summarizeBy: none
+		sourceColumn: snapshot_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column snapshot_ts
+		dataType: dateTime
+		lineageTag: 02311b07-c7ec-54c4-8ccd-56a91aa0cf87
+		summarizeBy: none
+		sourceColumn: snapshot_ts
+
+		annotation SummarizationSetBy = Automatic
+
+	column snapshot_date_key
+		dataType: int64
+		lineageTag: fde6ce96-17d1-5721-8327-ec68035665c0
+		summarizeBy: none
+		sourceColumn: snapshot_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column pipeline_run_id
+		dataType: string
+		lineageTag: 976d0307-958b-5743-aa44-2e7118132946
+		summarizeBy: none
+		sourceColumn: pipeline_run_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column schema_name
+		dataType: string
+		lineageTag: 9c06b45a-6267-56e8-b423-dfdbd853e90a
+		summarizeBy: none
+		sourceColumn: schema_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column object_name
+		dataType: string
+		lineageTag: 7507f2b6-38b8-5af0-8152-5f49b4d60eaf
+		summarizeBy: none
+		sourceColumn: object_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column full_name
+		dataType: string
+		lineageTag: 02cfc9a4-cac6-5c4a-85c5-fa7b39ac4aa1
+		summarizeBy: none
+		sourceColumn: full_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column object_type
+		dataType: string
+		lineageTag: ff9b48a5-daaa-571b-84e7-9bfe0b78b018
+		summarizeBy: none
+		sourceColumn: object_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column medallion_layer
+		dataType: string
+		lineageTag: b79548ff-bb9d-5027-a039-2c9a479325b7
+		summarizeBy: none
+		sourceColumn: medallion_layer
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_quarantine
+		dataType: boolean
+		lineageTag: 49a5e8e6-22bf-5a6d-87fd-23b7204c6a64
+		summarizeBy: none
+		sourceColumn: is_quarantine
+
+		annotation SummarizationSetBy = Automatic
+
+	column table_format
+		dataType: string
+		lineageTag: bcb43dfb-5e8e-5fd7-99dd-c907a520fe94
+		summarizeBy: none
+		sourceColumn: table_format
+
+		annotation SummarizationSetBy = Automatic
+
+	column row_count
+		dataType: int64
+		lineageTag: d5829ab6-cbd6-5e2d-a5b0-9e33a670e3d7
+		summarizeBy: sum
+		sourceColumn: row_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column column_count
+		dataType: int64
+		lineageTag: 3b3668d8-1c99-519e-966b-7357cf8a6b77
+		summarizeBy: sum
+		sourceColumn: column_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column num_files
+		dataType: int64
+		lineageTag: d4a93897-cd34-5ea2-b84a-3eb0c29060f2
+		summarizeBy: sum
+		sourceColumn: num_files
+
+		annotation SummarizationSetBy = Automatic
+
+	column size_bytes
+		dataType: int64
+		lineageTag: 6fd53c76-31bb-50cf-9dad-adbe324cc4c2
+		summarizeBy: sum
+		sourceColumn: size_bytes
+
+		annotation SummarizationSetBy = Automatic
+
+	column size_mb
+		dataType: double
+		lineageTag: fc8716f7-d52e-59f5-8604-be81224eb4b6
+		summarizeBy: sum
+		sourceColumn: size_mb
+
+		annotation SummarizationSetBy = Automatic
+
+	column delta_version
+		dataType: int64
+		lineageTag: 504aa825-d07b-5d89-8228-7cb75d7b3997
+		summarizeBy: max
+		sourceColumn: delta_version
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_commit_ts
+		dataType: dateTime
+		lineageTag: f3f47d1f-ba11-5800-a55b-293b08da0e7f
+		summarizeBy: none
+		sourceColumn: last_commit_ts
+
+		annotation SummarizationSetBy = Automatic
+
+	column hours_since_last_update
+		dataType: double
+		lineageTag: defaf270-6e37-560d-9244-41ca16e2eae2
+		summarizeBy: average
+		sourceColumn: hours_since_last_update
+
+		annotation SummarizationSetBy = Automatic
+
+	column freshness_sla_status
+		dataType: string
+		lineageTag: 2b0eb4e1-5d89-583b-8f46-ca9f5d7e4e05
+		summarizeBy: none
+		sourceColumn: freshness_sla_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column collection_status
+		dataType: string
+		lineageTag: 8d4b68a7-c5bf-5459-90c3-5f488dff05e4
+		summarizeBy: none
+		sourceColumn: collection_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column error_message
+		dataType: string
+		lineageTag: cd54790c-ae81-5230-a337-16adbd0067ca
+		summarizeBy: none
+		sourceColumn: error_message
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ops_fact_table_inventory_snapshot = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlEndpointServer, LakehouseDatabase),
+				    TargetTable = Source{[Schema="ops",Item="fact_table_inventory_snapshot"]}[Data]
+				in
+				    TargetTable
+
+	annotation PBI_ResultType = Table

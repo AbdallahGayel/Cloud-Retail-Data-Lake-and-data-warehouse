@@ -1,0 +1,35 @@
+relationship b4de1dde-c2e0-5e64-a738-67485e2bd635
+	fromColumn: ops_fact_table_inventory_snapshot.snapshot_id
+	toColumn: ops_fact_pipeline_run_audit.snapshot_id
+
+relationship 4e0e15f9-57af-5907-b5c2-7c7acc209816
+	fromColumn: ops_fact_column_schema_snapshot.snapshot_id
+	toColumn: ops_fact_pipeline_run_audit.snapshot_id
+
+relationship d0ddd3a3-3bf7-5bc6-9e7f-381df187d360
+	fromColumn: ops_fact_bronze_file_inventory.snapshot_id
+	toColumn: ops_fact_pipeline_run_audit.snapshot_id
+
+relationship 6429e509-bea7-5376-a6e0-57bd9a01e2ae
+	fromColumn: gov_dim_data_asset.domain_id
+	toColumn: gov_dim_business_domain.domain_id
+
+relationship 62099bf0-a706-51c7-bb53-8f42b1892c3e
+	fromColumn: gov_dim_business_glossary.domain_id
+	toColumn: gov_dim_business_domain.domain_id
+
+relationship f0c5f501-c4d3-5c9c-957f-35009cd512c4
+	fromColumn: gov_bridge_glossary_column_lineage.term_id
+	toColumn: gov_dim_business_glossary.term_id
+
+relationship 957018d4-ae7d-511e-864c-ac560fce279b
+	fromColumn: gov_dim_column_catalog.full_table_name
+	toColumn: gov_dim_data_asset.full_name
+
+relationship 165d7f57-0c1b-5372-9c15-bab59d53a803
+	fromColumn: ops_fact_table_inventory_snapshot.full_name
+	toColumn: gov_dim_data_asset.full_name
+
+relationship 109672b2-3202-5e93-b5bd-74ffaa4f0e1a
+	fromColumn: ops_fact_delta_operation_trace.full_name
+	toColumn: gov_dim_data_asset.full_name

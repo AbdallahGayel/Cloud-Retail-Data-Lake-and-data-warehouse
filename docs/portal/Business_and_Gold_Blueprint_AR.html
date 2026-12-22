@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark" data-olist-scene="gold-star-schema">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دليل البيزنس والبيانات وتصميم Gold — Retail Lakehouse Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --canvas: #F7F5F0;
+    --surface: #FFFFFF;
+    --surface-alt: #F1EFEA;
+    --ink: #0F172A;
+    --ink-soft: #334155;
+    --ink-muted: #64748B;
+    --line: #DFDCD3;
+    --line-strong: #C5C0B5;
+    --teal: #0F766E;
+    --teal-soft: rgba(15, 118, 110, 0.10);
+    --cobalt: #0369A1;
+    --cobalt-soft: rgba(3, 105, 161, 0.10);
+    --amber: #B45309;
+    --amber-soft: rgba(180, 83, 9, 0.11);
+    --crimson: #B91C1C;
+    --crimson-soft: rgba(185, 28, 28, 0.10);
+    --violet: #6D28D9;
+    --violet-soft: rgba(109, 40, 217, 0.10);
+    --shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+  }
+  html[data-theme="dark"] {
+    --canvas: #0B111E;
+    --surface: #121B2E;
+    --surface-alt: #18243D;
+    --ink: #F1F5F9;
+    --ink-soft: #CBD5E1;
+    --ink-muted: #94A3B8;
+    --line: #23324F;
+    --line-strong: #354A73;
+    --teal: #2DD4BF;
+    --teal-soft: rgba(45, 212, 191, 0.13);
+    --cobalt: #38BDF8;
+    --cobalt-soft: rgba(56, 189, 248, 0.14);
+    --amber: #FBBF24;
+    --amber-soft: rgba(251, 191, 36, 0.14);
+    --crimson: #F87171;
+    --crimson-soft: rgba(248, 113, 113, 0.14);
+    --violet: #A78BFA;
+    --violet-soft: rgba(167, 139, 250, 0.14);
+    --shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+    line-height: 1.75;
+    font-variant-numeric: tabular-nums;
+  }
+  .mono { font-family: "IBM Plex Mono", Consolas, monospace; direction: ltr; unicode-bidi: embed; display: inline-block; }
+  svg { direction: ltr; unicode-bidi: isolate; }
+  svg text { direction: ltr; unicode-bidi: embed; }
+  .topbar {
+    position: sticky; top: 0; z-index: 100;
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner {
+    max-width: 1340px; margin: 0 auto; padding: 12px 24px;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1rem; }
+  .brand-mark {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: var(--teal); color: #fff; display: grid; place-items: center;
+  }
+  .nav-links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .nav-link {
+    text-decoration: none; color: var(--ink-soft); font-size: 0.86rem; font-weight: 600;
+    padding: 6px 11px; border-radius: 8px;
+  }
+  .nav-link:hover { background: var(--surface-alt); color: var(--ink); }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+    padding: 7px 13px; border-radius: 9px; font: inherit; font-size: 0.84rem; font-weight: 600;
+    cursor: pointer; text-decoration: none;
+  }
+  .btn-primary { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .page { max-width: 1340px; margin: 0 auto; padding: 30px 24px 72px; }
+
+  .hero {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
+    padding: 32px; box-shadow: var(--shadow);
+    display: grid; grid-template-columns: 1.25fr 1fr; gap: 28px; align-items: center;
+  }
+  @media (max-width: 960px) { .hero { grid-template-columns: 1fr; } }
+  .hero h1 { margin: 0 0 12px; font-size: clamp(1.55rem, 2.5vw, 2.2rem); line-height: 1.32; }
+  .hero-lead { margin: 0; color: var(--ink-soft); font-size: 0.98rem; }
+  .kpi-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
+  @media (max-width: 720px) { .kpi-strip { grid-template-columns: repeat(2, 1fr); } }
+  .kpi-box {
+    background: var(--surface-alt); border: 1px solid var(--line); border-radius: 13px; padding: 14px;
+  }
+  .kpi-val { font-size: 1.28rem; font-weight: 700; color: var(--ink); display: block; }
+  .kpi-lbl { font-size: 0.78rem; color: var(--ink-muted); }
+
+  .sec { margin-top: 48px; }
+  .sec-head { margin-bottom: 18px; }
+  .sec-head h2 { margin: 0 0 4px; font-size: 1.42rem; }
+  .sec-head p { margin: 0; color: var(--ink-muted); font-size: 0.92rem; }
+
+  .badge {
+    display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px;
+    font-size: 0.76rem; font-weight: 700; white-space: nowrap;
+  }
+  .b-teal { background: var(--teal-soft); color: var(--teal); }
+  .b-cobalt { background: var(--cobalt-soft); color: var(--cobalt); }
+  .b-amber { background: var(--amber-soft); color: var(--amber); }
+  .b-crimson { background: var(--crimson-soft); color: var(--crimson); }
+  .b-violet { background: var(--violet-soft); color: var(--violet); }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  @media (max-width: 980px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+    padding: 22px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .card h3 { margin: 0; font-size: 1.08rem; }
+  .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+  .sla-shock {
+    display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: center;
+    background: var(--surface-alt); border-radius: 14px; padding: 18px; border: 1px solid var(--line);
+  }
+  .sla-num { font-size: 1.85rem; font-weight: 700; display: block; }
+
+  .dict-controls {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink-soft);
+    padding: 6px 13px; border-radius: 999px; font: inherit; font-size: 0.83rem; font-weight: 600; cursor: pointer;
+  }
+  .pill.active { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .search-box {
+    border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+    padding: 8px 14px; border-radius: 10px; font: inherit; font-size: 0.86rem; min-width: 260px;
+  }
+  .dict-layout { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 18px; align-items: start; }
+  @media (max-width: 960px) { .dict-layout { grid-template-columns: 1fr; } }
+  .table-list { display: grid; gap: 8px; min-width: 0; max-width: 100%; }
+  .tbl-btn {
+    text-align: right; background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px 14px; cursor: pointer; font: inherit; color: var(--ink);
+    display: flex; flex-direction: column; gap: 5px;
+    width: 100%; min-width: 0; max-width: 100%; overflow: hidden;
+  }
+  .tbl-btn:hover { border-color: var(--cobalt); }
+  .tbl-btn.active { border-color: var(--teal); background: var(--teal-soft); }
+  .tbl-detail {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+    padding: 24px; box-shadow: var(--shadow);
+    min-width: 0; max-width: 100%; overflow: hidden;
+  }
+  table.col-tbl { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-top: 14px; }
+  table.col-tbl th {
+    background: var(--surface-alt); text-align: right; padding: 10px 12px;
+    border-bottom: 1px solid var(--line); color: var(--ink-soft);
+  }
+  table.col-tbl td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+
+  .star-layout { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; align-items: stretch; }
+  @media (max-width: 980px) { .star-layout { grid-template-columns: 1fr; } }
+  .star-canvas-wrap {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+    padding: 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px;
+  }
+  .star-toolbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding-bottom: 10px; border-bottom: 1px solid var(--line);
+  }
+  .star-legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 0.78rem; color: var(--ink-muted); align-items: center; }
+  .star-edge {
+    fill: none; stroke: var(--line-strong); stroke-width: 1.8; opacity: 0.35;
+    transition: stroke 0.25s ease, opacity 0.25s ease, stroke-width 0.25s ease;
+  }
+  .star-edge.lit {
+    stroke: var(--teal); stroke-width: 2.6; opacity: 0.95;
+  }
+  .star-edge-flow {
+    fill: none; stroke: var(--cobalt); stroke-width: 2.4; stroke-linecap: round;
+    stroke-dasharray: 8 10; opacity: 0; pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  .star-edge-flow.lit, .star-all-flow .star-edge-flow {
+    opacity: 0.92;
+    animation: flowDash 1.2s linear infinite;
+  }
+  .star-all-flow .star-edge {
+    stroke: var(--teal); opacity: 0.65;
+  }
+  @keyframes flowDash {
+    from { stroke-dashoffset: 36; }
+    to { stroke-dashoffset: 0; }
+  }
+  .star-node { cursor: pointer; transition: opacity 0.25s ease, transform 0.2s ease; }
+  .star-node rect.node-bg { stroke-width: 1.8; transition: all 0.22s ease; }
+  .star-node.dimmed { opacity: 0.36; }
+  .star-node.connected rect.node-bg { stroke-width: 2.4; }
+  .star-node.active rect.node-bg {
+    stroke-width: 3;
+    filter: drop-shadow(0 6px 14px rgba(15, 118, 110, 0.30));
+  }
+  .star-node.merged-out { opacity: 0.24; }
+  .star-node.merged-out rect.node-bg { stroke-dasharray: 5 4; }
+  .star-edge.merged-out, .star-edge-flow.merged-out { opacity: 0.08 !important; }
+  .star-mode-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .star-mode-btn {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+    padding: 11px 14px; border-radius: 12px; border: 1.5px solid var(--line-strong);
+    background: var(--surface); color: var(--ink); cursor: pointer;
+    transition: all 0.18s ease; text-align: right; flex: 1; min-width: 210px;
+  }
+  .star-mode-btn:hover { border-color: var(--teal); transform: translateY(-1px); }
+  .star-mode-btn.active { border-color: var(--teal); background: var(--teal-soft); box-shadow: 0 4px 12px rgba(15,118,110,0.12); }
+  .star-mode-explain {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+    padding: 16px 18px; margin-bottom: 18px; box-shadow: var(--shadow);
+  }
+  .star-mode-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 12px; }
+  @media (max-width: 860px) { .star-mode-cols { grid-template-columns: 1fr; } }
+  .star-mode-col { background: var(--surface-alt); border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; font-size: 0.84rem; }
+  .star-mode-col ul { margin: 6px 0 0; padding-right: 18px; display: grid; gap: 4px; color: var(--ink-soft); }
+  .star-map-box {
+    margin-top: 12px; background: var(--surface-alt); border: 1px solid var(--line);
+    border-radius: 10px; padding: 12px 14px; font-size: 0.82rem;
+  }
+  .star-map-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; margin-top: 8px;
+  }
+  @media (max-width: 820px) { .star-map-grid { grid-template-columns: 1fr; } }
+  .star-map-item { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; color: var(--ink-soft); }
+  .explainer-box {
+    background: var(--surface-alt); border: 1px solid var(--line); border-radius: 12px;
+    padding: 13px 15px; font-size: 0.85rem; color: var(--ink-soft); line-height: 1.65;
+  }
+  .explainer-box strong { color: var(--ink); }
+
+  .kpi-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+    padding: 18px; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--shadow);
+  }
+  .kpi-formula {
+    background: var(--surface-alt); border: 1px dashed var(--line-strong); border-radius: 8px;
+    padding: 8px 10px; font-size: 0.8rem; color: var(--ink);
+  }
+  .mart-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+    padding: 20px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow);
+  }
+  .mart-card ul { margin: 0; padding-right: 18px; font-size: 0.86rem; color: var(--ink-soft); display: grid; gap: 4px; }
+  .decision-banner {
+    background: var(--teal-soft); border: 1px solid var(--teal); border-radius: 14px;
+    padding: 16px 20px; font-size: 0.9rem; color: var(--ink);
+  }
+  footer {
+    margin-top: 52px; padding-top: 18px; border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    font-size: 0.82rem; color: var(--ink-muted);
+  }
+  html, body { overflow-x: clip; max-width: 100%; }
+  .page, .sec, .card, .hero, .mart-card, .kpi-card, .star-canvas-wrap, .star-mode-explain, .tbl-detail, .explainer-box, .decision-banner { min-width: 0; max-width: 100%; }
+  .grid-2 > *, .grid-3 > *, .hero > *, .star-layout > *, .dict-layout > * { min-width: 0; max-width: 100%; }
+  @media (max-width: 980px) { .grid-2, .grid-3, .star-layout, .hero, .dict-layout { grid-template-columns: minmax(0, 1fr); } }
+  .mono { max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
+  @media (max-width: 768px) {
+    .topbar { position: static; }
+    .topbar-inner { padding: 10px 14px; gap: 8px; }
+    .brand { font-size: 0.9rem; }
+    .nav-links { width: 100%; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+    .nav-link { white-space: nowrap; flex-shrink: 0; font-size: 0.8rem; padding: 5px 9px; }
+    .controls { width: 100%; }
+    .page { padding: 16px 12px 48px; }
+    .hero { padding: 18px 14px; gap: 18px; border-radius: 14px; }
+    .card, .mart-card, .kpi-card, .tbl-detail, .star-canvas-wrap, .star-mode-explain { padding: 15px 13px; }
+    .sla-shock { grid-template-columns: 1fr; text-align: center; gap: 8px; padding: 14px; }
+    .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .kpi-val { font-size: 1.08rem; }
+    .search-box { min-width: 0; width: 100%; }
+    .star-mode-btn { min-width: 100%; }
+    .star-canvas-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .star-canvas-wrap svg { min-width: 620px; }
+    .badge { white-space: normal; }
+    .kpi-formula { overflow-x: auto; font-size: 0.75rem; }
+    table.col-tbl th, table.col-tbl td { padding: 8px 6px; font-size: 0.78rem; }
+  }
+  @media (max-width: 420px) {
+    .kpi-strip { grid-template-columns: 1fr; }
+  }
+  @media print {
+    .topbar, .controls, .dict-controls { display: none !important; }
+    body { background: #fff; color: #000; }
+    .card, .hero, .tbl-detail, .mart-card, .kpi-card { box-shadow: none; break-inside: avoid; }
+  }
+</style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <link rel="stylesheet" href="assets/olist-3d-theme.css" />
+  <script src="assets/olist-3d-engine.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      </div>
+      <span>دليل البيزنس وتصميم Gold — Olist Retail Lakehouse</span>
+    </div>
+    <nav class="nav-links" aria-label="التنقل">
+      <a class="nav-link" href="#story">قصة البيزنس</a>
+      <a class="nav-link" href="#insights">الأرقام الحقيقية</a>
+      <a class="nav-link" href="#dictionary">قاموس الـ 11 جدول</a>
+      <a class="nav-link" href="#star-schema">نموذج Gold</a>
+      <a class="nav-link" href="#kpis">مؤشرات الـ KPIs</a>
+      <a class="nav-link" href="#marts">الـ Marts والـ Views</a>
+      <a class="nav-link" href="#governance">الحوكمة و Data Mesh</a>
+    </nav>
+    <div class="controls">
+      <a class="btn" href="Business_and_Gold_Blueprint_EN.html" title="Switch to English Edition">English</a>
+      <a class="btn" href="Gold_SCD2_Master_Guide_AR.html" title="دليل SCD Type 2 التفاعلي">دليل SCD2</a>
+      <a class="btn" href="Project_Journey_Status_AR.html">رحلة المشروع</a>
+      <button class="btn btn-primary" onclick="toggleTheme()" id="themeBtn">Dark Mode</button>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+  <div id="olist3dMount"></div>
+
+
+  <section class="hero" id="story">
+    <div>
+      <span class="badge b-teal" style="margin-bottom:10px;">فهم البيزنس قبل كتابة Gold · Olist Brazil (2016–2018)</span>
+      <h1>بيزنس <span class="mono">Olist Marketplace</span> شغّال إزاي والداتا بتاعتنا بتحكي إيه؟</h1>
+      <p class="hero-lead">
+        <strong>Olist</strong> مش متجر تقليدي عنده بضاعة ومخازن، ده <strong>Marketplace أونلاين</strong> في البرازيل بيربط آلاف التجار الصغيرين (<strong>3,095 Seller</strong>) بمئات الآلاف من المشترين (<strong>96,096 Customer</strong>) وبيدير الدفع والشحن وتجربة العملاء. ومع إضافة داتا الـ <strong>Marketing Funnel</strong>، بقى عندنا رؤية كاملة من أول لحظة <strong>الـ Seller المحتمل بيتواصل مع Olist (MQL)</strong> لحد <strong>توقيع العقد، البيع، الشحن، التحصيل، وتقييم العميل</strong>.
+      </p>
+      <div class="kpi-strip">
+        <div class="kpi-box"><span class="kpi-val mono">R$ 13.59M</span><span class="kpi-lbl">إجمالي مبيعات المنتجات (GMV)</span></div>
+        <div class="kpi-box"><span class="kpi-val mono">99,441</span><span class="kpi-lbl">إجمالي الـ Orders (97.02% اتسلمت)</span></div>
+        <div class="kpi-box"><span class="kpi-val mono">R$ 160.58</span><span class="kpi-lbl">متوسط قيمة الـ Order (AOV)</span></div>
+        <div class="kpi-box"><span class="kpi-val mono">91.89%</span><span class="kpi-lbl">الالتزام بموعد التوصيل (SLA)</span></div>
+        <div class="kpi-box"><span class="kpi-val mono">96,096 / 99,441</span><span class="kpi-lbl">أشخاص حقيقيين مقابل سجلات الـ Orders (تكرار 3.12%)</span></div>
+        <div class="kpi-box"><span class="kpi-val mono">8,000 &rarr; 842</span><span class="kpi-lbl">Sellers محتملين (MQL) &rarr; عقود موقّعة (10.53%)</span></div>
+      </div>
+      <div class="explainer-box" style="margin-top:14px;">
+        <strong>إزاي عندنا <span class="mono">96,096</span> مشتري بس مع إن جدول العملاء فيه <span class="mono">99,441</span> صف؟</strong><br>
+        في سيستم Olist، كل Order جديد بيولّد <span class="mono">customer_id</span> جديد مخصوص للطلب ده بس (فبقوا <strong>99,441</strong> صف بعدد الـ Orders بالظبط!). لكن هوية الشخص الحقيقية اسمها <span class="mono">customer_unique_id</span>: لو عدّينا الأشخاص الحقيقيين نلاقيهم <strong>96,096</strong> شخص بس — منهم <strong>93,099</strong> اشتروا مرة واحدة (<span class="mono">96.88%</span>)، و<strong>2,997</strong> شخص بس كرروا الشراء وعملوا الـ <span class="mono">3,345</span> Order الزيادة!
+      </div>
+    </div>
+
+    <div style="background:var(--surface-alt);border:1px solid var(--line);border-radius:16px;padding:16px;">
+      <svg viewBox="0 0 460 360" width="100%" dir="ltr" style="direction:ltr;" role="img" aria-label="دورة حياة البيزنس في منصة Olist">
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--teal)"/>
+          </marker>
+        </defs>
+        <text x="230" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">Olist End-to-End Business Lifecycle</text>
+
+        <rect x="16" y="42" width="428" height="58" rx="12" fill="var(--violet-soft)" stroke="var(--violet)" stroke-width="1.6"/>
+        <text x="32" y="66" text-anchor="start" font-size="11.5" font-weight="700" fill="var(--violet)">1. B2B Seller Acquisition (SQL Marketing Funnel)</text>
+        <text x="32" y="86" text-anchor="start" font-size="10.5" fill="var(--ink-soft)">8,000 MQLs -&gt; 842 Closed Deals (10.53%) -&gt; 380 Active (45.13%)</text>
+
+        <line x1="230" y1="100" x2="230" y2="124" stroke="var(--teal)" stroke-width="2" marker-end="url(#ar)"/>
+
+        <rect x="16" y="128" width="202" height="82" rx="12" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="1.6"/>
+        <text x="30" y="152" text-anchor="start" font-size="11.5" font-weight="700" fill="var(--teal)">2. Sellers &amp; Catalog</text>
+        <text x="30" y="172" text-anchor="start" font-size="10.5" fill="var(--ink-soft)">3,095 Sellers (60% SP)</text>
+        <text x="30" y="192" text-anchor="start" font-size="10.5" fill="var(--ink-soft)">32,951 Products (73 Cats)</text>
+
+        <rect x="242" y="128" width="202" height="82" rx="12" fill="var(--cobalt-soft)" stroke="var(--cobalt)" stroke-width="1.6"/>
+        <text x="256" y="152" text-anchor="start" font-size="11.5" font-weight="700" fill="var(--cobalt)">3. Buyers &amp; Orders</text>
+        <text x="256" y="172" text-anchor="start" font-size="10.5" fill="var(--ink-soft)">96,096 Unique Buyers</text>
+        <text x="256" y="192" text-anchor="start" font-size="10.5" fill="var(--ink-soft)">99,441 Orders · 112,650 Items</text>
+
+        <line x1="218" y1="169" x2="238" y2="169" stroke="var(--teal)" stroke-width="2" marker-end="url(#ar)"/>
+        <line x1="230" y1="210" x2="230" y2="234" stroke="var(--teal)" stroke-width="2" marker-end="url(#ar)"/>
+
+        <rect x="16" y="238" width="202" height="54" rx="12" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.6"/>
+        <text x="30" y="260" text-anchor="start" font-size="11.5" font-weight="700" fill="var(--amber)">4. Payments (R$ 16.01M)</text>
+        <text x="30" y="279" text-anchor="start" font-size="10.5" fill="var(--ink-soft)">78.3% Credit · 17.9% Boleto</text>
+
+        <rect x="242" y="238" width="202" height="54" rx="12" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.6"/>
+        <text x="256" y="260" text-anchor="start" font-size="11.5" font-weight="700" fill="var(--ink)">5. Logistics (12.6d Avg)</text>
+        <text x="256" y="279" text-anchor="start" font-size="10.5" fill="var(--ink-soft)">91.9% On-Time · 8.1% Late</text>
+
+        <line x1="230" y1="292" x2="230" y2="306" stroke="var(--teal)" stroke-width="2" marker-end="url(#ar)"/>
+
+        <rect x="16" y="310" width="428" height="42" rx="10" fill="var(--crimson-soft)" stroke="var(--crimson)" stroke-width="1.5"/>
+        <text x="230" y="336" text-anchor="middle" font-size="11" font-weight="700" fill="var(--crimson)">6. MongoDB Reviews (99,224): On-Time 4.29★ vs Late 2.57★ (-1.73★)</text>
+      </svg>
+    </div>
+  </section>
+
+  <section class="sec" id="insights">
+    <div class="sec-head">
+      <h2>إحصائيات وأرقام حقيقية من الداتا بتاعتنا (قبل بناء أول Dashboard)</h2>
+      <p>كل رقم هنا محسوب مباشرةً من الملفات الفعلية للمشروع (<span class="mono">2016-09-04</span> لحد <span class="mono">2018-10-17</span>) وبيكشف قيمة البيزنس الحقيقية فين.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <h3>أعلى 6 Product Categories تحقيقًا للإيرادات (GMV)</h3>
+          <span class="badge b-teal">73 Category مترجمة بالكامل</span>
+        </div>
+        <svg viewBox="0 0 540 220" width="100%" dir="ltr" style="direction:ltr;" role="img" aria-label="أعلى 6 فئات منتجات">
+          <g font-family="IBM Plex Sans Arabic, Segoe UI, sans-serif" font-size="11.5" text-anchor="start">
+            <text x="6" y="22" fill="var(--ink)" font-weight="600">health_beauty</text>
+            <rect x="175" y="10" width="205" height="16" rx="4" fill="var(--teal)"/>
+            <text x="388" y="22" fill="var(--ink-soft)" font-family="IBM Plex Mono, monospace">R$ 1.26M (9,670)</text>
+
+            <text x="6" y="56" fill="var(--ink)" font-weight="600">watches_gifts</text>
+            <rect x="175" y="44" width="196" height="16" rx="4" fill="var(--teal)"/>
+            <text x="379" y="56" fill="var(--ink-soft)" font-family="IBM Plex Mono, monospace">R$ 1.21M (5,991)</text>
+
+            <text x="6" y="90" fill="var(--ink)" font-weight="600">bed_bath_table</text>
+            <rect x="175" y="78" width="169" height="16" rx="4" fill="var(--cobalt)"/>
+            <text x="352" y="90" fill="var(--ink-soft)" font-family="IBM Plex Mono, monospace">R$ 1.04M (11,115 #1)</text>
+
+            <text x="6" y="124" fill="var(--ink)" font-weight="600">sports_leisure</text>
+            <rect x="175" y="112" width="161" height="16" rx="4" fill="var(--cobalt)"/>
+            <text x="344" y="124" fill="var(--ink-soft)" font-family="IBM Plex Mono, monospace">R$ 0.99M (8,641)</text>
+
+            <text x="6" y="158" fill="var(--ink)" font-weight="600">computers_accessories</text>
+            <rect x="175" y="146" width="149" height="16" rx="4" fill="var(--violet)"/>
+            <text x="332" y="158" fill="var(--ink-soft)" font-family="IBM Plex Mono, monospace">R$ 0.91M (7,827)</text>
+
+            <text x="6" y="192" fill="var(--ink)" font-weight="600">furniture_decor</text>
+            <rect x="175" y="180" width="119" height="16" rx="4" fill="var(--amber)"/>
+            <text x="302" y="192" fill="var(--ink-soft)" font-family="IBM Plex Mono, monospace">R$ 0.73M (8,334)</text>
+          </g>
+        </svg>
+        <p style="margin:0;font-size:0.84rem;color:var(--ink-muted);"><strong>ملاحظة بيزنس:</strong> Category <span class="mono">watches_gifts</span> بتعمل إيرادات ضخمة بعدد قطع أقل (سعر/هامش أعلى)، بينما <span class="mono">bed_bath_table</span> هي الأولى بعدد القطع المباعة (<span class="mono">11,115</span> قطعة).</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>أقوى علاقة سببية في الداتا: التأخير بيدمّر التقييم!</h3>
+          <span class="badge b-crimson">أثر فوري: -1.73 نجمة</span>
+        </div>
+        <div class="sla-shock">
+          <div style="text-align:center;">
+            <span class="badge b-teal">التسليم في الموعد (91.89%)</span>
+            <span class="sla-num mono" style="color:var(--teal);margin-top:6px;">4.294 / 5</span>
+            <span style="font-size:0.8rem;color:var(--ink-muted);">88,644 Order متسلم</span>
+          </div>
+          <div style="font-weight:700;font-size:1.1rem;color:var(--crimson);">VS</div>
+          <div style="text-align:center;">
+            <span class="badge b-crimson">التسليم المتأخر (8.11%)</span>
+            <span class="sla-num mono" style="color:var(--crimson);margin-top:6px;">2.566 / 5</span>
+            <span style="font-size:0.8rem;color:var(--ink-muted);">7,826 Order متأخر</span>
+          </div>
+        </div>
+        <div style="border-top:1px dashed var(--line);padding-top:12px;">
+          <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:6px;">
+            <strong>توزيع طرق الدفع (<span class="mono">R$ 16.01M</span>)</strong>
+            <span class="mono" style="color:var(--ink-muted);">متوسط الأقساط: 3.51</span>
+          </div>
+          <div style="display:flex;height:16px;border-radius:999px;overflow:hidden;gap:2px;">
+            <div style="width:78.34%;background:var(--cobalt);" title="Credit Card 78.34%"></div>
+            <div style="width:17.92%;background:var(--teal);" title="Boleto 17.92%"></div>
+            <div style="width:2.37%;background:var(--amber);" title="Voucher 2.37%"></div>
+            <div style="width:1.37%;background:var(--violet);" title="Debit 1.36%"></div>
+          </div>
+          <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:0.79rem;color:var(--ink-soft);margin-top:8px;">
+            <span><strong>Credit Card:</strong> 78.34%</span>
+            <span><strong>Boleto:</strong> 17.92%</span>
+            <span><strong>Voucher:</strong> 2.37%</span>
+            <span><strong>Debit:</strong> 1.36%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>B2B Marketing Funnel — يعني إيه <span class="mono">MQL</span>؟</h3>
+          <span class="badge b-violet">وسيط الإغلاق: 14 يوم</span>
+        </div>
+        <div class="explainer-box">
+          <strong>يعني إيه <span class="mono">MQL</span> (Marketing Qualified Lead)؟</strong><br>
+          ده مش المشتري العادي! الـ <strong>MQL</strong> هو <strong>Seller أو شركة محتملة (B2B)</strong> سجّل بياناته عن طريق Landing Page أو إعلان عشان يبيع منتجاته على Olist:
+          <br>1) <strong>8,000 MQLs:</strong> تجار مهتمين (عبر البحث المجاني Organic 2,296، إعلانات مدفوعة 1,586، سوشيال 1,350...).
+          <br>2) <strong>842 Closed Deals (<span class="mono">10.53%</span>):</strong> تجار اقتنعوا عبر فريق المبيعات (SDR/SR) ووقّعوا عقد الانضمام فعليًا.
+          <br>3) <strong>380 Active Sellers (<span class="mono">45.13%</span>):</strong> بس من الـ 842 رفعوا منتجات وباعوا Orders حقيقية — بينما <strong>462 Seller</strong> وقّعوا العقد ولسه ماباعوش!
+        </div>
+        <svg viewBox="0 0 500 155" width="100%" dir="ltr" style="direction:ltr;" role="img" aria-label="قمع تسويق البائعين">
+          <rect x="10" y="10" width="480" height="36" rx="8" fill="var(--cobalt-soft)" stroke="var(--cobalt)"/>
+          <text x="250" y="33" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--cobalt)">8,000 MQLs (Prospective Sellers: Organic 2,296 · Paid 1,586 · Social 1,350)</text>
+
+          <rect x="95" y="58" width="310" height="36" rx="8" fill="var(--violet-soft)" stroke="var(--violet)"/>
+          <text x="250" y="81" text-anchor="middle" font-size="12" font-weight="700" fill="var(--violet)">842 Closed Deals (10.53% Signed Contract)</text>
+
+          <rect x="155" y="106" width="190" height="36" rx="8" fill="var(--teal-soft)" stroke="var(--teal)"/>
+          <text x="250" y="129" text-anchor="middle" font-size="12" font-weight="700" fill="var(--teal)">380 Active Sellers (45.13% Sold)</text>
+        </svg>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>التركّز الجغرافي وعبء الشحن (<span class="mono">Freight Ratio</span>)</h3>
+          <span class="badge b-amber">الشحن = 16.57% من المبيعات</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div style="background:var(--surface-alt);padding:14px;border-radius:12px;border:1px solid var(--line);">
+            <div style="font-size:0.8rem;color:var(--ink-muted);">تركّز المشترين (27 ولاية)</div>
+            <div style="font-weight:700;margin-top:4px;">SP: 41,746 (42.0%)</div>
+            <div style="font-size:0.84rem;color:var(--ink-soft);">RJ: 12,852 · MG: 11,635 · باقي البرازيل: 58%</div>
+          </div>
+          <div style="background:var(--surface-alt);padding:14px;border-radius:12px;border:1px solid var(--line);">
+            <div style="font-size:0.8rem;color:var(--ink-muted);">تركّز الـ Sellers ومستودعاتهم</div>
+            <div style="font-weight:700;margin-top:4px;">SP: 1,849 (59.7%)</div>
+            <div style="font-size:0.84rem;color:var(--ink-soft);">PR: 349 · MG: 244 · تكتّل في الجنوب الشرقي</div>
+          </div>
+        </div>
+        <div class="explainer-box">
+          <strong>يعني إيه <span class="mono">Freight Ratio = 16.57%</span> وليه التركّز الجغرافي مهم؟</strong><br>
+          المعادلة: <span class="mono">إجمالي الشحن (2.25M) ÷ إجمالي البضاعة (13.59M) = 16.57%</span> — يعني على كل <strong>100 ريال بضاعة</strong>، العميل بيدفع في المتوسط <strong>16.57 ريال شحن</strong>.<br>
+          <strong>السبب:</strong> البرازيل مساحتها قارة، ومع إن <strong>59.7% من الـ Sellers ومخازنهم</strong> متمركزين في ولاية واحدة (<strong>ساو باولو SP</strong>)، إلا إن <strong>58% من المشترين</strong> موزعين في باقي الولايات البعيدة (شمال وشمال شرق البلد)؛ فالشحن لمسافات طويلة بيرفع تكلفة التوصيل، وبيطوّل زمن الوصول لـ <strong>12.6 يوم</strong> في المتوسط، وده السبب المباشر للتأخير (<span class="mono">8.11%</span>) اللي بيوقّع التقييم من <span class="mono">4.29★</span> لـ <span class="mono">2.57★</span>!
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="dictionary">
+    <div class="sec-head">
+      <h2>الـ Data Dictionary التفاعلي الكامل (الـ 11 جدول بكل أعمدتهم بعد Silver)</h2>
+      <p>اضغط على أي جدول في القائمة أو ابحث باسم عمود أو مصطلح بيزنس عشان تفهم كل حقل بيمثل إيه وأهم اللي اتنضّف في Silver.</p>
+    </div>
+
+    <div class="dict-controls">
+      <div class="pills" id="dictPills">
+        <button class="pill active" onclick="filterDict('all', this)">الكل (11)</button>
+        <button class="pill" onclick="filterDict('sales', this)">المبيعات والطلبات (4)</button>
+        <button class="pill" onclick="filterDict('actors', this)">العملاء والـ Sellers والجغرافيا (3)</button>
+        <button class="pill" onclick="filterDict('catalog', this)">المنتجات والـ Catalog (2)</button>
+        <button class="pill" onclick="filterDict('marketing', this)">B2B Marketing Funnel (2)</button>
+      </div>
+      <input class="search-box" type="search" id="dictSearch" placeholder="ابحث باسم جدول أو عمود (زي freight, mql)..." oninput="renderDictList()">
+    </div>
+
+    <div class="dict-layout">
+      <div class="table-list" id="dictList"></div>
+      <div class="tbl-detail" id="dictDetail"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="star-schema">
+    <div class="sec-head">
+      <h2>نموذج <span class="mono">Gold Star Schema</span> (تفاعلي — اضغط على أي جدول)</h2>
+      <p>تحويل الـ 11 جدول من Silver إلى <strong>4 Conformed Dimensions</strong> + <strong>Fact Tables مفصولة الـ Grain</strong> عشان نمنع أي تضاعف أرقام (Fan-out).</p>
+    </div>
+
+    <div class="decision-banner" style="margin-bottom:18px;">
+      <strong>قرارات التنفيذ المعتمدة (<a href="../decisions/ADR-005-phased-delta-execution-and-iceberg-poc.md">ADR-005</a> و Dataset Scope):</strong>
+      المرحلة الأولى (MVP) بتنفّذ طبقات Silver و Gold و<span class="mono">gov.*</span> و<span class="mono">ops.*</span> كجداول <strong>Fabric Managed Delta</strong> فوق <strong>ADLS Gen2 Bronze (<span class="mono">Parquet/JSON</span>)</strong>، بينما بيفضل <strong>Apache Iceberg v2 + ClickHouse Cloud</strong> بوابة تقديم المرحلة التانية. أرقام البيزنس فوق بتمثّل <strong>Olist Baseline (2016–2018: <span class="mono">99,441</span> Order · <span class="mono">R$ 13.59M</span>)</strong>؛ والـ Combined Dataset مع الـ Simulator (2016–2026) بيوصل لـ <span class="mono">103,446</span> Order · <span class="mono">R$ 14.18M</span>.
+    </div>
+
+    <div class="star-mode-bar" id="starModeBar" role="tablist" aria-label="اختر تصميم Gold Star Schema">
+      <button class="star-mode-btn" data-mode="5" onclick="setStarMode('5')">
+        <span class="badge b-teal" style="margin-bottom:2px;">مرجعي · Kimball الكامل (5 Facts)</span>
+        <strong>التصميم 1: 5 Fact Tables (مرجعي)</strong>
+        <span style="font-size:0.78rem;color:var(--ink-muted);">فصل كامل لكل Grain — للمقارنة المعمارية</span>
+      </button>
+      <button class="star-mode-btn active" data-mode="3" onclick="setStarMode('3')">
+        <span class="badge b-emerald" style="margin-bottom:2px;">&#x2705; التصميم المعتمد حاليًا (Adopted MVP)</span>
+        <strong>التصميم 2: 3 Fact Tables (4 Dimensions + 3 Facts)</strong>
+        <span style="font-size:0.78rem;color:var(--ink-muted);">fact_order_items + fact_orders + fact_marketing_funnel + 3 Views</span>
+      </button>
+      <button class="star-mode-btn" data-mode="2" onclick="setStarMode('2')">
+        <span class="badge b-amber" style="margin-bottom:2px;">الحد الأدنى الممكن</span>
+        <strong>التصميم 3: 2 Fact Tables (B2C + B2B)</strong>
+        <span style="font-size:0.78rem;color:var(--ink-muted);">fact_sales + fact_marketing_funnel (مع تحذيرات DAX)</span>
+      </button>
+    </div>
+
+    <div class="star-mode-explain" id="starModeExplain" aria-live="polite"></div>
+
+    <div class="star-layout">
+      <div class="star-canvas-wrap" id="starCanvasWrap">
+        <div class="star-toolbar">
+          <div class="star-legend">
+            <span class="badge b-teal">4 Dimensions (SCD1)</span>
+            <span class="badge b-cobalt" id="starFactsBadge">5 Isolated Facts</span>
+            <span>مرّر الماوس أو اضغط على أي جدول لتشغيل مسار علاقاته</span>
+          </div>
+          <button class="btn btn-primary" id="starFlowBtn" onclick="toggleStarFlow()">شغّل حركة كل العلاقات</button>
+        </div>
+
+        <svg viewBox="0 0 780 415" width="100%" dir="ltr" style="direction:ltr;" role="img" aria-label="مخطط Gold Star Schema التفاعلي">
+          <defs>
+            <marker id="star-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--teal)"/>
+            </marker>
+            <filter id="card-sh" x="-5%" y="-5%" width="110%" height="115%">
+              <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.08"/>
+            </filter>
+          </defs>
+
+          <text x="108" y="20" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--teal)">CONFORMED DIMENSIONS (4)</text>
+          <text id="starFactsHeader" x="530" y="20" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--cobalt)">GRAIN-ISOLATED FACT TABLES (5)</text>
+
+          <g id="starLayer5">
+            <!-- Smooth Curved Cubic-Bezier Connectors (base + animated flow layer) -->
+            <g class="star-edges-grp">
+              <!-- dim_date -> 5 facts -->
+              <path class="star-edge" data-edge="dim_date:fact_order_items" d="M 192 66 C 242 66, 248 70, 295 70"/>
+              <path class="star-edge-flow" data-edge="dim_date:fact_order_items" d="M 192 66 C 242 66, 248 70, 295 70"/>
+
+              <path class="star-edge" data-edge="dim_date:fact_orders" d="M 192 72 C 250 72, 245 162, 295 162"/>
+              <path class="star-edge-flow" data-edge="dim_date:fact_orders" d="M 192 72 C 250 72, 245 162, 295 162"/>
+
+              <path class="star-edge" data-edge="dim_date:fact_payments" d="M 192 78 C 258 78, 238 256, 295 256"/>
+              <path class="star-edge-flow" data-edge="dim_date:fact_payments" d="M 192 78 C 258 78, 238 256, 295 256"/>
+
+              <path class="star-edge" data-edge="dim_date:fact_reviews" d="M 192 60 C 380 18, 480 42, 550 110"/>
+              <path class="star-edge-flow" data-edge="dim_date:fact_reviews" d="M 192 60 C 380 18, 480 42, 550 110"/>
+
+              <path class="star-edge" data-edge="dim_date:fact_marketing_funnel" d="M 192 64 C 410 24, 520 120, 550 245"/>
+              <path class="star-edge-flow" data-edge="dim_date:fact_marketing_funnel" d="M 192 64 C 410 24, 520 120, 550 245"/>
+
+              <!-- dim_customer -> items, orders, payments, reviews -->
+              <path class="star-edge" data-edge="dim_customer:fact_order_items" d="M 192 152 C 245 152, 245 84, 295 84"/>
+              <path class="star-edge-flow" data-edge="dim_customer:fact_order_items" d="M 192 152 C 245 152, 245 84, 295 84"/>
+
+              <path class="star-edge" data-edge="dim_customer:fact_orders" d="M 192 162 C 242 162, 248 175, 295 175"/>
+              <path class="star-edge-flow" data-edge="dim_customer:fact_orders" d="M 192 162 C 242 162, 248 175, 295 175"/>
+
+              <path class="star-edge" data-edge="dim_customer:fact_payments" d="M 192 172 C 248 172, 245 270, 295 270"/>
+              <path class="star-edge-flow" data-edge="dim_customer:fact_payments" d="M 192 172 C 248 172, 245 270, 295 270"/>
+
+              <path class="star-edge" data-edge="dim_customer:fact_reviews" d="M 192 158 C 360 125, 485 130, 550 135"/>
+              <path class="star-edge-flow" data-edge="dim_customer:fact_reviews" d="M 192 158 C 360 125, 485 130, 550 135"/>
+
+              <!-- dim_seller -> items, marketing_funnel -->
+              <path class="star-edge" data-edge="dim_seller:fact_order_items" d="M 192 248 C 252 248, 242 98, 295 98"/>
+              <path class="star-edge-flow" data-edge="dim_seller:fact_order_items" d="M 192 248 C 252 248, 242 98, 295 98"/>
+
+              <path class="star-edge" data-edge="dim_seller:fact_marketing_funnel" d="M 192 260 C 370 355, 495 340, 550 280"/>
+              <path class="star-edge-flow" data-edge="dim_seller:fact_marketing_funnel" d="M 192 260 C 370 355, 495 340, 550 280"/>
+
+              <!-- dim_product -> items -->
+              <path class="star-edge" data-edge="dim_product:fact_order_items" d="M 192 350 C 262 350, 248 112, 295 112"/>
+              <path class="star-edge-flow" data-edge="dim_product:fact_order_items" d="M 192 350 C 262 350, 248 112, 295 112"/>
+            </g>
+
+            <!-- 5 Facts -->
+            <g class="star-node active" data-g="fact_order_items" onclick="selectGold('fact_order_items')" onmouseenter="selectGold('fact_order_items')" filter="url(#card-sh)">
+              <rect class="node-bg" x="295" y="46" width="215" height="78" rx="12" fill="var(--surface)" stroke="var(--cobalt)"/>
+              <rect x="307" y="55" width="76" height="17" rx="8" fill="var(--cobalt-soft)"/>
+              <text x="345" y="67" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--cobalt)">REVENUE FACT</text>
+              <text x="307" y="90" text-anchor="start" font-size="12.5" font-weight="700" fill="var(--ink)">gold.fact_order_items</text>
+              <text x="307" y="108" text-anchor="start" font-size="10" fill="var(--ink-muted)">112,650 rows · R$ 13.59M</text>
+            </g>
+            <g class="star-node" data-g="fact_orders" onclick="selectGold('fact_orders')" onmouseenter="selectGold('fact_orders')" filter="url(#card-sh)">
+              <rect class="node-bg" x="295" y="142" width="215" height="78" rx="12" fill="var(--surface)" stroke="var(--cobalt)"/>
+              <rect x="307" y="151" width="70" height="17" rx="8" fill="var(--cobalt-soft)"/>
+              <text x="342" y="163" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--cobalt)">ORDER FACT</text>
+              <text x="307" y="186" text-anchor="start" font-size="12.5" font-weight="700" fill="var(--ink)">gold.fact_orders</text>
+              <text x="307" y="204" text-anchor="start" font-size="10" fill="var(--ink-muted)">99,441 rows · SLA &amp; Status</text>
+            </g>
+            <g class="star-node" data-g="fact_payments" onclick="selectGold('fact_payments')" onmouseenter="selectGold('fact_payments')" filter="url(#card-sh)">
+              <rect class="node-bg" x="295" y="238" width="215" height="78" rx="12" fill="var(--surface)" stroke="var(--amber)"/>
+              <rect x="307" y="247" width="84" height="17" rx="8" fill="var(--amber-soft)"/>
+              <text x="349" y="259" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--amber)">PAYMENT FACT</text>
+              <text x="307" y="282" text-anchor="start" font-size="12.5" font-weight="700" fill="var(--ink)">gold.fact_payments</text>
+              <text x="307" y="300" text-anchor="start" font-size="10" fill="var(--ink-muted)">103,886 rows · R$ 16.01M</text>
+            </g>
+            <g class="star-node" data-g="fact_reviews" onclick="selectGold('fact_reviews')" onmouseenter="selectGold('fact_reviews')" filter="url(#card-sh)">
+              <rect class="node-bg" x="550" y="92" width="212" height="82" rx="12" fill="var(--surface)" stroke="var(--crimson)"/>
+              <rect x="562" y="101" width="84" height="17" rx="8" fill="var(--crimson-soft)"/>
+              <text x="604" y="113" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--crimson)">SENTIMENT FACT</text>
+              <text x="562" y="136" text-anchor="start" font-size="12.5" font-weight="700" fill="var(--ink)">gold.fact_reviews</text>
+              <text x="562" y="155" text-anchor="start" font-size="10" fill="var(--ink-muted)">99,224 rows (MongoDB)</text>
+            </g>
+            <g class="star-node" data-g="fact_marketing_funnel" onclick="selectGold('fact_marketing_funnel')" onmouseenter="selectGold('fact_marketing_funnel')" filter="url(#card-sh)">
+              <rect class="node-bg" x="550" y="218" width="212" height="90" rx="12" fill="var(--surface)" stroke="var(--violet)"/>
+              <rect x="562" y="227" width="76" height="17" rx="8" fill="var(--violet-soft)"/>
+              <text x="600" y="239" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--violet)">FUNNEL FACT</text>
+              <text x="562" y="262" text-anchor="start" font-size="12" font-weight="700" fill="var(--ink)">gold.fact_marketing_funnel</text>
+              <text x="562" y="280" text-anchor="start" font-size="10" fill="var(--ink-muted)">8,000 MQLs -&gt; 842 Deals</text>
+              <text x="562" y="295" text-anchor="start" font-size="10" fill="var(--ink-muted)">380 Active Sellers</text>
+            </g>
+          </g>
+
+          <g id="starLayer3" style="display:none;">
+            <g class="star-edges-grp">
+              <path class="star-edge" data-edge="dim_date:fact_order_items" d="M 192 64 C 275 64, 285 68, 370 68"/>
+              <path class="star-edge-flow" data-edge="dim_date:fact_order_items" d="M 192 64 C 275 64, 285 68, 370 68"/>
+              <path class="star-edge" data-edge="dim_customer:fact_order_items" d="M 192 154 C 280 154, 285 82, 370 82"/>
+              <path class="star-edge-flow" data-edge="dim_customer:fact_order_items" d="M 192 154 C 280 154, 285 82, 370 82"/>
+              <path class="star-edge" data-edge="dim_seller:fact_order_items" d="M 192 246 C 285 246, 285 96, 370 96"/>
+              <path class="star-edge-flow" data-edge="dim_seller:fact_order_items" d="M 192 246 C 285 246, 285 96, 370 96"/>
+              <path class="star-edge" data-edge="dim_product:fact_order_items" d="M 192 346 C 295 346, 285 112, 370 112"/>
+              <path class="star-edge-flow" data-edge="dim_product:fact_order_items" d="M 192 346 C 295 346, 285 112, 370 112"/>
+
+              <path class="star-edge" data-edge="dim_date:fact_orders" d="M 192 76 C 285 76, 285 192, 370 192"/>
+              <path class="star-edge-flow" data-edge="dim_date:fact_orders" d="M 192 76 C 285 76, 285 192, 370 192"/>
+              <path class="star-edge" data-edge="dim_customer:fact_orders" d="M 192 168 C 280 168, 285 222, 370 222"/>
+              <path class="star-edge-flow" data-edge="dim_customer:fact_orders" d="M 192 168 C 280 168, 285 222, 370 222"/>
+
+              <path class="star-edge" data-edge="dim_date:fact_marketing_funnel" d="M 192 86 C 300 86, 280 316, 370 316"/>
+              <path class="star-edge-flow" data-edge="dim_date:fact_marketing_funnel" d="M 192 86 C 300 86, 280 316, 370 316"/>
+              <path class="star-edge" data-edge="dim_seller:fact_marketing_funnel" d="M 192 262 C 280 262, 285 348, 370 348"/>
+              <path class="star-edge-flow" data-edge="dim_seller:fact_marketing_funnel" d="M 192 262 C 280 262, 285 348, 370 348"/>
+            </g>
+
+            <g class="star-node" data-g="fact_order_items" onclick="selectGold('fact_order_items')" onmouseenter="selectGold('fact_order_items')" filter="url(#card-sh)">
+              <rect class="node-bg" x="370" y="46" width="320" height="86" rx="12" fill="var(--surface)" stroke="var(--cobalt)"/>
+              <rect x="384" y="56" width="84" height="17" rx="8" fill="var(--cobalt-soft)"/>
+              <text x="426" y="68" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--cobalt)">REVENUE FACT</text>
+              <text x="384" y="93" text-anchor="start" font-size="13" font-weight="700" fill="var(--ink)">gold.fact_order_items</text>
+              <text x="384" y="114" text-anchor="start" font-size="10.5" fill="var(--ink-muted)">112,650 rows · R$ 13.59M GMV · Freight R$ 2.25M</text>
+            </g>
+            <g class="star-node" data-g="fact_orders" onclick="selectGold('fact_orders')" onmouseenter="selectGold('fact_orders')" filter="url(#card-sh)">
+              <rect class="node-bg" x="370" y="162" width="320" height="96" rx="12" fill="var(--surface)" stroke="var(--cobalt)"/>
+              <rect x="384" y="172" width="166" height="17" rx="8" fill="var(--cobalt-soft)"/>
+              <text x="467" y="184" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--cobalt)">ORDER + PAY + REVIEW FACT</text>
+              <text x="384" y="210" text-anchor="start" font-size="13" font-weight="700" fill="var(--ink)">gold.fact_orders (Consolidated)</text>
+              <text x="384" y="230" text-anchor="start" font-size="10.5" fill="var(--ink-muted)">99,441 rows · SLA + Total Pay + Avg Review</text>
+              <text x="384" y="246" text-anchor="start" font-size="9.5" fill="var(--amber)">* Loses split-payment &amp; multi-review detail</text>
+            </g>
+            <g class="star-node" data-g="fact_marketing_funnel" onclick="selectGold('fact_marketing_funnel')" onmouseenter="selectGold('fact_marketing_funnel')" filter="url(#card-sh)">
+              <rect class="node-bg" x="370" y="288" width="320" height="90" rx="12" fill="var(--surface)" stroke="var(--violet)"/>
+              <rect x="384" y="298" width="96" height="17" rx="8" fill="var(--violet-soft)"/>
+              <text x="432" y="310" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--violet)">B2B FUNNEL FACT</text>
+              <text x="384" y="336" text-anchor="start" font-size="13" font-weight="700" fill="var(--ink)">gold.fact_marketing_funnel</text>
+              <text x="384" y="357" text-anchor="start" font-size="10.5" fill="var(--ink-muted)">8,000 MQLs -&gt; 842 Deals · 380 Active Sellers</text>
+            </g>
+          </g>
+
+          <g id="starLayer2" style="display:none;">
+            <g class="star-edges-grp">
+              <path class="star-edge" data-edge="dim_date:fact_order_items" d="M 192 66 C 280 66, 285 92, 370 92"/>
+              <path class="star-edge-flow" data-edge="dim_date:fact_order_items" d="M 192 66 C 280 66, 285 92, 370 92"/>
+              <path class="star-edge" data-edge="dim_customer:fact_order_items" d="M 192 162 C 280 162, 285 118, 370 118"/>
+              <path class="star-edge-flow" data-edge="dim_customer:fact_order_items" d="M 192 162 C 280 162, 285 118, 370 118"/>
+              <path class="star-edge" data-edge="dim_seller:fact_order_items" d="M 192 246 C 285 246, 285 144, 370 144"/>
+              <path class="star-edge-flow" data-edge="dim_seller:fact_order_items" d="M 192 246 C 285 246, 285 144, 370 144"/>
+              <path class="star-edge" data-edge="dim_product:fact_order_items" d="M 192 346 C 295 346, 285 170, 370 170"/>
+              <path class="star-edge-flow" data-edge="dim_product:fact_order_items" d="M 192 346 C 295 346, 285 170, 370 170"/>
+
+              <path class="star-edge" data-edge="dim_date:fact_marketing_funnel" d="M 192 84 C 300 84, 285 268, 370 268"/>
+              <path class="star-edge-flow" data-edge="dim_date:fact_marketing_funnel" d="M 192 84 C 300 84, 285 268, 370 268"/>
+              <path class="star-edge" data-edge="dim_seller:fact_marketing_funnel" d="M 192 262 C 280 262, 285 308, 370 308"/>
+              <path class="star-edge-flow" data-edge="dim_seller:fact_marketing_funnel" d="M 192 262 C 280 262, 285 308, 370 308"/>
+            </g>
+
+            <g class="star-node" data-g="fact_order_items" onclick="selectGold('fact_order_items')" onmouseenter="selectGold('fact_order_items')" filter="url(#card-sh)">
+              <rect class="node-bg" x="370" y="68" width="335" height="122" rx="12" fill="var(--surface)" stroke="var(--cobalt)"/>
+              <rect x="384" y="79" width="132" height="17" rx="8" fill="var(--cobalt-soft)"/>
+              <text x="450" y="91" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--cobalt)">B2C COMBINED FACT</text>
+              <text x="384" y="118" text-anchor="start" font-size="13.5" font-weight="700" fill="var(--ink)">gold.fact_sales (items + order)</text>
+              <text x="384" y="139" text-anchor="start" font-size="10.5" fill="var(--ink-muted)">112,650 rows · GMV + Order SLA + Agg Pay/Rev</text>
+              <text x="384" y="160" text-anchor="start" font-size="10" fill="var(--crimson)">! Must use DISTINCTCOUNT(order_id) in Power BI</text>
+              <text x="384" y="176" text-anchor="start" font-size="9.5" fill="var(--amber)">! Excludes 775 itemless paid orders unless FULL JOIN</text>
+            </g>
+            <g class="star-node" data-g="fact_marketing_funnel" onclick="selectGold('fact_marketing_funnel')" onmouseenter="selectGold('fact_marketing_funnel')" filter="url(#card-sh)">
+              <rect class="node-bg" x="370" y="236" width="335" height="106" rx="12" fill="var(--surface)" stroke="var(--violet)"/>
+              <rect x="384" y="247" width="102" height="17" rx="8" fill="var(--violet-soft)"/>
+              <text x="435" y="259" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--violet)">B2B FUNNEL FACT</text>
+              <text x="384" y="286" text-anchor="start" font-size="13.5" font-weight="700" fill="var(--ink)">gold.fact_marketing_funnel</text>
+              <text x="384" y="308" text-anchor="start" font-size="10.5" fill="var(--ink-muted)">8,000 MQLs -&gt; 842 Closed Deals · 380 Active</text>
+              <text x="384" y="326" text-anchor="start" font-size="9.5" fill="var(--ink-muted)">Isolated from B2C sales (462 sellers have 0 orders)</text>
+            </g>
+          </g>
+
+          <!-- Dimensions (Shared Across All 3 Designs) -->
+          <g id="starDims">
+            <g class="star-node" data-g="dim_date" onclick="selectGold('dim_date')" onmouseenter="selectGold('dim_date')" filter="url(#card-sh)">
+              <rect class="node-bg" x="18" y="36" width="174" height="68" rx="12" fill="var(--surface)" stroke="var(--teal)"/>
+              <rect x="28" y="45" width="44" height="17" rx="8" fill="var(--teal-soft)"/>
+              <text x="50" y="57" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--teal)">DIM</text>
+              <text x="28" y="79" text-anchor="start" font-size="12.5" font-weight="700" fill="var(--ink)">gold.dim_date</text>
+              <text x="28" y="95" text-anchor="start" font-size="10" fill="var(--ink-muted)">Calendar 2016–2020</text>
+            </g>
+            <g class="star-node" data-g="dim_customer" onclick="selectGold('dim_customer')" onmouseenter="selectGold('dim_customer')" filter="url(#card-sh)">
+              <rect class="node-bg" x="18" y="128" width="174" height="68" rx="12" fill="var(--surface)" stroke="var(--teal)"/>
+              <rect x="28" y="137" width="44" height="17" rx="8" fill="var(--teal-soft)"/>
+              <text x="50" y="149" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--teal)">DIM</text>
+              <text x="28" y="171" text-anchor="start" font-size="12.5" font-weight="700" fill="var(--ink)">gold.dim_customer</text>
+              <text x="28" y="187" text-anchor="start" font-size="10" fill="var(--ink-muted)">Customers + Geo</text>
+            </g>
+            <g class="star-node" data-g="dim_seller" onclick="selectGold('dim_seller')" onmouseenter="selectGold('dim_seller')" filter="url(#card-sh)">
+              <rect class="node-bg" x="18" y="220" width="174" height="68" rx="12" fill="var(--surface)" stroke="var(--teal)"/>
+              <rect x="28" y="229" width="44" height="17" rx="8" fill="var(--teal-soft)"/>
+              <text x="50" y="241" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--teal)">DIM</text>
+              <text x="28" y="263" text-anchor="start" font-size="12.5" font-weight="700" fill="var(--ink)">gold.dim_seller</text>
+              <text x="28" y="279" text-anchor="start" font-size="10" fill="var(--ink-muted)">Sellers + Geo + Deal</text>
+            </g>
+            <g class="star-node" data-g="dim_product" onclick="selectGold('dim_product')" onmouseenter="selectGold('dim_product')" filter="url(#card-sh)">
+              <rect class="node-bg" x="18" y="312" width="174" height="68" rx="12" fill="var(--surface)" stroke="var(--teal)"/>
+              <rect x="28" y="321" width="44" height="17" rx="8" fill="var(--teal-soft)"/>
+              <text x="50" y="333" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--teal)">DIM</text>
+              <text x="28" y="355" text-anchor="start" font-size="12.5" font-weight="700" fill="var(--ink)">gold.dim_product</text>
+              <text x="28" y="371" text-anchor="start" font-size="10" fill="var(--ink-muted)">Products + EN Trans</text>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <aside class="card" id="goldInspector" aria-live="polite"></aside>
+    </div>
+  </section>
+
+  <section class="sec" id="kpis">
+    <div class="sec-head">
+      <h2>كتالوج الـ <span class="mono">Business KPIs</span></h2>
+      <p>أهم المقاييس اللي بيحتاجها مديرو المبيعات، العمليات، المالية، والتسويق — ومعادلة كل مؤشر والجدول المصدر في Gold.</p>
+    </div>
+
+    <div class="grid-3">
+      <div class="kpi-card">
+        <span class="badge b-teal">المبيعات · fact_order_items</span>
+        <h3>GMV &amp; Total Order Value</h3>
+        <div class="kpi-formula mono">GMV = SUM(price) = R$ 13,591,643.70<br>Total = SUM(price + freight) = R$ 15,843,553.24</div>
+        <p style="margin:0;font-size:0.85rem;color:var(--ink-soft);">بيقيس حجم البضائع المباعة على المنصة مع فصل الشحن عشان نعرف صافي قيمة السلع.</p>
+      </div>
+      <div class="kpi-card">
+        <span class="badge b-teal">المبيعات · fact_order_items</span>
+        <h3>متوسط قيمة الطلب (<span class="mono">AOV</span>)</h3>
+        <div class="kpi-formula mono">AOV = Total Order Value / Distinct Orders = R$ 160.58</div>
+        <p style="margin:0;font-size:0.85rem;color:var(--ink-soft);">بيكشف حجم سلة العميل (متوسط 1.14 منتج/طلب) وبيقيس أثر العروض والـ Bundles.</p>
+      </div>
+      <div class="kpi-card">
+        <span class="badge b-amber">الشحن · fact_order_items</span>
+        <h3>نسبة الشحن للمبيعات (<span class="mono">Freight Ratio</span>)</h3>
+        <div class="kpi-formula mono">Freight Ratio = SUM(freight) / SUM(price) = 16.57%</div>
+        <p style="margin:0;font-size:0.85rem;color:var(--ink-soft);">بيرصد الـ Categories والولايات اللي الشحن بياكل فيها هامش الربح وبيطفّش العميل.</p>
+      </div>
+      <div class="kpi-card">
+        <span class="badge b-crimson">العمليات · fact_orders + fact_reviews</span>
+        <h3>الالتزام بالتوصيل وأثره على الرضا (<span class="mono">SLA</span>)</h3>
+        <div class="kpi-formula mono">On-Time = 91.89% (4.294★) vs Late = 8.11% (2.566★)</div>
+        <p style="margin:0;font-size:0.85rem;color:var(--ink-soft);">أهم مؤشر تشغيلي: أي تأخير يوم واحد بيضرب تقييم المنصة وبيزود شكاوى العملاء.</p>
+      </div>
+      <div class="kpi-card">
+        <span class="badge b-cobalt">النمو · dim_customer + fact_orders</span>
+        <h3>معدل الاحتفاظ والتكرار (<span class="mono">Repeat Rate</span>)</h3>
+        <div class="kpi-formula mono">Repeat = Buyers(&gt;1 Order) / Unique Buyers = 3.12%</div>
+        <p style="margin:0;font-size:0.85rem;color:var(--ink-soft);">بيكشف إن 96.88% من العملاء اشتروا مرة واحدة بس — فرصة ضخمة لبرامج الولاء.</p>
+      </div>
+      <div class="kpi-card">
+        <span class="badge b-violet">التسويق · fact_marketing_funnel</span>
+        <h3>تحويل وتفعيل الـ Sellers (<span class="mono">Funnel KPIs</span>)</h3>
+        <div class="kpi-formula mono">MQL→Deal = 10.53% (14d) · Deal→Active = 45.13%</div>
+        <p style="margin:0;font-size:0.85rem;color:var(--ink-soft);">بيقيس كفاءة قنوات التسويق (Organic vs Paid) وفجوة تفعيل الـ 462 Seller بعد التوقيع.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="marts">
+    <div class="sec-head">
+      <h2>الـ <span class="mono">Marts</span> والـ <span class="mono">Views</span> التنفيذية المقترحة (خريطة التقارير)</h2>
+      <p>طبقة الاستهلاك النهائية الجاهزة لـ <strong>Power BI</strong> (فوق Fabric Gold) ولـ <strong>ClickHouse Cloud (<span class="mono">dbt-clickhouse</span>)</strong> — كل Mart بيجاوب على أسئلة إدارة محددة من غير تعقيد Joins.</p>
+    </div>
+
+    <div class="grid-3">
+      <div class="mart-card">
+        <div class="card-head"><span class="badge b-teal">الإدارة العليا</span><span class="mono" style="font-size:0.78rem;">mart_executive_sales_daily</span></div>
+        <h3>ملخص المبيعات اليومي والشهري</h3>
+        <ul>
+          <li><strong>المصادر:</strong> <code>fact_order_items</code> + <code>fact_orders</code> + <code>dim_date</code></li>
+          <li><strong>بيجاوب على:</strong> نمو GMV الشهري، AOV، نسبة الإلغاء، وموسمية الشراء (زي Black Friday).</li>
+        </ul>
+      </div>
+      <div class="mart-card">
+        <div class="card-head"><span class="badge b-crimson">العمليات واللوجستيات</span><span class="mono" style="font-size:0.78rem;">mart_logistics_sla_impact</span></div>
+        <h3>أداء الشحن وأثر التأخير على التقييم</h3>
+        <ul>
+          <li><strong>المصادر:</strong> <code>fact_orders</code> + <code>fact_reviews</code> + <code>dim_customer</code> + <code>dim_seller</code></li>
+          <li><strong>بيجاوب على:</strong> أنهي ولايات ومسارات شحن بتتأخر أكتر؟ وإزاي ده بينعكس على التقييمات السلبية؟</li>
+        </ul>
+      </div>
+      <div class="mart-card">
+        <div class="card-head"><span class="badge b-cobalt">النمو والعملاء</span><span class="mono" style="font-size:0.78rem;">mart_customer_rfm_retention</span></div>
+        <h3>تقسيم العملاء (RFM) وتكرار الشراء</h3>
+        <ul>
+          <li><strong>المصادر:</strong> <code>dim_customer</code> + <code>fact_orders</code> + <code>fact_order_items</code></li>
+          <li><strong>بيجاوب على:</strong> مين هما الـ 2,997 عميل المتكررين؟ وأنهي Categories بتشجّع على الشراء التاني؟</li>
+        </ul>
+      </div>
+      <div class="mart-card">
+        <div class="card-head"><span class="badge b-amber">الكتالوج والتسعير</span><span class="mono" style="font-size:0.78rem;">mart_product_category_perf</span></div>
+        <h3>أداء الـ Categories والمنتجات والشحن</h3>
+        <ul>
+          <li><strong>المصادر:</strong> <code>fact_order_items</code> + <code>dim_product</code> + <code>fact_reviews</code> (مُجمّع على الطلب)</li>
+          <li><strong>بيجاوب على:</strong> أعلى Categories ربحًا، أثر عدد صور المنتج على المبيعات، والـ Categories اللي شحنها مكلف.</li>
+        </ul>
+      </div>
+      <div class="mart-card">
+        <div class="card-head"><span class="badge b-amber">المالية والتحصيل</span><span class="mono" style="font-size:0.78rem;">mart_payment_reconciliation</span></div>
+        <h3>تحليل المدفوعات والأقساط والـ Reconciliation</h3>
+        <ul>
+          <li><strong>المصادر:</strong> <code>fact_payments</code> + <code>fact_orders</code> + <code>dim_date</code></li>
+          <li><strong>بيجاوب على:</strong> حصة الأقساط و Boleto، الـ Orders المدفوعة والملغاة (775 Order / 162.6K)، والـ Vouchers.</li>
+        </ul>
+      </div>
+      <div class="mart-card">
+        <div class="card-head"><span class="badge b-violet">التسويق والمبيعات B2B</span><span class="mono" style="font-size:0.78rem;">mart_seller_acquisition_funnel</span></div>
+        <h3>B2B Funnel لاستقطاب وتفعيل الـ Sellers</h3>
+        <ul>
+          <li><strong>المصادر:</strong> <code>fact_marketing_funnel</code> + <code>dim_seller</code> + <code>fact_order_items</code></li>
+          <li><strong>بيجاوب على:</strong> أحسن قناة (Organic vs Paid)، أداء مندوبي SDR/SR، وتحويل الـ 462 Seller غير النشطين.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="governance">
+    <div class="sec-head">
+      <h2>حوكمة المنصة (<span class="mono">Data Mesh, OneLake Security &amp; Observability</span>)</h2>
+      <p>إزاي حمينا طبقة Gold من قراءة غير المصرح لهم، وحسمنا تعريفات الـ <strong>25 KPI</strong> (<span class="mono">gov.*</span>)، وراقبنا صحة المنصة بدرجة <strong>95 / 100</strong> (<span class="mono">ops.*</span>).</p>
+    </div>
+
+    <div class="grid-2" style="align-items:center;">
+      <div class="card" style="padding:14px;background:#F8FAFC;text-align:center;">
+        <img src="assets/ch5_data_mesh_fabric.jpg" alt="مخطط Data Mesh على Microsoft Fabric و OneLake" loading="lazy" style="width:100%;height:auto;border-radius:12px;display:block;" />
+      </div>
+      <div class="card">
+        <span class="badge b-teal" style="margin-bottom:8px;">Two-Layer Governance · Unity Catalog Equivalent</span>
+        <h3 style="margin:4px 0 8px;">4 أدوار OneLake Security + 10 جداول <span class="mono">gov.* / ops.*</span></h3>
+        <ul style="margin:0 0 14px;padding-inline-start:18px;font-size:0.86rem;color:var(--ink-soft);">
+          <li><strong>عزل الدومينات (<span class="mono">OneLake Security</span>):</strong> <span class="mono">DomainCommercialSalesRO</span>، <span class="mono">DomainCRMCustomerRO</span> (لحماية <span class="mono">dim_customer</span> PII)، <span class="mono">DomainOpsFulfillmentRO</span>، و<span class="mono">DomainB2BMarketingRO</span>.</li>
+          <li><strong>الكتالوج واللينياج (<span class="mono">gov.*</span>):</strong> 5 جداول + 2 Views بتحسم خناقة أرقام الـ GMV (25 KPI عربي/إنجليزي + 39 رابط Lineage).</li>
+          <li><strong>المراقبة وصحة المنصة (<span class="mono">ops.*</span> + <span class="mono">.pbip</span>):</strong> 5 جداول + 4 Views + بوابات التطابق المالي وSCD2 و12 جدول Quarantine تطلع درجة <span class="mono">95 / 100</span> في Power BI (<span class="mono">6</span> صفحات / <span class="mono">155</span> Visual).</li>
+        </ul>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn btn-primary" href="Chapter_05_Governance_Observability_AR.html">افتح الفصل 5: Governance &amp; Observability ←</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>دليل البيزنس وتصميم Gold — Retail Lakehouse Platform (11 ديسمبر 2026)</span>
+    <span>منشور من <span class="mono">docs/portal/</span> على GitHub Pages</span>
+  </footer>
+
+</main>
+
+<script>
+  const TABLES_DICT = [{"id": "orders", "name": "silver.orders", "domain": "sales", "domain_lbl": "المبيعات والطلبات", "source": "SQL Server", "rows": "99,441", "pk": "order_id", "grain": "Order واحد لكل صف (Order Header)", "business_role": "الـ Backbone بتاع دورة حياة الـ Order: بيسجّل العميل اشترى إمتى، الدفع اتوافق عليه إمتى، اتسلم لشركة الشحن إمتى، ووصل فعليًا مقارنة بالميعاد المتوقع.", "silver_fixes": "تصليح خطأ قص order_status، حفظ الـ 5 تواريخ كـ TIMESTAMP أصلية، وإضافة أعلام للـ 23 Chronology Anomaly و 7,826 شحنة متأخرة.", "columns": [["order_id", "STRING (PK)", "المعرّف الفريد للطلب — بيربط الـ Order بالـ Line Items والمدفوعات والتقييمات."], ["customer_id", "STRING (FK)", "معرّف العميل الخاص بالـ Order ده بالذات (مربوط بـ silver.customers)."], ["order_status", "STRING", "حالة الطلب (delivered 97.02%, shipped, canceled, unavailable, invoiced...)."], ["order_purchase_timestamp", "TIMESTAMP", "تاريخ ووقت إتمام العميل للطلب (نقطة بداية حساب زمن التوصيل)."], ["order_approved_at", "TIMESTAMP", "وقت تأكيد الدفع والموافقة على الطلب."], ["order_delivered_carrier_date", "TIMESTAMP", "وقت تسليم الـ Seller للشحنة لشركة النقل."], ["order_delivered_customer_date", "TIMESTAMP", "الوقت الفعلي لاستلام العميل للشحنة."], ["order_estimated_delivery_date", "TIMESTAMP", "الموعد اللي وعدت بيه المنصة العميل (أساس حساب الـ SLA)."], ["is_late_delivery (Silver)", "BOOLEAN", "Flag بيحدد هل التسليم الفعلي اتأخر عن الموعد المتوقع (7,826 Order متأخر)."], ["has_chronology_anomaly (Silver)", "BOOLEAN", "Flag بيكشف 23 Order فيهم تواريخ معكوسة (زي استلام قبل التسليم للشاحن)."]]}, {"id": "order_items", "name": "silver.order_items", "domain": "sales", "domain_lbl": "المبيعات والطلبات", "source": "SQL Server", "rows": "112,650", "pk": "(order_id, order_item_id)", "grain": "Order Line Item واحد جوه الطلب", "business_role": "المصدر المالي الأساسي لحساب الإيرادات (GMV = R$ 13.59M) وتكلفة الشحن (R$ 2.25M) ونعرف أنهي Seller باع أنهي Product وبكام.", "silver_fixes": "توحيد DECIMAL(12,2)، حساب line_total_amount، توثيق 383 Free Shipping، وعزل/وسم 4 تواريخ شحن شاذة في 2020.", "columns": [["order_id", "STRING (PK/FK)", "معرّف الـ Order اللي بينتمي ليه الـ Item ده."], ["order_item_id", "INT (PK)", "رقم تسلسل الـ Item جوه نفس الطلب (1, 2, 3...) — متوسط 1.14 Item لكل Order."], ["product_id", "STRING (FK)", "معرّف المنتج المباع (مربوط بـ silver.products)."], ["seller_id", "STRING (FK)", "معرّف الـ Seller اللي وفّر الـ Item ده (مربوط بـ silver.sellers)."], ["shipping_limit_date", "TIMESTAMP", "آخر ميعاد مسموح للـ Seller لتسليم الشحنة لشركة النقل."], ["price", "DECIMAL(12,2)", "سعر المنتج من غير شحن (الإجمالي = 13,591,643.70)."], ["freight_value", "DECIMAL(12,2)", "قيمة الشحن المخصصة للـ Item ده (الإجمالي = 2,251,909.54)."], ["line_total_amount (Silver)", "DECIMAL(12,2)", "الإجمالي المحسوب = price + freight_value (15,843,553.24)."], ["is_free_shipping (Silver)", "BOOLEAN", "Flag بيحدد الـ Free Shipping لما freight_value = 0 (383 Item)."]]}, {"id": "order_payments", "name": "silver.order_payments", "domain": "sales", "domain_lbl": "المبيعات والطلبات", "source": "SQL Server", "rows": "103,886", "pk": "(order_id, payment_sequential)", "grain": "عملية/وسيلة دفع واحدة للطلب", "business_role": "بيعكس سلوك الدفع والتحصيل في السوق البرازيلي (Credit Card بالأقساط 78.34%، قسائم Boleto النقدية 17.92%، والـ Split Payments).", "silver_fixes": "تصليح خطأ مسح 4,446 Split Payment، تحويل float لـ DECIMAL(12,2)، وحفظ الـ 9 قيم الصفرية والـ 2 أقساط = 0 بأعلام واضحة.", "columns": [["order_id", "STRING (PK/FK)", "معرّف الـ Order المرتبط بالدفع (0 Orphans قدام orders)."], ["payment_sequential", "INT (PK)", "تسلسل وسيلة الدفع لما الفاتورة تتقسم (لحد 29 دفعة في Order واحد!)."], ["payment_type", "STRING", "وسيلة الدفع: credit_card, boleto, voucher, debit_card, not_defined (3)."], ["payment_installments", "INT", "عدد الأقساط المختارة (متوسط 3.51 قسط لبطاقات الائتمان، أقصاها 24)."], ["payment_value", "DECIMAL(12,2)", "المبلغ المدفوع بهذه الوسيلة (الإجمالي = 16,008,872.12)."], ["is_multi_payment_order (Silver)", "BOOLEAN", "بيميّز الـ 2,961 Order اللي العميل استخدم فيهم أكتر من وسيلة دفع."], ["is_zero_value_payment (Silver)", "BOOLEAN", "بيميّز الـ 9 صفوف بقيمة 0.00 (6 voucher + 3 not_defined)."]]}, {"id": "order_reviews", "name": "silver.order_reviews", "domain": "sales", "domain_lbl": "المبيعات والطلبات", "source": "MongoDB 8.3 (BSON)", "rows": "99,224", "pk": "(review_id, order_id)", "grain": "Review واحد لـ Order واحد", "business_role": "نبض رضا العملاء بعد الاستلام (متوسط 4.086/5) وتعليقاتهم (41.27% كتبوا رسايل)؛ وبيبيّن نزول التقييم لـ 2.566 لما الشحن يتأخر!", "silver_fixes": "تسطيح (Flattening) الـ Nested Objects من MongoDB (comment.*, timestamps.*, source_lineage.*)، وحماية Gold من فخ تضاعف +664 صف.", "columns": [["review_id", "STRING (PK)", "معرّف التقييم (ممكن يتكرر بين طلبين مدمجين فالمفتاح مركب مع order_id)."], ["order_id", "STRING (PK/FK)", "معرّف الـ Order المتقيّم."], ["review_score", "INT", "تقييم العميل من 1 إلى 5 نجوم (57.78% خمس نجوم، 11.51% نجمة واحدة)."], ["review_comment_title", "STRING", "عنوان التعليق (اختياري — من comment.title في MongoDB)."], ["review_comment_message", "STRING", "نص تعليق العميل متعدد الأسطر (41.27% من التقييمات فيها نص)."], ["review_creation_date", "TIMESTAMP", "تاريخ إرسال استبيان التقييم للعميل."], ["review_answer_timestamp", "TIMESTAMP", "تاريخ ووقت رد العميل على التقييم."], ["is_negative_review (Silver)", "BOOLEAN", "بيميّز التقييمات السلبية 1 أو 2 نجمة (14,575 Review)."], ["review_response_hours (Silver)", "DOUBLE", "زمن استجابة العميل بالساعات من الإرسال حتى الرد."]]}, {"id": "customers", "name": "silver.customers", "domain": "actors", "domain_lbl": "العملاء والـ Sellers والجغرافيا", "source": "SQL Server", "rows": "99,441", "pk": "customer_id", "grain": "سجل عميل لكل Order (Order-Level Customer Key)", "business_role": "بيفرق بين customer_id (بيتغير مع كل Order) و customer_unique_id (الشخص الحقيقي: 96,096 عميل منهم 2,997 بس اشتروا أكتر من مرة = 3.12%).", "silver_fixes": "تنضيف أسامي المدن (4,119 مدينة)، التأكد من 0 تعارض ولايات، وتوثيق 278 صف من غير ZIP مطابق في الجغرافيا (محتاج LEFT JOIN).", "columns": [["customer_id", "STRING (PK)", "مفتاح الربط مع جدول orders (بيتولّد جديد مع كل Order)."], ["customer_unique_id", "STRING", "الهوية الحقيقية للعميل — بنستخدمها لحساب Repeat Rate و RFM."], ["customer_zip_code_prefix", "STRING (5)", "أول 5 أرقام من الـ ZIP Code للعميل (للربط الجغرافي)."], ["customer_city", "STRING", "مدينة العميل (موحدة الحروف والمسافات)."], ["customer_state", "STRING (2)", "كود الولاية البرازيلية (SP تمثل وحدها 42.0% من الطلبات)."]]}, {"id": "sellers", "name": "silver.sellers", "domain": "actors", "domain_lbl": "العملاء والـ Sellers والجغرافيا", "source": "SQL Server", "rows": "3,095", "pk": "seller_id", "grain": "Seller واحد لكل صف", "business_role": "بيمثل شبكة الـ Sellers النشطين على منصة Olist اللي نفّذوا Orders فعلية؛ 59.7% منهم متمركزين في ولاية ساو باولو (SP).", "silver_fixes": "تصليح مدينتين بايظين (04482255 وإيميل)، توحيد الأسامي، وتوثيق 35 تعارض ولاية مع الجغرافيا.", "columns": [["seller_id", "STRING (PK)", "المعرّف الفريد للـ Seller (مربوط بـ order_items و closed_deals)."], ["seller_zip_code_prefix", "STRING (5)", "الـ ZIP Code لمستودع الـ Seller (بنستخدمه لحساب مسافة الشحن بعدين)."], ["seller_city", "STRING", "مدينة الـ Seller بعد التنضيف."], ["seller_state", "STRING (2)", "ولاية البائع (SP: 1,849، PR: 349، MG: 244)."]]}, {"id": "geolocation", "name": "silver.geolocation_zip_reference", "domain": "actors", "domain_lbl": "العملاء والـ Sellers والجغرافيا", "source": "SQL Server", "rows": "19,015 (من 1,000,163)", "pk": "geolocation_zip_code_prefix", "grain": "ZIP Code فريد واحد (1:1 ZIP Centroid)", "business_role": "مرجع الإحداثيات الجغرافية (Lat/Lng) لخرايط Power BI وحساب المسافة بين الـ Seller والعميل وتأثيرها على سعر وزمن الشحن.", "silver_fixes": "عزل 29 إحداثي بره البرازيل في _quarantine_dim_geolocation، مسح 279,668 Duplicate، وتجميع الإحداثيات بوسيط 1:1 يمنع انفجار M:N (435,094).", "columns": [["geolocation_zip_code_prefix", "STRING (PK)", "الـ ZIP Code (5 أرقام) — فريد تمامًا بعد التنضيف."], ["geolocation_lat", "DOUBLE", "متوسط/وسيط خط العرض جوه حدود البرازيل."], ["geolocation_lng", "DOUBLE", "متوسط/وسيط خط الطول جوه حدود البرازيل."], ["geolocation_city", "STRING", "اسم المدينة الأشهر للـ ZIP Code."], ["geolocation_state", "STRING (2)", "كود الولاية المعتمد للـ ZIP Code."]]}, {"id": "products", "name": "silver.products", "domain": "catalog", "domain_lbl": "المنتجات والـ Catalog", "source": "SQL Server", "rows": "32,951", "pk": "product_id", "grain": "Product واحد (SKU) لكل صف", "business_role": "Catalog المنتجات بأوزانها وأبعادها (اللي بتحدد تكلفة الشحن) وتصنيفاتها (73 Category) وعدد صور وصف المنتج.", "silver_fixes": "تصليح أخطاء الإملاء (lenght->length)، حفظ 610 منتج من غير Category كـ NULL مع Flag، وتصفير 4 أوزان صفرية شاذة و2 أبعاد ناقصة.", "columns": [["product_id", "STRING (PK)", "المعرّف الفريد للمنتج."], ["product_category_name", "STRING", "اسم الـ Category بالبرتغالي (73 Category، 610 صف NULL محفوظين بـ Flag)."], ["product_name_length", "INT", "طول اسم المنتج بالأحرف (مؤشر جودة عرض الكتالوج)."], ["product_description_length", "INT", "طول وصف المنتج بالأحرف."], ["product_photos_qty", "INT", "عدد صور المنتج المعروضة للعميل."], ["product_weight_g", "DECIMAL(12,2)", "وزن المنتج بالجرام (عامل حاسم في حساب الشحن)."], ["product_length/height/width_cm", "DECIMAL(12,2)", "الأبعاد بالسنتيمتر لحساب الحجم الشحني."], ["is_missing_category (Silver)", "BOOLEAN", "Flag بيحدد الـ 610 منتج اللي من غير Category."]]}, {"id": "translation", "name": "silver.product_category_name_translation", "domain": "catalog", "domain_lbl": "المنتجات والـ Catalog", "source": "SQL Server", "rows": "71", "pk": "product_category_name", "grain": "Category واحدة لكل صف (Lookup)", "business_role": "Lookup Table لترجمة أسامي الـ Categories من البرتغالي للإنجليزي عشان تقارير Power BI و ClickHouse تبقى مقروءة عالميًا.", "silver_fixes": "تنضيف المسافات وتوثيق الـ 2 Categories الناقصين في الجدول مقارنة بـ products (pc_gamer و portateis_cozinha) لدمجهم في dim_product.", "columns": [["product_category_name", "STRING (PK)", "اسم الـ Category بالبرتغالي (مفتاح الربط مع products)."], ["product_category_name_english", "STRING", "الاسم المترجم بالإنجليزي (زي health_beauty, watches_gifts)."]]}, {"id": "mql", "name": "silver.marketing_qualified_leads", "domain": "marketing", "domain_lbl": "B2B Marketing Funnel", "source": "SQL Server", "rows": "8,000", "pk": "mql_id", "grain": "Seller محتمل واحد (Lead) لكل صف", "business_role": "بداية الـ B2B Marketing Funnel لجذب تجار جداد: بيسجّل كل تاجر أبدى اهتمامه يبيع على Olist وجاي من أنهي قناة تسويق (organic, paid_search, social...).", "silver_fixes": "ظبط نوع first_contact_date، وتوحيد 1,159 مصدر مجهول (60 NULL + 1,099 unknown) تحت Flag اسمه is_unknown_origin.", "columns": [["mql_id", "STRING (PK)", "المعرّف الفريد للتاجر المحتمل (Lead)."], ["first_contact_date", "DATE", "تاريخ أول تواصل/تسجيل للـ Seller على الـ Landing Page."], ["landing_page_id", "STRING", "معرّف الـ Landing Page التسويقية (495 صفحة مختلفة)."], ["origin", "STRING", "قناة الاستحواذ (organic_search 2,296، paid_search 1,586، social 1,350...)."], ["is_unknown_origin (Silver)", "BOOLEAN", "Flag بيحدد الـ 1,159 Seller اللي من غير قناة استحواذ واضحة."]]}, {"id": "closed_deals", "name": "silver.closed_deals", "domain": "marketing", "domain_lbl": "B2B Marketing Funnel", "source": "SQL Server", "rows": "842", "pk": "mql_id", "grain": "صفقة تعاقد ناجحة واحدة مع Seller جديد", "business_role": "نهاية الـ B2B Funnel (معدل تحويل 10.53% من MQL بوسيط 14 يوم): بيربط التسويق بالستور عن طريق seller_id وبيكشف إن 380 Seller بس باعوا فعليًا و 462 لسه مانشطوش.", "silver_fixes": "تأكيد 0 Orphans قدام MQL، حساب lead_conversion_days، رصد صفقة واحدة بتاريخ won < first_contact، وإضافة Flag اسمه is_active_seller_in_store.", "columns": [["mql_id", "STRING (PK/FK)", "مربوط 1:1 مع silver.marketing_qualified_leads."], ["seller_id", "STRING (UQ)", "معرّف الـ Seller بعد التعاقد (380 موجود في sellers و 462 لسه غير نشط)."], ["sdr_id / sr_id", "STRING", "معرّف مندوب التأهيل (SDR) ومندوب إغلاق الصفقة (SR)."], ["won_date", "TIMESTAMP", "تاريخ توقيع العقد وكسب البائع."], ["business_segment", "STRING", "قطاع نشاط التاجر (home_decor 105، health_beauty 93، car_accessories 77...)."], ["lead_type / business_type", "STRING", "نوع التاجر (online_medium, manufacturer, reseller...)."], ["average_stock / declared_monthly_revenue", "STRING / DECIMAL", "حجم المخزون الفئوي والإيراد الشهري المصرّح به."], ["is_active_seller_in_store (Silver)", "BOOLEAN", "هل التاجر نجح فعلًا يبيع Orders على المنصة (380 True / 462 False)."]]}];
+  const GOLD_TABLES = {"dim_date": {"type": "Dimension", "grain": "يوم واحد (2016-01-01 .. 2030-12-31)", "sources": ["Generated Calendar (Spark SQL)"], "desc": "Calendar موحّد للربط مع كل التواريخ (الشراء، الموافقة، التوصيل، التقييم، والتعاقد التسويقي) لتوحيد فلاتر الوقت في Power BI."}, "dim_customer": {"type": "Dimension (Hybrid SCD0 + SCD2)", "grain": "customer_id واحد + عضو Unknown (-1)", "sources": ["silver.customers", "silver.geolocation_zip_reference (LEFT JOIN)"], "desc": "بيدمج داتا العميل مع الإحداثيات والمدينة والولاية (مع الحفاظ على الـ 278 عميل اللي من غير ZIP) وبيحتفظ بـ customer_unique_id لتحليل التكرار."}, "dim_seller": {"type": "Dimension (SCD1)", "grain": "seller_id واحد + عضو Unknown (-1)", "sources": ["silver.sellers", "silver.geolocation_zip_reference", "silver.closed_deals (LEFT JOIN)"], "desc": "بيدمج موقع الـ Seller مع قطاعه التسويقي من closed_deals عشان نمنع تعارض مسار الجغرافيا (Ambiguous Path) في Power BI."}, "dim_product": {"type": "Dimension (SCD1)", "grain": "product_id واحد + عضو Unknown (-1)", "sources": ["silver.products", "silver.product_category_name_translation (LEFT JOIN)"], "desc": "بيوحّد الـ Catalog مع الترجمة الإنجليزية الكاملة (73/73 Category) والأبعاد والأوزان، مع معالجة الـ 610 منتج اللي من غير Category."}, "fact_order_items": {"type": "Core Revenue Fact", "grain": "(order_id, order_item_id) — 112,650 صف", "sources": ["silver.order_items", "silver.orders (status & purchase_date)"], "desc": "الجدول المالي الرئيسي للمبيعات (GMV = R$ 13.59M، الشحن = R$ 2.25M) — مربوط مباشرة بـ dim_product و dim_seller و dim_customer و dim_date."}, "fact_orders": {"type": "Order & SLA Fact", "grain": "order_id واحد — 99,441 صف", "sources": ["silver.orders", "Aggregated order_items counts"], "desc": "مخصص لحالات الـ Orders (97.02% delivered)، أزمنة التوصيل (متوسط 12.6 يوم)، ومؤشرات التأخير SLA (7,826 متأخر) من غير أي تكرار."}, "fact_payments": {"type": "Payments Fact", "grain": "(order_id, payment_sequential) — 103,886 صف", "sources": ["silver.order_payments", "silver.orders (status & date)"], "desc": "بيتتبع التحصيل الفعلي (R$ 16.01M)، طرق الدفع (78.34% كريدت، 17.92% Boleto)، الأقساط، والـ 775 Order المدفوعين من غير Items."}, "fact_reviews": {"type": "Customer Sentiment Fact", "grain": "(review_id, order_id) — 99,224 صف", "sources": ["silver.order_reviews (MongoDB)", "silver.orders (is_late_delivery)"], "desc": "بيفصل التقييمات عن الـ Line Items عشان نمنع تضاعف +72,319.08 ريال، مع ربط مباشر بحالة التأخير لإثبات فجوة 4.294★ قدام 2.566★."}, "fact_marketing_funnel": {"type": "B2B Acquisition Fact", "grain": "mql_id واحد — 8,000 صف", "sources": ["silver.marketing_qualified_leads", "silver.closed_deals (LEFT JOIN)"], "desc": "بيتتبع رحلة الـ Seller من أول تواصل (MQL) للتعاقد (842 صفقة = 10.53%) وبعدها التفعيل الفعلي في الستور (380 نشط = 45.13%)."}};
+  let dictDomain = "all";
+  let selectedTable = "orders";
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function toggleTheme() {
+    const html = document.documentElement;
+    const isDark = html.getAttribute("data-theme") === "dark";
+    html.setAttribute("data-theme", isDark ? "light" : "dark");
+    document.getElementById("themeBtn").textContent = isDark ? "Dark Mode" : "Light Mode";
+  }
+
+  function filterDict(dom, btn) {
+    dictDomain = dom;
+    document.querySelectorAll("#dictPills .pill").forEach(b => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    renderDictList();
+  }
+
+  function renderDictList() {
+    const q = (document.getElementById("dictSearch").value || "").trim().toLowerCase();
+    const list = TABLES_DICT.filter(t => {
+      if (dictDomain !== "all" && t.domain !== dictDomain) return false;
+      if (!q) return true;
+      const colStr = t.columns.map(c => c.join(" ")).join(" ");
+      return (`${t.name} ${t.domain_lbl} ${t.business_role} ${t.silver_fixes} ${colStr}`).toLowerCase().includes(q);
+    });
+    const el = document.getElementById("dictList");
+    if (!list.length) {
+      el.innerHTML = `<div class="card" style="text-align:center;color:var(--ink-muted);">مفيش جداول أو أعمدة مطابقة للبحث ده.</div>`;
+      return;
+    }
+    if (!list.some(x => x.id === selectedTable)) selectedTable = list[0].id;
+    el.innerHTML = list.map(t => `
+      <button class="tbl-btn ${t.id === selectedTable ? 'active' : ''}" onclick="selectDictTable('${t.id}')">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;width:100%;">
+          <strong class="mono" style="font-size:0.83rem;overflow-wrap:anywhere;word-break:break-word;text-align:left;">${esc(t.name)}</strong>
+          <span class="badge ${t.source.includes('MongoDB') ? 'b-cobalt' : 'b-teal'}">${esc(t.rows.split(' ')[0])}</span>
+        </div>
+        <span style="font-size:0.78rem;color:var(--ink-muted);">${esc(t.domain_lbl)} · ${esc(t.source)}</span>
+      </button>
+    `).join("");
+    renderDictDetail();
+  }
+
+  function selectDictTable(id) {
+    selectedTable = id;
+    renderDictList();
+  }
+
+  function renderDictDetail() {
+    const t = TABLES_DICT.find(x => x.id === selectedTable);
+    if (!t) return;
+    document.getElementById("dictDetail").innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+        <div>
+          <span class="badge b-teal">${esc(t.domain_lbl)} · ${esc(t.source)}</span>
+          <h3 class="mono" style="margin:8px 0 4px;font-size:1.25rem;">${esc(t.name)}</h3>
+          <div style="font-size:0.85rem;color:var(--ink-muted);"><strong>الـ Grain:</strong> ${esc(t.grain)} &nbsp;|&nbsp; <strong>PK:</strong> <span class="mono">${esc(t.pk)}</span> &nbsp;|&nbsp; <strong>الصفوف:</strong> <span class="mono">${esc(t.rows)}</span></div>
+        </div>
+      </div>
+      <div style="margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--surface-alt);border:1px solid var(--line);font-size:0.9rem;">
+        <strong>الدور في البيزنس:</strong> ${esc(t.business_role)}
+      </div>
+      <div style="margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--teal-soft);border:1px solid var(--teal);font-size:0.86rem;">
+        <strong>اللي اتنضّف في Silver:</strong> ${esc(t.silver_fixes)}
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="col-tbl">
+          <thead><tr><th>اسم العمود</th><th>النوع</th><th>معناه واستخدامه في البيزنس</th></tr></thead>
+          <tbody>
+            ${t.columns.map(c => `<tr><td class="mono" style="font-weight:600;">${esc(c[0])}</td><td class="mono" style="font-size:0.78rem;color:var(--cobalt);">${esc(c[1])}</td><td>${esc(c[2])}</td></tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  const GOLD_EDGES = {
+    dim_date: ["fact_order_items", "fact_orders", "fact_payments", "fact_reviews", "fact_marketing_funnel"],
+    dim_customer: ["fact_order_items", "fact_orders", "fact_payments", "fact_reviews"],
+    dim_seller: ["fact_order_items", "fact_marketing_funnel"],
+    dim_product: ["fact_order_items"],
+    fact_order_items: ["dim_date", "dim_customer", "dim_seller", "dim_product"],
+    fact_orders: ["dim_date", "dim_customer"],
+    fact_payments: ["dim_date", "dim_customer"],
+    fact_reviews: ["dim_date", "dim_customer"],
+    fact_marketing_funnel: ["dim_date", "dim_seller"]
+  };
+  let starAllFlow = false;
+  let currentStarMode = "5";
+  let currentGoldKey = "fact_order_items";
+
+  const STAR_MODES = {
+    "5": {
+      badge: "5 Isolated Facts",
+      svgTitle: "GRAIN-ISOLATED FACT TABLES (5)",
+      title: "التصميم 1: 5 Fact Tables (منهجية Kimball القياسية — الأدق 100%)",
+      summary: "كل مستوى تفصيل (Grain) له Fact Table مستقل تمامًا: Order Items، Orders، Payments، Reviews، و B2B Marketing Funnel.",
+      activeFacts: ["fact_order_items", "fact_orders", "fact_payments", "fact_reviews", "fact_marketing_funnel"],
+      factsList: [
+        "fact_order_items (112,650) — المبيعات والشحن",
+        "fact_orders (99,441) — دورة الحياة و SLA",
+        "fact_payments (103,886) — وسائل الدفع والأقساط",
+        "fact_reviews (99,224) — التقييمات من غير Fan-out",
+        "fact_marketing_funnel (8,000) — B2B Funnel"
+      ],
+      pros: [
+        "دقة مالية 100%: مستحيل يحصل تضاعف إيرادات (+72.3k) أو نخسر 775 Order مدفوع بلا Items.",
+        "حفظ كامل لتفاصيل الـ Split Payments (لحد 29 دفعة) والتقييمات المتعددة.",
+        "Measures مباشرة في Power BI بـ SUM() و COUNTROWS() من غير DAX معقّد."
+      ],
+      cons: [
+        "عدد Fact Tables أكبر (5 جداول) جوه موديل Power BI.",
+        "محتاج علاقات دقيقة مع الـ 4 Conformed Dimensions المشتركة."
+      ],
+      silverMap: [
+        ["silver.customers + silver.geolocation_zip_reference", "gold.dim_customer (LEFT JOIN على ZIP لمنع Snowflake)"],
+        ["silver.sellers + silver.geolocation_zip_reference + silver.closed_deals", "gold.dim_seller (إحداثيات التاجر + قطاعه التجاري)"],
+        ["silver.products + silver.product_category_name_translation", "gold.dim_product (ترجمة الـ 73 Category + الأبعاد)"],
+        ["silver.order_items (+ orders.status/date)", "gold.fact_order_items (112,650 Item)"],
+        ["silver.orders (+ ملخص order_items)", "gold.fact_orders (99,441 Order)"],
+        ["silver.order_payments (+ orders.status/date)", "gold.fact_payments (103,886 عملية دفع)"],
+        ["silver.order_reviews (MongoDB + is_late_delivery)", "gold.fact_reviews (99,224 تقييم)"],
+        ["silver.marketing_qualified_leads + silver.closed_deals", "gold.fact_marketing_funnel (8,000 MQL ← 842 صفقة)"]
+      ],
+      mergedNote: {},
+      overrides: {}
+    },
+    "3": {
+      badge: "3 Balanced Facts",
+      svgTitle: "BALANCED FACT TABLES (3)",
+      title: "التصميم 2: 3 Fact Tables (الحل الوسط المتوازن — بسيط وآمن من غير Fan-out)",
+      summary: "دمج ملخص الدفع وملخص التقييمات على مستوى الـ Order الواحد جوه fact_orders (99,441 صف)، مع إبقاء fact_order_items و fact_marketing_funnel منفصلين.",
+      activeFacts: ["fact_order_items", "fact_orders", "fact_marketing_funnel"],
+      factsList: [
+        "fact_order_items (112,650) — الـ Items والمنتجات والـ Sellers",
+        "fact_orders (99,441) — الـ Order + SLA + إجمالي الدفع + متوسط التقييم",
+        "fact_marketing_funnel (8,000) — B2B Funnel المنفصل"
+      ],
+      pros: [
+        "موديل أبسط وأخف في Power BI (3 Fact Tables بس) ومناسب لبداية التيم.",
+        "لسه آمن من فخ الـ Fan-out لأن fact_orders صف واحد لكل Order.",
+        "بيحفظ الـ 775 Order المدفوع بلا Items جوه fact_orders."
+      ],
+      cons: [
+        "بتخسر تفاصيل تعدد وسائل الدفع للـ Order الواحد (بتاخد الوسيلة الرئيسية + has_voucher بدل فصل كل دفعة).",
+        "بتلخّص الـ Orders اللي عليها تقييمين في متوسط (avg_review_score) بدل قراءة كل تقييم لوحده."
+      ],
+      silverMap: [
+        ["silver.customers + silver.geolocation_zip_reference", "gold.dim_customer (LEFT JOIN على ZIP لمنع Snowflake)"],
+        ["silver.sellers + silver.geolocation_zip_reference + silver.closed_deals", "gold.dim_seller (إحداثيات التاجر + قطاعه التجاري)"],
+        ["silver.products + silver.product_category_name_translation", "gold.dim_product (ترجمة الـ 73 Category + الأبعاد)"],
+        ["silver.order_items (+ orders.status/date)", "gold.fact_order_items (112,650 Item)"],
+        ["silver.orders + تجميع order_payments + تجميع order_reviews", "gold.fact_orders (99,441 Order مجمّع الدفع والتقييم على order_id)"],
+        ["silver.marketing_qualified_leads + silver.closed_deals", "gold.fact_marketing_funnel (8,000 MQL ← 842 صفقة)"]
+      ],
+      mergedNote: {
+        fact_payments: "في تصميم الـ 3 Fact Tables، بنجمّع المدفوعات على مستوى order_id ونضيفها جوه gold.fact_orders (total_payment_value, primary_payment_type, max_installments) — ده بيقلل الجداول بس بيضيع تفصيل الـ Split Payments لـ 2,961 Order.",
+        fact_reviews: "في تصميم الـ 3 Fact Tables، بنلخّص التقييمات على مستوى order_id ونضيفها جوه gold.fact_orders (avg_review_score, reviews_count) — ده بيمنع الـ Fan-out بس بيخفي نصوص التقييمات الفردية لـ 544 Order."
+      },
+      overrides: {
+        fact_orders: {
+          type: "Consolidated Order + Pay + Review Fact",
+          grain: "Order واحد (order_id) — 99,441 صف (شامل ملخص الدفع والتقييم)",
+          sources: ["silver.orders", "Aggregated order_items", "Aggregated order_payments", "Aggregated order_reviews (MongoDB)"],
+          desc: "جدول الطلبات الموحّد في تصميم الـ 3 جداول: بيجمع دورة الحياة والـ SLA مع إجمالي الدفع ووسيلته الرئيسية ومتوسط التقييم على مستوى الـ Order الواحد من غير تضاعف."
+        }
+      }
+    },
+    "2": {
+      badge: "2 Minimalist Facts",
+      svgTitle: "MINIMALIST FACT TABLES (2)",
+      title: "التصميم 3: 2 Fact Tables (الحد الأدنى الممكن — B2C + B2B بس)",
+      summary: "فصل عالم المبيعات B2C في جدول واحد (fact_sales المبني على order_items) وعالم اكتساب التجار B2B في fact_marketing_funnel.",
+      activeFacts: ["fact_order_items", "fact_marketing_funnel"],
+      factsList: [
+        "fact_sales / order_items (112,650) — الـ Line Items + خصائص الطلب + ملخص دفع/تقييم",
+        "fact_marketing_funnel (8,000) — B2B Funnel (ماينفعش ندمجه مع B2C)"
+      ],
+      pros: [
+        "أصغر عدد ممكن من الـ Fact Tables (جدولين بس)؛ أسهل شكل مبدئي للمستخدم غير التقني.",
+        "لسه محترم الفصل الإجباري بين B2C و B2B (462 Seller بلا Orders)."
+      ],
+      cons: [
+        "مخاطرة عالية في Power BI: أي عمود على مستوى الـ Order (زي payment_value أو delivery_days) بيتكرر مع كل Item وبيبوظ لو اتجمع بـ SUM()!",
+        "محتاج DAX منضبط زي DISTINCTCOUNT(order_id) ومعالجة خاصة للـ 775 Order المدفوعة بلا Items.",
+        "فقدان تفاصيل الـ Split Payments والتقييمات المتعددة وحالات الـ Orders الملغاة اللي من غير Items."
+      ],
+      silverMap: [
+        ["silver.customers + silver.geolocation_zip_reference", "gold.dim_customer (LEFT JOIN على ZIP لمنع Snowflake)"],
+        ["silver.sellers + silver.geolocation_zip_reference + silver.closed_deals", "gold.dim_seller (إحداثيات التاجر + قطاعه التجاري)"],
+        ["silver.products + silver.product_category_name_translation", "gold.dim_product (ترجمة الـ 73 Category + الأبعاد)"],
+        ["silver.order_items + silver.orders + ملخص order_payments + ملخص order_reviews", "gold.fact_sales (112,650 Item — مع أعمدة الطلب والدفع والتقييم المجمعة)"],
+        ["silver.marketing_qualified_leads + silver.closed_deals", "gold.fact_marketing_funnel (8,000 MQL ← 842 صفقة)"]
+      ],
+      mergedNote: {
+        fact_orders: "في تصميم الـ 2 Fact Tables، بننقل تواريخ الطلب وحالة الشحن كأعمدة مساعدة جوه fact_sales (order_items)، وده بيجبرنا نستخدم DISTINCTCOUNT(order_id) وبيطلّع الـ Orders اللي من غير Items بره إلا لو استخدمنا FULL OUTER JOIN.",
+        fact_payments: "في تصميم الـ 2 Fact Tables، بنختصر الدفع لأعمدة ملخصة على مستوى الـ Order جوه fact_sales — وخطر جمعها بـ SUM() عالي لأن السطر الواحد يمثل Item مش Order.",
+        fact_reviews: "في تصميم الـ 2 Fact Tables، بنختصر التقييم لدرجة متوسطة جوه fact_sales؛ فبنضيع تفاصيل التقييمات المتعددة والتقييمات المرتبطة بطلبات بلا Items."
+      },
+      overrides: {
+        fact_order_items: {
+          type: "Combined B2C Sales Fact (Minimalist)",
+          grain: "Order Line Item واحد (order_id, order_item_id) — مع أعمدة طلب مدمجة (احذر SUM على أعمدة الطلب!)",
+          sources: ["silver.order_items", "silver.orders", "Aggregated payments & reviews"],
+          desc: "جدول المبيعات الموحّد (fact_sales) في التصميم ثنائي الحقائق: بيدمج خصائص الطلب وملخص الدفع والتقييم مع الـ Line Items، لكنه محتاج حذر شديد في DAX وبتروح فيه تفاصيل الدفع والتقييم المتعدد."
+        }
+      }
+    }
+  };
+
+  function setStarMode(mode) {
+    currentStarMode = mode;
+    const cfg = STAR_MODES[mode];
+    if (!cfg) return;
+
+    document.querySelectorAll("#starModeBar .star-mode-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.mode === mode);
+    });
+
+    document.getElementById("starFactsBadge").textContent = cfg.badge;
+    document.getElementById("starFactsHeader").textContent = cfg.svgTitle;
+    ["5", "3", "2"].forEach(m => {
+      const layer = document.getElementById("starLayer" + m);
+      if (layer) layer.style.display = (m === mode ? "" : "none");
+    });
+
+    document.getElementById("starModeExplain").innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <strong style="font-size:1.02rem;color:var(--ink);">${esc(cfg.title)}</strong>
+        <span class="badge ${mode === '5' ? 'b-teal' : mode === '3' ? 'b-cobalt' : 'b-amber'}">${esc(cfg.badge)}</span>
+      </div>
+      <p style="margin:6px 0 0;font-size:0.88rem;color:var(--ink-soft);">${esc(cfg.summary)}</p>
+      <div class="star-mode-cols">
+        <div class="star-mode-col">
+          <strong style="color:var(--cobalt);">الـ Fact Tables في التصميم ده:</strong>
+          <ul>${cfg.factsList.map(x => `<li class="mono" style="font-size:0.79rem;">${esc(x)}</li>`).join("")}</ul>
+        </div>
+        <div class="star-mode-col">
+          <strong style="color:var(--teal);">المميزات:</strong>
+          <ul>${cfg.pros.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+        </div>
+        <div class="star-mode-col">
+          <strong style="color:var(--crimson);">العيوب والتنازلات:</strong>
+          <ul>${cfg.cons.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+        </div>
+      </div>
+      <div class="star-map-box">
+        <strong style="color:var(--ink);">الـ 11 جدول من Silver بيروحوا فين في التصميم ده؟ (بما فيهم Geolocation و Translation و Closed Deals):</strong>
+        <div class="star-map-grid">
+          ${(cfg.silverMap || []).map(m => `<div class="star-map-item"><span class="mono" style="font-weight:600;color:var(--ink);">${esc(m[0])}</span> <span>←</span> <span class="mono" style="color:var(--teal);">${esc(m[1])}</span></div>`).join("")}
+        </div>
+      </div>
+    `;
+
+    const activeSet = new Set(cfg.activeFacts);
+    if (currentGoldKey.startsWith("fact_") && !activeSet.has(currentGoldKey)) {
+      currentGoldKey = "fact_order_items";
+    }
+    selectGold(currentGoldKey);
+  }
+
+  function toggleStarFlow() {
+    starAllFlow = !starAllFlow;
+    document.getElementById("starCanvasWrap").classList.toggle("star-all-flow", starAllFlow);
+    document.getElementById("starFlowBtn").textContent = starAllFlow ? "وقف الحركة الكاملة" : "شغّل حركة كل العلاقات";
+  }
+
+  function selectGold(key) {
+    const base = GOLD_TABLES[key];
+    if (!base) return;
+    currentGoldKey = key;
+    const cfg = STAR_MODES[currentStarMode];
+    const activeFacts = new Set(cfg.activeFacts);
+    const isMergedOut = key.startsWith("fact_") && !activeFacts.has(key);
+    const g = (cfg.overrides && cfg.overrides[key]) ? Object.assign({}, base, cfg.overrides[key]) : base;
+
+    const rawNeighbors = GOLD_EDGES[key] || [];
+    const neighbors = new Set(
+      isMergedOut ? [] : rawNeighbors.filter(x => !x.startsWith("fact_") || activeFacts.has(x))
+    );
+
+    const activeLayer = document.getElementById("starLayer" + currentStarMode);
+    document.querySelectorAll("#starDims .star-node").forEach(n => {
+      const nk = n.dataset.g;
+      n.classList.toggle("active", nk === key);
+      n.classList.toggle("connected", nk !== key && neighbors.has(nk));
+      n.classList.toggle("dimmed", nk !== key && !neighbors.has(nk));
+    });
+    if (activeLayer) {
+      activeLayer.querySelectorAll(".star-node").forEach(n => {
+        const nk = n.dataset.g;
+        n.classList.toggle("active", nk === key);
+        n.classList.toggle("connected", nk !== key && neighbors.has(nk));
+        n.classList.toggle("dimmed", nk !== key && !neighbors.has(nk));
+      });
+      activeLayer.querySelectorAll(".star-edge, .star-edge-flow").forEach(edge => {
+        const [a, b] = (edge.dataset.edge || "").split(":");
+        const isLit = !isMergedOut && ((a === key && neighbors.has(b)) || (b === key && neighbors.has(a)));
+        edge.classList.toggle("lit", isLit);
+      });
+    }
+
+    if (isMergedOut) {
+      document.getElementById("goldInspector").innerHTML = `
+        <div>
+          <span class="badge b-amber">مدمج / مستبعد في تصميم ${esc(cfg.badge)}</span>
+          <h3 class="mono" style="margin:10px 0 6px;font-size:1.22rem;">gold.${esc(key)}</h3>
+          <p style="margin:0 0 14px;font-size:0.92rem;color:var(--ink-soft);">${esc(cfg.mergedNote[key] || "")}</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="setStarMode('5')">الرجوع لتصميم 5 Fact Tables</button>
+            <button class="btn" onclick="selectGold('${currentStarMode === '3' ? 'fact_orders' : 'fact_order_items'}')">عرض الجدول البديل</button>
+          </div>
+        </div>
+        <div style="font-size:0.8rem;color:var(--ink-muted);border-top:1px solid var(--line);padding-top:10px;margin-top:auto;">
+          تلميح: استخدم زراير الـ 3 تصاميم فوق للمقارنة بين 5 و 3 و 2 Fact Tables.
+        </div>
+      `;
+      return;
+    }
+
+    const connBtns = Array.from(neighbors).map(c =>
+      `<button class="pill" style="font-size:0.76rem;padding:4px 10px;" onclick="selectGold('${c}')">gold.${esc(c)}</button>`
+    ).join("");
+    document.getElementById("goldInspector").innerHTML = `
+      <div>
+        <span class="badge ${g.type.includes('Dim') ? 'b-teal' : 'b-cobalt'}">${esc(g.type)}</span>
+        <h3 class="mono" style="margin:10px 0 6px;font-size:1.22rem;">gold.${esc(key)}</h3>
+        <div style="font-size:0.85rem;color:var(--ink-muted);margin-bottom:12px;"><strong>الـ Grain:</strong> ${esc(g.grain)}</div>
+        <p style="margin:0 0 14px;font-size:0.92rem;color:var(--ink-soft);">${esc(g.desc)}</p>
+        <div style="background:var(--surface-alt);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px;">
+          <strong style="font-size:0.84rem;display:block;margin-bottom:6px;">المصادر من طبقة Silver:</strong>
+          <ul style="margin:0;padding-right:18px;font-size:0.84rem;">
+            ${g.sources.map(s => `<li class="mono">${esc(s)}</li>`).join("")}
+          </ul>
+        </div>
+        <div>
+          <strong style="font-size:0.84rem;display:block;margin-bottom:6px;">مرتبط مباشرة بـ (${neighbors.size}):</strong>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">${connBtns}</div>
+        </div>
+      </div>
+      <div style="font-size:0.8rem;color:var(--ink-muted);border-top:1px solid var(--line);padding-top:10px;margin-top:auto;">
+        تلميح: اضغط أو مرّر على أي جدول عشان تنوّر علاقاته وحركة الداتا، أو بدّل بين الـ 3 تصاميم فوق.
+      </div>
+    `;
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    renderDictList();
+    setStarMode("3");
+  });
+</script>
+</body>
+</html>

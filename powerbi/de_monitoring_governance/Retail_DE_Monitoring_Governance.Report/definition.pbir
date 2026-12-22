@@ -1,0 +1,9 @@
+{
+  "version": "4.0",
+  "datasetReference": {
+    "byPath": {
+      "path": "../Retail_DE_Monitoring_Governance.SemanticModel"
+    },
+    "byConnection": null
+  }
+}
