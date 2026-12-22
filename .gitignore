@@ -5,6 +5,7 @@ Reconcilation/
 .playwright-mcp/
 *.html
 !docs/portal/*.html
+!docs/portal/infographic/index.html
 
 # Local-only study guides, scratch reconciliation notes & draft copies
 dim_product.md
