@@ -1718,6 +1718,21 @@
       .arch-orig-view {
         display: none !important;
       }
+
+      body.print-orig-only #spread1 {
+        display: none !important;
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+
+      body.print-orig-only .arch-live-view {
+        display: none !important;
+      }
+
+      body.print-orig-only .arch-orig-view {
+        display: flex !important;
+        height: 100% !important;
+      }
     }
   </style>
 </head>
@@ -1745,7 +1760,7 @@
         <div class="dl-wrap" id="dlWrap">
           <button class="btn btn-amber" id="btnDlToggle" onclick="toggleDlMenu(event)">⬇ Download ▾</button>
           <div class="dl-menu" id="dlMenu" role="menu">
-            <button class="dl-item" onclick="downloadPdf()"><span id="dlPdfTxt">📄 Download PDF (2 Pages)</span><span class="dl-badge pdf">PDF</span></button>
+            <button class="dl-item" onclick="downloadPdf()"><span id="dlPdfTxt">📄 Download PDF (3 Pages)</span><span class="dl-badge pdf">PDF</span></button>
             <button class="dl-item" onclick="downloadAllImages()"><span id="dlImgsTxt">🖼 Download All 3 Images</span><span class="dl-badge png">3 PNG</span></button>
             <button class="dl-item" onclick="downloadImagesZip()"><span id="dlZipTxt">📦 Download 3 Images (ZIP)</span><span class="dl-badge zip">ZIP</span></button>
             <div class="dl-sep"></div>
@@ -2209,13 +2224,14 @@
       en: {
         dir: 'ltr', langBtn: '🌐 عربي', btnPortal: '🚀 Live Portal',
         btnDlToggle: '⬇ Download ▾',
-        dlPdfTxt: '📄 Download PDF (2 Pages)',
+        dlPdfTxt: '📄 Download PDF (3 Pages)',
         dlImgsTxt: '🖼 Download All 3 Images',
         dlZipTxt: '📦 Download 3 Images (ZIP)',
         dlSingleLbl: 'OR DOWNLOAD SINGLE IMAGE',
         dlOne1: '1 · 3D', dlOne2: '2 · Live', dlOne3: '3 · Orig',
-        toastPdf: 'Downloading 2-page PDF...',
+        toastPdf: 'Downloading 3-page PDF...',
         toastImg: (i, n) => `Downloading image ${i}/${n}...`,
+        toastPrepImgs: 'Preparing all 3 images for download...',
         toastDone: 'All 3 images downloaded!',
         toastZipPack: 'Packing 3 high-res images into ZIP...',
         toastZipDone: 'ZIP downloaded (3 PNG images)!',
@@ -2378,13 +2394,14 @@
       ar: {
         dir: 'rtl', langBtn: '🌐 English', btnPortal: '🚀 البورتال',
         btnDlToggle: '⬇ تحميل ▾',
-        dlPdfTxt: '📄 تحميل PDF (صفحتين)',
+        dlPdfTxt: '📄 تحميل PDF (3 صفحات)',
         dlImgsTxt: '🖼 تحميل الـ 3 صور (PNG)',
         dlZipTxt: '📦 تحميل الـ 3 صور (ملف ZIP)',
         dlSingleLbl: 'أو حمّل صورة واحدة',
         dlOne1: '1 · 3D', dlOne2: '2 · المعمارية', dlOne3: '3 · الأصلية',
-        toastPdf: 'جاري تحميل ملف PDF (صفحتين)...',
+        toastPdf: 'جاري تحميل ملف PDF (3 صفحات)...',
         toastImg: (i, n) => `جاري تحميل الصورة ${i} من ${n}...`,
+        toastPrepImgs: 'جاري تجهيز الـ 3 صور للتحميل المباشر...',
         toastDone: 'تم تحميل الـ 3 صور بنجاح!',
         toastZipPack: 'جاري تجميع الـ 3 صور في ملف ZIP...',
         toastZipDone: 'تم تحميل ملف ZIP (3 صور PNG)!',
@@ -2857,41 +2874,85 @@
       };
     }
 
+    function triggerBlobDownload(blob, filename) {
+      const objUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = objUrl;
+      a.download = filename;
+      a.rel = 'noopener';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        a.remove();
+        URL.revokeObjectURL(objUrl);
+      }, 8000);
+    }
+
     function triggerDownload(url, filename) {
       const a = document.createElement('a');
       a.href = url;
       a.download = filename;
+      a.rel = 'noopener';
+      a.style.display = 'none';
       document.body.appendChild(a);
       a.click();
-      setTimeout(() => a.remove(), 250);
+      setTimeout(() => a.remove(), 500);
     }
 
-    function downloadPdf() {
+    async function forceSaveFile(url, filename) {
+      try {
+        const resp = await fetch(url, { cache: 'no-cache' });
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const buf = await resp.arrayBuffer();
+        const blob = new Blob([buf], { type: 'application/octet-stream' });
+        triggerBlobDownload(blob, filename);
+        return true;
+      } catch (err) {
+        triggerDownload(url, filename);
+        return false;
+      }
+    }
+
+    async function downloadPdf() {
       closeDlMenu();
       const f = getDlFiles(LANG).pdf;
-      showToast(DATA[LANG].toastPdf, 2800);
-      triggerDownload(f.url, f.name);
+      showToast(DATA[LANG].toastPdf, 4000);
+      await forceSaveFile(f.url, f.name);
     }
 
-    function downloadSingleImage(idx) {
+    async function downloadSingleImage(idx) {
       closeDlMenu();
       const imgs = getDlFiles(LANG).imgs;
       if (!imgs[idx]) return;
-      showToast(DATA[LANG].toastImg(idx + 1, imgs.length), 2400);
-      triggerDownload(imgs[idx].url, imgs[idx].name);
+      showToast(DATA[LANG].toastImg(idx + 1, imgs.length), 2800);
+      await forceSaveFile(imgs[idx].url, imgs[idx].name);
     }
 
-    function downloadAllImages() {
+    async function downloadAllImages() {
       closeDlMenu();
       const imgs = getDlFiles(LANG).imgs;
+      showToast(DATA[LANG].toastPrepImgs, 6000);
+      let prepared = null;
+      try {
+        prepared = await Promise.all(imgs.map(async im => {
+          const resp = await fetch(im.url, { cache: 'no-cache' });
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          const buf = await resp.arrayBuffer();
+          return { name: im.name, blob: new Blob([buf], { type: 'application/octet-stream' }) };
+        }));
+      } catch (err) {
+        prepared = null;
+      }
       imgs.forEach((im, i) => {
         setTimeout(() => {
-          showToast(DATA[LANG].toastImg(i + 1, imgs.length), 2000);
-          triggerDownload(im.url, im.name);
+          showToast(DATA[LANG].toastImg(i + 1, imgs.length), 2400);
+          if (prepared) triggerBlobDownload(prepared[i].blob, prepared[i].name);
+          else triggerDownload(im.url, im.name);
           if (i === imgs.length - 1) {
-            setTimeout(() => showToast(DATA[LANG].toastDone, 2800), 500);
+            setTimeout(() => showToast(DATA[LANG].toastDone, 3000), 600);
           }
-        }, i * 450);
+        }, i * 550);
       });
     }
 
@@ -2958,9 +3019,7 @@
           return { name: im.name, data: new Uint8Array(await resp.arrayBuffer()) };
         }));
         const blob = buildStoreZip(entries);
-        const objUrl = URL.createObjectURL(blob);
-        triggerDownload(objUrl, zipName);
-        setTimeout(() => URL.revokeObjectURL(objUrl), 4000);
+        triggerBlobDownload(blob, zipName);
         showToast(DATA[LANG].toastZipDone, 3200);
       } catch (err) {
         showToast(DATA[LANG].toastZipFallback, 3200);
