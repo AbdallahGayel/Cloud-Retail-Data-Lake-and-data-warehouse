@@ -91,6 +91,8 @@
     .cmdbar {
       height: 46px;
       flex-shrink: 0;
+      position: relative;
+      z-index: 60;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -255,6 +257,157 @@
       background: linear-gradient(135deg, #059669, #0D9488);
       border-color: transparent;
       color: #fff;
+    }
+
+    /* ===== DOWNLOAD DROPDOWN & TOAST ===== */
+    .dl-wrap {
+      position: relative;
+    }
+
+    .dl-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 8px);
+      inset-inline-end: 0;
+      min-width: 268px;
+      padding: 8px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.98);
+      border: 1.5px solid var(--border-strong);
+      box-shadow: 0 18px 42px rgba(11, 31, 92, 0.22);
+      backdrop-filter: blur(12px);
+      z-index: 90;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    html[data-theme="dark"] .dl-menu {
+      background: rgba(11, 23, 51, 0.97);
+      border-color: rgba(56, 189, 248, 0.42);
+      box-shadow: 0 20px 46px rgba(0, 0, 0, 0.55);
+    }
+
+    .dl-wrap.open .dl-menu {
+      display: flex;
+      animation: dlPop 0.16s ease-out both;
+    }
+
+    @keyframes dlPop {
+      from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .dl-item {
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      text-align: start;
+      padding: 8px 10px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--sans);
+      font-size: 12.2px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .dl-item:hover {
+      background: var(--surface-soft);
+      border-color: var(--border-strong);
+    }
+
+    .dl-badge {
+      font-family: var(--mono);
+      font-size: 9.6px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, 0.11);
+      color: var(--primary);
+      border: 1px solid rgba(37, 99, 235, 0.25);
+      direction: ltr;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .dl-badge.pdf { background: #FFF1F2; color: #BE123C; border-color: #FECDD3; }
+    .dl-badge.png { background: #ECFDF5; color: #047857; border-color: #A7F3D0; }
+    .dl-badge.zip { background: #FFFBEB; color: #B45309; border-color: #FDE68A; }
+
+    html[data-theme="dark"] .dl-badge { color: #93C5FD; background: rgba(37, 99, 235, 0.24); border-color: rgba(96, 165, 250, 0.40); }
+    html[data-theme="dark"] .dl-badge.pdf { background: rgba(239, 68, 68, 0.20); color: #FCA5A5; border-color: rgba(248, 113, 113, 0.40); }
+    html[data-theme="dark"] .dl-badge.png { background: rgba(16, 185, 129, 0.20); color: #6EE7B7; border-color: rgba(52, 211, 153, 0.40); }
+    html[data-theme="dark"] .dl-badge.zip { background: rgba(245, 158, 11, 0.20); color: #FDE68A; border-color: rgba(245, 158, 11, 0.42); }
+
+    .dl-sep {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 2px;
+    }
+
+    .dl-sub-label {
+      font-size: 9.8px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      padding: 1px 6px 2px;
+      text-transform: uppercase;
+    }
+
+    .dl-mini-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+
+    .dl-mini {
+      border: 1.2px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 10.6px;
+      font-weight: 800;
+      padding: 5.5px 4px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .dl-mini:hover {
+      border-color: var(--primary);
+      background: rgba(37, 99, 235, 0.10);
+      color: var(--primary);
+    }
+
+    .dl-toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(15, 23, 42, 0.94);
+      color: #F8FAFC;
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 12.6px;
+      font-weight: 700;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.30);
+      z-index: 120;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      white-space: nowrap;
+    }
+
+    .dl-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
 
     /* ===== BOOK STAGE & FLIP ARROWS ===== */
@@ -1524,7 +1677,8 @@
       .cmdbar,
       .nav-arrow,
       .sim-bar,
-      .arch-controls {
+      .arch-controls,
+      .dl-toast {
         display: none !important;
       }
 
@@ -1588,7 +1742,21 @@
         <a class="btn btn-portal" id="btnPortal" href="https://abdallahgayel.github.io/Cloud-Retail-Data-Lake-and-data-warehouse/" target="_blank" rel="noopener">🚀 Live Portal</a>
         <button class="btn btn-primary" id="btnLang" onclick="toggleLang()">🌐 عربي</button>
         <button class="btn" id="btnTheme" onclick="toggleTheme()">🌙 Dark</button>
-        <button class="btn" onclick="window.print()">🖨 PDF</button>
+        <div class="dl-wrap" id="dlWrap">
+          <button class="btn btn-amber" id="btnDlToggle" onclick="toggleDlMenu(event)">⬇ Download ▾</button>
+          <div class="dl-menu" id="dlMenu" role="menu">
+            <button class="dl-item" onclick="downloadPdf()"><span id="dlPdfTxt">📄 Download PDF (2 Pages)</span><span class="dl-badge pdf">PDF</span></button>
+            <button class="dl-item" onclick="downloadAllImages()"><span id="dlImgsTxt">🖼 Download All 3 Images</span><span class="dl-badge png">3 PNG</span></button>
+            <button class="dl-item" onclick="downloadImagesZip()"><span id="dlZipTxt">📦 Download 3 Images (ZIP)</span><span class="dl-badge zip">ZIP</span></button>
+            <div class="dl-sep"></div>
+            <div class="dl-sub-label" id="dlSingleLbl">OR DOWNLOAD SINGLE IMAGE</div>
+            <div class="dl-mini-row">
+              <button class="dl-mini" onclick="downloadSingleImage(0)" id="dlOne1">1 · 3D</button>
+              <button class="dl-mini" onclick="downloadSingleImage(1)" id="dlOne2">2 · Live</button>
+              <button class="dl-mini" onclick="downloadSingleImage(2)" id="dlOne3">3 · Orig</button>
+            </div>
+          </div>
+        </div>
       </div>
     </header>
 
@@ -2040,6 +2208,18 @@
     const DATA = {
       en: {
         dir: 'ltr', langBtn: '🌐 عربي', btnPortal: '🚀 Live Portal',
+        btnDlToggle: '⬇ Download ▾',
+        dlPdfTxt: '📄 Download PDF (2 Pages)',
+        dlImgsTxt: '🖼 Download All 3 Images',
+        dlZipTxt: '📦 Download 3 Images (ZIP)',
+        dlSingleLbl: 'OR DOWNLOAD SINGLE IMAGE',
+        dlOne1: '1 · 3D', dlOne2: '2 · Live', dlOne3: '3 · Orig',
+        toastPdf: 'Downloading 2-page PDF...',
+        toastImg: (i, n) => `Downloading image ${i}/${n}...`,
+        toastDone: 'All 3 images downloaded!',
+        toastZipPack: 'Packing 3 high-res images into ZIP...',
+        toastZipDone: 'ZIP downloaded (3 PNG images)!',
+        toastZipFallback: 'Direct ZIP blocked locally — downloading 3 PNGs...',
         brand: 'Retail Lakehouse Platform · Olist Edition',
         depi: 'DEPI GRADUATION PROJECT',
         tab1: '📖 1 · Infographic & 3D',
@@ -2197,6 +2377,18 @@
       },
       ar: {
         dir: 'rtl', langBtn: '🌐 English', btnPortal: '🚀 البورتال',
+        btnDlToggle: '⬇ تحميل ▾',
+        dlPdfTxt: '📄 تحميل PDF (صفحتين)',
+        dlImgsTxt: '🖼 تحميل الـ 3 صور (PNG)',
+        dlZipTxt: '📦 تحميل الـ 3 صور (ملف ZIP)',
+        dlSingleLbl: 'أو حمّل صورة واحدة',
+        dlOne1: '1 · 3D', dlOne2: '2 · المعمارية', dlOne3: '3 · الأصلية',
+        toastPdf: 'جاري تحميل ملف PDF (صفحتين)...',
+        toastImg: (i, n) => `جاري تحميل الصورة ${i} من ${n}...`,
+        toastDone: 'تم تحميل الـ 3 صور بنجاح!',
+        toastZipPack: 'جاري تجميع الـ 3 صور في ملف ZIP...',
+        toastZipDone: 'تم تحميل ملف ZIP (3 صور PNG)!',
+        toastZipFallback: 'تعذر إنشاء ZIP محلياً — جاري تحميل الـ 3 صور...',
         brand: 'منصة مستودع بيانات التجزئة · نسخة Olist',
         depi: 'مشروع تخرج DEPI',
         tab1: '📖 1 · الإنفوجرافيك والـ 3D',
@@ -2420,6 +2612,12 @@
       document.documentElement.dir = d.dir;
       set('btnLang', d.langBtn);
       set('btnPortal', d.btnPortal);
+      set('btnDlToggle', d.btnDlToggle);
+      set('dlPdfTxt', d.dlPdfTxt);
+      set('dlImgsTxt', d.dlImgsTxt);
+      set('dlZipTxt', d.dlZipTxt);
+      set('dlSingleLbl', d.dlSingleLbl);
+      set('dlOne1', d.dlOne1); set('dlOne2', d.dlOne2); set('dlOne3', d.dlOne3);
       set('txtBrand', d.brand); set('txtDepi', d.depi);
       set('tabSpread1', d.tab1); set('tabSpread2', d.tab2);
       set('txtEyebrow', d.eyebrow);
@@ -2611,6 +2809,170 @@
     window.setSpread = setSpread;
     window.setArchFilter = setArchFilter;
     window.toggleArchView = toggleArchView;
+
+    /* ============================================================
+       DOWNLOAD DROPDOWN, MULTI-IMAGE & PURE-JS ZIP DOWNLOADER
+       ============================================================ */
+    let _toastTimer = null;
+    function showToast(msg, ms = 2800) {
+      const el = $('dlToast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(_toastTimer);
+      _toastTimer = setTimeout(() => el.classList.remove('show'), ms);
+    }
+
+    function toggleDlMenu(e) {
+      if (e) e.stopPropagation();
+      $('dlWrap').classList.toggle('open');
+    }
+
+    function closeDlMenu() {
+      const w = $('dlWrap');
+      if (w) w.classList.remove('open');
+    }
+
+    document.addEventListener('click', e => {
+      const w = $('dlWrap');
+      if (w && !w.contains(e.target)) w.classList.remove('open');
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeDlMenu();
+    });
+
+    function getDlFiles(lang) {
+      const L = lang === 'ar' ? 'AR' : 'EN';
+      return {
+        pdf: {
+          url: `downloads/Retail_Lakehouse_OpenBook_${L}.pdf`,
+          name: `Retail_Lakehouse_Infographic_${L}.pdf`
+        },
+        zipName: `Retail_Lakehouse_3_Images_${L}.zip`,
+        imgs: [
+          { url: `downloads/01_Infographic_3D_${L}.png`, name: `01_Retail_Lakehouse_Infographic_3D_${L}.png` },
+          { url: `downloads/02_Hybrid_Architecture_Live_${L}.png`, name: `02_Retail_Lakehouse_Architecture_Live_${L}.png` },
+          { url: `downloads/03_Hybrid_Architecture_Original_${L}.png`, name: `03_Retail_Lakehouse_Architecture_Original_${L}.png` },
+        ]
+      };
+    }
+
+    function triggerDownload(url, filename) {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => a.remove(), 250);
+    }
+
+    function downloadPdf() {
+      closeDlMenu();
+      const f = getDlFiles(LANG).pdf;
+      showToast(DATA[LANG].toastPdf, 2800);
+      triggerDownload(f.url, f.name);
+    }
+
+    function downloadSingleImage(idx) {
+      closeDlMenu();
+      const imgs = getDlFiles(LANG).imgs;
+      if (!imgs[idx]) return;
+      showToast(DATA[LANG].toastImg(idx + 1, imgs.length), 2400);
+      triggerDownload(imgs[idx].url, imgs[idx].name);
+    }
+
+    function downloadAllImages() {
+      closeDlMenu();
+      const imgs = getDlFiles(LANG).imgs;
+      imgs.forEach((im, i) => {
+        setTimeout(() => {
+          showToast(DATA[LANG].toastImg(i + 1, imgs.length), 2000);
+          triggerDownload(im.url, im.name);
+          if (i === imgs.length - 1) {
+            setTimeout(() => showToast(DATA[LANG].toastDone, 2800), 500);
+          }
+        }, i * 450);
+      });
+    }
+
+    // Minimal CRC32 + STORE-mode ZIP builder (zero external dependencies)
+    const _CRC_TBL = (() => {
+      const t = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        t[i] = c >>> 0;
+      }
+      return t;
+    })();
+    function crc32(bytes) {
+      let c = 0xFFFFFFFF;
+      for (let i = 0; i < bytes.length; i++) c = _CRC_TBL[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+      return (c ^ 0xFFFFFFFF) >>> 0;
+    }
+    function buildStoreZip(entries) {
+      const enc = new TextEncoder();
+      const parts = [], centrals = [];
+      let offset = 0;
+      for (const e of entries) {
+        const nameB = enc.encode(e.name);
+        const data = e.data;
+        const crc = crc32(data);
+        const lh = new DataView(new ArrayBuffer(30 + nameB.length));
+        lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true);
+        lh.setUint16(6, 0, true); lh.setUint16(8, 0, true);
+        lh.setUint16(10, 0, true); lh.setUint16(12, 0x21, true);
+        lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true);
+        lh.setUint16(26, nameB.length, true); lh.setUint16(28, 0, true);
+        new Uint8Array(lh.buffer).set(nameB, 30);
+        parts.push(new Uint8Array(lh.buffer), data);
+
+        const ch = new DataView(new ArrayBuffer(46 + nameB.length));
+        ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true);
+        ch.setUint16(8, 0, true); ch.setUint16(10, 0, true);
+        ch.setUint16(12, 0, true); ch.setUint16(14, 0x21, true);
+        ch.setUint32(16, crc, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true);
+        ch.setUint16(28, nameB.length, true); ch.setUint16(30, 0, true); ch.setUint16(32, 0, true);
+        ch.setUint16(34, 0, true); ch.setUint16(36, 0, true); ch.setUint32(38, 0, true);
+        ch.setUint32(42, offset, true);
+        new Uint8Array(ch.buffer).set(nameB, 46);
+        centrals.push(new Uint8Array(ch.buffer));
+        offset += lh.byteLength + data.length;
+      }
+      const cdSize = centrals.reduce((s, b) => s + b.length, 0);
+      const eocd = new DataView(new ArrayBuffer(22));
+      eocd.setUint32(0, 0x06054b50, true);
+      eocd.setUint16(8, entries.length, true); eocd.setUint16(10, entries.length, true);
+      eocd.setUint32(12, cdSize, true); eocd.setUint32(16, offset, true);
+      return new Blob([...parts, ...centrals, new Uint8Array(eocd.buffer)], { type: 'application/zip' });
+    }
+
+    async function downloadImagesZip() {
+      closeDlMenu();
+      const { imgs, zipName } = getDlFiles(LANG);
+      showToast(DATA[LANG].toastZipPack, 8000);
+      try {
+        const entries = await Promise.all(imgs.map(async im => {
+          const resp = await fetch(im.url);
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          return { name: im.name, data: new Uint8Array(await resp.arrayBuffer()) };
+        }));
+        const blob = buildStoreZip(entries);
+        const objUrl = URL.createObjectURL(blob);
+        triggerDownload(objUrl, zipName);
+        setTimeout(() => URL.revokeObjectURL(objUrl), 4000);
+        showToast(DATA[LANG].toastZipDone, 3200);
+      } catch (err) {
+        showToast(DATA[LANG].toastZipFallback, 3200);
+        setTimeout(downloadAllImages, 350);
+      }
+    }
+
+    window.toggleDlMenu = toggleDlMenu;
+    window.downloadPdf = downloadPdf;
+    window.downloadSingleImage = downloadSingleImage;
+    window.downloadAllImages = downloadAllImages;
+    window.downloadImagesZip = downloadImagesZip;
 
     /* ============================================================
        SPREAD 2: DYNAMIC SVG CONNECTORS & FLOWING ORBS
@@ -3051,6 +3413,7 @@
     spawn('batch'); spawn('stream'); spawn('chaos');
     loop();
   </script>
+  <div id="dlToast" class="dl-toast"></div>
 </body>
 
 </html>
